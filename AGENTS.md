@@ -5,3 +5,7 @@ It is a repo of notes as HTML pages.
 ## Designing HTML
 - When designing note pages, follow @DESIGN.md as good defaults rather than universal laws or facts.
 - Specific requests take priority over @DESIGN.md.
+
+## Fable ponds
+- `fable-pond-1.html` and `fable-pond-2.html` are generated. Edit the sources in `fable-pond/`, then run `python3 fable-pond/build.py`. Never edit the two pages by hand.
+- Both pages share all code. They differ only in their entry in `fable-pond/variants.json`.
