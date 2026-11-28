@@ -98,6 +98,8 @@ function pondContext(canvas) {
    "Intel Iris Xe Graphics, Direct3D11". */
 function rendererName() {
   if (!pondGL.renderer) return pondGL.failed ? 'Still picture' : 'Starting';
+  /* WebKit hides the real name behind this one, whatever the machine. */
+  if (pondGL.renderer==='Apple GPU' && !/Mac|iPhone|iPad/.test(navigator.platform)) return 'Graphics card';
   const inner=pondGL.renderer.match(/^ANGLE \((.*)\)$/)?.[1], parts=(inner || pondGL.renderer).split(',').map(part => part.trim());
   const device=(inner ? parts[1] || parts[0] : parts[0]).replace(/\((R|TM)\)/gi,'').replace(/\(0x[0-9a-f]+\)/gi,'').replace(/\b(vs|ps)_\d_\d\b/g,'').replace(/\s+/g,' ').replace(/ \)/g,')').trim();
   return SOFTWARE.test(pondGL.renderer) ? `${device} (software)` : device;
