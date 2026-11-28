@@ -492,12 +492,8 @@ desks.forEach((desk,i) => { const memo = getStored(`memo:${SCENES[i]}`,''); desk
 const board = {section:0, lanes:getStored('paper-board',[0,0,1,1,2])};
 if (!Array.isArray(board.lanes) || board.lanes.length !== PAPERS.length || board.lanes.some(item => ![0,1,2].includes(item))) board.lanes = [0,0,1,1,2];
 const relay = {aim:277, pulses:[], log:[]};
-const pond = {koi:null,pellets:[],ripples:[],fed:Number(getStored('koi-fed',0)),lastToss:0,nextDrop:0,sync:0};
+const pond = {koi:null,pellets:[],drops:[],fed:Number(getStored('koi-fed',0)),lastToss:0,nextDrop:0,sync:0,touch:null,dragged:false};
 if (!Number.isInteger(pond.fed) || pond.fed < 0) pond.fed = 0;
-const POND = {w:1456,h:820};
-const PADS = [[1225,62,112,68],[1385,98,80,78],[1250,212,104,92],[1368,292,98,128],[1345,14,90,30],[1452,470,24,52],[528,18,62,28],[519,66,32,24],[120,80,215,190],[290,40,90,70],[1335,730,170,120],[1445,600,50,120],[1108,800,55,28]];
-const water = {canvas:$('#water'),gl:null,ready:false,failed:false,uniforms:{},size:''};
-let koiShadow = null, koiLayer = null;
 const radio = {station:0,volume:Number(getStored('volume',.52)),muted:false,playing:false,starting:false,context:null,gain:null,analyser:null,noise:null,timer:0,nextAt:0,step:0};
 if (!Number.isFinite(radio.volume) || radio.volume < 0 || radio.volume > 1) radio.volume = .52;
 const map = {zoom:1,x:0,y:0,mode:'measure',contours:false,pins:[],cursor:null,drag:null};
@@ -977,91 +973,89 @@ function updateMap() {
   queueFrame();
 }
 
-function pondCover() {
-  const scale=Math.max(width/POND.w,height/POND.h);
-  return {scale,x:(width-POND.w*scale)/2,y:(height-POND.h*scale)/2};
-}
-function onPads(x,y,margin=0) {
-  const cover=pondCover(), ix=(x-cover.x)/cover.scale, iy=(y-cover.y)/cover.scale, m=margin/cover.scale;
-  return PADS.some(([cx,cy,a,b]) => ((ix-cx)/(a+m))**2+((iy-cy)/(b+m))**2<1);
-}
+/* Koi pond: a small physically based pond. The water surface is a wave simulation plus wind ripples,
+   light is refracted through it onto a generated pond bed to form caustics, and one koi swims on a
+   jointed spine under the surface. */
+const KOI_METERS = .62;
+const KOI_JOINTS = 18;
+const PAD_LAYOUT = [[.915,.1,.17,.4],[.99,.36,.15,2.1],[.8,.27,.12,4],[.955,.62,.11,1.2],[.385,.04,.1,5.1],[.34,.15,.065,3.2],[.05,.94,.15,.7],[.2,1.02,.12,2.6]];
+const SUNRAY = (() => { const v=[.5,.62,-1], l=Math.hypot(...v); return v.map(x => x/l); })();
 function koiLength() { return limit(width*.17,96,270); }
+function pondScale() { return koiLength()/KOI_METERS; }
+function baseDepth(x,y) {
+  const sx=x/width, sy=y/height;
+  const t=limit((sx+.16*Math.sin(sy*3.1+1.3)+.07*Math.sin(sy*8.3+.4)-.1*sy-.28)/.58,0,1);
+  return 1.3-.96*t*t*(3-2*t);
+}
 function waterPoint(away=0) {
-  const margin=koiLength()*.7, koi=pond.koi;
+  const margin=koiLength()*.55, koi=pond.koi;
   for (let n=0;n<40;n++) {
-    const x=width*(.3+Math.random()*.64), y=height*(.12+Math.random()*.76);
-    if (x<margin||x>width-margin||y<margin||y>height-margin||onPads(x,y,margin)) continue;
+    const x=margin+Math.random()*Math.max(1,width-margin*2), y=margin+Math.random()*Math.max(1,height-margin*2);
+    if (onPad(x,y)) continue;
     if (koi && Math.hypot(x-koi.x,y-koi.y)<away) continue;
     return {x,y};
   }
-  return {x:width*.62,y:height*.5};
+  return {x:width*.6,y:height*.5};
 }
-function seedFish() {
-  const L=koiLength(), angle=Math.PI*.83, x=width*.66, y=height*.42, path=[];
-  for (let i=0;i<=30;i++) path.push({x:x-Math.cos(angle)*L*i/24,y:y-Math.sin(angle)*L*i/24});
-  pond.koi={x,y,angle,path,speed:L*.35,turn:0,phase:0,amp:.4,freq:1,stroke:'beat',beats:2,glide:0,hover:0,flee:0,fleeAngle:0,depth:.5,sat:.4,goal:null,splash:0};
-  pond.pellets=[];
-  pond.ripples=[];
+function padStates(now) {
+  const scale=pondScale(), t=motion.matches ? 0 : now/1000;
+  return PAD_LAYOUT.map(([fx,fy,r,a],i) => ({
+    x:fx*width+Math.sin(t*.23+i*1.7)*1.6, y:fy*height+Math.cos(t*.19+i*2.3)*1.6, r:r*scale,
+    a:a+Math.sin(t*.15+i)*.035, tx:Math.sin(t*.8+i*1.3)*.05, ty:Math.cos(t*.65+i*2.1)*.05,
+  }));
 }
-function ripple(x,y,size,strength) {
+function onPad(x,y) {
+  return padStates(performance.now()).some(pad => Math.hypot(x-pad.x,y-pad.y)<pad.r*1.05);
+}
+function disturb(x,y,radius,strength) {
   if (motion.matches) return;
-  pond.ripples.push({x,y,size,strength,born:performance.now()});
-  pond.ripples=pond.ripples.slice(-8);
+  pond.drops.push([x,y,radius,strength]);
+  if (pond.drops.length>16) pond.drops.shift();
+}
+
+function seedFish() {
+  const L=koiLength(), angle=Math.PI*.83, x=width*.66, y=height*.42, seg=L/KOI_JOINTS;
+  const joints=Array.from({length:KOI_JOINTS+1},(_,i) => ({x:x-Math.cos(angle)*seg*i,y:y-Math.sin(angle)*seg*i}));
+  pond.koi={x,y,angle,joints,speed:L*.3,turn:0,phase:0,amp:.4,freq:.8,stroke:'beat',beats:2,glide:0,hover:0,flee:0,fleeAngle:0,depth:.4,sat:.4,goal:null,wake:0};
+  pond.pellets=[];
+  pond.drops=[];
 }
 function tossFood(x,y) {
-  if (name()!=='koi' || onPads(x,y)) return;
+  if (name()!=='koi' || onPad(x,y)) return;
   const now=performance.now();
   if (now-pond.lastToss<170 && pond.pellets.length) return;
   pond.lastToss=now;
+  const scale=pondScale();
   for (let i=0;i<5;i++) {
-    const a=i*2.4+Math.random()*.5,r=6+i*4;
-    const pellet={x:limit(x+Math.sin(a)*r,9,width-9),y:limit(y+Math.cos(a)*r,9,height-9),born:now+i*40,seed:Math.random()*circle};
-    if (!onPads(pellet.x,pellet.y)) pond.pellets.push(pellet);
+    const a=i*2.4+Math.random()*.6, r=(.01+i*.012)*scale;
+    const pellet={x:limit(x+Math.sin(a)*r,9,width-9),y:limit(y+Math.cos(a)*r,9,height-9),born:now+i*55,landed:false,seed:Math.random()*circle};
+    if (!onPad(pellet.x,pellet.y)) pond.pellets.push(pellet);
   }
-  ripple(x,y,40,.75);
-  pond.pellets=pond.pellets.slice(-30);
+  pond.pellets=pond.pellets.slice(-24);
   queueFrame();
 }
-function spine(koi,L) {
-  const N=24, out=[], path=koi.path;
-  let seg=0, base=0;
-  for (let i=0;i<=N;i++) {
-    const s=L*i/N; let point=null;
-    while (seg<path.length-1) {
-      const a=path[seg], b=path[seg+1], d=Math.hypot(b.x-a.x,b.y-a.y);
-      if (base+d>=s) { const f=d?(s-base)/d:0; point={x:a.x+(b.x-a.x)*f,y:a.y+(b.y-a.y)*f}; break; }
-      base+=d; seg++;
-    }
-    if (!point) {
-      const p=out[i-1], q=out[i-2] || {x:p.x+Math.cos(koi.angle),y:p.y+Math.sin(koi.angle)};
-      const d=Math.hypot(p.x-q.x,p.y-q.y) || 1;
-      point={x:p.x+(p.x-q.x)/d*L/N,y:p.y+(p.y-q.y)/d*L/N};
-    }
-    out.push(point);
-  }
-  const slow=limit(1-koi.speed/(L*1.5),0,1);
-  return out.map((point,i) => {
-    const s=i/N, ahead=out[Math.max(0,i-1)], behind=out[Math.min(N,i+1)];
+function bodyPoints(koi,L) {
+  const N=KOI_JOINTS, joints=koi.joints;
+  return joints.map((joint,i) => {
+    const s=i/N, ahead=joints[Math.max(0,i-1)], behind=joints[Math.min(N,i+1)];
     const tx=ahead.x-behind.x, ty=ahead.y-behind.y, d=Math.hypot(tx,ty) || 1;
-    const envelope=.03-.06*s+.13*s*s;
-    const side=envelope*L*koi.amp*Math.sin(circle*s/.95-koi.phase)+limit(koi.turn,-6,6)*.045*L*s*s*slow;
-    return {x:point.x-ty/d*side,y:point.y+tx/d*side};
+    const envelope=.025-.05*s+.12*s*s;
+    const side=envelope*L*koi.amp*Math.sin(circle*s/1.05-koi.phase);
+    return {x:joint.x-ty/d*side,y:joint.y+tx/d*side,nx:-ty/d,ny:tx/d};
   });
 }
 function koiHit(x,y) {
   const koi=pond.koi;
   if (!koi) return false;
   const L=koiLength();
-  return spine(koi,L).some(point => Math.hypot(point.x-x,point.y-y)<L*.15+6);
+  return bodyPoints(koi,L).some(point => Math.hypot(point.x-x,point.y-y)<L*.14+8);
 }
 function startle(x,y) {
   const koi=pond.koi;
-  koi.flee=1.7;
-  koi.fleeAngle=Math.atan2(koi.y-y,koi.x-x);
-  const turn=Math.atan2(Math.sin(koi.fleeAngle-koi.angle),Math.cos(koi.fleeAngle-koi.angle));
-  koi.turn=Math.sign(turn || 1)*7;
-  koi.stroke='beat'; koi.beats=3; koi.hover=0;
-  ripple(x,y,34,.6);
+  if (koi.flee>0) return;
+  koi.flee=1.8;
+  koi.fleeAngle=Math.atan2(koi.y-y,koi.x-x)+(Math.random()-.5)*.5;
+  koi.stroke='beat'; koi.beats=3; koi.hover=0; koi.goal=null;
   announce.textContent='The koi darted away';
   queueFrame();
 }
@@ -1072,105 +1066,612 @@ function updatePond() {
   if (mood) mood.textContent=pond.koi.sat<.35?'Hungry':pond.koi.sat<.8?'Content':'Full';
   if (bar) bar.style.setProperty('--fill',`${Math.round(pond.koi.sat*100)}%`);
 }
-function buildKoi() {
-  if (koiShadow || !fishImage.naturalWidth) return;
-  koiShadow=document.createElement('canvas');
-  koiShadow.width=Math.round(fishImage.naturalWidth/5); koiShadow.height=Math.round(fishImage.naturalHeight/5);
-  const shadow=koiShadow.getContext('2d');
-  shadow.drawImage(fishImage,0,0,koiShadow.width,koiShadow.height);
-  shadow.globalCompositeOperation='source-in';
-  shadow.fillStyle='#000d0b'; shadow.fillRect(0,0,koiShadow.width,koiShadow.height);
+
+function swim(koi,now,dt) {
+  const L=koiLength(), scale=pondScale(), time=now/1000;
+  let target=null, best=Infinity;
+  if (koi.sat<.9 && koi.flee<=0) for (const pellet of pond.pellets) {
+    if (!pellet.landed) continue;
+    const d=Math.hypot(pellet.x-koi.x,pellet.y-koi.y);
+    if (d<best) { best=d; target=pellet; }
+  }
+  let goal=null, cruise=L*(.32+.08*Math.sin(time*.11));
+  if (target) { goal=target; koi.hover=0; }
+  else if (koi.flee<=0) {
+    if (!koi.goal || Math.hypot(koi.goal.x-koi.x,koi.goal.y-koi.y)<L*.8) {
+      if (koi.goal && Math.random()<.45) koi.hover=2+Math.random()*4;
+      koi.goal=waterPoint(L*1.6);
+    }
+    goal=koi.goal;
+  }
+  const hovering=koi.hover>0 && !target && koi.flee<=0;
+  if (hovering) koi.hover-=dt;
+  const fleeing=koi.flee>0;
+
+  let desired=fleeing ? koi.fleeAngle : goal ? Math.atan2(goal.y-koi.y,goal.x-koi.x) : koi.angle;
+  const look=L*(.6+Math.min(1.5,koi.speed/L)*.4), edge=L*.2;
+  const blocked=offset => {
+    const a=koi.angle+offset, x=koi.x+Math.cos(a)*look, y=koi.y+Math.sin(a)*look;
+    return x<edge||x>width-edge||y<edge||y>height-edge;
+  };
+  if (blocked(0) && !(target && best<look)) {
+    const left=!blocked(-.9), right=!blocked(.9);
+    desired=koi.angle+(right&&!left ? 1.2 : left&&!right ? -1.2 : (koi.turn>=0 ? 1.2 : -1.2));
+    if (fleeing) koi.fleeAngle=desired;
+  }
+  const diff=Math.atan2(Math.sin(desired-koi.angle),Math.cos(desired-koi.angle));
+  const near=target && best<L*1.3;
+  if (target) cruise=limit(best*.8,L*.12,L*1.1)*Math.max(.25,Math.cos(diff));
+  const maxTurn=fleeing ? 4.2 : hovering ? .35 : .35+1.1*Math.min(1,koi.speed/L)+(near ? .8 : 0);
+  koi.turn+=(limit(diff*1.8,-maxTurn,maxTurn)-koi.turn)*Math.min(1,dt*(fleeing?9:2));
+  koi.angle+=koi.turn*dt;
+
+  const drive=fleeing ? L*3.6 : cruise;
+  let amp=.08, freq=.75;
+  if (hovering) { koi.speed*=Math.exp(-dt*.8); amp=.06; freq=.6; }
+  else if (koi.stroke==='beat') {
+    koi.speed+=(drive-koi.speed)*(1-Math.exp(-dt*(fleeing?4.5:1.1)));
+    amp=.45+.55*Math.min(1,drive/(L*1.4)); freq=limit(.55+drive/(L*.75),.7,4.2);
+  } else {
+    koi.speed*=Math.exp(-dt*(target?.8:.42));
+    koi.glide-=dt;
+    if (koi.glide<=0 || koi.speed<drive*.45) { koi.stroke='beat'; koi.beats=target ? 1 : 2+Math.floor(Math.random()*2); }
+  }
+  koi.amp+=(amp-koi.amp)*Math.min(1,dt*(fleeing?9:2.6));
+  koi.freq+=(freq-koi.freq)*Math.min(1,dt*3.5);
+  const before=Math.floor(koi.phase/circle);
+  koi.phase+=circle*koi.freq*dt;
+  if (Math.floor(koi.phase/circle)>before && koi.stroke==='beat' && !hovering && --koi.beats<=0) {
+    koi.stroke='glide';
+    koi.glide=fleeing ? 1.3 : target ? .4+Math.random()*.3 : 1+Math.random()*1.8;
+  }
+  koi.flee=Math.max(0,koi.flee-dt);
+  koi.x+=Math.cos(koi.angle)*koi.speed*dt;
+  koi.y+=Math.sin(koi.angle)*koi.speed*dt;
+  koi.x=limit(koi.x,-L*.2,width+L*.2); koi.y=limit(koi.y,-L*.2,height+L*.2);
+
+  // Jointed spine: every joint trails the one ahead with a limited bend, so the body can curve but never fold.
+  const seg=L/KOI_JOINTS, joints=koi.joints;
+  joints[0]={x:koi.x,y:koi.y};
+  let ahead=koi.angle;
+  for (let i=1;i<=KOI_JOINTS;i++) {
+    const bend=i<4 ? .04 : i<11 ? .11 : .15;
+    let a=Math.atan2(joints[i-1].y-joints[i].y,joints[i-1].x-joints[i].x);
+    const off=Math.atan2(Math.sin(a-ahead),Math.cos(a-ahead));
+    if (off>bend) a=ahead+bend; else if (off<-bend) a=ahead-bend;
+    joints[i]={x:joints[i-1].x-Math.cos(a)*seg,y:joints[i-1].y-Math.sin(a)*seg};
+    ahead=a;
+  }
+
+  const floor=baseDepth(koi.x,koi.y);
+  const depthGoal=fleeing ? .85 : target ? (best<L*.9 ? .01 : .12) : hovering ? .3 : .38+.22*Math.sin(time*.06);
+  koi.depth+=(Math.min(depthGoal,floor-.14)-koi.depth)*Math.min(1,dt*(fleeing?1.6:target?1:.4));
+  koi.sat=Math.max(0,koi.sat-dt*.009);
+  if (koi.depth<.05 && koi.speed>L*.15 && now>koi.wake) {
+    disturb(koi.x,koi.y,L*.12,-.7*Math.min(1.5,koi.speed/L));
+    koi.wake=now+90;
+  }
+  if (target && best<L*.075+6 && koi.depth<.05) {
+    pond.pellets.splice(pond.pellets.indexOf(target),1);
+    koi.sat=Math.min(1,koi.sat+.11); pond.fed++;
+    store('koi-fed',pond.fed);
+    disturb(koi.x,koi.y,.035*scale,2.6);
+    koi.speed*=.4; koi.stroke='glide'; koi.glide=.5;
+    updatePond();
+  }
 }
 
-const WATER_VERTEX = 'attribute vec2 a;void main(){gl_Position=vec4(a,0.,1.);}';
-const WATER_FRAGMENT = `precision mediump float;
-uniform sampler2D u_image,u_mask;uniform vec2 u_size,u_image_size;uniform vec3 u_cover;uniform float u_dpr,u_time;uniform vec4 u_ripples[8];
-void main(){
-  vec2 p=vec2(gl_FragCoord.x,u_size.y*u_dpr-gl_FragCoord.y)/u_dpr;
-  vec2 ip=(p-u_cover.xy)/u_cover.z;
-  float wet=texture2D(u_mask,ip/u_image_size).r;
-  float t=u_time;
-  vec2 q=ip/u_image_size*vec2(9.,5.);
-  vec2 flow=vec2(sin(q.y*2.1+t*.8+sin(q.x*1.3-t*.35)*1.6),cos(q.x*1.7-t*.65+sin(q.y*1.9+t*.3)*1.4));
-  flow+=.45*vec2(sin(q.x*4.3+q.y*3.1+t*1.7),cos(q.y*4.9-q.x*2.6+t*1.4));
-  vec2 offset=flow*1.8;
-  float light=0.;
-  for(int i=0;i<8;i++){
-    vec4 r=u_ripples[i];
-    if(r.w<=0.)continue;
-    vec2 d=p-r.xy;float dist=length(d);float k=dist-r.z;float w=5.+r.z*.16;
-    float env=exp(-k*k/(w*w))*r.w;
-    offset+=d/(dist+.001)*sin(k*.5)*env*7./u_cover.z;
-    light+=cos(k*.5)*env;
-  }
-  vec3 c=texture2D(u_image,(ip+offset*wet)/u_image_size).rgb;
-  float glow=smoothstep(.22,.7,dot(c,vec3(.3,.59,.11)));
-  float shimmer=sin(q.x*7.+t*1.9+flow.y*2.)*sin(q.y*8.-t*1.6+flow.x*2.);
-  c*=1.+wet*(shimmer*.08*glow+light*.1);
-  gl_FragColor=vec4(c,1.);
-}`;
-function setupWater() {
-  if (water.gl || water.failed) return;
-  const gl=water.canvas.getContext('webgl',{alpha:false,antialias:false});
-  if (!gl) { water.failed=true; return; }
-  const shader=(type,source) => { const s=gl.createShader(type); gl.shaderSource(s,source); gl.compileShader(s); return s; };
-  const program=gl.createProgram();
-  gl.attachShader(program,shader(gl.VERTEX_SHADER,WATER_VERTEX));
-  gl.attachShader(program,shader(gl.FRAGMENT_SHADER,WATER_FRAGMENT));
-  gl.linkProgram(program);
-  if (!gl.getProgramParameter(program,gl.LINK_STATUS)) { water.failed=true; return; }
-  gl.useProgram(program);
-  gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());
-  gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),gl.STATIC_DRAW);
-  const position=gl.getAttribLocation(program,'a');
-  gl.enableVertexAttribArray(position); gl.vertexAttribPointer(position,2,gl.FLOAT,false,0,0);
-  for (const id of ['u_image','u_mask','u_size','u_image_size','u_cover','u_dpr','u_time','u_ripples']) water.uniforms[id]=gl.getUniformLocation(program,id);
-  const texture=(unit,source) => {
-    gl.activeTexture(gl.TEXTURE0+unit); gl.bindTexture(gl.TEXTURE_2D,gl.createTexture());
-    gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,source);
-    for (const [key,value] of [[gl.TEXTURE_MIN_FILTER,gl.LINEAR],[gl.TEXTURE_MAG_FILTER,gl.LINEAR],[gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE],[gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE]]) gl.texParameteri(gl.TEXTURE_2D,key,value);
-  };
-  const mask=document.createElement('canvas'); mask.width=POND.w/4; mask.height=POND.h/4;
-  const paint=mask.getContext('2d');
-  paint.fillStyle='#fff'; paint.fillRect(0,0,mask.width,mask.height);
-  for (const [x,y,a,b] of PADS) {
-    paint.save(); paint.translate(x/4,y/4); paint.scale(a/4,b/4);
-    const fade=paint.createRadialGradient(0,0,0,0,0,1.1);
-    fade.addColorStop(0,'#000'); fade.addColorStop(.82,'#000'); fade.addColorStop(1,'rgba(0,0,0,0)');
-    paint.fillStyle=fade; paint.beginPath(); paint.arc(0,0,1.1,0,circle); paint.fill(); paint.restore();
-  }
-  texture(1,mask);
-  gl.uniform1i(water.uniforms.u_image,0); gl.uniform1i(water.uniforms.u_mask,1);
-  gl.uniform2f(water.uniforms.u_image_size,POND.w,POND.h);
-  water.gl=gl;
-  const source=getComputedStyle($('#art')).backgroundImage.match(/url\("?(.*?)"?\)$/)?.[1];
-  if (!source) { water.failed=true; return; }
-  const image=new Image();
-  image.onload=() => { texture(0,image); water.ready=true; water.canvas.dataset.ready='true'; queueFrame(); };
-  image.src=source;
-  water.canvas.addEventListener('webglcontextlost',() => { water.ready=false; water.failed=true; water.canvas.dataset.ready='false'; });
+/* ---------- Rendering ---------- */
+const pondGL = {gl:null,failed:false,key:'',programs:null,targets:null,flip:0,accumulator:0,time:0,koiTexture:null,waves:null,mesh:null};
+const GLSL_COMMON = `#version 300 es
+precision highp float;
+uniform vec2 u_size;
+uniform float u_ppm;
+uniform vec4 u_pads[8];
+uniform vec4 u_padTilt[8];
+float hash(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
+vec2 hash2(vec2 p){float n=hash(p);return vec2(n,hash(p+n+17.17));}
+float noise(vec2 p){vec2 i=floor(p),f=fract(p);vec2 u=f*f*(3.-2.*f);
+  return mix(mix(hash(i),hash(i+vec2(1,0)),u.x),mix(hash(i+vec2(0,1)),hash(i+vec2(1,1)),u.x),u.y);}
+float fbm(vec2 p){float s=0.,a=.5;for(int i=0;i<5;i++){s+=a*noise(p);p=p*2.03+vec2(1.7,9.2);a*=.5;}return s;}
+float shelf(vec2 p){vec2 s=p/u_size;return smoothstep(0.,1.,clamp((s.x+.16*sin(s.y*3.1+1.3)+.07*sin(s.y*8.3+.4)-.1*s.y-.28)/.58,0.,1.));}
+float baseDepth(vec2 p){return 1.3-.96*shelf(p);}
+vec2 padLocal(vec2 p,int i){vec4 d=u_pads[i];vec2 q=p-d.xy;float c=cos(-d.w),s=sin(-d.w);return vec2(c*q.x-s*q.y,s*q.x+c*q.y);}
+float padCover(vec2 p,int i){
+  vec2 q=padLocal(p,i);float r=u_pads[i].z;float a=atan(q.y,q.x);float l=length(q);
+  float edge=r*(1.+.012*sin(a*7.+float(i)*3.)+.008*sin(a*13.+float(i)));
+  float disc=clamp(edge-l+.5,0.,1.);
+  float slit=clamp((abs(a)-.085)*l+.5,0.,1.);
+  return disc*mix(1.,slit,step(0.,q.x));
 }
-function drawWater(now) {
-  if (!water.ready) return;
-  const gl=water.gl, scale=Math.min(dpr,1.5), size=`${Math.round(width*scale)}x${Math.round(height*scale)}`;
-  if (water.size!==size) { water.size=size; water.canvas.width=Math.round(width*scale); water.canvas.height=Math.round(height*scale); }
-  gl.viewport(0,0,water.canvas.width,water.canvas.height);
-  const cover=pondCover(), u=water.uniforms, list=new Float32Array(32);
-  pond.ripples.forEach((item,i) => {
-    const age=(now-item.born)/1000, life=2.6;
-    if (age<0 || age>life) return;
-    list.set([item.x,item.y,age*(38+item.size*1.3),item.strength*(1-age/life)**1.6],i*4);
-  });
-  gl.uniform2f(u.u_size,width,height);
-  gl.uniform1f(u.u_dpr,water.canvas.width/width);
-  gl.uniform3f(u.u_cover,cover.x,cover.y,cover.scale);
-  gl.uniform1f(u.u_time,motion.matches?0:now/1000);
-  gl.uniform4fv(u.u_ripples,list);
+float padsCover(vec2 p){float c=0.;for(int i=0;i<8;i++)c=max(c,padCover(p,i));return c;}
+`;
+const VERT_SCREEN = `#version 300 es
+layout(location=0) in vec2 a_pos;void main(){gl_Position=vec4(a_pos,0.,1.);}`;
+
+const FRAG_SIM = GLSL_COMMON+`
+uniform sampler2D u_state;uniform vec2 u_grid;uniform vec4 u_drops[16];uniform int u_dropCount;
+out vec4 o;
+void main(){
+  vec2 t=1./u_grid,uv=gl_FragCoord.xy*t;
+  vec4 c=texture(u_state,uv);
+  float avg=(texture(u_state,uv-vec2(t.x,0)).r+texture(u_state,uv+vec2(t.x,0)).r+texture(u_state,uv-vec2(0,t.y)).r+texture(u_state,uv+vec2(0,t.y)).r)*.25;
+  c.g+=(avg-c.r)*2.;
+  vec2 p=uv*u_size;
+  float edge=smoothstep(0.,70.,min(min(p.x,u_size.x-p.x),min(p.y,u_size.y-p.y)));
+  float pad=padsCover(p);
+  c.g*=mix(.9,.9965,edge)*(1.-pad*.25);
+  c.r+=c.g;
+  c.r*=mix(.97,.9993,edge)*(1.-pad*.08);
+  for(int i=0;i<16;i++){if(i>=u_dropCount)break;vec4 d=u_drops[i];float l=length(p-d.xy);
+    if(l<d.z)c.r-=d.w*(.5+.5*cos(3.14159265*l/d.z));}
+  o=c;
+}`;
+
+const FRAG_SURFACE = GLSL_COMMON+`
+uniform sampler2D u_state;uniform vec2 u_grid;uniform float u_cell,u_time;uniform vec4 u_waves[28];uniform float u_phases[28];uniform vec2 u_drift;
+out vec4 o;
+void main(){
+  vec2 t=1./u_grid,uv=gl_FragCoord.xy*t,p=uv*u_size,m=p/u_ppm;
+  float hl=texture(u_state,uv-vec2(t.x,0)).r,hr=texture(u_state,uv+vec2(t.x,0)).r;
+  float hu=texture(u_state,uv-vec2(0,t.y)).r,hd=texture(u_state,uv+vec2(0,t.y)).r;
+  vec2 slope=vec2(hr-hl,hd-hu)/(2.*u_cell);
+  float h=texture(u_state,uv).r;
+  float gust=.12+1.*smoothstep(.38,.72,fbm(m*.55-u_drift*u_time))*(.65+.35*sin(u_time*.17+m.x*.25));
+  float calm=1.-padsCover(p);
+  vec2 ws=vec2(0);float wh=0.;
+  for(int i=0;i<28;i++){vec4 w=u_waves[i];float th=dot(w.xy,m)-w.w*u_time+u_phases[i];wh+=w.z*sin(th);ws+=w.z*cos(th)*w.xy*.001;}
+  o=vec4(slope+ws*gust*calm,h+wh*gust*calm,0.);
+}`;
+
+const FRAG_FLOOR = GLSL_COMMON+`
+uniform vec3 u_sun;uniform vec2 u_res;
+layout(location=0) out vec4 o0;
+layout(location=1) out vec4 o1;
+float stones(vec2 m,float cell,float density,float rmin,float rmax,float hs,float seed,out vec3 info){
+  vec2 g=m/cell,i=floor(g);float best=0.;info=vec3(0,0,1);
+  for(int y=-1;y<=1;y++)for(int x=-1;x<=1;x++){
+    vec2 c=i+vec2(x,y)+seed;
+    if(hash(c+3.7)>density)continue;
+    vec2 center=c-seed+.2+.6*hash2(c);
+    float r=mix(rmin,rmax,hash(c+9.1)),ang=hash(c+5.3)*6.2832,asp=mix(.62,1.,hash(c+2.2));
+    vec2 d=g-center;d=vec2(cos(ang)*d.x-sin(ang)*d.y,sin(ang)*d.x+cos(ang)*d.y);d.y/=asp;
+    float q=length(d)/r*(1.+.12*(noise(d*5.+c*3.1)-.5));
+    if(q<1.){float h=pow(1.-q*q,.6)*r*cell*hs;if(h>best){best=h;info=vec3(hash(c+1.3),hash(c+7.7),q);}}
+  }
+  return best;
+}
+float floorHeight(vec2 p,out vec3 info,out float kind){
+  vec2 m=p/u_ppm;float sh=shelf(p);
+  vec3 a,b,c;
+  float big=stones(m,.24,mix(.12,.38,sh),.33,.45,.5,0.,a);
+  float mid=stones(m,.065,.98,.47,.57,.55,31.,b);
+  float grit=stones(m,.02,.9,.38,.55,.5,77.,c);
+  float silt=fbm(m*2.2)*mix(.03,.008,sh)+fbm(m*14.)*.003;
+  float mud=smoothstep(.62,.9,fbm(m*1.3+3.)+(1.-sh)*.5);
+  float h=silt+mud*.02;kind=0.;info=vec3(fbm(m*5.),0,1);
+  if(grit*(1.-mud)>h){h=grit*(1.-mud);kind=1.;info=c;}
+  if(mid*(1.-mud*.85)+.002>h){h=mid*(1.-mud*.85)+.002;kind=1.;info=b;}
+  if(big+.004>h){h=big+.004;kind=2.;info=a;}
+  return h;
+}
+vec3 rockColor(vec3 info,vec2 m){
+  float x=info.x;
+  vec3 c=vec3(.085,.085,.08);
+  c=mix(c,vec3(.13,.1,.068),smoothstep(.3,.36,x));
+  c=mix(c,vec3(.03,.03,.028),smoothstep(.55,.6,x));
+  c=mix(c,vec3(.17,.16,.14),smoothstep(.8,.84,x));
+  c=mix(c,vec3(.12,.062,.035),smoothstep(.92,.95,x));
+  c*=.75+.5*info.y;
+  return c*(.72+.56*fbm(m*70.+info.y*20.))*(1.-.35*info.z*info.z);
+}
+void main(){
+  vec2 p=gl_FragCoord.xy/u_res*u_size,m=p/u_ppm;
+  vec3 info,other;float kind,k2;
+  float h=floorHeight(p,info,kind);
+  float e=.004*u_ppm;
+  float hx=(floorHeight(p+vec2(e,0),other,k2)-floorHeight(p-vec2(e,0),other,k2))/.008;
+  float hy=(floorHeight(p+vec2(0,e),other,k2)-floorHeight(p-vec2(0,e),other,k2))/.008;
+  vec3 n=normalize(vec3(-hx,-hy,1.));
+  float occl=0.;
+  for(int i=0;i<8;i++){float a=float(i)*.785+.3,rad=i<4?.014:.04;
+    occl+=max(0.,floorHeight(p+vec2(cos(a),sin(a))*rad*u_ppm,other,k2)-h)/rad;}
+  float ao=clamp(1.-occl*.22,.12,1.);
+  float sh=shelf(p);
+  vec3 alb=kind<.5 ? mix(vec3(.018,.016,.01),vec3(.034,.03,.017),info.x)*(.7+.6*fbm(m*9.)) : rockColor(info,m);
+  float algae=smoothstep(.4,.78,fbm(m*2.6+7.))*(.3+.7*n.z)*mix(.9,.45,sh);
+  alb=mix(alb,vec3(.03,.05,.014)*(.7+.6*fbm(m*30.)),algae*.8);
+  vec2 lg=m/.33,li=floor(lg);
+  if(hash(li+41.)<.22*(1.-sh)){vec2 c=li+.25+.5*hash2(li+5.);vec2 d=lg-c;float an=hash(li+8.)*6.2832;
+    d=vec2(cos(an)*d.x-sin(an)*d.y,sin(an)*d.x+cos(an)*d.y);float w=.11*(1.-pow(abs(d.x)/.3,2.));
+    if(abs(d.x)<.3&&abs(d.y)<w)alb=mix(alb,vec3(.11,.06,.025)*(.7+.6*noise(d*40.)),.85);}
+  alb*=mix(.6,1.,sh);
+  vec3 L=-refract(u_sun,vec3(0,0,1),.75);
+  o0=vec4(alb,baseDepth(p)-h);
+  o1=vec4(max(dot(n,L),0.),ao,sh,1.);
+}`;
+
+const VERT_CAUSTIC = GLSL_COMMON+`
+layout(location=0) in vec2 a_pos;
+uniform sampler2D u_surface,u_floor,u_fish;uniform vec4 u_domain;uniform vec3 u_sun;uniform float u_fishDepth;
+out vec2 v_old,v_new;out float v_light;
+void main(){
+  vec2 p=mix(u_domain.xy,u_domain.zw,a_pos);
+  vec4 s=textureLod(u_surface,p/u_size,0.);
+  vec3 N=normalize(vec3(-s.x,-s.y,1.));
+  vec3 r=refract(u_sun,N,.75);
+  vec2 dir=r.xy/(-r.z)*u_ppm;
+  float d=textureLod(u_floor,(p+dir*.8)/u_size,0.).a;
+  d=textureLod(u_floor,(p+dir*d)/u_size,0.).a;
+  vec2 hit=p+dir*d;
+  vec2 fishAt=(p+dir*u_fishDepth)/u_size;
+  float fish=all(greaterThan(fishAt,vec2(0)))&&all(lessThan(fishAt,vec2(1)))?textureLod(u_fish,fishAt,1.+clamp(d-u_fishDepth,0.,1.)*2.5).a:0.;
+  v_light=(1.-padsCover(p)*.96)*(1.-fish*.9);
+  v_old=p;v_new=hit;
+  gl_Position=vec4(hit/u_size*2.-1.,0.,1.);
+}`;
+const FRAG_CAUSTIC = `#version 300 es
+precision highp float;
+in vec2 v_old,v_new;in float v_light;out vec4 o;
+void main(){
+  vec2 a=dFdx(v_old),b=dFdy(v_old),c=dFdx(v_new),d=dFdy(v_new);
+  float before=abs(a.x*b.y-a.y*b.x),after=abs(c.x*d.y-c.y*d.x);
+  o=vec4(min(before/max(after,1e-7),14.)*v_light,0.,0.,1.);
+}`;
+
+const VERT_FISH = `#version 300 es
+layout(location=0) in vec2 a_pos;layout(location=1) in vec2 a_uv;uniform vec2 u_size;out vec2 v_uv;
+void main(){v_uv=a_uv;gl_Position=vec4(a_pos/u_size*2.-1.,0.,1.);}`;
+const FRAG_FISH = `#version 300 es
+precision highp float;
+uniform sampler2D u_koi;in vec2 v_uv;out vec4 o;
+void main(){vec4 c=texture(u_koi,v_uv);float edge=abs(v_uv.y-.5)*2.;o=vec4(c.rgb*(1.-.22*edge*edge),c.a);}`;
+
+const FRAG_POND = GLSL_COMMON+`
+uniform sampler2D u_surface,u_floor,u_floorLight,u_caustics,u_fish;
+uniform vec2 u_res;uniform float u_time,u_fishDepth;uniform vec3 u_sun;
+uniform vec4 u_pellets[24];uniform int u_pelletCount;
+out vec4 o;
+const vec3 SUNLIGHT=vec3(1.,.95,.86)*3.6;
+const vec3 SKYLIGHT=vec3(.5,.64,.78)*.3;
+const vec3 SIGMA=vec3(1.5,.46,.86);
+const vec3 TINT=vec3(.005,.026,.02);
+float canopy(vec2 q){
+  vec2 s=q/u_size;
+  float a=1.-smoothstep(0.,.46,length((s-vec2(-.05,-.08))*vec2(1.,1.55)));
+  float b=1.-smoothstep(0.,.32,length((s-vec2(1.05,1.08))*vec2(1.35,1.)));
+  vec2 sway=vec2(sin(u_time*.7)+.4*sin(u_time*1.9),cos(u_time*.53)+.3*sin(u_time*1.4))*.01*u_ppm;
+  float leaves=fbm((q+sway)/(.2*u_ppm))*.65+fbm((q+sway*1.7)/(.05*u_ppm))*.35;
+  return smoothstep(.42,.72,max(a,b)*1.3+leaves*.75-.5);
+}
+vec3 sky(vec3 R,vec2 p){
+  vec2 q=p+R.xy/max(R.z,.25)*2.6*u_ppm;
+  vec3 c=mix(vec3(.75,.95,1.25),vec3(1.25,1.4,1.6),smoothstep(.85,1.,R.z));
+  c=mix(c,vec3(1.7),smoothstep(.55,.85,fbm(q/(2.2*u_ppm)+vec2(u_time*.004,0)))*.5);
+  return mix(c,vec3(.025,.05,.018),canopy(q));
+}
+vec3 towardSun(){return -u_sun;}
+float sunShade(vec2 p,float depth){return 1.;}
+float causticAt(vec2 p,float spread){
+  return textureLod(u_caustics,p/u_size,log2(max(spread,1.))).r;
+}
+vec3 padColor(vec2 p,int i){
+  vec2 q=padLocal(p,i);float r=u_pads[i].z,rr=length(q)/r,a=atan(q.y,q.x);vec2 m=q/u_ppm;float id=float(i);
+  vec3 base=mix(vec3(.004,.013,.002),vec3(.014,.034,.005),fbm(m*6.+id*4.))*(.6+.8*fbm(m*35.+id));
+  float vein=smoothstep(.8,1.,cos(a*23.+.3*noise(m*14.+id)))*smoothstep(.1,.42,rr)*(1.-smoothstep(.86,.97,rr));
+  base+=vec3(.004,.009,.002)*vein;
+  float rim=smoothstep(.94+.03*noise(vec2(a*9.,id)),1.,rr);
+  base=mix(base,vec3(.06,.016,.007),rim*.85*(.45+.55*noise(vec2(a*5.,id))));
+  base=mix(base,vec3(.05,.04,.012),smoothstep(.64,.9,fbm(m*5.+id*9.))*.5);
+  vec4 tl=u_padTilt[i];
+  vec3 n=normalize(vec3(tl.xy+q/r*.05-normalize(q+1e-4)*rim*.9+(vec2(noise(m*60.),noise(m*60.+9.))-.5)*.12,1.));
+  vec3 Ls=towardSun();float shade=sunShade(p,0.);
+  vec3 R=reflect(vec3(0,0,-1),n);float F=.04+.96*pow(1.-n.z,5.);
+  vec3 c=base*(SKYLIGHT*1.1+SUNLIGHT*max(dot(n,Ls),0.)*shade)+sky(R,p)*F*.35+SUNLIGHT*pow(max(dot(R,Ls),0.),120.)*.6*shade*(1.-rim);
+  vec2 g=m/.04,cell=floor(g),f=fract(g)-.5;
+  if(hash(cell+id*13.)>.88&&rr<.9){vec2 c0=(hash2(cell+3.)-.5)*.45;float dr=mix(.1,.24,hash(cell+7.)),dl=length(f-c0)/dr;
+    if(dl<1.){vec3 dn=normalize(vec3((f-c0)/dr,sqrt(1.-dl*dl)));vec3 dR=reflect(vec3(0,0,-1),dn);
+      c=mix(c,c*.45,smoothstep(.55,1.,dl))+sky(dR,p)*.04+SUNLIGHT*pow(max(dot(dR,Ls),0.),260.)*4.*shade;}}
+  return c;
+}
+void main(){
+  vec2 p=vec2(gl_FragCoord.x,u_res.y-gl_FragCoord.y)/u_res*u_size;
+  vec4 s=texture(u_surface,p/u_size);
+  vec3 N=normalize(vec3(-s.x,-s.y,1.)),V=vec3(0,0,-1),Ls=towardSun();
+  vec3 T=refract(V,N,.75);
+  vec2 dir=T.xy/(-T.z)*u_ppm;
+  vec3 Lw=-refract(u_sun,vec3(0,0,1),.75);
+  float d=texture(u_floor,p/u_size).a;
+  vec2 fp=p+dir*d;d=texture(u_floor,fp/u_size).a;fp=p+dir*d;
+  vec4 fl=texture(u_floor,fp/u_size),li=texture(u_floorLight,fp/u_size);
+  float shade=sunShade(fp,d);
+  vec3 floorColor=fl.rgb*(SKYLIGHT*li.g+SUNLIGHT*li.r*causticAt(fp,.8+d*2.2)*shade);
+  vec3 col=floorColor*exp(-SIGMA*d*(1.+1./Lw.z))+TINT*(1.-exp(-1.5*d))*(.55+.45*shade);
+  vec2 kp=p+dir*u_fishDepth;
+  vec4 f=textureLod(u_fish,kp/u_size,u_fishDepth*1.4);
+  if(f.a>.003){
+    vec3 alb=pow(f.rgb/f.a,vec3(2.2))*.75;
+    vec3 lit=alb*(SKYLIGHT+SUNLIGHT*.85*mix(1.,causticAt(kp,6.),.6)*sunShade(kp,u_fishDepth));
+    lit=lit*exp(-SIGMA*u_fishDepth*(1.+1./Lw.z))+TINT*(1.-exp(-1.5*u_fishDepth));
+    col=mix(col,lit,f.a);
+  }
+  vec3 R=reflect(V,N);
+  float F=.02+.98*pow(1.-N.z,5.);
+  col=col*(1.-F)+sky(R,p)*F;
+  col+=SUNLIGHT*pow(max(dot(R,Ls),0.),2200.)*1400.*F*sunShade(p,0.);
+  float near=0.;
+  for(int i=0;i<8;i++){
+    vec2 q=padLocal(p,i);float gap=length(q)-u_pads[i].z;
+    near=max(near,exp(-max(gap,0.)/(.006*u_ppm))*step(0.,gap));
+    float cover=padCover(p,i);
+    if(cover>0.)col=mix(col,padColor(p,i),cover);
+  }
+  col*=1.-.35*near;
+  for(int i=0;i<24;i++){
+    if(i>=u_pelletCount)break;
+    vec4 q=u_pellets[i];vec2 dd=(p-q.xy)/q.z;float l=length(dd);
+    if(l<1.3){
+      float ring=exp(-pow((l-1.15)*4.,2.))*.3*q.w;col*=1.-ring;
+      if(l<1.){vec3 n=normalize(vec3(dd,sqrt(1.-l*l)));
+        vec3 pc=vec3(.32,.15,.05)*(SKYLIGHT+SUNLIGHT*max(dot(n,Ls),0.)*sunShade(q.xy,0.))+SUNLIGHT*pow(max(dot(reflect(V,n),Ls),0.),50.)*.35;
+        col=mix(col,pc,clamp((1.-l)*q.z,0.,1.)*q.w);}
+    }
+  }
+  col*=1.1;
+  col=(col*(2.51*col+.03))/(col*(2.43*col+.59)+.14);
+  o=vec4(pow(clamp(col,0.,1.),vec3(1./2.2)),1.);
+}`;
+
+function pondProgram(gl,vertex,fragment) {
+  const compile=(type,source) => {
+    const shader=gl.createShader(type);
+    gl.shaderSource(shader,source); gl.compileShader(shader);
+    if (!gl.getShaderParameter(shader,gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(shader));
+    return shader;
+  };
+  const program=gl.createProgram();
+  gl.attachShader(program,compile(gl.VERTEX_SHADER,vertex));
+  gl.attachShader(program,compile(gl.FRAGMENT_SHADER,fragment));
+  gl.linkProgram(program);
+  if (!gl.getProgramParameter(program,gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(program));
+  const u={};
+  for (let i=0;i<gl.getProgramParameter(program,gl.ACTIVE_UNIFORMS);i++) {
+    const info=gl.getActiveUniform(program,i);
+    u[info.name.replace(/\[0\]$/,'')]=gl.getUniformLocation(program,info.name);
+  }
+  return {program,u};
+}
+function pondUniforms(gl,program,values) {
+  gl.useProgram(program.program);
+  for (const [key,value] of Object.entries(values)) {
+    const at=program.u[key];
+    if (!at) continue;
+    if (typeof value==='number') gl.uniform1f(at,value);
+    else if (value.unit!==undefined) gl.uniform1i(at,value.unit);
+    else if (value.int!==undefined) gl.uniform1i(at,value.int);
+    else if (value.vec4) gl.uniform4fv(at,value.vec4);
+    else if (value.floats) gl.uniform1fv(at,value.floats);
+    else if (value.length===2) gl.uniform2fv(at,value);
+    else if (value.length===3) gl.uniform3fv(at,value);
+    else if (value.length===4) gl.uniform4fv(at,value);
+  }
+}
+function pondTexture(gl,w,h,internal,format,type,{filter=gl.LINEAR,wrap=gl.CLAMP_TO_EDGE,mipmap=false}={}) {
+  const texture=gl.createTexture();
+  gl.bindTexture(gl.TEXTURE_2D,texture);
+  gl.texImage2D(gl.TEXTURE_2D,0,internal,w,h,0,format,type,null);
+  gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,mipmap ? gl.LINEAR_MIPMAP_LINEAR : filter);
+  gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,filter);
+  gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,wrap);
+  gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,wrap);
+  if (mipmap) gl.generateMipmap(gl.TEXTURE_2D);
+  return texture;
+}
+function pondTarget(gl,textures,w,h) {
+  const framebuffer=gl.createFramebuffer();
+  gl.bindFramebuffer(gl.FRAMEBUFFER,framebuffer);
+  textures.forEach((texture,i) => gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT0+i,gl.TEXTURE_2D,texture,0));
+  if (textures.length>1) gl.drawBuffers(textures.map((_,i) => gl.COLOR_ATTACHMENT0+i));
+  if (gl.checkFramebufferStatus(gl.FRAMEBUFFER)!==gl.FRAMEBUFFER_COMPLETE) throw new Error('Incomplete pond framebuffer');
+  return {framebuffer,textures,w,h};
+}
+function pondSetup() {
+  if (pondGL.gl || pondGL.failed) return Boolean(pondGL.gl);
+  pondGL.canvas=$('#water');
+  try {
+    const gl=pondGL.canvas.getContext('webgl2',{alpha:false,antialias:false,depth:false,stencil:false,preserveDrawingBuffer:false});
+    if (!gl || !gl.getExtension('EXT_color_buffer_float')) throw new Error('WebGL 2 float rendering unavailable');
+    pondGL.programs={
+      sim:pondProgram(gl,VERT_SCREEN,FRAG_SIM), surface:pondProgram(gl,VERT_SCREEN,FRAG_SURFACE),
+      floor:pondProgram(gl,VERT_SCREEN,FRAG_FLOOR), caustic:pondProgram(gl,VERT_CAUSTIC,FRAG_CAUSTIC),
+      fish:pondProgram(gl,VERT_FISH,FRAG_FISH), pond:pondProgram(gl,VERT_SCREEN,FRAG_POND),
+    };
+    pondGL.screen=gl.createVertexArray();
+    gl.bindVertexArray(pondGL.screen);
+    gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());
+    gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),gl.STATIC_DRAW);
+    gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0,2,gl.FLOAT,false,0,0);
+    pondGL.fishArray=gl.createVertexArray();
+    gl.bindVertexArray(pondGL.fishArray);
+    pondGL.fishBuffer=gl.createBuffer();
+    gl.bindBuffer(gl.ARRAY_BUFFER,pondGL.fishBuffer);
+    gl.bufferData(gl.ARRAY_BUFFER,(KOI_JOINTS+1)*2*4*4,gl.DYNAMIC_DRAW);
+    gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0,2,gl.FLOAT,false,16,0);
+    gl.enableVertexAttribArray(1); gl.vertexAttribPointer(1,2,gl.FLOAT,false,16,8);
+    gl.bindVertexArray(null);
+    const wind=.55, waves=new Float32Array(112), phases=new Float32Array(28);
+    for (let i=0;i<28;i++) {
+      const lambda=.045*Math.pow(.32/.045,i/27)*(.8+Math.random()*.4), k=circle/lambda, angle=wind+(Math.random()-.5)*(i%3 ? 2.2 : 5.6);
+      waves.set([Math.cos(angle)*k,Math.sin(angle)*k,(.019+Math.random()*.016)/k*1000,Math.sqrt(9.81*k+7.3e-5*k**3)],i*4);
+      phases[i]=Math.random()*circle;
+    }
+    pondGL.waves={waves,phases,drift:[Math.cos(wind)*.06,Math.sin(wind)*.06],wind};
+    pondGL.canvas.addEventListener('webglcontextlost',event => { event.preventDefault(); pondGL.failed=true; pondGL.canvas.dataset.ready='false'; });
+    pondGL.gl=gl;
+    return true;
+  } catch (error) {
+    console.warn('Koi pond falls back to a still image:',error);
+    pondGL.failed=true;
+    return false;
+  }
+}
+function pondResize() {
+  const gl=pondGL.gl, scale=pondScale(), render=Math.min(dpr,1.5,2560/width);
+  const key=[width,height,render].join('x');
+  if (pondGL.key===key) return;
+  pondGL.key=key;
+  for (const target of Object.values(pondGL.targets || {})) {
+    if (!target.framebuffer) continue;
+    gl.deleteFramebuffer(target.framebuffer);
+    target.textures.forEach(texture => gl.deleteTexture(texture));
+  }
+  const cell=limit(.0055*scale,1.25,3.2), gw=Math.ceil(width/cell), gh=Math.ceil(height/cell);
+  const cssW=Math.round(Math.min(width,2048)), cssH=Math.round(height*cssW/width);
+  const state=() => pondTarget(gl,[pondTexture(gl,gw,gh,gl.RGBA32F,gl.RGBA,gl.FLOAT,{filter:gl.NEAREST})],gw,gh);
+  pondGL.targets={
+    a:state(), b:state(),
+    surface:pondTarget(gl,[pondTexture(gl,gw,gh,gl.RGBA16F,gl.RGBA,gl.HALF_FLOAT,{wrap:gl.REPEAT})],gw,gh),
+    floor:pondTarget(gl,[pondTexture(gl,cssW,cssH,gl.RGBA16F,gl.RGBA,gl.HALF_FLOAT),pondTexture(gl,cssW,cssH,gl.RGBA16F,gl.RGBA,gl.HALF_FLOAT)],cssW,cssH),
+    caustics:pondTarget(gl,[pondTexture(gl,cssW,cssH,gl.RGBA16F,gl.RGBA,gl.HALF_FLOAT,{mipmap:true})],cssW,cssH),
+    fish:pondTarget(gl,[pondTexture(gl,cssW,cssH,gl.RGBA8,gl.RGBA,gl.UNSIGNED_BYTE,{mipmap:true})],cssW,cssH),
+  };
+  for (const id of ['a','b']) { gl.bindFramebuffer(gl.FRAMEBUFFER,pondGL.targets[id].framebuffer); gl.clearColor(0,0,0,0); gl.clear(gl.COLOR_BUFFER_BIT); }
+  pondGL.flip=0;
+  pondGL.cell=cell;
+  pondGL.canvas.width=Math.round(width*render); pondGL.canvas.height=Math.round(height*render);
+
+  const eta=.75, z=-Math.sqrt(1-eta*eta*(1-SUNRAY[2]**2)), shift=[eta*SUNRAY[0]/-z*1.35*scale,eta*SUNRAY[1]/-z*1.35*scale];
+  pondGL.domain=[-shift[0]-30,-shift[1]-30,width+30,height+30];
+  const spacing=Math.max(cell,2.2), mx=Math.ceil((pondGL.domain[2]-pondGL.domain[0])/spacing)+1, my=Math.ceil((pondGL.domain[3]-pondGL.domain[1])/spacing)+1;
+  const vertices=new Float32Array(mx*my*2), indices=new Uint32Array((mx-1)*(my-1)*6);
+  for (let y=0;y<my;y++) for (let x=0;x<mx;x++) { vertices[(y*mx+x)*2]=x/(mx-1); vertices[(y*mx+x)*2+1]=y/(my-1); }
+  let n=0;
+  for (let y=0;y<my-1;y++) for (let x=0;x<mx-1;x++) { const i=y*mx+x; indices.set([i,i+1,i+mx,i+1,i+mx+1,i+mx],n); n+=6; }
+  if (pondGL.mesh) { gl.deleteVertexArray(pondGL.mesh.array); gl.deleteBuffer(pondGL.mesh.vertices); gl.deleteBuffer(pondGL.mesh.indices); }
+  const array=gl.createVertexArray(); gl.bindVertexArray(array);
+  const vertexBuffer=gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER,vertexBuffer); gl.bufferData(gl.ARRAY_BUFFER,vertices,gl.STATIC_DRAW);
+  gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0,2,gl.FLOAT,false,0,0);
+  const indexBuffer=gl.createBuffer(); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,indexBuffer); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,indices,gl.STATIC_DRAW);
+  gl.bindVertexArray(null);
+  pondGL.mesh={array,vertices:vertexBuffer,indices:indexBuffer,count:indices.length};
+
+  const floor=pondGL.targets.floor;
+  gl.bindFramebuffer(gl.FRAMEBUFFER,floor.framebuffer);
+  gl.viewport(0,0,floor.w,floor.h);
+  pondUniforms(gl,pondGL.programs.floor,{u_size:[width,height],u_ppm:scale,u_res:[floor.w,floor.h],u_sun:SUNRAY});
+  gl.bindVertexArray(pondGL.screen); gl.drawArrays(gl.TRIANGLES,0,3);
+}
+function pondBind(gl,unit,texture) { gl.activeTexture(gl.TEXTURE0+unit); gl.bindTexture(gl.TEXTURE_2D,texture); }
+function renderPond(now,dt) {
+  if (!pondSetup()) return;
+  pondResize();
+  const gl=pondGL.gl, scale=pondScale(), koi=pond.koi, P=pondGL.programs, T=pondGL.targets;
+  if (!pondGL.koiTexture && fishImage.complete && fishImage.naturalWidth) {
+    pondGL.koiTexture=gl.createTexture();
+    gl.bindTexture(gl.TEXTURE_2D,pondGL.koiTexture);
+    gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL,true);
+    gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,fishImage);
+    gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL,false);
+    gl.generateMipmap(gl.TEXTURE_2D);
+    gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR);
+    gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);
+    gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);
+  }
+  const pads=padStates(now), padData=new Float32Array(32), tiltData=new Float32Array(32);
+  pads.forEach((pad,i) => { padData.set([pad.x,pad.y,pad.r,pad.a],i*4); tiltData.set([pad.tx,pad.ty,0,0],i*4); });
+  const shared={u_size:[width,height],u_ppm:scale,u_pads:{vec4:padData},u_padTilt:{vec4:tiltData}};
+  if (!motion.matches) pondGL.time+=dt;
+  const time=pondGL.time;
+  gl.disable(gl.BLEND);
+  gl.bindVertexArray(pondGL.screen);
+
+  const grid=[T.a.w,T.a.h];
+  pondGL.accumulator=Math.min(pondGL.accumulator+(motion.matches?0:dt),.05);
+  let steps=0;
+  while ((pondGL.accumulator>=1/60 || (pond.drops.length && !steps)) && steps<3) {
+    pondGL.accumulator=Math.max(0,pondGL.accumulator-1/60);
+    const from=pondGL.flip ? T.b : T.a, to=pondGL.flip ? T.a : T.b;
+    const drops=new Float32Array(64);
+    pond.drops.slice(0,16).forEach((drop,i) => drops.set(drop,i*4));
+    gl.bindFramebuffer(gl.FRAMEBUFFER,to.framebuffer); gl.viewport(0,0,to.w,to.h);
+    pondBind(gl,0,from.textures[0]);
+    pondUniforms(gl,P.sim,{...shared,u_state:{unit:0},u_grid:grid,u_drops:{vec4:drops},u_dropCount:{int:Math.min(16,pond.drops.length)}});
+    gl.drawArrays(gl.TRIANGLES,0,3);
+    pond.drops=[];
+    pondGL.flip^=1; steps++;
+  }
+  const state=pondGL.flip ? T.b : T.a;
+
+  gl.bindFramebuffer(gl.FRAMEBUFFER,T.surface.framebuffer); gl.viewport(0,0,T.surface.w,T.surface.h);
+  pondBind(gl,0,state.textures[0]);
+  const {waves,phases,drift}=pondGL.waves;
+  pondUniforms(gl,P.surface,{...shared,u_state:{unit:0},u_grid:grid,u_cell:pondGL.cell/scale*1000,u_time:time,u_waves:{vec4:waves},u_phases:{floats:phases},u_drift:drift});
   gl.drawArrays(gl.TRIANGLES,0,3);
+
+  gl.bindFramebuffer(gl.FRAMEBUFFER,T.fish.framebuffer); gl.viewport(0,0,T.fish.w,T.fish.h);
+  gl.clearColor(0,0,0,0); gl.clear(gl.COLOR_BUFFER_BIT);
+  if (koi && pondGL.koiTexture) {
+    const L=koiLength(), half=L/6, points=bodyPoints(koi,L), data=new Float32Array((KOI_JOINTS+1)*8);
+    points.forEach((point,i) => {
+      const u=1-i/KOI_JOINTS;
+      data.set([point.x-point.nx*half,point.y-point.ny*half,u,0,point.x+point.nx*half,point.y+point.ny*half,u,1],i*8);
+    });
+    gl.enable(gl.BLEND); gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA);
+    gl.bindVertexArray(pondGL.fishArray);
+    gl.bindBuffer(gl.ARRAY_BUFFER,pondGL.fishBuffer); gl.bufferSubData(gl.ARRAY_BUFFER,0,data);
+    pondBind(gl,0,pondGL.koiTexture);
+    pondUniforms(gl,P.fish,{u_size:[width,height],u_koi:{unit:0}});
+    gl.drawArrays(gl.TRIANGLE_STRIP,0,(KOI_JOINTS+1)*2);
+    gl.disable(gl.BLEND);
+  }
+  pondBind(gl,0,T.fish.textures[0]); gl.generateMipmap(gl.TEXTURE_2D);
+
+  gl.bindFramebuffer(gl.FRAMEBUFFER,T.caustics.framebuffer); gl.viewport(0,0,T.caustics.w,T.caustics.h);
+  gl.clearColor(0,0,0,1); gl.clear(gl.COLOR_BUFFER_BIT);
+  gl.enable(gl.BLEND); gl.blendFunc(gl.ONE,gl.ONE);
+  pondBind(gl,0,T.surface.textures[0]); pondBind(gl,1,T.floor.textures[0]); pondBind(gl,2,T.fish.textures[0]);
+  pondUniforms(gl,P.caustic,{...shared,u_surface:{unit:0},u_floor:{unit:1},u_fish:{unit:2},u_domain:pondGL.domain,u_sun:SUNRAY,u_fishDepth:koi ? koi.depth : 0});
+  gl.bindVertexArray(pondGL.mesh.array);
+  gl.drawElements(gl.TRIANGLES,pondGL.mesh.count,gl.UNSIGNED_INT,0);
+  gl.disable(gl.BLEND);
+  pondBind(gl,0,T.caustics.textures[0]); gl.generateMipmap(gl.TEXTURE_2D);
+
+  gl.bindFramebuffer(gl.FRAMEBUFFER,null); gl.viewport(0,0,pondGL.canvas.width,pondGL.canvas.height);
+  const pellets=new Float32Array(96), radius=Math.max(2.2,.0055*scale);
+  const visible=pond.pellets.filter(pellet => pellet.landed).slice(-24);
+  visible.forEach((pellet,i) => pellets.set([pellet.x,pellet.y,radius,limit((25000-(now-pellet.born))/3000,0,1)],i*4));
+  pondBind(gl,0,T.surface.textures[0]); pondBind(gl,1,T.floor.textures[0]); pondBind(gl,2,T.floor.textures[1]);
+  pondBind(gl,3,T.caustics.textures[0]); pondBind(gl,4,T.fish.textures[0]);
+  pondUniforms(gl,P.pond,{...shared,u_surface:{unit:0},u_floor:{unit:1},u_floorLight:{unit:2},u_caustics:{unit:3},u_fish:{unit:4},
+    u_res:[pondGL.canvas.width,pondGL.canvas.height],u_time:time,u_fishDepth:koi ? koi.depth : 0,u_sun:SUNRAY,u_pellets:{vec4:pellets},u_pelletCount:{int:visible.length}});
+  gl.bindVertexArray(pondGL.screen); gl.drawArrays(gl.TRIANGLES,0,3);
+  gl.bindVertexArray(null);
+  if (pondGL.canvas.dataset.ready!=='true') pondGL.canvas.dataset.ready='true';
+}
+function drawPond(now,dt) {
+  if (!pond.koi) seedFish();
+  const koi=pond.koi, scale=pondScale();
+  swim(koi,now,dt);
+  const wind=pondGL.waves?.wind ?? .55;
+  for (const pellet of pond.pellets) {
+    if (!pellet.landed && now>=pellet.born) { pellet.landed=true; disturb(pellet.x,pellet.y,.018*scale,1.4); }
+    if (!pellet.landed) continue;
+    const age=(now-pellet.born)/1000;
+    pellet.x+=(Math.cos(wind)*.01+Math.sin(age*.7+pellet.seed)*.004)*scale*dt;
+    pellet.y+=(Math.sin(wind)*.01+Math.cos(age*.6+pellet.seed)*.004)*scale*dt;
+  }
+  pond.pellets=pond.pellets.filter(pellet => now-pellet.born<25000);
+  if (!motion.matches && now>pond.nextDrop) {
+    if (pond.nextDrop) { const spot=waterPoint(); disturb(spot.x,spot.y,.01*scale,1.1); }
+    pond.nextDrop=now+4000+Math.random()*9000;
+  }
+  if (now>pond.sync) { pond.sync=now+500; updatePond(); }
+  renderPond(now,dt);
 }
 
 terrain.addEventListener('pointerdown',event => {
   if (event.button!==0) return;
+  if (name()==='koi') { pond.touch={x:event.clientX,y:event.clientY}; pond.dragged=false; terrain.setPointerCapture(event.pointerId); }
   if (name()==='salt' && map.mode==='pan') {
     map.drag={x:event.clientX,y:event.clientY,baseX:map.x,baseY:map.y};
     desktop.dataset.dragging='true';
@@ -1178,6 +1679,16 @@ terrain.addEventListener('pointerdown',event => {
   }
 });
 terrain.addEventListener('pointermove',event => {
+  if (name()==='koi' && pond.touch) {
+    const gap=Math.hypot(event.clientX-pond.touch.x,event.clientY-pond.touch.y);
+    if (gap>5) {
+      const scale=pondScale(), steps=Math.ceil(gap/(.02*scale));
+      for (let i=1;i<=steps && i<=4;i++) disturb(pond.touch.x+(event.clientX-pond.touch.x)*i/Math.min(steps,4),pond.touch.y+(event.clientY-pond.touch.y)*i/Math.min(steps,4),.03*scale,1.6);
+      if (koiHit(event.clientX,event.clientY)) startle(event.clientX,event.clientY);
+      pond.touch={x:event.clientX,y:event.clientY}; pond.dragged=true; queueFrame();
+    }
+    return;
+  }
   if (name()!=='salt') return;
   if (map.drag) {
     map.x=map.drag.baseX+event.clientX-map.drag.x;
@@ -1187,7 +1698,7 @@ terrain.addEventListener('pointermove',event => {
   map.cursor=mapPoint(event.clientX,event.clientY);
   updateMap();
 });
-for (const event of ['pointerup','pointercancel','lostpointercapture']) terrain.addEventListener(event,() => { map.drag=null; desktop.dataset.dragging='false'; });
+for (const event of ['pointerup','pointercancel','lostpointercapture']) terrain.addEventListener(event,() => { map.drag=null; pond.touch=null; desktop.dataset.dragging='false'; });
 terrain.addEventListener('wheel',event => {
   if (name()!=='salt') return;
   event.preventDefault();
@@ -1195,7 +1706,8 @@ terrain.addEventListener('wheel',event => {
 },{passive:false});
 terrain.addEventListener('click',event => {
   if (name()==='koi') {
-    if (koiHit(event.clientX,event.clientY)) startle(event.clientX,event.clientY);
+    if (pond.dragged) pond.dragged=false;
+    else if (koiHit(event.clientX,event.clientY)) { disturb(event.clientX,event.clientY,.03*pondScale(),2.4); startle(event.clientX,event.clientY); }
     else tossFood(event.clientX,event.clientY);
   }
   if (name()==='salt' && map.mode==='measure') {
@@ -1256,140 +1768,6 @@ function drawRelay(now) {
   ctx.restore();
 }
 
-function swim(koi,now,dt) {
-  const L=koiLength(), time=now/1000;
-  let target=null, best=Infinity;
-  if (koi.sat<.9 && koi.flee<=0) for (const pellet of pond.pellets) {
-    if (now<pellet.born+400) continue;
-    const d=Math.hypot(pellet.x-koi.x,pellet.y-koi.y);
-    if (d<best) { best=d; target=pellet; }
-  }
-  let goal=null, cruise=L*(.4+.08*Math.sin(time*.13));
-  if (target) { goal=target; cruise=limit(best*1.2,L*.18,L*1.5); koi.hover=0; }
-  else if (koi.flee<=0) {
-    if (!koi.goal || Math.hypot(koi.goal.x-koi.x,koi.goal.y-koi.y)<L*.9) {
-      if (koi.goal && Math.random()<.4) koi.hover=1.8+Math.random()*3;
-      koi.goal=waterPoint(L*1.8);
-    }
-    goal=koi.goal;
-  }
-  const hovering=koi.hover>0 && !target && koi.flee<=0;
-  if (hovering) koi.hover-=dt;
-
-  let desired=koi.flee>0 ? koi.fleeAngle : goal ? Math.atan2(goal.y-koi.y,goal.x-koi.x) : koi.angle;
-  const look=L*(.7+Math.min(1.2,koi.speed/L)*.5), edge=L*.35;
-  const blocked=offset => {
-    const a=koi.angle+offset, x=koi.x+Math.cos(a)*look, y=koi.y+Math.sin(a)*look;
-    return x<edge||x>width-edge||y<edge||y>height-edge||onPads(x,y,L*.2);
-  };
-  if (blocked(0) && !(target && best<look)) {
-    const left=!blocked(-.8), right=!blocked(.8);
-    desired=koi.angle+(right&&!left ? 1.3 : left&&!right ? -1.3 : (koi.turn>=0 ? 1.3 : -1.3));
-  }
-  const diff=Math.atan2(Math.sin(desired-koi.angle),Math.cos(desired-koi.angle));
-  const fleeing=koi.flee>0;
-  const near=target && best<L*1.2;
-  const maxTurn=fleeing ? 7 : hovering ? .45 : .45+1.8*Math.min(1,koi.speed/(L*1.1))+(near?1.6:0);
-  koi.turn+=(limit(diff*2.2,-maxTurn,maxTurn)-koi.turn)*Math.min(1,dt*(fleeing?10:2.4));
-  koi.angle+=koi.turn*dt;
-
-  const drive=fleeing ? L*4.2 : near ? cruise*Math.max(.2,Math.cos(diff)) : cruise;
-  let amp=.07, freq=.7;
-  if (hovering) { koi.speed*=Math.exp(-dt*.9); amp=.05; freq=.55; }
-  else if (koi.stroke==='beat') {
-    koi.speed+=(drive-koi.speed)*(1-Math.exp(-dt*(fleeing?5:1.4)));
-    amp=.35+.65*Math.min(1,drive/(L*1.3)); freq=limit(drive/(L*.62),.85,4.6);
-  } else {
-    koi.speed*=Math.exp(-dt*(target?.9:.5));
-    koi.glide-=dt;
-    if (koi.glide<=0 || koi.speed<drive*.5) { koi.stroke='beat'; koi.beats=target ? 2 : 2+Math.floor(Math.random()*2); }
-  }
-  koi.amp+=(amp-koi.amp)*Math.min(1,dt*(fleeing?10:3.2));
-  koi.freq+=(freq-koi.freq)*Math.min(1,dt*4);
-  const before=Math.floor(koi.phase/circle);
-  koi.phase+=circle*koi.freq*dt;
-  if (Math.floor(koi.phase/circle)>before && koi.stroke==='beat' && !hovering && --koi.beats<=0) {
-    koi.stroke='glide';
-    koi.glide=fleeing ? 1.4 : target ? .35+Math.random()*.3 : .9+Math.random()*1.5;
-  }
-  koi.flee=Math.max(0,koi.flee-dt);
-
-  koi.x=limit(koi.x+Math.cos(koi.angle)*koi.speed*dt,L*.15,width-L*.15);
-  koi.y=limit(koi.y+Math.sin(koi.angle)*koi.speed*dt,L*.15,height-L*.15);
-  const path=koi.path;
-  path[0]={x:koi.x,y:koi.y};
-  if (Math.hypot(path[0].x-path[1].x,path[0].y-path[1].y)>L/40) path.unshift({x:koi.x,y:koi.y});
-  let run=0;
-  for (let i=1;i<path.length;i++) { run+=Math.hypot(path[i].x-path[i-1].x,path[i].y-path[i-1].y); if (run>L*1.4) { path.length=i+1; break; } }
-
-  const depthGoal=fleeing ? 1 : target ? .02 : hovering ? .35 : .5+.3*Math.sin(time*.07);
-  koi.depth+=(depthGoal-koi.depth)*Math.min(1,dt*(fleeing?2:.7));
-  koi.sat=Math.max(0,koi.sat-dt*.011);
-  if (koi.depth<.15 && koi.amp>.3 && now>koi.splash) {
-    const point=spine(koi,L)[3];
-    ripple(point.x,point.y,10,.22);
-    koi.splash=now+1000/Math.max(.5,koi.freq);
-  }
-  if (target && best<L*.08+6) {
-    pond.pellets.splice(pond.pellets.indexOf(target),1);
-    koi.sat=Math.min(1,koi.sat+.11); pond.fed++;
-    store('koi-fed',pond.fed);
-    ripple(koi.x,koi.y,16,.6);
-    koi.speed*=.45; koi.stroke='glide'; koi.glide=.45;
-    updatePond();
-  }
-}
-function drawKoi(sprite,points,L,shift,alpha) {
-  if (!koiLayer) koiLayer=document.createElement('canvas');
-  if (koiLayer.width!==world.width || koiLayer.height!==world.height) { koiLayer.width=world.width; koiLayer.height=world.height; }
-  const layer=koiLayer.getContext('2d'), N=points.length-1, slice=sprite.width/N, tall=L*sprite.height/sprite.width;
-  layer.setTransform(1,0,0,1,0,0); layer.clearRect(0,0,koiLayer.width,koiLayer.height);
-  for (let i=N-1;i>=0;i--) {
-    const a=points[i], b=points[i+1], length=Math.hypot(a.x-b.x,a.y-b.y);
-    layer.setTransform(dpr,0,0,dpr,0,0);
-    layer.translate((a.x+b.x)/2+shift,(a.y+b.y)/2+shift*1.3);
-    layer.rotate(Math.atan2(a.y-b.y,a.x-b.x));
-    layer.drawImage(sprite,sprite.width-(i+1)*slice,0,slice,sprite.height,-length/2-length*.12,-tall/2,length*1.24,tall);
-  }
-  ctx.save(); ctx.setTransform(1,0,0,1,0,0); ctx.globalAlpha=alpha; ctx.drawImage(koiLayer,0,0); ctx.restore();
-}
-function drawPond(now,dt) {
-  setupWater();
-  drawWater(now);
-  if (!pond.koi) seedFish();
-  buildKoi();
-  const koi=pond.koi;
-  swim(koi,now,dt);
-  pond.pellets=pond.pellets.filter(pellet => now-pellet.born<20000);
-  pond.ripples=pond.ripples.filter(item => now-item.born<2600);
-  if (!motion.matches && now>pond.nextDrop) {
-    if (pond.nextDrop) { const spot=waterPoint(); ripple(spot.x,spot.y,8,.35); }
-    pond.nextDrop=now+7000+Math.random()*8000;
-  }
-  if (now>pond.sync) { pond.sync=now+500; updatePond(); }
-
-  if (fishImage.naturalWidth) {
-    const L=koiLength()*(1-koi.depth*.07), points=spine(koi,L);
-    drawKoi(koiShadow,points,L,L*(.07+.12*(1-koi.depth)),.34+.2*koi.depth);
-    drawKoi(fishImage,points,L,0,.74+.26*(1-koi.depth));
-  }
-  for (const pellet of pond.pellets) {
-    const age=(now-pellet.born)/1000;
-    if (age<0) continue;
-    const drop=Math.max(0,1-age/.35), sink=Math.max(0,(age-16)/4);
-    const x=pellet.x+Math.sin(age*.7+pellet.seed)*4, y=pellet.y+Math.cos(age*.5+pellet.seed)*3;
-    ctx.globalAlpha=1-sink;
-    dot(x+3,y+4,2.6,'rgba(2,30,26,.35)');
-    dot(x,y-drop*14,2.6*(1+drop*.6),'#f2cb85');
-    dot(x-.8,y-.9-drop*14,.9,'#fff3d4');
-    ctx.globalAlpha=1;
-  }
-  if (!water.ready) for (const item of pond.ripples) {
-    const p=(now-item.born)/2600, fade=(1-p)**1.6*item.strength*.6;
-    if (p>0) arc(item.x,item.y,item.size*.2+p*(38+item.size*1.3)*2.6,0,circle,`rgba(226,255,243,${fade})`,1.3);
-  }
-}
-
 function drawSurvey() {
   if (map.contours) {
     ctx.lineWidth=1.3; ctx.strokeStyle='#703a2aab';
@@ -1443,7 +1821,7 @@ new ResizeObserver(entries => {
   dpr=Math.min(window.devicePixelRatio||1,2);
   world.width=Math.max(1,Math.round(width*dpr));world.height=Math.max(1,Math.round(height*dpr));
   if(priorW&&priorH) {
-    for(const item of [pond.koi,...(pond.koi?.path||[]),...pond.pellets,...pond.ripples]) { if (item) { item.x*=width/priorW;item.y*=height/priorH; } }
+    for(const item of [pond.koi,pond.koi?.goal,...(pond.koi?.joints||[]),...pond.pellets]) { if (item) { item.x*=width/priorW;item.y*=height/priorH; } }
   } else seedFish();
   if(name()==='paper') placeLandmarks();
   if(name()==='salt') {clampMap();updateMap();}
