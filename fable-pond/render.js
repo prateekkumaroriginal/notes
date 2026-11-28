@@ -1,16 +1,19 @@
 
-function pondProgram(gl,vertex,fragment) {
-  const compile=(type,source) => {
+/* Programs are compiled in two steps so the page never waits on the graphics driver. pondLaunch hands
+   the sources over and returns at once; pondProgram collects the result once the driver is done. */
+function pondLaunch(gl,vertex,fragment) {
+  const shaders=[[gl.VERTEX_SHADER,vertex],[gl.FRAGMENT_SHADER,fragment]].map(([type,source]) => {
     const shader=gl.createShader(type);
     gl.shaderSource(shader,source); gl.compileShader(shader);
-    if (!gl.getShaderParameter(shader,gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(shader));
     return shader;
-  };
+  });
   const program=gl.createProgram();
-  gl.attachShader(program,compile(gl.VERTEX_SHADER,vertex));
-  gl.attachShader(program,compile(gl.FRAGMENT_SHADER,fragment));
+  shaders.forEach(shader => gl.attachShader(program,shader));
   gl.linkProgram(program);
-  if (!gl.getProgramParameter(program,gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(program));
+  return {program,shaders};
+}
+function pondProgram(gl,{program,shaders}) {
+  if (!gl.getProgramParameter(program,gl.LINK_STATUS)) throw new Error([...shaders.map(shader => gl.getShaderInfoLog(shader)),gl.getProgramInfoLog(program)].filter(Boolean).join('\n'));
   const u={};
   for (let i=0;i<gl.getProgramParameter(program,gl.ACTIVE_UNIFORMS);i++) {
     const info=gl.getActiveUniform(program,i);
@@ -54,42 +57,13 @@ function pondTarget(gl,textures,w,h) {
 }
 const FISH_STRIP = (KOI_JOINTS+1)*2;
 function pondSetup() {
-  if (pondGL.gl || pondGL.failed) return Boolean(pondGL.gl);
-  pondGL.canvas=$('#water');
+  if (pondGL.programs || pondGL.failed) return Boolean(pondGL.programs);
   try {
-    const gl=pondGL.canvas.getContext('webgl2',{alpha:false,antialias:false,depth:false,stencil:false,preserveDrawingBuffer:false});
-    if (!gl || !gl.getExtension('EXT_color_buffer_float')) throw new Error('WebGL 2 float rendering unavailable');
-    pondGL.programs={
-      sim:pondProgram(gl,VERT_SCREEN,FRAG_SIM), surface:pondProgram(gl,VERT_SCREEN,FRAG_SURFACE),
-      floor:pondProgram(gl,VERT_SCREEN,FRAG_FLOOR), caustic:pondProgram(gl,VERT_CAUSTIC,FRAG_CAUSTIC),
-      fish:pondProgram(gl,VERT_FISH,fragFish(false)), mask:pondProgram(gl,VERT_FISH,fragFish(true)), pond:pondProgram(gl,VERT_SCREEN,FRAG_POND),
-    };
-    pondGL.screen=gl.createVertexArray();
-    gl.bindVertexArray(pondGL.screen);
-    gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());
-    gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),gl.STATIC_DRAW);
-    gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0,2,gl.FLOAT,false,0,0);
-    /* Fish vertices: position, skin coordinate, depth. */
-    pondGL.fishArray=gl.createVertexArray();
-    gl.bindVertexArray(pondGL.fishArray);
-    pondGL.fishBuffer=gl.createBuffer();
-    gl.bindBuffer(gl.ARRAY_BUFFER,pondGL.fishBuffer);
-    gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0,2,gl.FLOAT,false,20,0);
-    gl.enableVertexAttribArray(1); gl.vertexAttribPointer(1,2,gl.FLOAT,false,20,8);
-    gl.enableVertexAttribArray(2); gl.vertexAttribPointer(2,1,gl.FLOAT,false,20,16);
-    gl.bindVertexArray(null);
-    const waves=new Float32Array(112), phases=new Float64Array(28), omega=new Float64Array(28);
-    for (let i=0;i<28;i++) {
-      /* Wavelengths of 9 to 64 cm set the size of the caustic cells on the floor. They're a little steeper than
-         a calm pond's so the longer waves still focus the light into crisp lines at this depth. */
-      const lambda=.09*Math.pow(.64/.09,i/27)*(.8+Math.random()*.4), k=circle/lambda, angle=WIND+(Math.random()-.5)*(i%3 ? 2.2 : 5.6);
-      omega[i]=Math.sqrt(9.81*k+7.3e-5*k**3);
-      waves.set([Math.cos(angle)*k,Math.sin(angle)*k,1.6*(.019+Math.random()*.016)/k*1000,0],i*4);
-      phases[i]=Math.random()*circle;
-    }
-    pondGL.waves={waves,phases,omega,live:new Float32Array(28),drift:[Math.cos(WIND)*.06,Math.sin(WIND)*.06]};
-    pondGL.canvas.addEventListener('webglcontextlost',event => { event.preventDefault(); pondGL.failed=true; pondGL.canvas.dataset.ready='false'; desktop.dataset.fallback='true'; });
-    pondGL.gl=gl;
+    if (!pondGL.gl) pondStart();
+    const gl=pondGL.gl, parallel=pondGL.parallel, building=Object.entries(pondGL.building);
+    /* Until every program has finished compiling in the background, there is nothing to draw with. */
+    if (parallel && !building.every(([,item]) => gl.getProgramParameter(item.program,parallel.COMPLETION_STATUS_KHR))) return false;
+    pondGL.programs=Object.fromEntries(building.map(([name,item]) => [name,pondProgram(gl,item)]));
     return true;
   } catch (error) {
     console.warn('Koi pond falls back to a still image:',error);
@@ -97,6 +71,44 @@ function pondSetup() {
     desktop.dataset.fallback='true';
     return false;
   }
+}
+function pondStart() {
+  pondGL.canvas=$('#water');
+  const gl=pondGL.canvas.getContext('webgl2',{alpha:false,antialias:false,depth:false,stencil:false,preserveDrawingBuffer:false});
+  if (!gl || !gl.getExtension('EXT_color_buffer_float')) throw new Error('WebGL 2 float rendering unavailable');
+  pondGL.gl=gl;
+  pondGL.parallel=gl.getExtension('KHR_parallel_shader_compile');
+  pondGL.building={
+    sim:pondLaunch(gl,VERT_SCREEN,FRAG_SIM), surface:pondLaunch(gl,VERT_SCREEN,FRAG_SURFACE),
+    height:pondLaunch(gl,VERT_SCREEN,FRAG_HEIGHT), floor:pondLaunch(gl,VERT_SCREEN,FRAG_FLOOR), caustic:pondLaunch(gl,VERT_CAUSTIC,FRAG_CAUSTIC),
+    fish:pondLaunch(gl,VERT_FISH,fragFish(false)), mask:pondLaunch(gl,VERT_FISH,fragFish(true)), lily:pondLaunch(gl,VERT_LILY,FRAG_LILY),
+    pond:pondLaunch(gl,VERT_SCREEN,FRAG_POND),
+  };
+  pondGL.screen=gl.createVertexArray();
+  gl.bindVertexArray(pondGL.screen);
+  gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());
+  gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),gl.STATIC_DRAW);
+  gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0,2,gl.FLOAT,false,0,0);
+  /* Fish vertices: position, skin coordinate, depth. */
+  pondGL.fishArray=gl.createVertexArray();
+  gl.bindVertexArray(pondGL.fishArray);
+  pondGL.fishBuffer=gl.createBuffer();
+  gl.bindBuffer(gl.ARRAY_BUFFER,pondGL.fishBuffer);
+  gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0,2,gl.FLOAT,false,20,0);
+  gl.enableVertexAttribArray(1); gl.vertexAttribPointer(1,2,gl.FLOAT,false,20,8);
+  gl.enableVertexAttribArray(2); gl.vertexAttribPointer(2,1,gl.FLOAT,false,20,16);
+  gl.bindVertexArray(null);
+  const waves=new Float32Array(112), phases=new Float64Array(28), omega=new Float64Array(28);
+  for (let i=0;i<28;i++) {
+    /* Wavelengths of 9 to 64 cm set the size of the caustic cells on the floor. They're a little steeper than
+       a calm pond's so the longer waves still focus the light into crisp lines at this depth. */
+    const lambda=.09*Math.pow(.64/.09,i/27)*(.8+Math.random()*.4), k=circle/lambda, angle=WIND+(Math.random()-.5)*(i%3 ? 2.2 : 5.6);
+    omega[i]=Math.sqrt(9.81*k+7.3e-5*k**3);
+    waves.set([Math.cos(angle)*k,Math.sin(angle)*k,1.6*(.019+Math.random()*.016)/k*1000,0],i*4);
+    phases[i]=Math.random()*circle;
+  }
+  pondGL.waves={waves,phases,omega,live:new Float32Array(28),drift:[Math.cos(WIND)*.06,Math.sin(WIND)*.06]};
+  pondGL.canvas.addEventListener('webglcontextlost',event => { event.preventDefault(); pondGL.failed=true; pondGL.canvas.dataset.ready='false'; desktop.dataset.fallback='true'; });
 }
 function pondResize() {
   const gl=pondGL.gl, scale=pondScale(), render=Math.min(dpr,1.5,2560/width);
@@ -145,11 +157,19 @@ function pondResize() {
   gl.bindVertexArray(null);
   pondGL.mesh={array,vertices:vertexBuffer,indices:indexBuffer,count:indices.length};
 
-  const floor=pondGL.targets.floor;
-  gl.bindFramebuffer(gl.FRAMEBUFFER,floor.framebuffer);
+  /* Bake the pond bed: first its relief, then its colour and light worked out from that relief. */
+  const floor=pondGL.targets.floor, half=() => pondTexture(gl,cssW,cssH,gl.RGBA16F,gl.RGBA,gl.HALF_FLOAT);
+  const relief=pondTarget(gl,[half(),half()],cssW,cssH), bed={u_size:[width,height],u_ppm:scale,u_shore:VARIANT.shore ? 1 : 0,u_res:[floor.w,floor.h]};
+  gl.bindVertexArray(pondGL.screen);
   gl.viewport(0,0,floor.w,floor.h);
-  pondUniforms(gl,pondGL.programs.floor,{u_size:[width,height],u_ppm:scale,u_shore:VARIANT.shore ? 1 : 0,u_season:VARIANT.season,u_domain:pondGL.domain,u_res:[floor.w,floor.h],u_sun:SUNRAY});
-  gl.bindVertexArray(pondGL.screen); gl.drawArrays(gl.TRIANGLES,0,3);
+  pondUniforms(gl,pondGL.programs.height,bed);
+  gl.drawArrays(gl.TRIANGLES,0,3);
+  gl.bindFramebuffer(gl.FRAMEBUFFER,floor.framebuffer);
+  pondBind(gl,0,relief.textures[0]); pondBind(gl,1,relief.textures[1]);
+  pondUniforms(gl,pondGL.programs.floor,{...bed,u_height:{unit:0},u_info:{unit:1},u_season:VARIANT.season,u_sun:SUNRAY});
+  gl.drawArrays(gl.TRIANGLES,0,3);
+  gl.deleteFramebuffer(relief.framebuffer);
+  relief.textures.forEach(texture => gl.deleteTexture(texture));
 }
 function pondBind(gl,unit,texture) { gl.activeTexture(gl.TEXTURE0+unit); gl.bindTexture(gl.TEXTURE_2D,texture); }
 /* Pack a list of things into a vec4 uniform array. */
@@ -248,7 +268,7 @@ function lilyAtlas(gl,open) {
       return dst;
     };
     atlas=pondGL.lily={array,count:mesh.indices.length,height:target(),color:target(),
-      program:pondProgram(gl,VERT_LILY,FRAG_LILY),open:-2};
+      program:pondGL.programs.lily,open:-2};
   }
   // Subpixel changes in spread share a render even in time lapse.
   if(Math.abs(atlas.open-open)<.002)return atlas;

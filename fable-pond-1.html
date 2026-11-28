@@ -1112,6 +1112,11 @@ float padCover(vec2 p,int i){
 }
 float padsCover(vec2 p){float c=0.;for(int i=0;i<8;i++)c=max(c,padCover(p,i));return c;}
 `;
+/* The two shaders that bake the pond bed use fbm in a dozen places, and a compiler that sees a fixed
+   five-octave loop pastes five copies of the noise into each one. That alone made them take seconds to
+   compile. They run once, so here the octave count is written in a way the compiler cannot fold, and it
+   keeps the loop. The per-frame shaders keep the fixed loop, which runs faster. */
+const GLSL_BAKE = GLSL_COMMON.replace('for(int i=0;i<5;i++){s+=a*noise(p);','for(int i=0,n=5+int(min(u_ppm,0.));i<n;i++){s+=a*noise(p);');
 /* Branches overhang two corners of the pond. This is the share of direct sun that gets through them to a
    point on the surface; the gaps between the leaves sway, so the light on the water and the bed dapples. */
 const GLSL_SHADE = `
@@ -1170,8 +1175,11 @@ void main(){
   o=vec4(slope+ws*gust*calm,h+wh*gust*calm,0.);
 }`;
 
-const FRAG_FLOOR = GLSL_COMMON+`
-uniform vec3 u_sun;uniform vec2 u_res;uniform float u_season;
+/* The pond bed is baked once, in two steps. This first one lays out the relief: for every pixel, how high
+   the bed stands there and which stone (if any) it belongs to. The second step only reads that back, so
+   the costly stone layout is compiled and run once per pixel rather than once per neighbour looked at. */
+const FRAG_HEIGHT = GLSL_BAKE+`
+uniform vec2 u_res;
 layout(location=0) out vec4 o0;
 layout(location=1) out vec4 o1;
 float stones(vec2 m,float cell,float density,float rmin,float rmax,float hs,float seed,out vec3 info){
@@ -1225,6 +1233,18 @@ float floorHeight(vec2 p,out vec3 info,out float kind){
   }
   return h;
 }
+void main(){
+  vec3 info;float kind;
+  float h=floorHeight(gl_FragCoord.xy/u_res*u_size,info,kind);
+  o0=vec4(h,kind,0.,1.);
+  o1=vec4(info,1.);
+}`;
+
+const FRAG_FLOOR = GLSL_BAKE+`
+uniform sampler2D u_height,u_info;uniform vec3 u_sun;uniform vec2 u_res;uniform float u_season;
+layout(location=0) out vec4 o0;
+layout(location=1) out vec4 o1;
+float heightAt(vec2 p){return texture(u_height,p/u_size).r;}
 vec3 rockColor(vec3 info,vec2 m){
   float x=info.x;
   vec3 c=vec3(.085,.085,.08);
@@ -1237,18 +1257,20 @@ vec3 rockColor(vec3 info,vec2 m){
 }
 void main(){
   vec2 p=gl_FragCoord.xy/u_res*u_size,m=p/u_ppm;
-  vec3 info,other;float kind,k2;
-  float h=floorHeight(p,info,kind);
+  ivec2 px=ivec2(gl_FragCoord.xy);
+  vec4 here=texelFetch(u_height,px,0);
+  float h=here.r,kind=here.g;vec3 info=texelFetch(u_info,px,0).rgb;
   float e=.004*u_ppm;
-  float hx=(floorHeight(p+vec2(e,0),other,k2)-floorHeight(p-vec2(e,0),other,k2))/.008;
-  float hy=(floorHeight(p+vec2(0,e),other,k2)-floorHeight(p-vec2(0,e),other,k2))/.008;
+  float hx=(heightAt(p+vec2(e,0))-heightAt(p-vec2(e,0)))/.008;
+  float hy=(heightAt(p+vec2(0,e))-heightAt(p-vec2(0,e)))/.008;
   vec3 n=normalize(vec3(-hx,-hy,1.));
   float occl=0.;
   for(int i=0;i<8;i++){float a=float(i)*.785+.3,rad=i<4?.014:.04;
-    occl+=max(0.,floorHeight(p+vec2(cos(a),sin(a))*rad*u_ppm,other,k2)-h)/rad;}
+    occl+=max(0.,heightAt(p+vec2(cos(a),sin(a))*rad*u_ppm)-h)/rad;}
   float ao=clamp(1.-occl*.22,.12,1.);
   float sh=shelf(p);
-  vec3 alb=kind<.5 ? mix(vec3(.018,.016,.01),vec3(.034,.03,.017),info.x)*(.7+.6*fbm(m*9.)) : rockColor(info,m);
+  vec3 stone=rockColor(info,m);
+  vec3 alb=kind<.5 ? mix(vec3(.018,.016,.01),vec3(.034,.03,.017),info.x)*(.7+.6*fbm(m*9.)) : stone;
   float algae=smoothstep(.4,.78,fbm(m*2.6+7.))*(.3+.7*n.z)*mix(.9,.45,sh);
   alb=mix(alb,vec3(.03,.05,.014)*(.7+.6*fbm(m*30.)),algae*.8);
   vec2 lg=m/.33,li=floor(lg);
@@ -1261,8 +1283,8 @@ void main(){
      and the season's fallen leaves lying about. */
   float dry=u_shore>.5?smoothstep(.012,-.025,depth):0.;
   if(dry>0.){
-    vec3 rock=rockColor(info,m)*1.7+.012;rock=rock/(1.+rock*1.6);rock=mix(rock,vec3(dot(rock,vec3(.333)))*vec3(1.02,1.,.95),.55);
-    rock*=.8+.4*fbm(m*26.+info.x*9.);rock*=1.-.3*smoothstep(.6,.7,fbm(m*11.+info.y*30.))*smoothstep(.75,.6,fbm(m*11.+info.y*30.));
+    vec3 rock=stone*1.7+.012;rock=rock/(1.+rock*1.6);rock=mix(rock,vec3(dot(rock,vec3(.333)))*vec3(1.02,1.,.95),.55);
+    rock*=.8+.4*fbm(m*26.+info.x*9.);float vein=fbm(m*11.+info.y*30.);rock*=1.-.3*smoothstep(.6,.7,vein)*smoothstep(.75,.6,vein);
     float lichen=smoothstep(.5,.72,fbm(m*5.+31.))*smoothstep(.6,.97,n.z);
     rock=mix(rock,vec3(.05,.08,.022)*(.7+.6*fbm(m*40.)),lichen*.85);
     vec3 moss=mix(vec3(.018,.036,.01),vec3(.042,.064,.017),info.x)*(.4+1.1*info.y);
@@ -1281,7 +1303,7 @@ void main(){
   vec3 L=-refract(u_sun,vec3(0,0,1),.75);
   vec2 toSun=normalize(L.xy);float gain=L.z/length(L.xy)*.6,lit=1.;
   for(int i=1;i<=7;i++){float dist=.006*float(i)+.005*float(i*i);
-    float hq=floorHeight(p+toSun*dist*u_ppm,other,k2);
+    float hq=heightAt(p+toSun*dist*u_ppm);
     lit=min(lit,1.-smoothstep(0.,.012+dist*.2,hq-h-dist*gain));}
   o0=vec4(alb,depth);
   o1=vec4(max(dot(n,L),0.)*mix(.22,1.,lit),ao,sh,1.);
@@ -1543,6 +1565,8 @@ float causticAt(vec2 p,float spread){
   return mix(1.,textureLod(u_caustics,p/u_size,log2(max(spread,1.))).r,u_skyFx.w);
 }
 /* Candle light from the floating lanterns reaching a point this many metres under the surface. */
+/* Lantern light on anything at the surface under this pixel, worked out once per pixel. */
+vec3 surfaceLamp;
 vec3 lampLight(vec2 q,float depth){
   vec3 sum=vec3(0);
   for(int i=0;i<u_lampCount;i++){
@@ -1595,10 +1619,10 @@ vec3 padColor(vec2 p,int i){
   float hub=1.-smoothstep(.012,.041,rho);
   pigment=mix(pigment,vec3(.033,.037,.004)*(.45+smoothstep(.002,.017,rho)),hub);
   float nh=max(dot(n,h),0.);
-  vec3 c=pigment*(SKYLIGHT+SUNLIGHT*max(dot(n,light),0.)*shade+lampLight(p,0.)*1.5);
+  vec3 c=pigment*(SKYLIGHT+SUNLIGHT*max(dot(n,light),0.)*shade+surfaceLamp*1.5);
   float wax=(.002+.027*pow(nh,35.)+.041*pow(nh,120.))
             *(.42+.79*mottling+.23*grain)*(1.-.62*rust);
-  c+=sky(reflect(vec3(0,0,-1),n),p)*wax
+  c+=mix(u_low,u_up,smoothstep(.85,1.,reflect(vec3(0,0,-1),n).z))*wax
     +SUNLIGHT*.021*pow(nh,78.)*shade*(.5+.65*mottling);
 
   /* Two sizes of beads. The displaced contact shadow, sky window and lower
@@ -1678,6 +1702,7 @@ void main(){
   float water=u_shore>.5?smoothstep(-.004,.004,level):1.;
   /* Share of direct sun around here: less under the branches, the pads and a passing cloud. */
   float direct=mix(1.,clamp(textureLod(u_caustics,p/u_size,5.).r,0.,1.),u_skyFx.w);
+  surfaceLamp=u_lampCount>0?lampLight(p,0.):vec3(0);
   vec3 col=vec3(0);
   if(water>0.){
     /* The wind waves are steepened so their caustics focus at this depth; looking through them at the
@@ -1704,13 +1729,13 @@ void main(){
       if(r2>1.4)continue;
       col+=LAMP*l.w*(pow(clamp(dot(N.xy,to/sqrt(r2+1e-4))*9.-.2,0.,1.),3.)*.32/(1.+r2*9.)+.007/(r2+.04)*exp(-r2*2.5));
     }
-    if(u_shore>.5&&level<.014)col+=sky(vec3(0,0,1),p)*.07*smoothstep(.014,0.,level);
+    if(u_shore>.5&&level<.014)col+=u_up*.07*smoothstep(.014,0.,level);
   }
   if(water<1.){
     vec4 li=texture(u_floorLight,p/u_size);
     float wet=smoothstep(-.07,-.004,level);
     vec3 alb=here.rgb*mix(1.,.42,wet);
-    vec3 land=alb*(SKYLIGHT*li.g*1.5+SUNLIGHT*li.r*causticAt(p,2.)+lampLight(p,0.)*(.4+.6*li.g));
+    vec3 land=alb*(SKYLIGHT*li.g*1.5+SUNLIGHT*li.r*causticAt(p,2.)+surfaceLamp*(.4+.6*li.g));
     land+=u_up*.03*wet*li.g;
     col=mix(land,col,water);
   }
@@ -1737,7 +1762,7 @@ void main(){
     vec4 flower=textureLod(u_lilyColor,uv,lod);
     if(flower.a>0.){
       float shade=mix(1.,leafShade(p),u_skyFx.w);
-      vec3 light=SKYLIGHT*1.45+SUNLIGHT*.59*shade+lampLight(p,0.)*1.4;
+      vec3 light=SKYLIGHT*1.45+SUNLIGHT*.59*shade+surfaceLamp*1.4;
       col=col*(1.-flower.a)+flower.rgb*light;
       openWater*=1.-flower.a;
     }
@@ -1755,7 +1780,7 @@ void main(){
     openWater*=1.-cover;
     if(cover>0.){
       vec3 nl=normalize(vec3(.3*sin(q.x*3.+fi.x),.3*cos(q.y*2.5+fi.x*2.),1.));
-      vec3 lc=alb*(SKYLIGHT*1.2+SUNLIGHT*.5*max(dot(nl,Ls),0.)*direct+lampLight(p,0.))+sky(vec3(0,0,1),p)*.012;
+      vec3 lc=alb*(SKYLIGHT*1.2+SUNLIGHT*.5*max(dot(nl,Ls),0.)*direct+surfaceLamp)+u_up*.012;
       col=mix(col,lc,cover);
     }
   }
@@ -1783,7 +1808,7 @@ void main(){
         float speck=noise(dd*3.2+sd*7.)*.5+noise(dd*7.+sd*3.)*.5;
         vec3 alb=base*(.65+.6*speck)*mix(1.,.6,info.y)*(.55+.45*smoothstep(1.,.35,l));
         float lit=max(dot(n,Ls),0.)*direct;
-        vec3 pc=alb*(SKYLIGHT*1.4+SUNLIGHT*lit+lampLight(p,0.))+SUNLIGHT*pow(max(dot(reflect(V,n),Ls),0.),mix(28.,60.,info.y))*mix(.18,.45,info.y)*direct;
+        vec3 pc=alb*(SKYLIGHT*1.4+SUNLIGHT*lit+surfaceLamp)+SUNLIGHT*pow(max(dot(reflect(V,n),Ls),0.),mix(28.,60.,info.y))*mix(.18,.45,info.y)*direct;
         col=mix(col,pc,smoothstep(1.,.86,l)*q.w);
       }
     }
@@ -1813,7 +1838,7 @@ void main(){
     float jet=exp(-l*l/(.0004+.0014*t))*smoothstep(.06,.16,t)*exp(-max(t-.16,0.)*5.5);
     col*=1.-.5*exp(-l*l/(R*R*.2))*exp(-t*9.)*sp.w;
     float white=clamp(crown*1.25+froth+jet*1.3,0.,1.)*sp.w;
-    col=mix(col,vec3(.8,.86,.9)*(SKYLIGHT*2.4+SUNLIGHT*.32*direct+lampLight(p,0.)),white);
+    col=mix(col,vec3(.8,.86,.9)*(SKYLIGHT*2.4+SUNLIGHT*.32*direct+surfaceLamp),white);
   }
   /* The bamboo spout: its shadow, the thread of water falling from its mouth, the foam where that lands. */
   if(u_inletFx.x>.5){
@@ -1824,7 +1849,7 @@ void main(){
     float fr=length(p-hit)/(.04*u_ppm);
     if(fr<3.){
       float foam=smoothstep(1.,.15,fr)*(.4+.6*noise(p*.5+vec2(u_time*9.,-u_time*7.)));
-      col=mix(col,vec3(.6,.66,.7)*(SKYLIGHT*2.+SUNLIGHT*.2*direct+lampLight(p,0.)),foam*.65);
+      col=mix(col,vec3(.6,.66,.7)*(SKYLIGHT*2.+SUNLIGHT*.2*direct+surfaceLamp),foam*.65);
       float sw=.008*u_ppm*(1.+.25*sin(u_time*33.+p.x*.5));
       float fall=smoothstep(sw+1.,sw-1.,sdSeg(p,b,hit));
       col=mix(col,col*.5+(u_up*.2+vec3(.5,.56,.6)*(SKYLIGHT*1.6+SUNLIGHT*.12*direct)),fall*.8);
@@ -1837,7 +1862,7 @@ void main(){
       float node=abs(fract(along/(.2*u_ppm)+.3)-.5)*2.;
       vec3 alb=mix(vec3(.2,.18,.06),vec3(.3,.24,.085),noise(vec2(along*.03,u*2.)))*(.82+.18*noise(vec2(along*.3,u*4.)));
       alb*=1.-.6*smoothstep(.9,.97,node);
-      vec3 pc=alb*(SKYLIGHT*1.3+SUNLIGHT*max(dot(nb,Ls),0.)*direct+lampLight(p,0.))
+      vec3 pc=alb*(SKYLIGHT*1.3+SUNLIGHT*max(dot(nb,Ls),0.)*direct+surfaceLamp)
              +SUNLIGHT*.05*pow(max(dot(reflect(V,nb),Ls),0.),24.)*direct;
       pc=mix(pc,vec3(.012,.014,.012)+u_up*.03,smoothstep(.82,.6,abs(u))*smoothstep(len-w*.85,len-w*.35,along));
       col=mix(col,pc,pipe);
@@ -1882,7 +1907,7 @@ void main(){
       float bodyCover=smoothstep(soft,-soft,body),wingCover=smoothstep(soft,-soft,wing)*mix(.8,.42,u_dflyFx.y);
       if(k==0)col*=1.-.42*max(bodyCover,wingCover*.5)*u_dflyFx.z*direct*u_skyFx.w;
       else{
-        col=mix(col,col*.6+sky(vec3(0,0,1),p)*.07+vec3(.1,.12,.13)*(SKYLIGHT*2.+SUNLIGHT*.35*direct),wingCover*u_dflyFx.z);
+        col=mix(col,col*.6+u_up*.07+vec3(.1,.12,.13)*(SKYLIGHT*2.+SUNLIGHT*.35*direct),wingCover*u_dflyFx.z);
         vec3 alb=q.x<.08?vec3(.02,.17,.5)*(.5+.5*step(.45,fract(q.x*8.5))):q.x<.26?vec3(.03,.1,.17):vec3(.03,.06,.03);
         vec3 bc=alb*(SKYLIGHT*1.6+SUNLIGHT*.8*direct)+SUNLIGHT*.06*smoothstep(.012,0.,abs(q.y-.012))*direct;
         col=mix(col,bc,bodyCover*u_dflyFx.z);
@@ -1940,18 +1965,21 @@ void main(){
   o=vec4(pow(clamp(col,0.,1.),vec3(1./2.2)),1.);
 }`;
 
-function pondProgram(gl,vertex,fragment) {
-  const compile=(type,source) => {
+/* Programs are compiled in two steps so the page never waits on the graphics driver. pondLaunch hands
+   the sources over and returns at once; pondProgram collects the result once the driver is done. */
+function pondLaunch(gl,vertex,fragment) {
+  const shaders=[[gl.VERTEX_SHADER,vertex],[gl.FRAGMENT_SHADER,fragment]].map(([type,source]) => {
     const shader=gl.createShader(type);
     gl.shaderSource(shader,source); gl.compileShader(shader);
-    if (!gl.getShaderParameter(shader,gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(shader));
     return shader;
-  };
+  });
   const program=gl.createProgram();
-  gl.attachShader(program,compile(gl.VERTEX_SHADER,vertex));
-  gl.attachShader(program,compile(gl.FRAGMENT_SHADER,fragment));
+  shaders.forEach(shader => gl.attachShader(program,shader));
   gl.linkProgram(program);
-  if (!gl.getProgramParameter(program,gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(program));
+  return {program,shaders};
+}
+function pondProgram(gl,{program,shaders}) {
+  if (!gl.getProgramParameter(program,gl.LINK_STATUS)) throw new Error([...shaders.map(shader => gl.getShaderInfoLog(shader)),gl.getProgramInfoLog(program)].filter(Boolean).join('\n'));
   const u={};
   for (let i=0;i<gl.getProgramParameter(program,gl.ACTIVE_UNIFORMS);i++) {
     const info=gl.getActiveUniform(program,i);
@@ -1995,42 +2023,13 @@ function pondTarget(gl,textures,w,h) {
 }
 const FISH_STRIP = (KOI_JOINTS+1)*2;
 function pondSetup() {
-  if (pondGL.gl || pondGL.failed) return Boolean(pondGL.gl);
-  pondGL.canvas=$('#water');
+  if (pondGL.programs || pondGL.failed) return Boolean(pondGL.programs);
   try {
-    const gl=pondGL.canvas.getContext('webgl2',{alpha:false,antialias:false,depth:false,stencil:false,preserveDrawingBuffer:false});
-    if (!gl || !gl.getExtension('EXT_color_buffer_float')) throw new Error('WebGL 2 float rendering unavailable');
-    pondGL.programs={
-      sim:pondProgram(gl,VERT_SCREEN,FRAG_SIM), surface:pondProgram(gl,VERT_SCREEN,FRAG_SURFACE),
-      floor:pondProgram(gl,VERT_SCREEN,FRAG_FLOOR), caustic:pondProgram(gl,VERT_CAUSTIC,FRAG_CAUSTIC),
-      fish:pondProgram(gl,VERT_FISH,fragFish(false)), mask:pondProgram(gl,VERT_FISH,fragFish(true)), pond:pondProgram(gl,VERT_SCREEN,FRAG_POND),
-    };
-    pondGL.screen=gl.createVertexArray();
-    gl.bindVertexArray(pondGL.screen);
-    gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());
-    gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),gl.STATIC_DRAW);
-    gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0,2,gl.FLOAT,false,0,0);
-    /* Fish vertices: position, skin coordinate, depth. */
-    pondGL.fishArray=gl.createVertexArray();
-    gl.bindVertexArray(pondGL.fishArray);
-    pondGL.fishBuffer=gl.createBuffer();
-    gl.bindBuffer(gl.ARRAY_BUFFER,pondGL.fishBuffer);
-    gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0,2,gl.FLOAT,false,20,0);
-    gl.enableVertexAttribArray(1); gl.vertexAttribPointer(1,2,gl.FLOAT,false,20,8);
-    gl.enableVertexAttribArray(2); gl.vertexAttribPointer(2,1,gl.FLOAT,false,20,16);
-    gl.bindVertexArray(null);
-    const waves=new Float32Array(112), phases=new Float64Array(28), omega=new Float64Array(28);
-    for (let i=0;i<28;i++) {
-      /* Wavelengths of 9 to 64 cm set the size of the caustic cells on the floor. They're a little steeper than
-         a calm pond's so the longer waves still focus the light into crisp lines at this depth. */
-      const lambda=.09*Math.pow(.64/.09,i/27)*(.8+Math.random()*.4), k=circle/lambda, angle=WIND+(Math.random()-.5)*(i%3 ? 2.2 : 5.6);
-      omega[i]=Math.sqrt(9.81*k+7.3e-5*k**3);
-      waves.set([Math.cos(angle)*k,Math.sin(angle)*k,1.6*(.019+Math.random()*.016)/k*1000,0],i*4);
-      phases[i]=Math.random()*circle;
-    }
-    pondGL.waves={waves,phases,omega,live:new Float32Array(28),drift:[Math.cos(WIND)*.06,Math.sin(WIND)*.06]};
-    pondGL.canvas.addEventListener('webglcontextlost',event => { event.preventDefault(); pondGL.failed=true; pondGL.canvas.dataset.ready='false'; desktop.dataset.fallback='true'; });
-    pondGL.gl=gl;
+    if (!pondGL.gl) pondStart();
+    const gl=pondGL.gl, parallel=pondGL.parallel, building=Object.entries(pondGL.building);
+    /* Until every program has finished compiling in the background, there is nothing to draw with. */
+    if (parallel && !building.every(([,item]) => gl.getProgramParameter(item.program,parallel.COMPLETION_STATUS_KHR))) return false;
+    pondGL.programs=Object.fromEntries(building.map(([name,item]) => [name,pondProgram(gl,item)]));
     return true;
   } catch (error) {
     console.warn('Koi pond falls back to a still image:',error);
@@ -2038,6 +2037,44 @@ function pondSetup() {
     desktop.dataset.fallback='true';
     return false;
   }
+}
+function pondStart() {
+  pondGL.canvas=$('#water');
+  const gl=pondGL.canvas.getContext('webgl2',{alpha:false,antialias:false,depth:false,stencil:false,preserveDrawingBuffer:false});
+  if (!gl || !gl.getExtension('EXT_color_buffer_float')) throw new Error('WebGL 2 float rendering unavailable');
+  pondGL.gl=gl;
+  pondGL.parallel=gl.getExtension('KHR_parallel_shader_compile');
+  pondGL.building={
+    sim:pondLaunch(gl,VERT_SCREEN,FRAG_SIM), surface:pondLaunch(gl,VERT_SCREEN,FRAG_SURFACE),
+    height:pondLaunch(gl,VERT_SCREEN,FRAG_HEIGHT), floor:pondLaunch(gl,VERT_SCREEN,FRAG_FLOOR), caustic:pondLaunch(gl,VERT_CAUSTIC,FRAG_CAUSTIC),
+    fish:pondLaunch(gl,VERT_FISH,fragFish(false)), mask:pondLaunch(gl,VERT_FISH,fragFish(true)), lily:pondLaunch(gl,VERT_LILY,FRAG_LILY),
+    pond:pondLaunch(gl,VERT_SCREEN,FRAG_POND),
+  };
+  pondGL.screen=gl.createVertexArray();
+  gl.bindVertexArray(pondGL.screen);
+  gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());
+  gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),gl.STATIC_DRAW);
+  gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0,2,gl.FLOAT,false,0,0);
+  /* Fish vertices: position, skin coordinate, depth. */
+  pondGL.fishArray=gl.createVertexArray();
+  gl.bindVertexArray(pondGL.fishArray);
+  pondGL.fishBuffer=gl.createBuffer();
+  gl.bindBuffer(gl.ARRAY_BUFFER,pondGL.fishBuffer);
+  gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0,2,gl.FLOAT,false,20,0);
+  gl.enableVertexAttribArray(1); gl.vertexAttribPointer(1,2,gl.FLOAT,false,20,8);
+  gl.enableVertexAttribArray(2); gl.vertexAttribPointer(2,1,gl.FLOAT,false,20,16);
+  gl.bindVertexArray(null);
+  const waves=new Float32Array(112), phases=new Float64Array(28), omega=new Float64Array(28);
+  for (let i=0;i<28;i++) {
+    /* Wavelengths of 9 to 64 cm set the size of the caustic cells on the floor. They're a little steeper than
+       a calm pond's so the longer waves still focus the light into crisp lines at this depth. */
+    const lambda=.09*Math.pow(.64/.09,i/27)*(.8+Math.random()*.4), k=circle/lambda, angle=WIND+(Math.random()-.5)*(i%3 ? 2.2 : 5.6);
+    omega[i]=Math.sqrt(9.81*k+7.3e-5*k**3);
+    waves.set([Math.cos(angle)*k,Math.sin(angle)*k,1.6*(.019+Math.random()*.016)/k*1000,0],i*4);
+    phases[i]=Math.random()*circle;
+  }
+  pondGL.waves={waves,phases,omega,live:new Float32Array(28),drift:[Math.cos(WIND)*.06,Math.sin(WIND)*.06]};
+  pondGL.canvas.addEventListener('webglcontextlost',event => { event.preventDefault(); pondGL.failed=true; pondGL.canvas.dataset.ready='false'; desktop.dataset.fallback='true'; });
 }
 function pondResize() {
   const gl=pondGL.gl, scale=pondScale(), render=Math.min(dpr,1.5,2560/width);
@@ -2086,11 +2123,19 @@ function pondResize() {
   gl.bindVertexArray(null);
   pondGL.mesh={array,vertices:vertexBuffer,indices:indexBuffer,count:indices.length};
 
-  const floor=pondGL.targets.floor;
-  gl.bindFramebuffer(gl.FRAMEBUFFER,floor.framebuffer);
+  /* Bake the pond bed: first its relief, then its colour and light worked out from that relief. */
+  const floor=pondGL.targets.floor, half=() => pondTexture(gl,cssW,cssH,gl.RGBA16F,gl.RGBA,gl.HALF_FLOAT);
+  const relief=pondTarget(gl,[half(),half()],cssW,cssH), bed={u_size:[width,height],u_ppm:scale,u_shore:VARIANT.shore ? 1 : 0,u_res:[floor.w,floor.h]};
+  gl.bindVertexArray(pondGL.screen);
   gl.viewport(0,0,floor.w,floor.h);
-  pondUniforms(gl,pondGL.programs.floor,{u_size:[width,height],u_ppm:scale,u_shore:VARIANT.shore ? 1 : 0,u_season:VARIANT.season,u_domain:pondGL.domain,u_res:[floor.w,floor.h],u_sun:SUNRAY});
-  gl.bindVertexArray(pondGL.screen); gl.drawArrays(gl.TRIANGLES,0,3);
+  pondUniforms(gl,pondGL.programs.height,bed);
+  gl.drawArrays(gl.TRIANGLES,0,3);
+  gl.bindFramebuffer(gl.FRAMEBUFFER,floor.framebuffer);
+  pondBind(gl,0,relief.textures[0]); pondBind(gl,1,relief.textures[1]);
+  pondUniforms(gl,pondGL.programs.floor,{...bed,u_height:{unit:0},u_info:{unit:1},u_season:VARIANT.season,u_sun:SUNRAY});
+  gl.drawArrays(gl.TRIANGLES,0,3);
+  gl.deleteFramebuffer(relief.framebuffer);
+  relief.textures.forEach(texture => gl.deleteTexture(texture));
 }
 function pondBind(gl,unit,texture) { gl.activeTexture(gl.TEXTURE0+unit); gl.bindTexture(gl.TEXTURE_2D,texture); }
 /* Pack a list of things into a vec4 uniform array. */
@@ -2189,7 +2234,7 @@ function lilyAtlas(gl,open) {
       return dst;
     };
     atlas=pondGL.lily={array,count:mesh.indices.length,height:target(),color:target(),
-      program:pondProgram(gl,VERT_LILY,FRAG_LILY),open:-2};
+      program:pondGL.programs.lily,open:-2};
   }
   // Subpixel changes in spread share a render even in time lapse.
   if(Math.abs(atlas.open-open)<.002)return atlas;
@@ -2775,7 +2820,8 @@ function paint(now) {
   lastFrame=now;
   const busy=pond.pellets.length || pond.bubbles.length || pond.touch || pond.grab || pond.splashes.length || pond.stones.some(stone => stone.phase!=='rest') || pond.school.some(koi => koi.flee>0 || koi.mouth>.01);
   drawPond(now,motion.matches && !busy ? 0 : delta);
-  if (!motion.matches || busy) queueFrame();
+  /* Keep ticking while the pond is still being prepared, even when motion is reduced. */
+  if (!motion.matches || busy || !(pondGL.programs || pondGL.failed)) queueFrame();
 }
 new ResizeObserver(entries => {
   const priorW=width, priorH=height;

@@ -262,7 +262,8 @@ function paint(now) {
   lastFrame=now;
   const busy=pond.pellets.length || pond.bubbles.length || pond.touch || pond.grab || pond.splashes.length || pond.stones.some(stone => stone.phase!=='rest') || pond.school.some(koi => koi.flee>0 || koi.mouth>.01);
   drawPond(now,motion.matches && !busy ? 0 : delta);
-  if (!motion.matches || busy) queueFrame();
+  /* Keep ticking while the pond is still being prepared, even when motion is reduced. */
+  if (!motion.matches || busy || !(pondGL.programs || pondGL.failed)) queueFrame();
 }
 new ResizeObserver(entries => {
   const priorW=width, priorH=height;
