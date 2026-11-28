@@ -1,93 +1,16 @@
 
-/* ---------- Touching the pond ---------- */
-/* A resting cursor is a stick held in the water: moving it drags a small dent along the surface,
-   and the simulation turns that into the trailing V of ripples (a wake). Faster strokes cut deeper,
-   and a fast one right over a fish near the surface makes it bolt. */
-function stir(event) {
-  const now=performance.now(), x=event.clientX, y=event.clientY, last=pond.stick;
-  pond.stick={x,y,t:now};
-  const cursor=pond.cursor ||= {x,y,moved:now,speed:0};
-  if (Math.hypot(x-cursor.x,y-cursor.y)>2) cursor.moved=now;
-  cursor.x=x; cursor.y=y;
-  if (!last || now-last.t>120) { cursor.speed=0; return; }
-  const scale=pondScale(), gap=Math.hypot(x-last.x,y-last.y);
-  if (gap<1) return;
-  const speed=gap/Math.max(8,now-last.t)*1000/scale, depth=Math.min(1,speed/.6)*1.1;
-  cursor.speed=speed;
-  if (baseDepth(x,y)<.02) return;
-  const steps=Math.min(4,Math.ceil(gap/(.014*scale)));
-  for (let i=1;i<=steps;i++) disturb(last.x+(x-last.x)*i/steps,last.y+(y-last.y)*i/steps,.017*scale,depth/Math.sqrt(steps));
-  if (speed>2.2) {
-    const koi=koiHit(x,y);
-    if (koi && koi.depth<.45 && koi.flee<=0) { spook(koi,x,y,.55); sfx.splash(x,.25); }
-  }
-}
-function grabAt(x,y) {
-  const lamp=pond.lamps.find(item => !item.out && Math.hypot(x-item.x,y-item.y)<lampSize()*1.7);
-  if (lamp) return {kind:'lamp',body:lamp};
-  const i=padsNow().findIndex(pad => Math.hypot(x-pad.x,y-pad.y)<pad.r);
-  return i<0 ? null : {kind:'pad',i,body:padBody[i]};
-}
+/* ---------- The web page's own controls ---------- */
 terrain.addEventListener('pointerdown',event => {
   if (event.button!==0) return;
-  const x=event.clientX, y=event.clientY, now=performance.now();
-  pond.dragged=false; pond.skipClick=false;
-  pond.grab=grabAt(x,y);
-  if (pond.grab) Object.assign(pond.grab,{x,y,t:now,moved:false});
-  else pond.touch={x,y,t:now};
+  pointerPress(event.clientX,event.clientY);
   terrain.setPointerCapture(event.pointerId);
   hideHint();
 });
-terrain.addEventListener('pointermove',event => {
-  const x=event.clientX, y=event.clientY, now=performance.now(), scale=pondScale();
-  const grab=pond.grab;
-  if (grab) {
-    /* Dragging a pad or a lantern across the water: it follows the pointer, pushing a small bow wave. */
-    const dx=x-grab.x, dy=y-grab.y, gap=Math.hypot(dx,dy), dt=Math.max(8,now-grab.t)/1000;
-    if (!grab.moved && gap<5) return;
-    grab.moved=true; pond.dragged=true;
-    const body=grab.body;
-    if (grab.kind==='pad') { body.ox+=dx; body.oy+=dy; body.vx=dx/dt*.5; body.vy=dy/dt*.5; body.tvx+=dx*.012; body.tvy+=dy*.012; }
-    else { body.x=limit(body.x+dx,body.size,width-body.size); body.y=limit(body.y+dy,body.size,height-body.size); body.vx=dx/dt*.5; body.vy=dy/dt*.5; }
-    if (gap>3) disturb(x,y,.02*scale,Math.min(1.2,gap*.08),true);
-    Object.assign(grab,{x,y,t:now});
-    queueFrame();
-    return;
-  }
-  if (!pond.touch) { if (event.pointerType==='mouse') stir(event); return; }
-  const gap=Math.hypot(x-pond.touch.x,y-pond.touch.y);
-  if (gap<=5) return;
-  const steps=Math.min(4,Math.ceil(gap/(.02*scale)));
-  for (let i=1;i<=steps;i++) disturb(pond.touch.x+(x-pond.touch.x)*i/steps,pond.touch.y+(y-pond.touch.y)*i/steps,.03*scale,1.6);
-  pond.touch={x,y,t:pond.touch.t}; pond.dragged=true; queueFrame();
-});
-terrain.addEventListener('pointerleave',() => { pond.stick=null; pond.cursor=null; });
-terrain.addEventListener('pointerup',event => {
-  const grab=pond.grab;
-  if (grab && !grab.moved) {
-    pond.skipClick=true;
-    if (grab.kind==='pad') tapPad(grab.i,event.clientX,event.clientY);
-    else { const dx=grab.body.x-event.clientX, dy=grab.body.y-event.clientY, d=Math.hypot(dx,dy) || 1; grab.body.vx+=dx/d*40; grab.body.vy+=dy/d*40; grab.body.spin+=rand(-.6,.6); disturb(event.clientX,event.clientY,.03*pondScale(),.7,true); sfx.pad(event.clientX); }
-  }
-});
-for (const event of ['pointerup','pointercancel','lostpointercapture']) terrain.addEventListener(event,() => { pond.touch=null; pond.grab=null; });
-terrain.addEventListener('click',event => {
-  if (pond.dragged || pond.skipClick) { pond.dragged=false; pond.skipClick=false; return; }
-  const koi=koiHit(event.clientX,event.clientY);
-  if (koi) tapKoi(event.clientX,event.clientY,koi);
-  else tossFood(event.clientX,event.clientY);
-});
+terrain.addEventListener('pointermove',event => pointerMove(event.clientX,event.clientY,event.pointerType==='mouse'));
+terrain.addEventListener('pointerup',event => { if (event.button===0) pointerRelease(event.clientX,event.clientY); });
+terrain.addEventListener('pointerleave',pointerLeave);
+for (const event of ['pointercancel','lostpointercapture']) terrain.addEventListener(event,pointerCancel);
 terrain.addEventListener('contextmenu',event => { event.preventDefault(); dropPebble(event.clientX,event.clientY); hideHint(); });
-/* Taps on the koi only ripple the water; three quick taps in a row (like a double-click, one more)
-   spook it into darting away. */
-function tapKoi(x,y,koi) {
-  const now=performance.now(), last=pond.taps;
-  const chained=last && last.koi===koi && now-last.t<450;
-  pond.taps={koi,t:now,n:chained ? last.n+1 : 1};
-  disturb(x,y,.02*pondScale(),pond.taps.n>=3 ? 2.4 : 1);
-  if (pond.taps.n>=3) { pond.taps=null; startle(x,y,koi); }
-  queueFrame();
-}
 const TOUCH = matchMedia('(pointer: coarse)').matches;
 const HINT = `<b>${TOUCH ? 'Tap' : 'Click'}</b> to feed · <b>hold</b> to sprinkle · <b>drag</b> a lily pad${VARIANT.lanterns ? ' or a lantern' : ''}${TOUCH ? '' : ' · <b>right-click</b> for a pebble'} · the <b>fish button</b> has sky, rain and sound`;
 function hideHint() { if (hint.dataset.pinned) return; if (hint.dataset.show==='true') store('hinted',true); hint.dataset.show='false'; }
@@ -255,43 +178,12 @@ win.addEventListener('pointermove',event => {
 for (const event of ['pointerup','pointercancel','lostpointercapture']) win.addEventListener(event,() => { dragWindow=null; });
 
 /* Which graphics device is drawing the pond, how fast, and how long its shaders took to compile. */
-let frameRate=0;
 function gpuLabel() {
   const parts=[rendererName()];
   if (pondGL.programs && frameRate) parts.push(`${Math.round(frameRate)} fps`);
   if (pondGL.compileMs) parts.push(`ready in ${(pondGL.compileMs/1000).toFixed(1)} s`);
   return parts.join(' · ');
 }
-function queueFrame() {
-  if (!frame && !document.hidden) frame=requestAnimationFrame(paint);
-}
-function paint(now) {
-  frame=0;
-  if (!width || !height) return;
-  const gap=now-lastFrame, delta=limit(gap/1000,0,.047);
-  if (gap>0 && gap<250) frameRate+=(1000/gap-frameRate)*(frameRate ? .05 : 1);
-  lastFrame=now;
-  const busy=pond.pellets.length || pond.bubbles.length || pond.touch || pond.grab || pond.splashes.length || pond.stones.some(stone => stone.phase!=='rest') || pond.school.some(koi => koi.flee>0 || koi.mouth>.01);
-  drawPond(now,motion.matches && !busy ? 0 : delta);
-  /* Keep ticking while the pond is still being prepared, even when motion is reduced. */
-  if (!motion.matches || busy || !(pondGL.programs || pondGL.failed)) queueFrame();
-}
-new ResizeObserver(entries => {
-  const priorW=width, priorH=height;
-  ({width,height}=entries[0].contentRect);
-  dpr=Math.min(window.devicePixelRatio||1,2);
-  pond.anchors=null; pond.pads=[];
-  if (priorW && priorH) {
-    const things=[...pond.school.flatMap(koi => [koi,koi.goal,...koi.joints]),...pond.pellets,...pond.fry,...pond.leaves,...pond.lamps,...pond.flies,...pond.bubbles,...pond.stones,...pond.splashes,pond.fryGoal,pond.dragonfly];
-    for (const item of things) { if (item) { item.x*=width/priorW; item.y*=height/priorH; } }
-  } else seedFish();
-  placeInlet();
-  queueFrame();
-}).observe(desktop);
-document.addEventListener('visibilitychange',queueFrame);
-motion.addEventListener('change',queueFrame);
-fishImage.addEventListener('load',queueFrame);
-shubunkinImage.addEventListener('load',queueFrame);
 renderTaskbar();
 showHint();
 setInterval(updateClocks,10000);

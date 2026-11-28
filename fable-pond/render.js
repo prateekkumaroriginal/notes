@@ -79,7 +79,8 @@ function pondSetup() {
 const SOFTWARE = /swiftshader|llvmpipe|softpipe|software|basic render/i;
 function pondContext(canvas) {
   const options={alpha:false,antialias:false,depth:false,stencil:false,preserveDrawingBuffer:false};
-  const allowed=new URLSearchParams(location.search).has('software');   /* add ?software to the address to try it anyway */
+  /* Add ?software to the address to try it anyway. The wallpaper's config waives the rule too. */
+  const allowed=Boolean(VARIANT.software) || new URLSearchParams(location.search).has('software');
   const gl=canvas.getContext('webgl2',{...options,failIfMajorPerformanceCaveat:!allowed});
   if (!gl) {
     pondGL.software=Boolean(document.createElement('canvas').getContext('webgl2'));

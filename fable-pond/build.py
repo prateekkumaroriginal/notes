@@ -11,7 +11,7 @@ import json, os, pathlib
 here = pathlib.Path(__file__).resolve().parent
 out_dir = pathlib.Path(os.environ.get('POND_OUT', here.parent))
 read = lambda name: (here / name).read_text().rstrip('\n')
-script = '\n'.join(read(name) for name in ['core.js', 'shaders.js', 'render.js', 'audio.js', 'ui.js'])
+script = '\n'.join(read(name) for name in ['core.js', 'shaders.js', 'render.js', 'audio.js', 'input.js', 'loop.js', 'ui.js'])
 for variant in json.loads(read('variants.json')):
     code = (script.replace('/*@VARIANT@*/', json.dumps(variant['config'], separators=(',', ':')))
                   .replace('/*@FISH@*/', read('assets/koi-skin.js'))
