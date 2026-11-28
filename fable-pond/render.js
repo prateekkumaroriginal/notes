@@ -69,13 +69,43 @@ function pondSetup() {
     console.warn('Koi pond falls back to a still image:',error);
     pondGL.failed=true;
     desktop.dataset.fallback='true';
+    if (pondGL.software) showNotice('This browser is drawing without the graphics card, so the pond is shown as a still. Turn on graphics (hardware) acceleration in the browser settings to see it live.');
     return false;
   }
 }
+/* A browser with graphics acceleration switched off, or one that has given up on a crashed driver, still
+   offers WebGL, drawn on the processor. This pond would crawl there and keep every core busy, so it asks
+   for a real graphics device and settles for the still picture otherwise. */
+const SOFTWARE = /swiftshader|llvmpipe|softpipe|software|basic render/i;
+function pondContext(canvas) {
+  const options={alpha:false,antialias:false,depth:false,stencil:false,preserveDrawingBuffer:false};
+  const allowed=new URLSearchParams(location.search).has('software');   /* add ?software to the address to try it anyway */
+  const gl=canvas.getContext('webgl2',{...options,failIfMajorPerformanceCaveat:!allowed});
+  if (!gl) {
+    pondGL.software=Boolean(document.createElement('canvas').getContext('webgl2'));
+    throw new Error(pondGL.software ? 'WebGL 2 is only available without graphics acceleration' : 'WebGL 2 unavailable');
+  }
+  const info=gl.getExtension('WEBGL_debug_renderer_info');
+  pondGL.renderer=String(gl.getParameter(info ? info.UNMASKED_RENDERER_WEBGL : gl.RENDERER));
+  if (SOFTWARE.test(pondGL.renderer) && !allowed) {
+    pondGL.software=true;
+    throw new Error('WebGL 2 is drawn in software: '+pondGL.renderer);
+  }
+  return gl;
+}
+/* "ANGLE (Intel, Intel(R) Iris(R) Xe Graphics (0x00009A49) Direct3D11 vs_5_0 ps_5_0, D3D11)" reads better as
+   "Intel Iris Xe Graphics, Direct3D11". */
+function rendererName() {
+  if (!pondGL.renderer) return pondGL.failed ? 'Still picture' : 'Starting';
+  const inner=pondGL.renderer.match(/^ANGLE \((.*)\)$/)?.[1], parts=(inner || pondGL.renderer).split(',').map(part => part.trim());
+  const device=(inner ? parts[1] || parts[0] : parts[0]).replace(/\((R|TM)\)/gi,'').replace(/\(0x[0-9a-f]+\)/gi,'').replace(/\b(vs|ps)_\d_\d\b/g,'').replace(/\s+/g,' ').replace(/ \)/g,')').trim();
+  return SOFTWARE.test(pondGL.renderer) ? `${device} (software)` : device;
+}
 function pondStart() {
   pondGL.canvas=$('#water');
-  const gl=pondGL.canvas.getContext('webgl2',{alpha:false,antialias:false,depth:false,stencil:false,preserveDrawingBuffer:false});
-  if (!gl || !gl.getExtension('EXT_color_buffer_float')) throw new Error('WebGL 2 float rendering unavailable');
+  pondGL.started=performance.now();
+  const gl=pondContext(pondGL.canvas);
+  if (!gl.getExtension('EXT_color_buffer_float')) throw new Error('WebGL 2 float rendering unavailable');
   pondGL.gl=gl;
   pondGL.parallel=gl.getExtension('KHR_parallel_shader_compile');
   pondGL.building={
@@ -486,5 +516,11 @@ function renderPond(now,dt) {
   }
   gl.disable(gl.SCISSOR_TEST);
   gl.bindVertexArray(null);
-  if (pondGL.canvas.dataset.ready!=='true') pondGL.canvas.dataset.ready='true';
+  if (pondGL.canvas.dataset.ready!=='true') {
+    /* Reading one pixel back waits for the graphics card to finish this first frame, which gives an honest
+       figure for how long the pond took to get going. */
+    gl.readPixels(0,0,1,1,gl.RGBA,gl.UNSIGNED_BYTE,new Uint8Array(4));
+    pondGL.compileMs=Math.round(performance.now()-pondGL.started);
+    pondGL.canvas.dataset.ready='true';
+  }
 }

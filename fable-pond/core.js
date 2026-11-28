@@ -540,6 +540,8 @@ function updatePond() {
   if (mood) mood.textContent=sat<.35?'Hungry':sat<.8?'Content':'Full';
   if (bar) bar.style.setProperty('--fill',`${Math.round(sat*100)}%`);
   if (hour) hour.textContent=skyLabel();
+  const gpu=$('[data-gpu]',win);
+  if (gpu) gpu.textContent=gpuLabel();
   if (dial && sky.mode!=='still') dial.value=sky.hour;
 }
 

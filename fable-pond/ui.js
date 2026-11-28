@@ -90,9 +90,10 @@ function tapKoi(x,y,koi) {
 }
 const TOUCH = matchMedia('(pointer: coarse)').matches;
 const HINT = `<b>${TOUCH ? 'Tap' : 'Click'}</b> to feed · <b>hold</b> to sprinkle · <b>drag</b> a lily pad${VARIANT.lanterns ? ' or a lantern' : ''}${TOUCH ? '' : ' · <b>right-click</b> for a pebble'} · the <b>fish button</b> has sky, rain and sound`;
-function hideHint() { if (hint.dataset.show==='true') store('hinted',true); hint.dataset.show='false'; }
+function hideHint() { if (hint.dataset.pinned) return; if (hint.dataset.show==='true') store('hinted',true); hint.dataset.show='false'; }
+function showNotice(text) { hint.textContent=text; hint.dataset.show='true'; hint.dataset.pinned='true'; }
 function showHint() {
-  if (getStored('hinted',false)) return;
+  if (getStored('hinted',false) || hint.dataset.pinned) return;
   hint.innerHTML=HINT;
   setTimeout(() => { hint.dataset.show='true'; },1400);
   setTimeout(hideHint,15000);
@@ -152,6 +153,7 @@ function windowContent(id) {
     case 'tray': return `<div class="status-line"><strong data-clock="long"></strong><strong data-clock="local"></strong></div><div class="button-row">${weatherButtons()}</div><div class="button-row">${action('close-panel','panel-top','Show desktop')}</div>`;
     case 'pond': return `<div class="status-line"><span>Appetite</span><span class="koi-state"><strong data-mood></strong><span class="satiety" aria-hidden="true"><i></i></span></span></div>
       <div class="status-line"><span>Pellets eaten</span><strong data-fed>${pond.fed}</strong></div>
+      <div class="status-line"><span>Drawn by</span><strong data-gpu>${gpuLabel()}</strong></div>
       <div class="field"><div class="status-line"><span>Sky</span><strong data-hour>${skyLabel()}</strong></div>
       <input class="dial" type="range" min="0" max="23.95" step="0.05" value="${sky.hour}" aria-label="Time of day"></div>
       <div class="button-row">${action('sky-clock','clock','Follow my clock',sky.mode==='clock')}${action('sky-lapse','fast-forward','Timelapse',sky.mode==='lapse')}</div>
@@ -252,13 +254,22 @@ win.addEventListener('pointermove',event => {
 });
 for (const event of ['pointerup','pointercancel','lostpointercapture']) win.addEventListener(event,() => { dragWindow=null; });
 
+/* Which graphics device is drawing the pond, how fast, and how long its shaders took to compile. */
+let frameRate=0;
+function gpuLabel() {
+  const parts=[rendererName()];
+  if (pondGL.programs && frameRate) parts.push(`${Math.round(frameRate)} fps`);
+  if (pondGL.compileMs) parts.push(`ready in ${(pondGL.compileMs/1000).toFixed(1)} s`);
+  return parts.join(' · ');
+}
 function queueFrame() {
   if (!frame && !document.hidden) frame=requestAnimationFrame(paint);
 }
 function paint(now) {
   frame=0;
   if (!width || !height) return;
-  const delta=limit((now-lastFrame)/1000,0,.047);
+  const gap=now-lastFrame, delta=limit(gap/1000,0,.047);
+  if (gap>0 && gap<250) frameRate+=(1000/gap-frameRate)*(frameRate ? .05 : 1);
   lastFrame=now;
   const busy=pond.pellets.length || pond.bubbles.length || pond.touch || pond.grab || pond.splashes.length || pond.stones.some(stone => stone.phase!=='rest') || pond.school.some(koi => koi.flee>0 || koi.mouth>.01);
   drawPond(now,motion.matches && !busy ? 0 : delta);

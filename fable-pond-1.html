@@ -139,6 +139,8 @@ body{overflow:hidden}
 .dial:focus-visible{outline:2px solid var(--accent);outline-offset:3px;border-radius:6px}
 .tips{display:grid;gap:.3rem;color:var(--soft);font-size:.8rem;line-height:1.45}
 .tips b{color:var(--ink);font-weight:600}
+.status-line [data-gpu]{text-align:end;font-size:.78rem;font-weight:600;font-variant-numeric:tabular-nums}
+.status-line>span:first-child{flex:none}
 .hint{position:absolute;z-index:3;left:50%;bottom:calc(var(--edge) + 70px);translate:-50% 0;width:max-content;max-width:90vw;padding:.55em 1em;border:1px solid #a4e8cb55;border-radius:999px;background:#0a332cd0;color:var(--ink);font-size:.82rem;text-align:center;pointer-events:none;opacity:0;transition:opacity 1.1s;backdrop-filter:blur(12px)}
 .hint[data-show=true]{opacity:1}
 .hint b{color:var(--accent);font-weight:600}
@@ -786,6 +788,8 @@ function updatePond() {
   if (mood) mood.textContent=sat<.35?'Hungry':sat<.8?'Content':'Full';
   if (bar) bar.style.setProperty('--fill',`${Math.round(sat*100)}%`);
   if (hour) hour.textContent=skyLabel();
+  const gpu=$('[data-gpu]',win);
+  if (gpu) gpu.textContent=gpuLabel();
   if (dial && sky.mode!=='still') dial.value=sky.hour;
 }
 
@@ -2035,13 +2039,43 @@ function pondSetup() {
     console.warn('Koi pond falls back to a still image:',error);
     pondGL.failed=true;
     desktop.dataset.fallback='true';
+    if (pondGL.software) showNotice('This browser is drawing without the graphics card, so the pond is shown as a still. Turn on graphics (hardware) acceleration in the browser settings to see it live.');
     return false;
   }
 }
+/* A browser with graphics acceleration switched off, or one that has given up on a crashed driver, still
+   offers WebGL, drawn on the processor. This pond would crawl there and keep every core busy, so it asks
+   for a real graphics device and settles for the still picture otherwise. */
+const SOFTWARE = /swiftshader|llvmpipe|softpipe|software|basic render/i;
+function pondContext(canvas) {
+  const options={alpha:false,antialias:false,depth:false,stencil:false,preserveDrawingBuffer:false};
+  const allowed=new URLSearchParams(location.search).has('software');   /* add ?software to the address to try it anyway */
+  const gl=canvas.getContext('webgl2',{...options,failIfMajorPerformanceCaveat:!allowed});
+  if (!gl) {
+    pondGL.software=Boolean(document.createElement('canvas').getContext('webgl2'));
+    throw new Error(pondGL.software ? 'WebGL 2 is only available without graphics acceleration' : 'WebGL 2 unavailable');
+  }
+  const info=gl.getExtension('WEBGL_debug_renderer_info');
+  pondGL.renderer=String(gl.getParameter(info ? info.UNMASKED_RENDERER_WEBGL : gl.RENDERER));
+  if (SOFTWARE.test(pondGL.renderer) && !allowed) {
+    pondGL.software=true;
+    throw new Error('WebGL 2 is drawn in software: '+pondGL.renderer);
+  }
+  return gl;
+}
+/* "ANGLE (Intel, Intel(R) Iris(R) Xe Graphics (0x00009A49) Direct3D11 vs_5_0 ps_5_0, D3D11)" reads better as
+   "Intel Iris Xe Graphics, Direct3D11". */
+function rendererName() {
+  if (!pondGL.renderer) return pondGL.failed ? 'Still picture' : 'Starting';
+  const inner=pondGL.renderer.match(/^ANGLE \((.*)\)$/)?.[1], parts=(inner || pondGL.renderer).split(',').map(part => part.trim());
+  const device=(inner ? parts[1] || parts[0] : parts[0]).replace(/\((R|TM)\)/gi,'').replace(/\(0x[0-9a-f]+\)/gi,'').replace(/\b(vs|ps)_\d_\d\b/g,'').replace(/\s+/g,' ').replace(/ \)/g,')').trim();
+  return SOFTWARE.test(pondGL.renderer) ? `${device} (software)` : device;
+}
 function pondStart() {
   pondGL.canvas=$('#water');
-  const gl=pondGL.canvas.getContext('webgl2',{alpha:false,antialias:false,depth:false,stencil:false,preserveDrawingBuffer:false});
-  if (!gl || !gl.getExtension('EXT_color_buffer_float')) throw new Error('WebGL 2 float rendering unavailable');
+  pondGL.started=performance.now();
+  const gl=pondContext(pondGL.canvas);
+  if (!gl.getExtension('EXT_color_buffer_float')) throw new Error('WebGL 2 float rendering unavailable');
   pondGL.gl=gl;
   pondGL.parallel=gl.getExtension('KHR_parallel_shader_compile');
   pondGL.building={
@@ -2452,7 +2486,13 @@ function renderPond(now,dt) {
   }
   gl.disable(gl.SCISSOR_TEST);
   gl.bindVertexArray(null);
-  if (pondGL.canvas.dataset.ready!=='true') pondGL.canvas.dataset.ready='true';
+  if (pondGL.canvas.dataset.ready!=='true') {
+    /* Reading one pixel back waits for the graphics card to finish this first frame, which gives an honest
+       figure for how long the pond took to get going. */
+    gl.readPixels(0,0,1,1,gl.RGBA,gl.UNSIGNED_BYTE,new Uint8Array(4));
+    pondGL.compileMs=Math.round(performance.now()-pondGL.started);
+    pondGL.canvas.dataset.ready='true';
+  }
 }
 
 /* ---------- Sound: everything is synthesized, nothing is loaded. It stays silent until switched on. ---------- */
@@ -2648,9 +2688,10 @@ function tapKoi(x,y,koi) {
 }
 const TOUCH = matchMedia('(pointer: coarse)').matches;
 const HINT = `<b>${TOUCH ? 'Tap' : 'Click'}</b> to feed · <b>hold</b> to sprinkle · <b>drag</b> a lily pad${VARIANT.lanterns ? ' or a lantern' : ''}${TOUCH ? '' : ' · <b>right-click</b> for a pebble'} · the <b>fish button</b> has sky, rain and sound`;
-function hideHint() { if (hint.dataset.show==='true') store('hinted',true); hint.dataset.show='false'; }
+function hideHint() { if (hint.dataset.pinned) return; if (hint.dataset.show==='true') store('hinted',true); hint.dataset.show='false'; }
+function showNotice(text) { hint.textContent=text; hint.dataset.show='true'; hint.dataset.pinned='true'; }
 function showHint() {
-  if (getStored('hinted',false)) return;
+  if (getStored('hinted',false) || hint.dataset.pinned) return;
   hint.innerHTML=HINT;
   setTimeout(() => { hint.dataset.show='true'; },1400);
   setTimeout(hideHint,15000);
@@ -2710,6 +2751,7 @@ function windowContent(id) {
     case 'tray': return `<div class="status-line"><strong data-clock="long"></strong><strong data-clock="local"></strong></div><div class="button-row">${weatherButtons()}</div><div class="button-row">${action('close-panel','panel-top','Show desktop')}</div>`;
     case 'pond': return `<div class="status-line"><span>Appetite</span><span class="koi-state"><strong data-mood></strong><span class="satiety" aria-hidden="true"><i></i></span></span></div>
       <div class="status-line"><span>Pellets eaten</span><strong data-fed>${pond.fed}</strong></div>
+      <div class="status-line"><span>Drawn by</span><strong data-gpu>${gpuLabel()}</strong></div>
       <div class="field"><div class="status-line"><span>Sky</span><strong data-hour>${skyLabel()}</strong></div>
       <input class="dial" type="range" min="0" max="23.95" step="0.05" value="${sky.hour}" aria-label="Time of day"></div>
       <div class="button-row">${action('sky-clock','clock','Follow my clock',sky.mode==='clock')}${action('sky-lapse','fast-forward','Timelapse',sky.mode==='lapse')}</div>
@@ -2810,13 +2852,22 @@ win.addEventListener('pointermove',event => {
 });
 for (const event of ['pointerup','pointercancel','lostpointercapture']) win.addEventListener(event,() => { dragWindow=null; });
 
+/* Which graphics device is drawing the pond, how fast, and how long its shaders took to compile. */
+let frameRate=0;
+function gpuLabel() {
+  const parts=[rendererName()];
+  if (pondGL.programs && frameRate) parts.push(`${Math.round(frameRate)} fps`);
+  if (pondGL.compileMs) parts.push(`ready in ${(pondGL.compileMs/1000).toFixed(1)} s`);
+  return parts.join(' · ');
+}
 function queueFrame() {
   if (!frame && !document.hidden) frame=requestAnimationFrame(paint);
 }
 function paint(now) {
   frame=0;
   if (!width || !height) return;
-  const delta=limit((now-lastFrame)/1000,0,.047);
+  const gap=now-lastFrame, delta=limit(gap/1000,0,.047);
+  if (gap>0 && gap<250) frameRate+=(1000/gap-frameRate)*(frameRate ? .05 : 1);
   lastFrame=now;
   const busy=pond.pellets.length || pond.bubbles.length || pond.touch || pond.grab || pond.splashes.length || pond.stones.some(stone => stone.phase!=='rest') || pond.school.some(koi => koi.flee>0 || koi.mouth>.01);
   drawPond(now,motion.matches && !busy ? 0 : delta);
