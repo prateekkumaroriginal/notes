@@ -978,6 +978,8 @@ function updateMap() {
    jointed spine under the surface. */
 const KOI_METERS = .62;
 const KOI_JOINTS = 18;
+/* Wind ripples run on a slowed clock: true speed reads as frantic at screen scale. */
+const POND_FLOW = .45;
 const PAD_LAYOUT = [[.915,.1,.17,.4],[.99,.36,.15,2.1],[.8,.27,.12,4],[.955,.62,.11,1.2],[.385,.04,.1,5.1],[.34,.15,.065,3.2],[.05,.94,.15,.7],[.2,1.02,.12,2.6]];
 const SUNRAY = (() => { const v=[.5,.62,-1], l=Math.hypot(...v); return v.map(x => x/l); })();
 function koiLength() { return limit(width*.17,96,270); }
@@ -997,12 +999,20 @@ function waterPoint(away=0) {
   }
   return {x:width*.6,y:height*.5};
 }
+/* Each pad is tethered to the bed by its stem, so it wanders slowly around an anchor: a shared
+   push from the breeze plus its own slack, and a slow turn as the stem twists. */
 function padStates(now) {
-  const scale=pondScale(), t=motion.matches ? 0 : now/1000;
-  return PAD_LAYOUT.map(([fx,fy,r,a],i) => ({
-    x:fx*width+Math.sin(t*.23+i*1.7)*1.6, y:fy*height+Math.cos(t*.19+i*2.3)*1.6, r:r*scale,
-    a:a+Math.sin(t*.15+i)*.035, tx:Math.sin(t*.8+i*1.3)*.05, ty:Math.cos(t*.65+i*2.1)*.05,
-  }));
+  const scale=pondScale(), t=motion.matches ? 0 : now/1000, wind=pondGL.waves?.wind ?? .55;
+  const breeze=(Math.sin(t*.021)+.6*Math.sin(t*.0083+1.1))*.022*scale;
+  return PAD_LAYOUT.map(([fx,fy,r,a],i) => {
+    const slack=.032*scale*Math.min(1,r/.12);
+    return {
+      x:fx*width+Math.cos(wind)*breeze+Math.sin(t*.017+i*1.7)*slack+Math.sin(t*.23+i*1.7)*1.2,
+      y:fy*height+Math.sin(wind)*breeze+Math.cos(t*.013+i*2.3)*slack+Math.cos(t*.19+i*2.3)*1.2,
+      r:r*scale, a:a+Math.sin(t*.011+i)*.22+Math.sin(t*.15+i)*.02,
+      tx:Math.sin(t*.8+i*1.3)*.05, ty:Math.cos(t*.65+i*2.1)*.05,
+    };
+  });
 }
 function onPad(x,y) {
   return padStates(performance.now()).some(pad => Math.hypot(x-pad.x,y-pad.y)<pad.r*1.05);
@@ -1169,6 +1179,8 @@ uniform vec2 u_size;
 uniform float u_ppm;
 uniform vec4 u_pads[8];
 uniform vec4 u_padTilt[8];
+uniform vec4 u_domain;
+vec2 surfUV(vec2 p){return (p-u_domain.xy)/(u_domain.zw-u_domain.xy);}
 float hash(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
 vec2 hash2(vec2 p){float n=hash(p);return vec2(n,hash(p+n+17.17));}
 float noise(vec2 p){vec2 i=floor(p),f=fract(p);vec2 u=f*f*(3.-2.*f);
@@ -1209,18 +1221,19 @@ void main(){
 }`;
 
 const FRAG_SURFACE = GLSL_COMMON+`
-uniform sampler2D u_state;uniform vec2 u_grid;uniform float u_cell,u_time;uniform vec4 u_waves[28];uniform float u_phases[28];uniform vec2 u_drift;
+uniform sampler2D u_state;uniform vec2 u_grid,u_out,u_gust;uniform float u_cell,u_time;uniform vec4 u_waves[28];uniform float u_phases[28];
 out vec4 o;
 void main(){
-  vec2 t=1./u_grid,uv=gl_FragCoord.xy*t,p=uv*u_size,m=p/u_ppm;
+  vec2 t=1./u_grid,p=mix(u_domain.xy,u_domain.zw,gl_FragCoord.xy/u_out),uv=p/u_size,m=p/u_ppm;
+  float inside=step(0.,min(min(uv.x,uv.y),min(1.-uv.x,1.-uv.y)));
   float hl=texture(u_state,uv-vec2(t.x,0)).r,hr=texture(u_state,uv+vec2(t.x,0)).r;
   float hu=texture(u_state,uv-vec2(0,t.y)).r,hd=texture(u_state,uv+vec2(0,t.y)).r;
   vec2 slope=vec2(hr-hl,hd-hu)/(2.*u_cell);
-  float h=texture(u_state,uv).r;
-  float gust=.12+1.*smoothstep(.38,.72,fbm(m*.55-u_drift*u_time))*(.65+.35*sin(u_time*.17+m.x*.25));
+  float h=texture(u_state,uv).r*inside;slope*=inside;
+  float gust=.3+.7*smoothstep(.38,.72,fbm(m*.55-u_gust))*(.65+.35*sin(u_time*.17+m.x*.25));
   float calm=1.-padsCover(p);
   vec2 ws=vec2(0);float wh=0.;
-  for(int i=0;i<28;i++){vec4 w=u_waves[i];float th=dot(w.xy,m)-w.w*u_time+u_phases[i];wh+=w.z*sin(th);ws+=w.z*cos(th)*w.xy*.001;}
+  for(int i=0;i<28;i++){vec4 w=u_waves[i];float th=dot(w.xy,m)+u_phases[i];wh+=w.z*sin(th);ws+=w.z*cos(th)*w.xy*.001;}
   o=vec4(slope+ws*gust*calm,h+wh*gust*calm,0.);
 }`;
 
@@ -1293,11 +1306,11 @@ void main(){
 
 const VERT_CAUSTIC = GLSL_COMMON+`
 layout(location=0) in vec2 a_pos;
-uniform sampler2D u_surface,u_floor,u_fish;uniform vec4 u_domain;uniform vec3 u_sun;uniform float u_fishDepth;
+uniform sampler2D u_surface,u_floor,u_fish;uniform vec3 u_sun;uniform float u_fishDepth;
 out vec2 v_old,v_new;out float v_light;
 void main(){
   vec2 p=mix(u_domain.xy,u_domain.zw,a_pos);
-  vec4 s=textureLod(u_surface,p/u_size,0.);
+  vec4 s=textureLod(u_surface,surfUV(p),0.);
   vec3 N=normalize(vec3(-s.x,-s.y,1.));
   vec3 r=refract(u_sun,N,.75);
   vec2 dir=r.xy/(-r.z)*u_ppm;
@@ -1376,7 +1389,7 @@ vec3 padColor(vec2 p,int i){
 }
 void main(){
   vec2 p=vec2(gl_FragCoord.x,u_res.y-gl_FragCoord.y)/u_res*u_size;
-  vec4 s=texture(u_surface,p/u_size);
+  vec4 s=texture(u_surface,surfUV(p));
   vec3 N=normalize(vec3(-s.x,-s.y,1.)),V=vec3(0,0,-1),Ls=towardSun();
   vec3 T=refract(V,N,.75);
   vec2 dir=T.xy/(-T.z)*u_ppm;
@@ -1499,13 +1512,14 @@ function pondSetup() {
     gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0,2,gl.FLOAT,false,16,0);
     gl.enableVertexAttribArray(1); gl.vertexAttribPointer(1,2,gl.FLOAT,false,16,8);
     gl.bindVertexArray(null);
-    const wind=.55, waves=new Float32Array(112), phases=new Float32Array(28);
+    const wind=.55, waves=new Float32Array(112), phases=new Float64Array(28), omega=new Float64Array(28);
     for (let i=0;i<28;i++) {
       const lambda=.045*Math.pow(.32/.045,i/27)*(.8+Math.random()*.4), k=circle/lambda, angle=wind+(Math.random()-.5)*(i%3 ? 2.2 : 5.6);
-      waves.set([Math.cos(angle)*k,Math.sin(angle)*k,(.019+Math.random()*.016)/k*1000,Math.sqrt(9.81*k+7.3e-5*k**3)],i*4);
+      omega[i]=Math.sqrt(9.81*k+7.3e-5*k**3);
+      waves.set([Math.cos(angle)*k,Math.sin(angle)*k,(.019+Math.random()*.016)/k*1000,0],i*4);
       phases[i]=Math.random()*circle;
     }
-    pondGL.waves={waves,phases,drift:[Math.cos(wind)*.06,Math.sin(wind)*.06],wind};
+    pondGL.waves={waves,phases,omega,live:new Float32Array(28),drift:[Math.cos(wind)*.06,Math.sin(wind)*.06],wind};
     pondGL.canvas.addEventListener('webglcontextlost',event => { event.preventDefault(); pondGL.failed=true; pondGL.canvas.dataset.ready='false'; });
     pondGL.gl=gl;
     return true;
@@ -1527,10 +1541,13 @@ function pondResize() {
   }
   const cell=limit(.0055*scale,1.25,3.2), gw=Math.ceil(width/cell), gh=Math.ceil(height/cell);
   const cssW=Math.round(Math.min(width,2048)), cssH=Math.round(height*cssW/width);
+  const eta=.75, z=-Math.sqrt(1-eta*eta*(1-SUNRAY[2]**2)), shift=[eta*SUNRAY[0]/-z*1.35*scale,eta*SUNRAY[1]/-z*1.35*scale];
+  pondGL.domain=[-shift[0]-30,-shift[1]-30,width+30,height+30];
+  const sw=Math.ceil((pondGL.domain[2]-pondGL.domain[0])/cell), sh=Math.ceil((pondGL.domain[3]-pondGL.domain[1])/cell);
   const state=() => pondTarget(gl,[pondTexture(gl,gw,gh,gl.RGBA32F,gl.RGBA,gl.FLOAT,{filter:gl.NEAREST})],gw,gh);
   pondGL.targets={
     a:state(), b:state(),
-    surface:pondTarget(gl,[pondTexture(gl,gw,gh,gl.RGBA16F,gl.RGBA,gl.HALF_FLOAT,{wrap:gl.REPEAT})],gw,gh),
+    surface:pondTarget(gl,[pondTexture(gl,sw,sh,gl.RGBA16F,gl.RGBA,gl.HALF_FLOAT)],sw,sh),
     floor:pondTarget(gl,[pondTexture(gl,cssW,cssH,gl.RGBA16F,gl.RGBA,gl.HALF_FLOAT),pondTexture(gl,cssW,cssH,gl.RGBA16F,gl.RGBA,gl.HALF_FLOAT)],cssW,cssH),
     caustics:pondTarget(gl,[pondTexture(gl,cssW,cssH,gl.RGBA16F,gl.RGBA,gl.HALF_FLOAT,{mipmap:true})],cssW,cssH),
     fish:pondTarget(gl,[pondTexture(gl,cssW,cssH,gl.RGBA8,gl.RGBA,gl.UNSIGNED_BYTE,{mipmap:true})],cssW,cssH),
@@ -1540,8 +1557,6 @@ function pondResize() {
   pondGL.cell=cell;
   pondGL.canvas.width=Math.round(width*render); pondGL.canvas.height=Math.round(height*render);
 
-  const eta=.75, z=-Math.sqrt(1-eta*eta*(1-SUNRAY[2]**2)), shift=[eta*SUNRAY[0]/-z*1.35*scale,eta*SUNRAY[1]/-z*1.35*scale];
-  pondGL.domain=[-shift[0]-30,-shift[1]-30,width+30,height+30];
   const spacing=Math.max(cell,2.2), mx=Math.ceil((pondGL.domain[2]-pondGL.domain[0])/spacing)+1, my=Math.ceil((pondGL.domain[3]-pondGL.domain[1])/spacing)+1;
   const vertices=new Float32Array(mx*my*2), indices=new Uint32Array((mx-1)*(my-1)*6);
   for (let y=0;y<my;y++) for (let x=0;x<mx;x++) { vertices[(y*mx+x)*2]=x/(mx-1); vertices[(y*mx+x)*2+1]=y/(my-1); }
@@ -1558,7 +1573,7 @@ function pondResize() {
   const floor=pondGL.targets.floor;
   gl.bindFramebuffer(gl.FRAMEBUFFER,floor.framebuffer);
   gl.viewport(0,0,floor.w,floor.h);
-  pondUniforms(gl,pondGL.programs.floor,{u_size:[width,height],u_ppm:scale,u_res:[floor.w,floor.h],u_sun:SUNRAY});
+  pondUniforms(gl,pondGL.programs.floor,{u_size:[width,height],u_ppm:scale,u_domain:pondGL.domain,u_res:[floor.w,floor.h],u_sun:SUNRAY});
   gl.bindVertexArray(pondGL.screen); gl.drawArrays(gl.TRIANGLES,0,3);
 }
 function pondBind(gl,unit,texture) { gl.activeTexture(gl.TEXTURE0+unit); gl.bindTexture(gl.TEXTURE_2D,texture); }
@@ -1579,7 +1594,7 @@ function renderPond(now,dt) {
   }
   const pads=padStates(now), padData=new Float32Array(32), tiltData=new Float32Array(32);
   pads.forEach((pad,i) => { padData.set([pad.x,pad.y,pad.r,pad.a],i*4); tiltData.set([pad.tx,pad.ty,0,0],i*4); });
-  const shared={u_size:[width,height],u_ppm:scale,u_pads:{vec4:padData},u_padTilt:{vec4:tiltData}};
+  const shared={u_size:[width,height],u_ppm:scale,u_domain:pondGL.domain,u_pads:{vec4:padData},u_padTilt:{vec4:tiltData}};
   if (!motion.matches) pondGL.time+=dt;
   const time=pondGL.time;
   gl.disable(gl.BLEND);
@@ -1604,8 +1619,10 @@ function renderPond(now,dt) {
 
   gl.bindFramebuffer(gl.FRAMEBUFFER,T.surface.framebuffer); gl.viewport(0,0,T.surface.w,T.surface.h);
   pondBind(gl,0,state.textures[0]);
-  const {waves,phases,drift}=pondGL.waves;
-  pondUniforms(gl,P.surface,{...shared,u_state:{unit:0},u_grid:grid,u_cell:pondGL.cell/scale*1000,u_time:time,u_waves:{vec4:waves},u_phases:{floats:phases},u_drift:drift});
+  const {waves,phases,omega,drift,live}=pondGL.waves, flow=time*POND_FLOW;
+  for (let i=0;i<28;i++) live[i]=(phases[i]-omega[i]*flow)%circle;
+  const gust=[(drift[0]*flow)%256,(drift[1]*flow)%256];
+  pondUniforms(gl,P.surface,{...shared,u_state:{unit:0},u_grid:grid,u_out:[T.surface.w,T.surface.h],u_cell:pondGL.cell/scale*1000,u_time:time,u_waves:{vec4:waves},u_phases:{floats:live},u_gust:gust});
   gl.drawArrays(gl.TRIANGLES,0,3);
 
   gl.bindFramebuffer(gl.FRAMEBUFFER,T.fish.framebuffer); gl.viewport(0,0,T.fish.w,T.fish.h);
@@ -1630,7 +1647,7 @@ function renderPond(now,dt) {
   gl.clearColor(0,0,0,1); gl.clear(gl.COLOR_BUFFER_BIT);
   gl.enable(gl.BLEND); gl.blendFunc(gl.ONE,gl.ONE);
   pondBind(gl,0,T.surface.textures[0]); pondBind(gl,1,T.floor.textures[0]); pondBind(gl,2,T.fish.textures[0]);
-  pondUniforms(gl,P.caustic,{...shared,u_surface:{unit:0},u_floor:{unit:1},u_fish:{unit:2},u_domain:pondGL.domain,u_sun:SUNRAY,u_fishDepth:koi ? koi.depth : 0});
+  pondUniforms(gl,P.caustic,{...shared,u_surface:{unit:0},u_floor:{unit:1},u_fish:{unit:2},u_sun:SUNRAY,u_fishDepth:koi ? koi.depth : 0});
   gl.bindVertexArray(pondGL.mesh.array);
   gl.drawElements(gl.TRIANGLES,pondGL.mesh.count,gl.UNSIGNED_INT,0);
   gl.disable(gl.BLEND);
@@ -1669,6 +1686,19 @@ function drawPond(now,dt) {
   renderPond(now,dt);
 }
 
+/* A resting cursor is a stick held in the water: moving it drags a small dent along the surface,
+   and the simulation turns that into the trailing V of ripples (a wake). Faster strokes cut deeper. */
+function stir(event) {
+  const now=performance.now(), x=event.clientX, y=event.clientY, last=pond.stick;
+  pond.stick={x,y,t:now};
+  if (!last || now-last.t>120) return;
+  const scale=pondScale(), gap=Math.hypot(x-last.x,y-last.y);
+  if (gap<1) return;
+  const speed=gap/Math.max(8,now-last.t)*1000/scale, depth=Math.min(1,speed/.6)*1.1;
+  const steps=Math.min(4,Math.ceil(gap/(.014*scale)));
+  for (let i=1;i<=steps;i++) disturb(last.x+(x-last.x)*i/steps,last.y+(y-last.y)*i/steps,.017*scale,depth/Math.sqrt(steps));
+  if (speed>.25 && koiHit(x,y)) startle(x,y);
+}
 terrain.addEventListener('pointerdown',event => {
   if (event.button!==0) return;
   if (name()==='koi') { pond.touch={x:event.clientX,y:event.clientY}; pond.dragged=false; terrain.setPointerCapture(event.pointerId); }
@@ -1679,6 +1709,7 @@ terrain.addEventListener('pointerdown',event => {
   }
 });
 terrain.addEventListener('pointermove',event => {
+  if (name()==='koi' && !pond.touch && event.pointerType==='mouse') { stir(event); return; }
   if (name()==='koi' && pond.touch) {
     const gap=Math.hypot(event.clientX-pond.touch.x,event.clientY-pond.touch.y);
     if (gap>5) {
@@ -1698,6 +1729,7 @@ terrain.addEventListener('pointermove',event => {
   map.cursor=mapPoint(event.clientX,event.clientY);
   updateMap();
 });
+terrain.addEventListener('pointerleave',() => { pond.stick=null; });
 for (const event of ['pointerup','pointercancel','lostpointercapture']) terrain.addEventListener(event,() => { map.drag=null; pond.touch=null; desktop.dataset.dragging='false'; });
 terrain.addEventListener('wheel',event => {
   if (name()!=='salt') return;
