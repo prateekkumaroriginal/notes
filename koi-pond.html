@@ -636,11 +636,20 @@ const FRAG_FISH = `#version 300 es
 precision highp float;
 uniform sampler2D u_koi;uniform float u_variety;in vec2 v_uv;out vec4 o;
 void main(){vec4 c=texture(u_koi,v_uv);float edge=abs(v_uv.y-.5)*2.;
-  if(u_variety>.5){vec3 k=c.rgb/max(c.a,1e-4);float l=dot(k,vec3(.3,.59,.11)),across=abs(v_uv.y-.5)*2.;
-    vec3 gold=vec3(.86,.5,.08)*(.8+.2*l);
-    gold=mix(gold,vec3(1.,.82,.42),smoothstep(.35,.0,across)*smoothstep(.95,.7,v_uv.x)*.35);
-    gold=mix(gold,vec3(1.,.86,.55),smoothstep(.55,.9,across)*.5);
-    c.rgb=gold*c.a;}
+  if(u_variety>.5){
+    /* Asagi: indigo-grey back netted with pale scale edges, red-orange flanks, cheeks and fin roots. */
+    vec3 k=c.rgb/max(c.a,1e-4);float l=dot(k,vec3(.3,.59,.11)),across=abs(v_uv.y-.5)*2.,head=v_uv.x;
+    vec2 g=vec2(head*58.,v_uv.y*19.);g.y+=.5*mod(floor(g.x),2.);vec2 f=fract(g)-.5;
+    float net=smoothstep(.3,.5,max(abs(f.x)*1.15,abs(f.y)))*(.6+.4*sin(head*23.+v_uv.y*9.));
+    vec3 back=mix(vec3(.13,.18,.27),vec3(.3,.38,.48),smoothstep(.0,.3,across));
+    back=mix(back,vec3(.6,.67,.74),net*.38*smoothstep(.12,.9,head));
+    back=mix(back,vec3(.78,.82,.84),smoothstep(.82,.95,head)*.7);
+    float hi=smoothstep(.2,.33,across)*smoothstep(.15,.3,head)*(1.-smoothstep(.93,1.,head))+smoothstep(.85,.93,head)*smoothstep(.18,.38,across)*.9;
+    vec3 red=vec3(.86,.3,.1)*(.88+.12*sin(head*37.+v_uv.y*11.)*sin(head*13.-v_uv.y*7.));
+    vec3 body=mix(back,red,clamp(hi,0.,1.));
+    float fin=smoothstep(.62,.85,across)+smoothstep(.16,.04,head);
+    body=mix(body,mix(vec3(.82,.42,.2),vec3(.9,.86,.8),smoothstep(.75,1.,across)),clamp(fin,0.,1.)*.75);
+    c.rgb=body*(.75+.35*l)*c.a;}
   o=vec4(c.rgb*(1.-.22*edge*edge),c.a);}`;
 
 const FRAG_POND = GLSL_COMMON+`
