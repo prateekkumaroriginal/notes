@@ -108,6 +108,11 @@ button:focus-visible,textarea:focus-visible,input:focus-visible{outline:2px soli
 .landmark:hover{background:#f3e7bb;color:#293d7c}
 .koi-desk{top:20%;color:#f1fff8}
 .koi-desk>.action{border-radius:50px;color:#dbffec}
+.koi-row .icon{color:var(--koi)}
+.koi-row small{display:block;color:var(--soft);font-size:.78rem}
+.koi-state{display:flex;align-items:center;gap:8px;font-size:.8rem}
+.satiety{display:block;width:56px;height:6px;border-radius:3px;background:color-mix(in srgb,var(--ink) 16%,transparent);overflow:hidden}
+.satiety i{display:block;height:100%;width:var(--fill,0%);border-radius:inherit;background:var(--accent);transition:width .4s}
 .fm-desk{top:25%;gap:clamp(10px,1.3vw,22px)}
 .frequency{font:700 clamp(3.7rem,9vw,10rem)/.92 ui-monospace,monospace;letter-spacing:-.096em;color:var(--accent)}
 .frequency small{font:690 .23em/1 Inter,"Segoe UI",sans-serif;letter-spacing:0}
@@ -162,6 +167,7 @@ button:focus-visible,textarea:focus-visible,input:focus-visible{outline:2px soli
 .window[data-full=true]{width:min(820px,92vw);max-height:82dvh}
 .window[data-app=relay]{left:var(--edge);top:auto;bottom:calc(var(--edge) + 65px);translate:0;width:min(355px,88vw)}
 .window[data-app=launcher],.window[data-app=workspace],.window[data-app=tray]{width:min(340px,86vw)}
+.window[data-app=pond]{left:auto;right:var(--edge);top:auto;bottom:var(--edge);translate:0;width:min(330px,88vw)}
 .window-header{position:sticky;top:0;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:6px 8px 6px 14px;z-index:1;background:color-mix(in srgb,var(--accent) 11%,var(--panel));border-bottom:1px solid var(--line);cursor:move;touch-action:none}
 .window-title{display:flex;align-items:center;gap:9px;font-size:.88rem;font-weight:660}
 .window-title .icon{color:var(--accent)}
@@ -218,6 +224,7 @@ input[type=range]{width:100%;accent-color:var(--accent)}
  .landmark{width:32px;height:32px}
  .window{max-height:68dvh}
  .window[data-app=relay]{bottom:62px}
+ .window[data-app=pond]{bottom:72px}
 }
 @media(max-width:370px){.eclipse-bar [data-app=workspace],.fm-bar [data-app=workspace]{display:none}.paper-desk{right:65px}.eclipse-bar .task{min-width:28px}}
 @media(prefers-reduced-motion:reduce){*,*::after{transition-duration:.001ms!important}}
@@ -486,7 +493,14 @@ desks.forEach((desk,i) => { const memo = getStored(`memo:${SCENES[i]}`,''); desk
 const board = {section:0, lanes:getStored('paper-board',[0,0,1,1,2])};
 if (!Array.isArray(board.lanes) || board.lanes.length !== PAPERS.length || board.lanes.some(item => ![0,1,2].includes(item))) board.lanes = [0,0,1,1,2];
 const relay = {aim:277, pulses:[], log:[]};
-const pond = {fish:[],pellets:[],fed:0,lastToss:0};
+const KOI = [
+  {name:'Hana',kind:'Sanke',color:'#ef5a45'},{name:'Kin',kind:'Yamabuki',color:'#f2b34c'},
+  {name:'Yuki',kind:'Platinum',color:'#e7ebee'},{name:'Sora',kind:'Asagi',color:'#93b3cb'},
+  {name:'Beni',kind:'Kohaku',color:'#ff6a55'},
+];
+const pond = {fish:[],pellets:[],ripples:[],fed:Number(getStored('koi-fed',0)),lastToss:0,nextDrop:0,focus:null,sync:0};
+if (!Number.isInteger(pond.fed) || pond.fed < 0) pond.fed = 0;
+const koiSprites = [];
 const radio = {station:0,volume:Number(getStored('volume',.52)),muted:false,playing:false,starting:false,context:null,gain:null,analyser:null,noise:null,timer:0,nextAt:0,step:0};
 if (!Number.isFinite(radio.volume) || radio.volume < 0 || radio.volume > 1) radio.volume = .52;
 const map = {zoom:1,x:0,y:0,mode:'measure',contours:false,pins:[],cursor:null,drag:null};
@@ -638,7 +652,7 @@ function windowContent(id) {
     case 'tray': return `<div class="status-line"><strong data-clock="long"></strong><strong data-clock="local"></strong></div><div class="button-row">${action('mute',radio.muted?'volume-x':'volume-2',radio.muted?'Unmute':'Mute')}${action('close-panel','panel-top','Show desktop')}</div>`;
     case 'relay': return `<div class="status-line"><span>Azimuth</span><strong class="lock" data-lock></strong></div><div class="dial">${smallAction('aim-left','minus','Decrease azimuth')}<output data-bearing></output>${smallAction('aim-right','plus','Increase azimuth')}</div><div class="button-row">${action('lock','crosshair','Track eclipse')}${action('transmit','send','Transmit')}</div><div class="transcript" data-log role="log"></div>`;
     case 'board': return `<div class="button-row">${COLUMNS.map((label,i) => `<button class="action" type="button" data-action="paper-${i}" aria-pressed="${i===board.section}">${label}</button>`).join('')}</div><div class="rows">${PAPERS.map(([label,subtitle],i) => board.lanes[i]===board.section ? `<div class="row">${icon('file-text')}<div><div>${label}</div><small>${subtitle}</small></div><button type="button" class="action end" data-move="${i}">${COLUMNS[(board.section+1)%3]}</button></div>`:'').join('') || '<div class="details">No projects</div>'}</div>`;
-    case 'pond': return `<div class="status-line"><span>Koi</span><strong>5</strong></div><div class="status-line"><span>Pellets eaten</span><strong data-fed>${pond.fed}</strong></div><div class="button-row">${action('feed','fish','Feed koi')}</div>`;
+    case 'pond': return `<div class="status-line"><span>Pellets eaten</span><strong data-fed>${pond.fed}</strong></div><div class="rows">${pond.fish.map((fish,i) => `<button type="button" class="row koi-row" data-koi="${i}" style="--koi:${KOI[i].color}">${icon('fish')}<span>${KOI[i].name}<small>${KOI[i].kind}</small></span><span class="end koi-state"><span data-mood></span><span class="satiety" aria-hidden="true"><i></i></span></span></button>`).join('')}</div><div class="button-row">${action('feed','fish','Feed koi')}</div>`;
     case 'player': return `<div class="status-line"><strong data-station></strong><span><span data-dial></span> FM</span></div><div class="button-row">${action('play','play','Play')}${action('station','skip-forward','Next station')}</div>`;
     case 'mixer': return `<label class="status-line" for="radio-volume"><strong>Volume</strong><output data-volume>${Math.round(radio.volume*100)}%</output></label><input id="radio-volume" type="range" min="0" max="100" step="1" value="${Math.round(radio.volume*100)}"><div class="button-row">${action('mute',radio.muted?'volume-x':'volume-2',radio.muted?'Unmute':'Mute')}</div>`;
     case 'survey': return `<div class="status-line"><span>Points</span><strong data-points></strong></div><div class="status-line"><span>Distance</span><strong data-distance></strong></div><div class="button-row">${action('measure','ruler','Measure')}${action('contours','layers','Contours')}${action('reset-map','rotate-ccw','Reset map')}</div>`;
@@ -657,12 +671,13 @@ function displayWindow() {
   win.style.top = position?.y !== undefined ? `${position.y}px` : '';
   win.style.bottom = position?.y !== undefined ? 'auto' : '';
   win.style.translate = position?.x !== undefined ? 'none' : '';
-  win.innerHTML = `<header class="window-header"><h1 class="window-title" id="window-title">${appIcon(id)}${APPS[id][0]}</h1><div class="window-buttons">${windowButton('minimize','minus','Minimize')}${id==='relay'?'':windowButton('expand','maximize-2','Resize window')}${windowButton('close','x','Close')}</div></header><div class="window-body">${windowContent(id)}</div>`;
+  win.innerHTML = `<header class="window-header"><h1 class="window-title" id="window-title">${appIcon(id)}${APPS[id][0]}</h1><div class="window-buttons">${windowButton('minimize','minus','Minimize')}${['relay','pond'].includes(id)?'':windowButton('expand','maximize-2','Resize window')}${windowButton('close','x','Close')}</div></header><div class="window-body">${windowContent(id)}</div>`;
   if (id==='notes') $('.notes',win).value = desk().memo;
   updateClocks();
   if (id==='relay') updateRelay();
   if (name()==='fm') updateRadio();
   if (id==='survey') updateMap();
+  if (id==='pond') updatePond();
 }
 
 function openApp(id,trigger) {
@@ -824,7 +839,7 @@ function handleAction(id) {
     case 'aim-right': relay.aim=wrap(relay.aim+3); updateRelay(); break;
     case 'lock': relay.aim=IDEAL; updateRelay(); break;
     case 'transmit': transmit(); break;
-    case 'feed': tossFood(width*.62,height*.53); break;
+    case 'feed': tossFood(width*(.54+Math.random()*.16),height*(.4+Math.random()*.22)); break;
     case 'play': playRadio(); break;
     case 'station': nextStation(); break;
     case 'mute': radio.muted=!radio.muted; volume(); if (space().active) displayWindow(); break;
@@ -845,6 +860,7 @@ desktop.addEventListener('click',event => {
   if (data.app) openApp(data.app,button);
   if (data.action) handleAction(data.action);
   if (data.file!==undefined) { desk().file=Number(data.file); displayWindow(); }
+  if (data.koi!==undefined) { pond.focus={index:Number(data.koi),until:performance.now()+2600}; queueFrame(); }
   if (data.move!==undefined) {
     const card=Number(data.move);
     board.lanes[card]=(board.lanes[card]+1)%COLUMNS.length;
@@ -966,22 +982,98 @@ function updateMap() {
 }
 
 function seedFish() {
-  pond.fish=Array.from({length:5},(_,i)=>({
+  const appetite=[.3,.62,.18,.74,.46];
+  pond.fish=KOI.map((koi,i)=>({
     x:width*(.49+i%3*.12),y:height*(.22+Math.floor(i/3)*.33+i*.055),
-    angle:i*1.2, phase:i*1.4,size:1-(i%3)*.13,
+    angle:i*1.2,phase:i*1.4,size:1-(i%3)*.13,speed:0,turn:0,
+    depth:.5,sat:appetite[i],eaten:0,dart:0,dartAngle:0,
   }));
   pond.pellets=[];
+  pond.ripples=[];
+}
+function ripple(x,y,size,strength) {
+  if (motion.matches) return;
+  pond.ripples.push({x,y,size,strength,born:performance.now()});
+  pond.ripples=pond.ripples.slice(-24);
 }
 function tossFood(x,y) {
   if (name()!=='koi') return;
-  if (performance.now()-pond.lastToss<170 && pond.pellets.length) return;
-  pond.lastToss=performance.now();
+  const now=performance.now();
+  if (now-pond.lastToss<170 && pond.pellets.length) return;
+  pond.lastToss=now;
   for (let i=0;i<6;i++) {
-    const a=i*2.4,r=8+i*3;
-    pond.pellets.push({x:limit(x+Math.sin(a)*r,9,width-9),y:limit(y+Math.cos(a)*r,9,height-9)});
+    const a=i*2.4+Math.random()*.5,r=8+i*3;
+    const pellet={x:limit(x+Math.sin(a)*r,9,width-9),y:limit(y+Math.cos(a)*r,9,height-9),born:now+i*35,seed:Math.random()*circle};
+    pond.pellets.push(pellet);
+    if (i%2) ripple(pellet.x,pellet.y,16,.32);
   }
-  pond.pellets=pond.pellets.slice(-32);
+  ripple(x,y,54,.5);
+  pond.pellets=pond.pellets.slice(-36);
   queueFrame();
+}
+function koiAt(x,y) {
+  return pond.fish.findIndex(fish => {
+    const length=fishLength(fish),dx=x-fish.x,dy=y-fish.y;
+    const along=dx*Math.cos(fish.angle)+dy*Math.sin(fish.angle),across=-dx*Math.sin(fish.angle)+dy*Math.cos(fish.angle);
+    return Math.abs(along)<length*.44 && Math.abs(across)<length*.16;
+  });
+}
+function startle(x,y) {
+  const reach=limit(width*.15,69,239)*1.7;
+  for (const fish of pond.fish) {
+    const d=Math.hypot(fish.x-x,fish.y-y);
+    if (d>reach) continue;
+    fish.dart=.55+(1-d/reach)*.45;
+    fish.dartAngle=Math.atan2(fish.y-y,fish.x-x)+(Math.random()-.5)*.6;
+    fish.depth=Math.min(1,fish.depth+.3);
+  }
+  ripple(x,y,44,.55);
+  announce.textContent='The koi scattered';
+  queueFrame();
+}
+function updatePond() {
+  if (space().active!=='pond') return;
+  const counter=$('[data-fed]',win);
+  if (counter) counter.textContent=pond.fed;
+  win.querySelectorAll('[data-koi]').forEach(row => {
+    const fish=pond.fish[Number(row.dataset.koi)];
+    if (!fish) return;
+    const mood=fish.sat<.35?'Hungry':fish.sat<.8?'Content':'Full';
+    $('[data-mood]',row).textContent=mood;
+    $('.satiety',row).style.setProperty('--fill',`${Math.round(fish.sat*100)}%`);
+    row.setAttribute('aria-label',`${KOI[row.dataset.koi].name}, ${KOI[row.dataset.koi].kind}, ${mood}, ${fish.eaten} eaten. Show in pond`);
+  });
+}
+function buildKoi() {
+  const w=fishImage.naturalWidth,h=fishImage.naturalHeight;
+  if (!w || koiSprites.length) return;
+  const base=document.createElement('canvas'); base.width=w; base.height=h;
+  const baseCtx=base.getContext('2d',{willReadFrequently:true});
+  baseCtx.drawImage(fishImage,0,0);
+  const source=baseCtx.getImageData(0,0,w,h).data;
+  const variants=[null,{red:[246,166,46],white:[250,226,156]},{red:[238,234,226],white:[236,240,243]},{white:[122,152,184]},{black:[246,244,238]}];
+  for (const variant of variants) {
+    const canvas=document.createElement('canvas'); canvas.width=w; canvas.height=h;
+    const pixels=new ImageData(new Uint8ClampedArray(source),w,h), d=pixels.data;
+    if (variant) for (let i=0;i<d.length;i+=4) {
+      const r=d[i],g=d[i+1],b=d[i+2],high=Math.max(r,g,b),low=Math.min(r,g,b);
+      const red=limit((r-Math.max(g,b)-45)/70,0,1);
+      const weights={red,white:limit((low-100)/45,0,1)*limit((95-high+low)/35,0,1)*(1-red),black:limit((120-high)/60,0,1)};
+      const shade={red:limit(r/215,.4,1.08),white:limit(high/235,.4,1.05),black:1};
+      for (const part of ['red','white','black']) {
+        if (!variant[part] || !weights[part]) continue;
+        for (let k=0;k<3;k++) d[i+k]+=(variant[part][k]*shade[part]-d[i+k])*weights[part];
+      }
+    }
+    canvas.getContext('2d').putImageData(pixels,0,0);
+    koiSprites.push(canvas);
+  }
+  const shadow=document.createElement('canvas'); shadow.width=Math.round(w/5); shadow.height=Math.round(h/5);
+  const shadowCtx=shadow.getContext('2d');
+  shadowCtx.drawImage(fishImage,0,0,shadow.width,shadow.height);
+  shadowCtx.globalCompositeOperation='source-in';
+  shadowCtx.fillStyle='#000d0b'; shadowCtx.fillRect(0,0,shadow.width,shadow.height);
+  koiSprites.shadow=shadow;
 }
 
 terrain.addEventListener('pointerdown',event => {
@@ -1009,7 +1101,10 @@ terrain.addEventListener('wheel',event => {
   zoomMap(event.deltaY<0?1.18:1/1.18,event.clientX,event.clientY);
 },{passive:false});
 terrain.addEventListener('click',event => {
-  if (name()==='koi') tossFood(event.clientX,event.clientY);
+  if (name()==='koi') {
+    if (koiAt(event.clientX,event.clientY)>=0) startle(event.clientX,event.clientY);
+    else tossFood(event.clientX,event.clientY);
+  }
   if (name()==='salt' && map.mode==='measure') {
     if (map.pins.length===2) map.pins=[];
     map.pins.push(mapPoint(event.clientX,event.clientY));
@@ -1070,46 +1165,106 @@ function drawRelay(now) {
 
 function fishLength(fish) { return limit(width*.15,69,239)*fish.size; }
 
-function drawFish(fish,time) {
-  const length=fishLength(fish), tall=length*.36;
-  ctx.save(); ctx.translate(fish.x,fish.y); ctx.rotate(fish.angle);
-  ctx.globalAlpha=.86+fish.size*.1;
-  if (fishImage.complete && fishImage.naturalWidth) {
-    const count=15, sx=fishImage.naturalWidth/count, dx=length/count;
-    for(let i=0;i<count;i++) {
-      const weight=(1-i/(count-1))**2;
-      const bend=Math.sin(time*6.3+fish.phase+(i/count)*3)*tall*.15*weight;
-      ctx.drawImage(fishImage,i*sx,0,Math.min(sx+1,fishImage.naturalWidth-i*sx),fishImage.naturalHeight,-length*.5+i*dx,-tall*.5+bend,dx+.7,tall);
-    }
+function drawBody(sprite,fish,length,tall) {
+  const count=15, sw=sprite.width/count, dx=length/count, curl=limit(fish.turn,-2.4,2.4)*tall*.2;
+  for(let i=0;i<count;i++) {
+    const weight=(1-i/(count-1))**2;
+    const bend=(Math.sin(fish.phase+(i/count)*3)*tall*.15+curl)*weight;
+    ctx.drawImage(sprite,i*sw,0,Math.min(sw+.2,sprite.width-i*sw),sprite.height,-length*.5+i*dx,-tall*.5+bend,dx+.7,tall);
   }
+}
+function drawFish(fish,index,shadow) {
+  const sprite=shadow ? koiSprites.shadow : koiSprites[index];
+  if (!sprite) return;
+  const length=fishLength(fish)*(1-fish.depth*.08), tall=length*.36;
+  const lift=length*(.07+.12*(1-fish.depth));
+  ctx.save();
+  ctx.translate(fish.x+(shadow?lift:0),fish.y+(shadow?lift*1.3:0)); ctx.rotate(fish.angle);
+  ctx.globalAlpha=shadow ? .34+.2*fish.depth : .7+.3*(1-fish.depth);
+  drawBody(sprite,fish,length,tall);
   ctx.restore();
 }
 function drawPond(now,dt) {
   const time=now/1000;
   if (!pond.fish.length) seedFish();
+  buildKoi();
+  const base=limit(width*.043,24,125);
   pond.fish.forEach((fish,i) => {
     let target=null,best=Infinity;
-    const nose=fishLength(fish)*.38;
+    const length=fishLength(fish),nose=length*.38;
     const mouthX=fish.x+Math.cos(fish.angle)*nose,mouthY=fish.y+Math.sin(fish.angle)*nose;
-    for(const pellet of pond.pellets) {
+    if (fish.sat<.92) for(const pellet of pond.pellets) {
+      if (now<pellet.born+350) continue;
       const d=(pellet.x-mouthX)**2+(pellet.y-mouthY)**2;
       if(d<best){best=d;target=pellet;}
     }
+    const hunting=Boolean(target);
     if (!target) target={x:width*(.62+.20*Math.cos(time*.12+i*1.43)),y:height*(.53+.34*Math.sin(time*.17+i*1.2))};
-    const desired=Math.atan2(target.y-fish.y,target.x-fish.x);
-    const turn=Math.atan2(Math.sin(desired-fish.angle),Math.cos(desired-fish.angle));
-    fish.angle+=limit(turn,-2.7*dt,2.7*dt);
-    const speed=limit(width*(pond.pellets.length ? .084 : .043),24,125)*(1+i*.04);
-    fish.x=limit(fish.x+Math.cos(fish.angle)*speed*dt,5,width-5);
-    fish.y=limit(fish.y+Math.sin(fish.angle)*speed*dt,5,height-5);
-    if(best<(width<600 ? 12 : 22)**2 && pond.pellets.includes(target)) {
-      pond.pellets.splice(pond.pellets.indexOf(target),1);
-      pond.fed++;
-      const counter=$('[data-fed]',win); if(counter)counter.textContent=pond.fed;
+    let ax=Math.cos(Math.atan2(target.y-fish.y,target.x-fish.x)),ay=Math.sin(Math.atan2(target.y-fish.y,target.x-fish.x));
+    for (const other of pond.fish) {
+      if (other===fish) continue;
+      const dx=fish.x-other.x,dy=fish.y-other.y,d=Math.hypot(dx,dy),room=length*.6;
+      if (d>0 && d<room) { ax+=dx/d*(1-d/room)*1.6; ay+=dy/d*(1-d/room)*1.6; }
     }
-    drawFish(fish,motion.matches?0:time);
+    const desired=fish.dart>0 ? fish.dartAngle : Math.atan2(ay,ax);
+    const turn=Math.atan2(Math.sin(desired-fish.angle),Math.cos(desired-fish.angle));
+    fish.turn=limit(turn*3.2,fish.dart>0?-6:-2.7,fish.dart>0?6:2.7);
+    fish.angle+=fish.turn*dt;
+    const goal=base*(fish.dart>0?3.4:hunting?1.95:1)*(1+i*.04);
+    fish.speed+=(goal-fish.speed)*Math.min(1,dt*(fish.dart>0?6:2.2));
+    fish.x=limit(fish.x+Math.cos(fish.angle)*fish.speed*dt,5,width-5);
+    fish.y=limit(fish.y+Math.sin(fish.angle)*fish.speed*dt,5,height-5);
+    fish.phase+=dt*(3.2+3.4*fish.speed/base);
+    fish.dart=Math.max(0,fish.dart-dt);
+    fish.sat=Math.max(0,fish.sat-dt*.011);
+    const depthGoal=hunting?0:fish.dart>0?1:.55+.35*Math.sin(time*.09+i*2.1);
+    fish.depth+=(depthGoal-fish.depth)*Math.min(1,dt*.9);
+    if(hunting && best<(width<600 ? 12 : 22)**2) {
+      pond.pellets.splice(pond.pellets.indexOf(target),1);
+      fish.sat=Math.min(1,fish.sat+.13); fish.eaten++; pond.fed++;
+      store('koi-fed',pond.fed);
+      ripple(mouthX,mouthY,22,.42);
+      updatePond();
+    }
   });
-  for(const pellet of pond.pellets) dot(pellet.x,pellet.y,2.5,'#f2cb85');
+  pond.pellets=pond.pellets.filter(pellet => now-pellet.born<20000);
+  pond.ripples=pond.ripples.filter(item => now-item.born<1900);
+  if (!motion.matches && now>pond.nextDrop) {
+    if (pond.nextDrop) ripple(width*(.45+Math.random()*.4),height*(.12+Math.random()*.76),18+Math.random()*16,.22);
+    pond.nextDrop=now+3500+Math.random()*5000;
+  }
+  if (now>pond.sync) { pond.sync=now+500; updatePond(); }
+
+  const order=pond.fish.map((fish,i)=>i).sort((a,b)=>pond.fish[b].depth-pond.fish[a].depth);
+  order.forEach(i => drawFish(pond.fish[i],i,true));
+  order.forEach(i => drawFish(pond.fish[i],i,false));
+  if (pond.focus && now<pond.focus.until) {
+    const fish=pond.fish[pond.focus.index], fade=Math.min(1,(pond.focus.until-now)/600);
+    if (fish) {
+      ctx.save(); ctx.translate(fish.x,fish.y); ctx.rotate(fish.angle);
+      ctx.strokeStyle=`rgba(190,255,224,${.85*fade})`; ctx.lineWidth=1.6; ctx.setLineDash([6,6]);
+      ctx.beginPath(); ctx.ellipse(0,0,fishLength(fish)*.62,fishLength(fish)*.3,0,0,circle); ctx.stroke();
+      ctx.restore();
+    }
+  } else pond.focus=null;
+  for(const pellet of pond.pellets) {
+    const age=(now-pellet.born)/1000;
+    if (age<0) continue;
+    const drop=Math.max(0,1-age/.35), sink=Math.max(0,(age-16)/4);
+    const x=pellet.x+Math.sin(age*.7+pellet.seed)*4, y=pellet.y+Math.cos(age*.5+pellet.seed)*3;
+    ctx.globalAlpha=1-sink;
+    dot(x+3,y+4,2.6,'rgba(2,30,26,.35)');
+    dot(x,y-drop*14,2.6*(1+drop*.6),'#f2cb85');
+    dot(x-.8,y-.9-drop*14,.9,'#fff3d4');
+    ctx.globalAlpha=1;
+  }
+  for(const item of pond.ripples) {
+    const p=(now-item.born)/1900, fade=(1-p)**1.6*item.strength;
+    for (let ring=0;ring<2;ring++) {
+      const r=item.size*(.15+p*(1-ring*.35));
+      if (r>0) arc(item.x,item.y,r,0,circle,`rgba(226,255,243,${fade*(1-ring*.45)})`,1.3);
+    }
+  }
 }
 
 function drawSurvey() {
@@ -1152,11 +1307,11 @@ function paint(now) {
   lastFrame=now;
   ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,width,height);
   if (name()==='eclipse') drawRelay(now);
-  if (name()==='koi') drawPond(now,motion.matches&&!pond.pellets.length?0:delta);
+  if (name()==='koi') drawPond(now,motion.matches&&!pond.pellets.length&&!pond.fish.some(fish=>fish.dart>0)?0:delta);
   if (name()==='salt') drawSurvey();
   if (name()==='fm') drawSpectrum();
   if ((name()==='eclipse'&&(!motion.matches||relay.pulses.length)) ||
-      (name()==='koi'&&(!motion.matches||pond.pellets.length)) || (name()==='fm'&&radio.playing)) queueFrame();
+      (name()==='koi'&&(!motion.matches||pond.pellets.length||pond.focus||pond.fish.some(fish=>fish.dart>0))) || (name()==='fm'&&radio.playing)) queueFrame();
 }
 
 new ResizeObserver(entries => {
@@ -1165,7 +1320,7 @@ new ResizeObserver(entries => {
   dpr=Math.min(window.devicePixelRatio||1,2);
   world.width=Math.max(1,Math.round(width*dpr));world.height=Math.max(1,Math.round(height*dpr));
   if(priorW&&priorH) {
-    for(const item of [...pond.fish,...pond.pellets]) { item.x*=width/priorW;item.y*=height/priorH; }
+    for(const item of [...pond.fish,...pond.pellets,...pond.ripples]) { item.x*=width/priorW;item.y*=height/priorH; }
   } else seedFish();
   if(name()==='paper') placeLandmarks();
   if(name()==='salt') {clampMap();updateMap();}
@@ -1173,7 +1328,7 @@ new ResizeObserver(entries => {
 }).observe(desktop);
 document.addEventListener('visibilitychange',queueFrame);
 motion.addEventListener('change',queueFrame);
-fishImage.addEventListener('load',queueFrame);
+fishImage.addEventListener('load',() => { buildKoi(); queueFrame(); });
 selectScene(0);
 setInterval(updateClocks,10000);
 
