@@ -1,0 +1,450 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AWS cost plan explained</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@94,700&family=Geist:wght@400;700&family=Geist+Mono:wght@400&display=swap">
+<style>
+/* Cool near-black reading style.
+   Type: sizes divisible by 4 (12 diagrams / 16 / 20 / 24 / 28 / 32 / 40 / 60), weights 400 and 700 only.
+   Layout: content full width up to 1080px; space, not rules, between sections. */
+:root {
+  color-scheme: dark;
+  --bg: #0a0b0d;
+  --surface: #121418;
+  --surface-2: #181b21;
+  --line: #22262d;
+  --ink: #e6e9ee;
+  --body: #b9bec7;
+  --dim: #8b919b;
+  --faint: #767c87;
+  --button-line: #4b525d;
+  --accent: #7ab1ec;
+  --teal: #8fd0c4;
+  --code: #b3c8de;
+  --title: "Archivo", "Geist", ui-sans-serif, system-ui, sans-serif;
+  --font: "Geist", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --mono: "Geist Mono", ui-monospace, "SFMono-Regular", Consolas, monospace;
+  --size-small: 16px;
+  --size-body: 20px;
+  --size-large: 24px;
+  --size-h2: 32px;
+  --size-stat: 40px;
+  --size-h1: 60px;
+}
+* { box-sizing: border-box; }
+html { background: var(--bg); scroll-behavior: smooth; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+body {
+  margin: 0;
+  padding-top: env(safe-area-inset-top, 0px);
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+  background: var(--bg);
+  color: var(--body);
+  font: 400 var(--size-body)/1.6 var(--font);
+  -webkit-font-smoothing: antialiased;
+  overflow-wrap: break-word;
+}
+::selection { background: color-mix(in srgb, var(--accent) 35%, transparent); color: var(--ink); }
+a { color: var(--ink); text-decoration-color: var(--button-line); text-underline-offset: 4px; text-decoration-thickness: 1px; }
+a:hover { color: var(--accent); text-decoration-color: currentColor; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
+strong { color: var(--ink); font-weight: 700; }
+em { font-style: normal; color: var(--ink); }
+
+/* Page column */
+.page {
+  max-width: 1080px;
+  margin: 0 auto;
+  padding-left: max(20px, env(safe-area-inset-left, 0px), 5vw);
+  padding-right: max(20px, env(safe-area-inset-right, 0px), 5vw);
+}
+@media (min-width: 1240px) {
+  .page { padding-left: max(20px, env(safe-area-inset-left, 0px)); padding-right: max(20px, env(safe-area-inset-right, 0px)); }
+}
+
+/* Titles */
+h1, h2, h3 { font-family: var(--title); font-weight: 700; font-stretch: 94%; color: var(--ink); margin: 0; text-wrap: balance; }
+h1 { font-size: var(--size-h1); line-height: 1.07; letter-spacing: -0.02em; }
+h1 .accent { color: var(--accent); }
+h2 { font-size: var(--size-h2); line-height: 1.25; letter-spacing: -0.01em; }
+h3 { font-size: var(--size-large); line-height: 1.33; }
+
+/* Header */
+.hero { padding-block: 80px 40px; display: grid; gap: 24px; }
+.deck { font-size: var(--size-large); line-height: 1.5; margin: 0; }
+.meta { display: flex; flex-wrap: wrap; gap: 4px 24px; font-size: var(--size-small); color: var(--dim); margin: 0; }
+
+.contents { border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); display: flex; flex-wrap: wrap; gap: 0 4px; padding-block: 4px; }
+.contents a { font-size: var(--size-small); color: var(--body); text-decoration: none; padding: 12px; min-height: 44px; display: inline-flex; align-items: center; }
+.contents a:first-child { padding-left: 0; }
+.contents a:hover { color: var(--ink); text-decoration: underline; text-decoration-color: var(--accent); }
+
+/* Sections: separated by space only */
+section { padding-block: 48px; display: grid; grid-template-columns: minmax(0, 1fr); gap: 24px; scroll-margin-top: 16px; min-width: 0; }
+section > h2 { margin-bottom: 4px; }
+p, ul, ol { margin: 0; }
+ul, ol { padding-left: 24px; }
+li + li { margin-top: 8px; }
+li::marker { color: var(--dim); }
+.quiet { font-size: var(--size-small); color: var(--dim); }
+.success { color: var(--teal); }
+
+/* Steps: labeled rows with inner rules only */
+.rows { display: grid; border-top: 1px solid var(--line); }
+.row { display: grid; grid-template-columns: 96px minmax(0, 1fr); gap: 8px 24px; padding-block: 24px; border-bottom: 1px solid var(--line); }
+.row:last-child { border-bottom: 0; }
+.row > .step { font: 400 var(--size-small)/2 var(--mono); color: var(--accent); }
+.row > div { display: grid; gap: 4px; }
+.rows.plain .row { grid-template-columns: minmax(0, 1fr); }
+
+/* Parallel items */
+.grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 32px; }
+.grid.three { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.grid > div { display: grid; gap: 8px; align-content: start; }
+
+/* Code */
+code { font: 400 var(--size-small)/1.5 var(--mono); color: var(--code); background: var(--surface-2); padding: 2px 6px; overflow-wrap: anywhere; }
+pre { margin: 0; padding: 20px 24px; background: var(--surface); border: 1px solid var(--line); border-left: 2px solid var(--accent); overflow-x: auto; font: 400 var(--size-small)/1.75 var(--mono); color: var(--ink); }
+pre code { font: inherit; color: inherit; background: none; padding: 0; white-space: pre; overflow-wrap: normal; }
+.k { color: var(--accent); }
+.s { color: var(--teal); }
+.c { color: var(--faint); }
+
+/* Tables */
+.table-scroll { overflow-x: auto; border-top: 1px solid var(--line); }
+table { border-collapse: collapse; width: 100%; font-size: var(--size-small); line-height: 1.5; }
+th, td { text-align: left; vertical-align: top; padding: 12px 16px 12px 0; border-bottom: 1px solid var(--line); }
+tr:last-child td { border-bottom: 0; }
+th { font: 400 var(--size-small)/1.5 var(--mono); color: var(--dim); }
+td:first-child { color: var(--ink); }
+
+/* Diagrams */
+figure { margin: 0; display: grid; gap: 12px; min-width: 0; }
+.diagram { overflow-x: auto; background: var(--surface); border: 1px solid var(--line); padding: 24px; }
+.diagram svg { display: block; width: 100%; min-width: 760px; height: auto; }
+figcaption { font-size: var(--size-small); line-height: 1.5; color: var(--dim); }
+.d-box { fill: var(--surface-2); stroke: var(--line); stroke-width: 1.2; }
+.d-box.key { stroke: color-mix(in srgb, var(--accent) 70%, var(--line)); }
+.d-box.ok { stroke: color-mix(in srgb, var(--teal) 70%, var(--line)); }
+.d-title { fill: var(--ink); font: 700 16px var(--font); }
+.d-label { fill: var(--dim); font: 400 12px var(--mono); }
+.d-edge { stroke: var(--accent); stroke-width: 1.6; fill: none; }
+.d-edge.back { stroke: var(--teal); }
+.d-edge.dash { stroke: var(--faint); stroke-dasharray: 5 5; }
+.d-head { fill: var(--accent); }
+.d-head.back { fill: var(--teal); }
+.d-head.dash { fill: var(--dim); }
+
+/* Disclosures */
+details { display: grid; }
+summary { display: flex; align-items: center; gap: 12px; min-height: 44px; list-style: none; cursor: pointer; font-size: var(--size-small); font-weight: 700; color: var(--ink); }
+summary::-webkit-details-marker { display: none; }
+summary::before { content: "+"; width: 16px; text-align: center; color: var(--accent); font: 400 var(--size-large)/1 var(--font); }
+details[open] > summary::before { content: "−"; }
+.problem > summary { color: var(--dim); font-weight: 400; }
+.inset { margin-top: 8px; padding: 16px 20px; background: var(--surface); border-left: 2px solid var(--accent); display: grid; gap: 12px; }
+.evidence { padding-top: 8px; color: var(--body); display: grid; gap: 12px; }
+.source-index { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px 32px; padding-left: 24px; font-size: var(--size-small); }
+
+footer { padding-block: 8px 64px; font-size: var(--size-small); color: var(--faint); display: flex; flex-wrap: wrap; gap: 4px 20px; }
+footer a { color: var(--dim); }
+
+@media (max-width: 680px) {
+  :root { --size-h1: 40px; --size-h2: 28px; --size-stat: 32px; }
+  .hero { padding-block: 48px 32px; gap: 20px; }
+  .contents { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0; }
+  .contents a, .contents a:first-child { padding: 12px 0; }
+  section { padding-block: 32px; gap: 20px; }
+  section > h2 { margin-bottom: 0; }
+  .row { grid-template-columns: minmax(0, 1fr); gap: 4px; padding-block: 16px 20px; }
+  .row > .step { line-height: 1.5; }
+  .grid, .grid.three, .source-index { grid-template-columns: minmax(0, 1fr); gap: 24px; }
+  .diagram { padding: 16px; }
+  pre { padding: 16px; }
+}
+@media print {
+  :root { color-scheme: light; --bg: #fff; --surface: #f2f4f7; --surface-2: #e8ebf0; --line: #d0d5dc; --ink: #0a0b0d; --body: #1d2128; --dim: #4b525d; --faint: #6b717b; --accent: #1f5fa8; --teal: #1d6b5f; --code: #1d2128; }
+  .page { padding: 0; max-width: none; }
+  details::details-content { content-visibility: visible; }
+  details:not([open]) > :not(summary) { display: block; }
+  pre, pre code { white-space: pre-wrap; overflow-wrap: anywhere; }
+}
+
+.stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 32px; }
+.stats > div { display: grid; gap: 4px; align-content: start; }
+.stat { font: 700 var(--size-stat)/1.1 var(--title); font-stretch: 94%; color: var(--ink); }
+.stat.accent { color: var(--accent); }
+td.num, th.num { text-align: right; white-space: nowrap; padding-left: 16px; }
+td.num { font-family: var(--mono); color: var(--ink); }
+tr.total td { color: var(--ink); font-weight: 700; }
+table.wide { min-width: 880px; }
+table.mid { min-width: 640px; }
+.owner { font: 400 var(--size-small)/1.5 var(--mono); color: var(--dim); }
+.row p + p { margin-top: 8px; }
+.row .label { color: var(--ink); font-weight: 700; }
+dl.terms { margin: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px 32px; }
+dl.terms > div { display: grid; gap: 4px; align-content: start; }
+dt { font-family: var(--title); font-weight: 700; font-stretch: 94%; color: var(--ink); font-size: var(--size-body); }
+dd { margin: 0; }
+.callout { padding: 16px 20px; background: var(--surface); border-left: 2px solid var(--accent); display: grid; gap: 8px; }
+@media (max-width: 680px) { .stats, dl.terms { grid-template-columns: minmax(0, 1fr); gap: 20px; } }
+</style>
+</head>
+<body>
+<main class="page">
+
+<header class="hero">
+  <h1>AWS cost plan explained</h1>
+  <p class="deck">A companion to the <a href="/aws-cost-reduction">AWS cost reduction plan</a>. It explains the AWS terms the plan uses, which products share the account, how TopFansLite deploys, and what each finding means, grouped by the team that owns it.</p>
+  <p class="meta"><span>Account &lt;AWS_ACCOUNT_ID&gt;, read-only scan on 1 Dec 2026</span><span>Billing data: Sep–Nov 2026</span><span>Nothing in AWS was changed</span><span>Account IDs, resource IDs, IPs, hostnames and bucket domains are masked as &lt;PLACEHOLDERS&gt;</span></p>
+</header>
+
+<nav class="contents" aria-label="Contents">
+  <a href="#basics">AWS basics</a>
+  <a href="#projects">Projects</a>
+  <a href="#deploy">How TopFansLite deploys</a>
+  <a href="#topfanslite">TopFansLite</a>
+  <a href="#others">Other teams</a>
+  <a href="#unowned">Unowned</a>
+  <a href="#commitments">Commitments</a>
+</nav>
+
+<section id="basics" aria-labelledby="basics-h">
+  <h2 id="basics-h">AWS basics used in this plan</h2>
+  <p>AWS bills almost everything by the hour or by the gigabyte. Something left running costs money every hour, whether anyone uses it or not. That makes forgotten and oversized things the main source of waste. These are the services this plan mentions.</p>
+  <dl class="terms">
+    <div><dt>Account and region</dt><dd>An account is one bill. A region is a data-centre location, such as us-east-1 (Virginia) or us-west-2 (Oregon). Each resource lives in one region. This account uses five.</dd></div>
+    <div><dt>EC2 instance and EBS volume</dt><dd>An EC2 instance is a rented virtual machine. Its disk is an EBS volume. A stopped instance costs nothing for compute, but its disk is still billed until it is deleted.</dd></div>
+    <div><dt>ECS, Fargate, task, service</dt><dd>ECS runs Docker containers. Fargate is the mode where AWS supplies the machines. A task is one running container. A service keeps a set number of tasks (the desired count) running and restarts any that exit.</dd></div>
+    <div><dt>ECR</dt><dd>A private store for Docker images. ECS downloads an image from here every time it starts a task. It is billed per GB stored.</dd></div>
+    <div><dt>S3</dt><dd>File storage, organised into buckets. Standard is the default storage class. Cheaper classes exist for files that are rarely read. A lifecycle rule moves or deletes old files automatically. Versioning keeps every old copy of a file, and each copy is billed.</dd></div>
+    <div><dt>CloudFront</dt><dd>A CDN: servers around the world keep cached copies of a site so pages load fast. An invalidation tells it to drop cached copies after a deploy. The first 1,000 paths a month are free, then each path costs $0.005. <code>/*</code> clears everything and counts as one path.</dd></div>
+    <div><dt>CodePipeline and CodeBuild</dt><dd>CodePipeline watches a Git branch and starts a deploy when it changes. CodeBuild runs the build steps on a rented machine, billed per minute. Bigger machine sizes cost much more per minute.</dd></div>
+    <div><dt>Lambda and API Gateway</dt><dd>Lambda runs a single function on demand, billed per call and per millisecond. API Gateway turns HTTP requests into Lambda calls. Most of TopFansLite's QA and stage backend runs this way.</dd></div>
+    <div><dt>DynamoDB</dt><dd>A key-value database. In on-demand mode every read is billed. Reading a whole table (a scan) is billed for every item read, so a scan running in a loop gets expensive quickly.</dd></div>
+    <div><dt>RDS, ElastiCache, OpenSearch</dt><dd>Managed databases. RDS runs PostgreSQL and MySQL. ElastiCache runs Redis, Valkey or Memcached, which are in-memory caches. OpenSearch is a search engine and the successor to Elasticsearch. All three are billed per hour by machine size.</dd></div>
+    <div><dt>VPC, subnet, NAT gateway</dt><dd>A VPC is a private network. A public subnet can reach the internet directly. A private subnet reaches it through a NAT gateway, which costs about $33 a month even when idle, plus $0.045 for every GB it carries.</dd></div>
+    <div><dt>Elastic IP, VPC endpoint</dt><dd>Every public IPv4 address costs about $3.60 a month, attached or not. An Elastic IP is a reserved public address. A VPC endpoint lets a private network reach an AWS service such as S3 without going through the NAT gateway. The S3 endpoint is free.</dd></div>
+    <div><dt>CloudWatch</dt><dd>Logs and metrics. Logs are billed when written and every month they are kept. By default they are kept forever.</dd></div>
+    <div><dt>Savings Plan, reserved instances, Archera</dt><dd>Commitments to spend a fixed amount per hour for one or three years in exchange for a discount of up to ~50%. The commitment is paid whether or not it is used. Archera is a third-party service this account uses to buy such reservations.</dd></div>
+    <div><dt>Extended support</dt><dd>AWS charges extra fees for database engine versions past their end of support. Upgrading removes the fee.</dd></div>
+    <div><dt>Tags</dt><dd>Labels such as <code>Project=TopFansLite</code> on a resource. With tags, the bill can be split by project. In this account, only $18 of the $9.8k is tagged.</dd></div>
+  </dl>
+</section>
+
+<section id="projects" aria-labelledby="projects-h">
+  <h2 id="projects-h">Projects in this account</h2>
+  <p>Almost nothing is tagged, so the owners below are inferred from resource names. Treat them as a starting point to confirm with each team before changing anything.</p>
+  <div class="table-scroll">
+    <table class="wide">
+      <thead><tr><th>Project</th><th>What it runs here</th><th>Regions</th><th>Environments seen</th></tr></thead>
+      <tbody>
+        <tr><td>TopFansLite (this repo)</td><td>Angular frontend and admin built by CodeBuild, stored in S3, served by ~100 CloudFront distributions. Lambda and API Gateway backend stacks, ~290 DynamoDB tables, 2 OpenSearch domains, a MongoDB EC2 host, Shopify servers on Lightsail.</td><td>us-east-1, ap-south-1</td><td>QA, stage, preprod, dev, loadtest. No production stack is visible here, so production probably lives in another account.</td></tr>
+        <tr><td>TAMM</td><td>The largest app here. 26 production Fargate tasks (<code>tamm-api</code>, <code>tamm-web</code>, socket, queues, cron), the <code>tamm-prod</code> PostgreSQL database and its reader, 2 Redis caches, Elasticsearch 6.8, <code>tamm-assets*</code> buckets.</td><td>us-west-2 (prod), us-east-2 (staging)</td><td>Production, staging</td></tr>
+        <tr><td>TopFan backend</td><td>The older TopFan API and CMS (<code>topfan-api</code>, <code>topfan-cms</code>, queues), the <code>topfan-prod</code> database, Redis, Memcached, Elasticsearch 5.1. Probably the <code>audio-assets*</code> buckets too.</td><td>us-west-2 (prod), us-east-2 (staging)</td><td>Production, staging</td></tr>
+        <tr><td>TASS</td><td>3 small Fargate services and one small Redis cache.</td><td>us-west-2</td><td>Production</td></tr>
+        <tr><td>WordPress site</td><td>An EC2 server and a small MySQL database.</td><td>us-west-2</td><td>Production</td></tr>
+        <tr><td>No clear owner</td><td>A stopped r6a.metal server with a 1.5 TB disk, a stopped Windows server, a stopped load-test server, small utility hosts (chromecast, YouTube URL, bastion, Jupyter), 20 dashboards, unused Elastic IPs.</td><td>All</td><td>—</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="callout">
+    <p><strong>First action: tag everything with <code>Project</code> and <code>Environment</code>.</strong> Tags are free. Once they are switched on as cost-allocation tags (already done for these two keys), Cost Explorer can show each team its own bill. Until then, nobody can see what their project costs. Note the existing misspelt <code>Enviornment</code> tag key, which splits the data.</p>
+  </div>
+</section>
+
+<section id="deploy" aria-labelledby="deploy-h">
+  <h2 id="deploy-h">How TopFansLite deploys</h2>
+  <p>Read from this repo's buildspec files and the pipeline settings in AWS. TopFansLite's web frontend has no running server. It is a set of pre-built HTML, JS and image files in S3, served through CloudFront.</p>
+  <figure>
+    <div class="diagram">
+      <svg viewBox="0 0 980 300" role="img" aria-labelledby="dg-t">
+        <title id="dg-t">Git push triggers CodePipeline, CodeBuild builds and prerenders, files go to S3, CloudFront serves visitors; backend Lambdas also invalidate CloudFront</title>
+        <defs>
+          <marker id="ah" viewBox="0 0 11 11" refX="11" refY="5.5" markerWidth="11" markerHeight="11" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0 L11 5.5 L0 11 z" class="d-head"/></marker>
+          <marker id="ahd" viewBox="0 0 11 11" refX="11" refY="5.5" markerWidth="11" markerHeight="11" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0 L11 5.5 L0 11 z" class="d-head dash"/></marker>
+        </defs>
+        <rect class="d-box" x="10" y="40" width="130" height="76"/>
+        <text class="d-title" x="24" y="72">Git push</text>
+        <text class="d-label" x="24" y="96">release branch</text>
+        <rect class="d-box" x="180" y="40" width="150" height="76"/>
+        <text class="d-title" x="194" y="72">CodePipeline</text>
+        <text class="d-label" x="194" y="96">one per env</text>
+        <rect class="d-box key" x="370" y="40" width="200" height="76"/>
+        <text class="d-title" x="384" y="72">CodeBuild</text>
+        <text class="d-label" x="384" y="96">build + prerender</text>
+        <rect class="d-box" x="610" y="40" width="150" height="76"/>
+        <text class="d-title" x="624" y="72">S3 bucket</text>
+        <text class="d-label" x="624" y="96">files per site</text>
+        <rect class="d-box key" x="800" y="40" width="170" height="76"/>
+        <text class="d-title" x="814" y="72">CloudFront</text>
+        <text class="d-label" x="814" y="96">cache, one per site</text>
+        <path class="d-edge" d="M140 78 H180" marker-end="url(#ah)"/>
+        <path class="d-edge" d="M330 78 H370" marker-end="url(#ah)"/>
+        <path class="d-edge" d="M570 78 H610" marker-end="url(#ah)"/>
+        <path class="d-edge" d="M760 78 H800" marker-end="url(#ah)"/>
+        <path class="d-edge dash" d="M470 116 V190 H860 V116" marker-end="url(#ahd)"/>
+        <text class="d-label" x="490" y="182">invalidate /* after upload</text>
+        <rect class="d-box" x="560" y="220" width="250" height="64"/>
+        <text class="d-title" x="574" y="248">Backend Lambdas</text>
+        <text class="d-label" x="574" y="270">invalidate config files</text>
+        <path class="d-edge dash" d="M810 252 H900 V116" marker-end="url(#ahd)"/>
+      </svg>
+    </div>
+    <figcaption>Solid arrows are the deploy. Dashed arrows are cache invalidations, which are where most of the CloudFront bill comes from.</figcaption>
+  </figure>
+  <div class="rows">
+    <div class="row"><span class="step">Step 1</span><div><h3>A push starts a pipeline</h3><p>Each environment has its own CodePipeline watching a branch. For example, <code>topfanlite-seo-s3-stage</code> watches <code>release-0.0.27</code>, and the white-label stage pipeline currently watches the selective-prerender branch.</p></div></div>
+    <div class="row"><span class="step">Step 2</span><div><h3>CodeBuild builds and prerenders</h3><p>The build runs <code>npm run $BUILD_ENV</code>. The white-label pipeline (<code>buildspec-parallel.yml</code>) then prerenders every tenant's pages in parallel. Prerendering turns each route into a ready-made HTML file, which helps SEO. It needs ~8 GB of memory, which is why these builds use the large XLARGE machines.</p></div></div>
+    <div class="row"><span class="step">Step 3</span><div><h3>Files go to S3, then the cache is cleared</h3><p>The output is copied to that environment's S3 bucket. Then the build invalidates CloudFront so visitors get the new files. Separately, backend Lambdas invalidate a few config files (<code>wls-config.json</code>, manifest, splash screen) each time a white-label's settings change.</p></div></div>
+  </div>
+  <p class="quiet">The repo also has older routes that are no longer in use: <code>serverless.yml</code> (server rendering on Lambda), <code>Dockerfile</code> and <code>taskdef.json</code> (server rendering on ECS), and the SEO EC2 hosts, which were stopped on 6 Oct 2026. About 30 CloudFront distributions still point at those stopped hosts.</p>
+</section>
+
+
+<section id="topfanslite" aria-labelledby="tfl-h">
+  <h2 id="tfl-h">1. TopFansLite: your team can act on these</h2>
+  <p>These sit in TopFansLite's QA, stage and build setup. None of them changes what users see. Savings are monthly estimates from November billing.</p>
+  <div class="rows">
+    <div class="row"><span class="step">$320/mo</span><div>
+      <h3>CloudFront invalidation fees</h3>
+      <p><span class="label">What's happening:</span> CloudFront cost $362 in November, almost all of it invalidations, up from $194 in June. QA and stage Lambdas make ~2,900 invalidation calls a month across 20 distributions. The white-label QA build makes one call per tenant. <code>buildspec-pregeneration.yml</code> sends up to 3,000 exact paths before switching to <code>/*</code>. Every path past the free 1,000 is billed.</p>
+      <p><span class="label">Fix:</span> Use <code>/*</code> whenever more than about 10 paths change. Serve <code>wls-config.json</code>, <code>manifest.json</code> and <code>index.html</code> with a short cache lifetime (<code>Cache-Control: max-age=60</code>), so the Lambdas don't need to invalidate at all. Deploys get faster too, because the build stops waiting for invalidations to finish.</p>
+      <p class="owner">Owner: TopFansLite frontend and the Lambda stack owners</p></div></div>
+    <div class="row"><span class="step">$300/mo</span><div>
+      <h3>CodeBuild machine size and caching</h3>
+      <p><span class="label">What's happening:</span> The SEO and white-label builds ran 5,233 minutes on XLARGE machines ($418) and 919 minutes on 2XLARGE ($184) in November. XLARGE costs 4× LARGE per minute. 39 of 40 build projects download every dependency from scratch on every run.</p>
+      <p><span class="label">Fix:</span> Cache <code>node_modules</code> and <code>.angular/cache</code> between builds. Try LARGE (15 GB memory) for the builds that need ~8–10 GB, and compare build times. Find which build uses 2XLARGE, since no current project is set to it.</p>
+      <p class="owner">Owner: TopFansLite frontend. The selective-prerender work in progress also cuts these minutes.</p></div></div>
+    <div class="row"><span class="step">$165/mo</span><div>
+      <h3>QA DynamoDB reads</h3>
+      <p><span class="label">What's happening:</span> 1.44 billion read units in November. <code>TopFansDb-qa</code> made 55% of them and <code>Payment-qa</code> 36%, although both tables hold only a few MB. Something in QA reads whole tables over and over, most likely a scheduled job or a polling page.</p>
+      <p><span class="label">Fix:</span> Find the caller with CloudWatch per-hour read graphs, then change the scan to a key lookup or stop the job in QA.</p>
+      <p class="owner">Owner: TopFansLite backend (Lambda stacks)</p></div></div>
+    <div class="row"><span class="step">$130/mo</span><div>
+      <h3>Idle NAT gateways in the QA and preprod networks</h3>
+      <p><span class="label">What's happening:</span> The <code>topfan-dqs</code> and <code>topfan-preprod</code> VPCs have two NAT gateways each. All four carried 0 bytes in November, and each costs ~$33 a month.</p>
+      <p><span class="label">Fix:</span> Delete them. If something in those networks needs internet access later, one NAT gateway per VPC is enough.</p>
+      <p class="owner">Owner: TopFansLite (the VPCs were created by the <code>Topfan-dqs-VPC</code> and <code>Topfan-Preprod-VPC</code> stacks)</p></div></div>
+    <div class="row"><span class="step">$65/mo</span><div>
+      <h3>Old build artifacts in S3</h3>
+      <p><span class="label">What's happening:</span> ~3.2 TB of old build output sits in <code>codepipeline-*</code> and <code>topfan-lite-*-pipeline</code> buckets. Nothing is ever deleted.</p>
+      <p><span class="label">Fix:</span> Add a lifecycle rule that deletes artifacts after 30 days.</p>
+      <p class="owner">Owner: TopFansLite</p></div></div>
+    <div class="row"><span class="step">$45/mo</span><div>
+      <h3>Non-production Shopify servers</h3>
+      <p><span class="label">What's happening:</span> 4 Shopify servers run on Lightsail (AWS's simple fixed-price hosting) in Mumbai, including <code>shopify-preprod</code> and <code>topfanlite-dqs-shopify</code>.</p>
+      <p><span class="label">Fix:</span> Confirm which are still used, then snapshot and delete the rest.</p>
+      <p class="owner">Owner: TopFansLite (Shopify integration)</p></div></div>
+    <div class="row"><span class="step">$40/mo</span><div>
+      <h3>QA extras and log retention</h3>
+      <p><span class="label">What's happening:</span> 4 QA Lambdas keep warm copies running all the time (provisioned concurrency, $11). The stage API has a paid cache ($14). us-east-1 holds 518 GB of logs kept forever (~$17).</p>
+      <p><span class="label">Fix:</span> Turn off provisioned concurrency and the cache in QA and stage. Keep non-prod logs for 14 days.</p>
+      <p class="owner">Owner: TopFansLite</p></div></div>
+    <div class="row"><span class="step">up to $180</span><div>
+      <h3>Two OpenSearch nodes nobody configured</h3>
+      <p><span class="label">What's happening:</span> Two <code>c5.large.search</code> nodes are billed in us-east-1 every day ($6/day). No search domain in any region is set to that size. TopFansLite's two QA and stage domains are the only ones in that region.</p>
+      <p><span class="label">Fix:</span> Open an AWS Support case. This looks like a stuck upgrade on one of those two domains. AWS may also refund past charges.</p>
+      <p class="owner">Owner: TopFansLite (likely)</p></div></div>
+  </div>
+  <p><strong>TopFansLite total: about $1,065 a month</strong>, or up to $1,245 if the OpenSearch nodes turn out to be a billing error.</p>
+</section>
+
+<section id="others" aria-labelledby="others-h">
+  <h2 id="others-h">2. Other teams' resources</h2>
+  <p>These belong to TAMM, the TopFan backend, TASS or WordPress. Share them with those teams. Their production apps run here, so each change needs their testing.</p>
+  <div class="rows">
+    <div class="row"><span class="step">$290/mo</span><div>
+      <h3>Two staging services stuck in a restart loop</h3>
+      <p><span class="label">What's happening:</span> <code>topfan-backend-puma-web-service</code> and <code>topfan-cms-staging-queues</code> crash on start-up, so ECS restarts them every 1–5 minutes: 72 restarts in one hour. Each restart downloads a ~1 GB image through a NAT gateway, about 1.7 TB a week. It has been steady since at least June, and the task definitions date from August 2025.</p>
+      <p><span class="label">Fix:</span> Set both desired counts to 0 now. That stops the cost at once and is reversible. Then fix or delete the services. Also add a free S3 endpoint to the staging VPC, so image downloads skip the NAT gateway.</p>
+      <p class="owner">Owner: TopFan backend (staging)</p></div></div>
+    <div class="row"><span class="step">$150/mo</span><div>
+      <h3>MySQL extended-support fee</h3>
+      <p><span class="label">What's happening:</span> The WordPress database runs MySQL 8.0, which is past standard support. AWS charges $144 a month extra for it, more than the database itself costs.</p>
+      <p><span class="label">Fix:</span> Upgrade to MySQL 8.4 with a blue/green switch. RDS builds an upgraded copy, then swaps it in within about a minute.</p>
+      <p class="owner">Owner: WordPress site</p></div></div>
+    <div class="row"><span class="step">$150/mo</span><div>
+      <h3>Old Docker images</h3>
+      <p><span class="label">What's happening:</span> 1.9 TB of images in us-west-2. TAMM and TopFan repos keep 100 images each, at ~1 GB per image. 7 repos have no cleanup rule at all.</p>
+      <p><span class="label">Fix:</span> Keep the last 20 images per repo and delete untagged images after 7 days. 20 images is still plenty for rollbacks.</p>
+      <p class="owner">Owner: TAMM, TopFan backend, TASS</p></div></div>
+    <div class="row"><span class="step">$140/mo</span><div>
+      <h3>Mostly empty caches</h3>
+      <p><span class="label">What's happening:</span> <code>tamm-prod-web-redis</code> peaked at 4.8% of its memory in November, and <code>topfan-prod-redis</code> at 0.6%. None of the caches has a reservation discount.</p>
+      <p><span class="label">Fix:</span> Move to Valkey, which uses the same protocol as Redis and costs about 20% less. Shrink the two near-empty caches to the smallest sizes that fit.</p>
+      <p class="owner">Owner: TAMM, TopFan backend</p></div></div>
+    <div class="row"><span class="step">$100/mo</span><div>
+      <h3>Database backups and disk type</h3>
+      <p><span class="label">What's happening:</span> Backup storage costs $165 a month. Staging keeps 30 days of backups, and 21 manual snapshots hold ~1.9 TB. All 6 databases use gp2 disks, where a 100 GB disk gets only 300 IO operations per second. <code>topfan-cms-staging-prod</code> has run out of disk space.</p>
+      <p><span class="label">Fix:</span> Keep 7 days of backups on staging and delete old manual snapshots. Switch to gp3 disks, which cost 20% less and give at least 3,000 IOPS, so the databases also get faster. Fix the full staging disk.</p>
+      <p class="owner">Owner: TAMM, TopFan backend, WordPress</p></div></div>
+    <div class="row"><span class="step">$70/mo</span><div>
+      <h3>Production logs kept forever</h3>
+      <p><span class="label">What's happening:</span> 2.3 TB of production logs in us-west-2, all kept forever. The largest are <code>/ecs/tamm-prod-socket</code> (782 GB), <code>tamm-prod-web</code> (597 GB) and <code>tamm-prod-api</code> (491 GB).</p>
+      <p><span class="label">Fix:</span> Keep 90 days, exporting older logs to cheap S3 storage first if they're needed for audits. Reduce the socket service's logging level.</p>
+      <p class="owner">Owner: TAMM, TopFan backend</p></div></div>
+    <div class="row"><span class="step">$60/mo</span><div>
+      <h3>Old search engines</h3>
+      <p><span class="label">What's happening:</span> <code>topfan-prod</code> and <code>topfan-cms-staging</code> run Elasticsearch 5.1 from 2016, and the TAMM domains run 6.8. AWS charges $60 a month in extended-support fees for them.</p>
+      <p><span class="label">Fix:</span> Upgrade to OpenSearch 2.x. This needs app testing, because search query formats changed between versions.</p>
+      <p class="owner">Owner: TopFan backend, TAMM</p></div></div>
+    <div class="row"><span class="step">$33/mo</span><div>
+      <h3>Second staging NAT gateway</h3>
+      <p><span class="label">What's happening:</span> The staging VPC in us-east-2 has two NAT gateways. One of them carried 0 bytes in November.</p>
+      <p><span class="label">Fix:</span> Delete the idle one.</p>
+      <p class="owner">Owner: TAMM and TopFan staging (shared network)</p></div></div>
+    <div class="row"><span class="step">$250–400</span><div>
+      <h3>S3 storage classes</h3>
+      <p><span class="label">What's happening:</span> 40 TB, all in Standard. Production media: <code>audio-assets.&lt;DOMAIN_A&gt;</code> 7.7 TB, <code>audio-assets.&lt;DOMAIN_B&gt;</code> 5.6 TB, <code>tamm-assets*</code> 3 TB. Staging copies add up to about 16 TB, including two staging audio buckets (6.5 TB and 3.5 TB). 9 large buckets keep every old version of every file.</p>
+      <p><span class="label">Fix:</span> Use Intelligent-Tiering on production media. S3 moves files nobody has opened in 30+ days to a cheaper tier, with no retrieval fee and the same speed, so playback doesn't change. Delete or tier staging media, and expire old versions after 30 days.</p>
+      <p class="owner">Owner: TopFan backend (audio, probably), TAMM (assets)</p></div></div>
+  </div>
+  <p><strong>Other teams' total: about $1,240–1,390 a month.</strong></p>
+</section>
+
+<section id="unowned" aria-labelledby="unowned-h">
+  <h2 id="unowned-h">3. Leftovers with no clear owner</h2>
+  <p>Ask in a shared channel who owns each item. If nobody claims one in two weeks, snapshot it and delete it.</p>
+  <div class="table-scroll">
+    <table class="wide">
+      <thead><tr><th>Item</th><th>What it is</th><th>Action</th><th class="num">Saves / mo</th></tr></thead>
+      <tbody>
+        <tr><td>r6a.metal server (us-west-1)</td><td>A very large stopped server whose 1.5 TB disk is still billed. Nothing else exists in that region.</td><td>Snapshot to archive storage (~$19/mo), then delete</td><td class="num">~$125</td></tr>
+        <tr><td><code>project-vpc</code> NAT (us-east-1)</td><td>An idle NAT gateway in an unnamed network</td><td>Delete</td><td class="num">~$33</td></tr>
+        <tr><td>Unused Elastic IPs</td><td>8 reserved public addresses attached to nothing, some named after old databases. Partners sometimes allow-list fixed IPs, so ask first.</td><td>Release</td><td class="num">~$36</td></tr>
+        <tr><td>20 CloudWatch dashboards</td><td>Saved monitoring screens. The first 3 are free, the rest cost $3 each.</td><td>Delete the ones nobody opens</td><td class="num">~$40</td></tr>
+        <tr><td>WAF rule set <code>First_TopFans_ACL</code></td><td>A firewall with paid bot detection, attached to nothing</td><td>Delete</td><td class="num">~$25</td></tr>
+        <tr><td>Old stopped servers</td><td>Windows, load-test and other hosts stopped since 2021–2023, whose disks are still billed</td><td>Save an image, then terminate</td><td class="num">~$12</td></tr>
+        <tr class="total"><td>Total</td><td></td><td></td><td class="num">~$270</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section id="commitments" aria-labelledby="commit-h">
+  <h2 id="commit-h">4. Savings held by commitments</h2>
+  <p>A commitment works like a phone contract. The account promised AWS (through Savings Plans) and Archera a fixed hourly spend, and pays it whether or not it is used. TAMM and TopFan production use far less CPU than they pay for. Shrinking them now leaves the contract partly unused, so the cash saving only starts when the contract ends or is resized. Right-size anyway: the freed room absorbs growth at no new cost, and the next contract can be smaller.</p>
+  <div class="table-scroll">
+    <table class="wide">
+      <thead><tr><th>Item</th><th>Evidence</th><th>Action</th><th class="num">Value at list price</th></tr></thead>
+      <tbody>
+        <tr><td>TAMM and TopFan Fargate sizes</td><td><code>tamm-api</code> and <code>tamm-web</code> run 8 tasks each at 1 vCPU / 8 GB. Their busiest hour used 9% and 25% CPU and 20–32% memory. <code>topfan-api</code> (4 vCPU / 16 GB) peaked at 6% CPU, and <code>tamm-queues-critical</code> (4 vCPU / 12 GB) at 5%.</td><td>Halve memory on <code>tamm-api</code> and <code>tamm-web</code>, and drop the two 4-vCPU services to 1–2 vCPU. Build ARM images, which run on cheaper Graviton processors (~20% less).</td><td class="num">~$450</td></tr>
+        <tr><td><code>tamm-prod</code> database</td><td>16 vCPU / 64 GB. Average CPU 5%, busiest hour 19%, about 28 GB of memory in use.</td><td>Move to an 8 vCPU / 64 GB memory-optimised size when Archera's terms allow</td><td class="num">~$300</td></tr>
+        <tr><td>Savings Plan size</td><td>6 plans totalling $2.18/hour. Three small ones are only 44–61% used. End dates aren't visible from this account.</td><td>Size the renewal to the right-sized usage</td><td class="num">—</td></tr>
+        <tr><td>PostgreSQL 14 deadline</td><td><code>topfan-prod</code> and <code>topfan-cms-staging-prod</code> run PostgreSQL 14, whose standard support ends Feb 2027. After that, the same kind of fee as MySQL above applies.</td><td>Upgrade to 16 or 17 before March 2027</td><td class="num">avoids ~$290</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+
+
+
+
+<footer><span>1 Dec 2026</span><span>Read-only scan. No AWS resources were changed.</span></footer>
+</main>
+</body>
+</html>

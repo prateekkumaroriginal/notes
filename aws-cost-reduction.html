@@ -181,15 +181,9 @@ td.num { font-family: var(--mono); color: var(--ink); }
 tr.total td { color: var(--ink); font-weight: 700; }
 table.wide { min-width: 880px; }
 table.mid { min-width: 640px; }
-.owner { font: 400 var(--size-small)/1.5 var(--mono); color: var(--dim); }
-.row p + p { margin-top: 8px; }
-.row .label { color: var(--ink); font-weight: 700; }
-dl.terms { margin: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px 32px; }
-dl.terms > div { display: grid; gap: 4px; align-content: start; }
-dt { font-family: var(--title); font-weight: 700; font-stretch: 94%; color: var(--ink); font-size: var(--size-body); }
-dd { margin: 0; }
-.callout { padding: 16px 20px; background: var(--surface); border-left: 2px solid var(--accent); display: grid; gap: 8px; }
-@media (max-width: 680px) { .stats, dl.terms { grid-template-columns: minmax(0, 1fr); gap: 20px; } }
+.tag { font: 400 var(--size-small)/1.5 var(--mono); color: var(--dim); }
+.tag.ok { color: var(--teal); }
+@media (max-width: 680px) { .stats { grid-template-columns: minmax(0, 1fr); gap: 20px; } }
 </style>
 </head>
 <body>
@@ -197,336 +191,195 @@ dd { margin: 0; }
 
 <header class="hero">
   <h1>AWS cost reduction plan</h1>
-  <p class="deck">This AWS account costs about <strong>$9.8k a month</strong> and is shared by several products: TopFansLite, TAMM, the older TopFan backend, TASS and a WordPress site. About <strong>$1.5k a month</strong> is waste that nobody would notice was gone. About <strong>$1.2k more</strong> can come from right-sizing and engine upgrades. Roughly <strong>$1.1k</strong> of the total sits in TopFansLite's own resources. The rest needs a decision from the other teams.</p>
-  <p class="meta"><span>Account &lt;AWS_ACCOUNT_ID&gt;, read-only scan on 1 Dec 2026</span><span>Billing data: Sep–Nov 2026</span><span>Nothing in AWS was changed</span><span>Account IDs, resource IDs, IPs, hostnames and bucket domains are masked as &lt;PLACEHOLDERS&gt;</span></p>
+  <p class="deck">The account spends about <strong>$9.8k a month</strong>. About <strong>$1.5k</strong> of that is waste that can be removed with no change to the product. About <strong>$1.2k more</strong> can come from right-sizing and engine upgrades, and several of those changes make things faster or more reliable. More savings are held by Savings Plan and Archera commitments, and only pay off once those terms end.</p>
+  <p class="meta"><span>Account &lt;AWS_ACCOUNT_ID&gt;, read-only scan on 1 Dec 2026</span><span>Billing data: Sep–Nov 2026, Cost Explorer</span><span>Nothing was changed</span><span>New to AWS? Read <a href="/aws-cost-explained">the explanation</a> first.</span><span>Account IDs, resource IDs, IPs, hostnames and bucket domains are masked as &lt;PLACEHOLDERS&gt;</span></p>
 </header>
 
 <nav class="contents" aria-label="Contents">
-  <a href="#basics">AWS basics</a>
-  <a href="#projects">Projects</a>
-  <a href="#deploy">How TopFansLite deploys</a>
   <a href="#spend">Spend</a>
-  <a href="#topfanslite">TopFansLite</a>
-  <a href="#others">Other teams</a>
-  <a href="#unowned">Unowned</a>
+  <a href="#waste">Remove waste</a>
+  <a href="#rightsize">Right-size</a>
   <a href="#commitments">Commitments</a>
+  <a href="#improve">Improvements</a>
   <a href="#order">Order of work</a>
   <a href="#checks">Checks</a>
   <a href="#unknowns">Unknowns</a>
   <a href="#evidence">Evidence</a>
 </nav>
 
-<section id="basics" aria-labelledby="basics-h">
-  <h2 id="basics-h">AWS basics used in this plan</h2>
-  <p>AWS bills almost everything by the hour or by the gigabyte. Something left running costs money every hour, whether anyone uses it or not. That makes forgotten and oversized things the main source of waste. These are the services this plan mentions.</p>
-  <dl class="terms">
-    <div><dt>Account and region</dt><dd>An account is one bill. A region is a data-centre location, such as us-east-1 (Virginia) or us-west-2 (Oregon). Each resource lives in one region. This account uses five.</dd></div>
-    <div><dt>EC2 instance and EBS volume</dt><dd>An EC2 instance is a rented virtual machine. Its disk is an EBS volume. A stopped instance costs nothing for compute, but its disk is still billed until it is deleted.</dd></div>
-    <div><dt>ECS, Fargate, task, service</dt><dd>ECS runs Docker containers. Fargate is the mode where AWS supplies the machines. A task is one running container. A service keeps a set number of tasks (the desired count) running and restarts any that exit.</dd></div>
-    <div><dt>ECR</dt><dd>A private store for Docker images. ECS downloads an image from here every time it starts a task. It is billed per GB stored.</dd></div>
-    <div><dt>S3</dt><dd>File storage, organised into buckets. Standard is the default storage class. Cheaper classes exist for files that are rarely read. A lifecycle rule moves or deletes old files automatically. Versioning keeps every old copy of a file, and each copy is billed.</dd></div>
-    <div><dt>CloudFront</dt><dd>A CDN: servers around the world keep cached copies of a site so pages load fast. An invalidation tells it to drop cached copies after a deploy. The first 1,000 paths a month are free, then each path costs $0.005. <code>/*</code> clears everything and counts as one path.</dd></div>
-    <div><dt>CodePipeline and CodeBuild</dt><dd>CodePipeline watches a Git branch and starts a deploy when it changes. CodeBuild runs the build steps on a rented machine, billed per minute. Bigger machine sizes cost much more per minute.</dd></div>
-    <div><dt>Lambda and API Gateway</dt><dd>Lambda runs a single function on demand, billed per call and per millisecond. API Gateway turns HTTP requests into Lambda calls. Most of TopFansLite's QA and stage backend runs this way.</dd></div>
-    <div><dt>DynamoDB</dt><dd>A key-value database. In on-demand mode every read is billed. Reading a whole table (a scan) is billed for every item read, so a scan running in a loop gets expensive quickly.</dd></div>
-    <div><dt>RDS, ElastiCache, OpenSearch</dt><dd>Managed databases. RDS runs PostgreSQL and MySQL. ElastiCache runs Redis, Valkey or Memcached, which are in-memory caches. OpenSearch is a search engine and the successor to Elasticsearch. All three are billed per hour by machine size.</dd></div>
-    <div><dt>VPC, subnet, NAT gateway</dt><dd>A VPC is a private network. A public subnet can reach the internet directly. A private subnet reaches it through a NAT gateway, which costs about $33 a month even when idle, plus $0.045 for every GB it carries.</dd></div>
-    <div><dt>Elastic IP, VPC endpoint</dt><dd>Every public IPv4 address costs about $3.60 a month, attached or not. An Elastic IP is a reserved public address. A VPC endpoint lets a private network reach an AWS service such as S3 without going through the NAT gateway. The S3 endpoint is free.</dd></div>
-    <div><dt>CloudWatch</dt><dd>Logs and metrics. Logs are billed when written and every month they are kept. By default they are kept forever.</dd></div>
-    <div><dt>Savings Plan, reserved instances, Archera</dt><dd>Commitments to spend a fixed amount per hour for one or three years in exchange for a discount of up to ~50%. The commitment is paid whether or not it is used. Archera is a third-party service this account uses to buy such reservations.</dd></div>
-    <div><dt>Extended support</dt><dd>AWS charges extra fees for database engine versions past their end of support. Upgrading removes the fee.</dd></div>
-    <div><dt>Tags</dt><dd>Labels such as <code>Project=TopFansLite</code> on a resource. With tags, the bill can be split by project. In this account, only $18 of the $9.8k is tagged.</dd></div>
-  </dl>
-</section>
-
-<section id="projects" aria-labelledby="projects-h">
-  <h2 id="projects-h">Projects in this account</h2>
-  <p>Almost nothing is tagged, so the owners below are inferred from resource names. Treat them as a starting point to confirm with each team before changing anything.</p>
-  <div class="table-scroll">
-    <table class="wide">
-      <thead><tr><th>Project</th><th>What it runs here</th><th>Regions</th><th>Environments seen</th></tr></thead>
-      <tbody>
-        <tr><td>TopFansLite (this repo)</td><td>Angular frontend and admin built by CodeBuild, stored in S3, served by ~100 CloudFront distributions. Lambda and API Gateway backend stacks, ~290 DynamoDB tables, 2 OpenSearch domains, a MongoDB EC2 host, Shopify servers on Lightsail.</td><td>us-east-1, ap-south-1</td><td>QA, stage, preprod, dev, loadtest. No production stack is visible here, so production probably lives in another account.</td></tr>
-        <tr><td>TAMM</td><td>The largest app here. 26 production Fargate tasks (<code>tamm-api</code>, <code>tamm-web</code>, socket, queues, cron), the <code>tamm-prod</code> PostgreSQL database and its reader, 2 Redis caches, Elasticsearch 6.8, <code>tamm-assets*</code> buckets.</td><td>us-west-2 (prod), us-east-2 (staging)</td><td>Production, staging</td></tr>
-        <tr><td>TopFan backend</td><td>The older TopFan API and CMS (<code>topfan-api</code>, <code>topfan-cms</code>, queues), the <code>topfan-prod</code> database, Redis, Memcached, Elasticsearch 5.1. Probably the <code>audio-assets*</code> buckets too.</td><td>us-west-2 (prod), us-east-2 (staging)</td><td>Production, staging</td></tr>
-        <tr><td>TASS</td><td>3 small Fargate services and one small Redis cache.</td><td>us-west-2</td><td>Production</td></tr>
-        <tr><td>WordPress site</td><td>An EC2 server and a small MySQL database.</td><td>us-west-2</td><td>Production</td></tr>
-        <tr><td>No clear owner</td><td>A stopped r6a.metal server with a 1.5 TB disk, a stopped Windows server, a stopped load-test server, small utility hosts (chromecast, YouTube URL, bastion, Jupyter), 20 dashboards, unused Elastic IPs.</td><td>All</td><td>—</td></tr>
-      </tbody>
-    </table>
-  </div>
-  <div class="callout">
-    <p><strong>First action: tag everything with <code>Project</code> and <code>Environment</code>.</strong> Tags are free. Once they are switched on as cost-allocation tags (already done for these two keys), Cost Explorer can show each team its own bill. Until then, nobody can see what their project costs. Note the existing misspelt <code>Enviornment</code> tag key, which splits the data.</p>
-  </div>
-</section>
-
-<section id="deploy" aria-labelledby="deploy-h">
-  <h2 id="deploy-h">How TopFansLite deploys</h2>
-  <p>Read from this repo's buildspec files and the pipeline settings in AWS. TopFansLite's web frontend has no running server. It is a set of pre-built HTML, JS and image files in S3, served through CloudFront.</p>
-  <figure>
-    <div class="diagram">
-      <svg viewBox="0 0 980 300" role="img" aria-labelledby="dg-t">
-        <title id="dg-t">Git push triggers CodePipeline, CodeBuild builds and prerenders, files go to S3, CloudFront serves visitors; backend Lambdas also invalidate CloudFront</title>
-        <defs>
-          <marker id="ah" viewBox="0 0 11 11" refX="11" refY="5.5" markerWidth="11" markerHeight="11" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0 L11 5.5 L0 11 z" class="d-head"/></marker>
-          <marker id="ahd" viewBox="0 0 11 11" refX="11" refY="5.5" markerWidth="11" markerHeight="11" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0 L11 5.5 L0 11 z" class="d-head dash"/></marker>
-        </defs>
-        <rect class="d-box" x="10" y="40" width="130" height="76"/>
-        <text class="d-title" x="24" y="72">Git push</text>
-        <text class="d-label" x="24" y="96">release branch</text>
-        <rect class="d-box" x="180" y="40" width="150" height="76"/>
-        <text class="d-title" x="194" y="72">CodePipeline</text>
-        <text class="d-label" x="194" y="96">one per env</text>
-        <rect class="d-box key" x="370" y="40" width="200" height="76"/>
-        <text class="d-title" x="384" y="72">CodeBuild</text>
-        <text class="d-label" x="384" y="96">build + prerender</text>
-        <rect class="d-box" x="610" y="40" width="150" height="76"/>
-        <text class="d-title" x="624" y="72">S3 bucket</text>
-        <text class="d-label" x="624" y="96">files per site</text>
-        <rect class="d-box key" x="800" y="40" width="170" height="76"/>
-        <text class="d-title" x="814" y="72">CloudFront</text>
-        <text class="d-label" x="814" y="96">cache, one per site</text>
-        <path class="d-edge" d="M140 78 H180" marker-end="url(#ah)"/>
-        <path class="d-edge" d="M330 78 H370" marker-end="url(#ah)"/>
-        <path class="d-edge" d="M570 78 H610" marker-end="url(#ah)"/>
-        <path class="d-edge" d="M760 78 H800" marker-end="url(#ah)"/>
-        <path class="d-edge dash" d="M470 116 V190 H860 V116" marker-end="url(#ahd)"/>
-        <text class="d-label" x="490" y="182">invalidate /* after upload</text>
-        <rect class="d-box" x="560" y="220" width="250" height="64"/>
-        <text class="d-title" x="574" y="248">Backend Lambdas</text>
-        <text class="d-label" x="574" y="270">invalidate config files</text>
-        <path class="d-edge dash" d="M810 252 H900 V116" marker-end="url(#ahd)"/>
-      </svg>
-    </div>
-    <figcaption>Solid arrows are the deploy. Dashed arrows are cache invalidations, which are where most of the CloudFront bill comes from.</figcaption>
-  </figure>
-  <div class="rows">
-    <div class="row"><span class="step">Step 1</span><div><h3>A push starts a pipeline</h3><p>Each environment has its own CodePipeline watching a branch. For example, <code>topfanlite-seo-s3-stage</code> watches <code>release-0.0.27</code>, and the white-label stage pipeline currently watches the selective-prerender branch.</p></div></div>
-    <div class="row"><span class="step">Step 2</span><div><h3>CodeBuild builds and prerenders</h3><p>The build runs <code>npm run $BUILD_ENV</code>. The white-label pipeline (<code>buildspec-parallel.yml</code>) then prerenders every tenant's pages in parallel. Prerendering turns each route into a ready-made HTML file, which helps SEO. It needs ~8 GB of memory, which is why these builds use the large XLARGE machines.</p></div></div>
-    <div class="row"><span class="step">Step 3</span><div><h3>Files go to S3, then the cache is cleared</h3><p>The output is copied to that environment's S3 bucket. Then the build invalidates CloudFront so visitors get the new files. Separately, backend Lambdas invalidate a few config files (<code>wls-config.json</code>, manifest, splash screen) each time a white-label's settings change.</p></div></div>
-  </div>
-  <p class="quiet">The repo also has older routes that are no longer in use: <code>serverless.yml</code> (server rendering on Lambda), <code>Dockerfile</code> and <code>taskdef.json</code> (server rendering on ECS), and the SEO EC2 hosts, which were stopped on 6 Oct 2026. About 30 CloudFront distributions still point at those stopped hosts.</p>
-</section>
-
 <section id="spend" aria-labelledby="spend-h">
   <h2 id="spend-h">Where the money goes</h2>
   <div class="stats">
     <div><span class="stat">$9,795</span><span class="quiet">November total, including $371 tax</span></div>
-    <div><span class="stat accent">~$1.5k</span><span class="quiet">Waste per month, no visible change</span></div>
-    <div><span class="stat accent">~$1.2k</span><span class="quiet">Right-sizing and upgrades per month</span></div>
+    <div><span class="stat accent">~$1.5k</span><span class="quiet">Waste per month, no product change</span></div>
+    <div><span class="stat accent">~$1.2k</span><span class="quiet">Right-sizing and upgrades per month, tested changes</span></div>
   </div>
+  <p>Most of the waste sits in non-production: staging, QA, dev pipelines and old experiments. Production is mostly over-provisioned rather than wasteful. Production CPU is low across the board, but much of that compute is already paid for through commitments.</p>
   <div class="table-scroll">
     <table class="mid">
       <thead><tr><th>Service</th><th class="num">Nov</th><th>Main driver found</th></tr></thead>
       <tbody>
-        <tr><td>Savings Plan</td><td class="num">$1,572</td><td>Prepaid compute for TAMM, TopFan and TASS Fargate tasks. 96% used.</td></tr>
-        <tr><td>RDS</td><td class="num">$1,511</td><td>TAMM and TopFan databases; a MySQL extended-support fee</td></tr>
-        <tr><td>S3</td><td class="num">$1,020</td><td>40 TB, all in the most expensive class, no lifecycle rules</td></tr>
-        <tr><td>EC2 – Other</td><td class="num">$796</td><td>NAT gateways and leftover disks</td></tr>
-        <tr><td>Archera</td><td class="num">$773</td><td>Database reservations bought through Archera</td></tr>
-        <tr><td>CodeBuild</td><td class="num">$701</td><td>TopFansLite SEO and white-label builds on large machines</td></tr>
-        <tr><td>OpenSearch</td><td class="num">$512</td><td>6 search domains on old engines, plus 2 unexplained nodes</td></tr>
-        <tr><td>CloudWatch</td><td class="num">$461</td><td>2.9 TB of logs kept forever, metrics, dashboards</td></tr>
-        <tr><td>CloudFront</td><td class="num">$369</td><td>98% is invalidation fees from TopFansLite QA and stage</td></tr>
-        <tr><td>ElastiCache</td><td class="num">$336</td><td>Caches that are mostly empty</td></tr>
-        <tr><td>VPC</td><td class="num">$293</td><td>Public IP addresses on Fargate tasks, unused Elastic IPs</td></tr>
-        <tr><td>DynamoDB</td><td class="num">$274</td><td>91% of reads from two TopFansLite QA tables</td></tr>
-        <tr><td>ECR</td><td class="num">$202</td><td>1.9 TB of old Docker images</td></tr>
-        <tr><td>Everything else</td><td class="num">$1,102</td><td>Tax, WAF, Lightsail, Security Hub, Config, API Gateway, others</td></tr>
+        <tr><td>Savings Plan (Fargate, Lambda)</td><td class="num">$1,572</td><td>3-year Compute SP, 96% used. Covers all ECS Fargate.</td></tr>
+        <tr><td>RDS</td><td class="num">$1,511</td><td>Reserved via Archera, MySQL 8.0 extended support, backups, gp2</td></tr>
+        <tr><td>S3</td><td class="num">$1,020</td><td>40 TB, all Standard, no lifecycle rules anywhere</td></tr>
+        <tr><td>EC2 – Other</td><td class="num">$796</td><td>NAT gateways (one moves 7 TB/month), a stopped 1.5 TB volume</td></tr>
+        <tr><td>Archera</td><td class="num">$773</td><td>Reserved-instance commitment bought through Archera</td></tr>
+        <tr><td>CodeBuild</td><td class="num">$701</td><td>XLARGE / 2XLARGE SEO builds, no caching</td></tr>
+        <tr><td>OpenSearch</td><td class="num">$512</td><td>6 domains, legacy engines, 2 unexplained c5.large nodes</td></tr>
+        <tr><td>CloudWatch</td><td class="num">$461</td><td>Container Insights metrics, 2.9 TB of logs that never expire, 20 dashboards</td></tr>
+        <tr><td>CloudFront</td><td class="num">$369</td><td>98% is invalidation fees, not traffic</td></tr>
+        <tr><td>ElastiCache</td><td class="num">$336</td><td>Prod nodes at under 25% memory, no reservations</td></tr>
+        <tr><td>VPC</td><td class="num">$293</td><td>Public IPv4 on 44 Fargate tasks, 8 idle Elastic IPs</td></tr>
+        <tr><td>DynamoDB</td><td class="num">$274</td><td>91% of reads come from two QA tables</td></tr>
+        <tr><td>ECR</td><td class="num">$202</td><td>1.9 TB of images, about 1 GB each, 100 kept per repo</td></tr>
+        <tr><td>Everything else</td><td class="num">$1,102</td><td>Tax, WAF, Lightsail, Security Hub, Config, API Gateway, and others</td></tr>
       </tbody>
     </table>
   </div>
 </section>
 
-<section id="topfanslite" aria-labelledby="tfl-h">
-  <h2 id="tfl-h">1. TopFansLite: your team can act on these</h2>
-  <p>These sit in TopFansLite's QA, stage and build setup. None of them changes what users see. Savings are monthly estimates from November billing.</p>
-  <div class="rows">
-    <div class="row"><span class="step">$320/mo</span><div>
-      <h3>CloudFront invalidation fees</h3>
-      <p><span class="label">What's happening:</span> CloudFront cost $362 in November, almost all of it invalidations, up from $194 in June. QA and stage Lambdas make ~2,900 invalidation calls a month across 20 distributions. The white-label QA build makes one call per tenant. <code>buildspec-pregeneration.yml</code> sends up to 3,000 exact paths before switching to <code>/*</code>. Every path past the free 1,000 is billed.</p>
-      <p><span class="label">Fix:</span> Use <code>/*</code> whenever more than about 10 paths change. Serve <code>wls-config.json</code>, <code>manifest.json</code> and <code>index.html</code> with a short cache lifetime (<code>Cache-Control: max-age=60</code>), so the Lambdas don't need to invalidate at all. Deploys get faster too, because the build stops waiting for invalidations to finish.</p>
-      <p class="owner">Owner: TopFansLite frontend and the Lambda stack owners</p></div></div>
-    <div class="row"><span class="step">$300/mo</span><div>
-      <h3>CodeBuild machine size and caching</h3>
-      <p><span class="label">What's happening:</span> The SEO and white-label builds ran 5,233 minutes on XLARGE machines ($418) and 919 minutes on 2XLARGE ($184) in November. XLARGE costs 4× LARGE per minute. 39 of 40 build projects download every dependency from scratch on every run.</p>
-      <p><span class="label">Fix:</span> Cache <code>node_modules</code> and <code>.angular/cache</code> between builds. Try LARGE (15 GB memory) for the builds that need ~8–10 GB, and compare build times. Find which build uses 2XLARGE, since no current project is set to it.</p>
-      <p class="owner">Owner: TopFansLite frontend. The selective-prerender work in progress also cuts these minutes.</p></div></div>
-    <div class="row"><span class="step">$165/mo</span><div>
-      <h3>QA DynamoDB reads</h3>
-      <p><span class="label">What's happening:</span> 1.44 billion read units in November. <code>TopFansDb-qa</code> made 55% of them and <code>Payment-qa</code> 36%, although both tables hold only a few MB. Something in QA reads whole tables over and over, most likely a scheduled job or a polling page.</p>
-      <p><span class="label">Fix:</span> Find the caller with CloudWatch per-hour read graphs, then change the scan to a key lookup or stop the job in QA.</p>
-      <p class="owner">Owner: TopFansLite backend (Lambda stacks)</p></div></div>
-    <div class="row"><span class="step">$130/mo</span><div>
-      <h3>Idle NAT gateways in the QA and preprod networks</h3>
-      <p><span class="label">What's happening:</span> The <code>topfan-dqs</code> and <code>topfan-preprod</code> VPCs have two NAT gateways each. All four carried 0 bytes in November, and each costs ~$33 a month.</p>
-      <p><span class="label">Fix:</span> Delete them. If something in those networks needs internet access later, one NAT gateway per VPC is enough.</p>
-      <p class="owner">Owner: TopFansLite (the VPCs were created by the <code>Topfan-dqs-VPC</code> and <code>Topfan-Preprod-VPC</code> stacks)</p></div></div>
-    <div class="row"><span class="step">$65/mo</span><div>
-      <h3>Old build artifacts in S3</h3>
-      <p><span class="label">What's happening:</span> ~3.2 TB of old build output sits in <code>codepipeline-*</code> and <code>topfan-lite-*-pipeline</code> buckets. Nothing is ever deleted.</p>
-      <p><span class="label">Fix:</span> Add a lifecycle rule that deletes artifacts after 30 days.</p>
-      <p class="owner">Owner: TopFansLite</p></div></div>
-    <div class="row"><span class="step">$45/mo</span><div>
-      <h3>Non-production Shopify servers</h3>
-      <p><span class="label">What's happening:</span> 4 Shopify servers run on Lightsail (AWS's simple fixed-price hosting) in Mumbai, including <code>shopify-preprod</code> and <code>topfanlite-dqs-shopify</code>.</p>
-      <p><span class="label">Fix:</span> Confirm which are still used, then snapshot and delete the rest.</p>
-      <p class="owner">Owner: TopFansLite (Shopify integration)</p></div></div>
-    <div class="row"><span class="step">$40/mo</span><div>
-      <h3>QA extras and log retention</h3>
-      <p><span class="label">What's happening:</span> 4 QA Lambdas keep warm copies running all the time (provisioned concurrency, $11). The stage API has a paid cache ($14). us-east-1 holds 518 GB of logs kept forever (~$17).</p>
-      <p><span class="label">Fix:</span> Turn off provisioned concurrency and the cache in QA and stage. Keep non-prod logs for 14 days.</p>
-      <p class="owner">Owner: TopFansLite</p></div></div>
-    <div class="row"><span class="step">up to $180</span><div>
-      <h3>Two OpenSearch nodes nobody configured</h3>
-      <p><span class="label">What's happening:</span> Two <code>c5.large.search</code> nodes are billed in us-east-1 every day ($6/day). No search domain in any region is set to that size. TopFansLite's two QA and stage domains are the only ones in that region.</p>
-      <p><span class="label">Fix:</span> Open an AWS Support case. This looks like a stuck upgrade on one of those two domains. AWS may also refund past charges.</p>
-      <p class="owner">Owner: TopFansLite (likely)</p></div></div>
-  </div>
-  <p><strong>TopFansLite total: about $1,065 a month</strong>, or up to $1,245 if the OpenSearch nodes turn out to be a billing error.</p>
-</section>
-
-<section id="others" aria-labelledby="others-h">
-  <h2 id="others-h">2. Other teams' resources</h2>
-  <p>These belong to TAMM, the TopFan backend, TASS or WordPress. Share them with those teams. Their production apps run here, so each change needs their testing.</p>
-  <div class="rows">
-    <div class="row"><span class="step">$290/mo</span><div>
-      <h3>Two staging services stuck in a restart loop</h3>
-      <p><span class="label">What's happening:</span> <code>topfan-backend-puma-web-service</code> and <code>topfan-cms-staging-queues</code> crash on start-up, so ECS restarts them every 1–5 minutes: 72 restarts in one hour. Each restart downloads a ~1 GB image through a NAT gateway, about 1.7 TB a week. It has been steady since at least June, and the task definitions date from August 2025.</p>
-      <p><span class="label">Fix:</span> Set both desired counts to 0 now. That stops the cost at once and is reversible. Then fix or delete the services. Also add a free S3 endpoint to the staging VPC, so image downloads skip the NAT gateway.</p>
-      <p class="owner">Owner: TopFan backend (staging)</p></div></div>
-    <div class="row"><span class="step">$150/mo</span><div>
-      <h3>MySQL extended-support fee</h3>
-      <p><span class="label">What's happening:</span> The WordPress database runs MySQL 8.0, which is past standard support. AWS charges $144 a month extra for it, more than the database itself costs.</p>
-      <p><span class="label">Fix:</span> Upgrade to MySQL 8.4 with a blue/green switch. RDS builds an upgraded copy, then swaps it in within about a minute.</p>
-      <p class="owner">Owner: WordPress site</p></div></div>
-    <div class="row"><span class="step">$150/mo</span><div>
-      <h3>Old Docker images</h3>
-      <p><span class="label">What's happening:</span> 1.9 TB of images in us-west-2. TAMM and TopFan repos keep 100 images each, at ~1 GB per image. 7 repos have no cleanup rule at all.</p>
-      <p><span class="label">Fix:</span> Keep the last 20 images per repo and delete untagged images after 7 days. 20 images is still plenty for rollbacks.</p>
-      <p class="owner">Owner: TAMM, TopFan backend, TASS</p></div></div>
-    <div class="row"><span class="step">$140/mo</span><div>
-      <h3>Mostly empty caches</h3>
-      <p><span class="label">What's happening:</span> <code>tamm-prod-web-redis</code> peaked at 4.8% of its memory in November, and <code>topfan-prod-redis</code> at 0.6%. None of the caches has a reservation discount.</p>
-      <p><span class="label">Fix:</span> Move to Valkey, which uses the same protocol as Redis and costs about 20% less. Shrink the two near-empty caches to the smallest sizes that fit.</p>
-      <p class="owner">Owner: TAMM, TopFan backend</p></div></div>
-    <div class="row"><span class="step">$100/mo</span><div>
-      <h3>Database backups and disk type</h3>
-      <p><span class="label">What's happening:</span> Backup storage costs $165 a month. Staging keeps 30 days of backups, and 21 manual snapshots hold ~1.9 TB. All 6 databases use gp2 disks, where a 100 GB disk gets only 300 IO operations per second. <code>topfan-cms-staging-prod</code> has run out of disk space.</p>
-      <p><span class="label">Fix:</span> Keep 7 days of backups on staging and delete old manual snapshots. Switch to gp3 disks, which cost 20% less and give at least 3,000 IOPS, so the databases also get faster. Fix the full staging disk.</p>
-      <p class="owner">Owner: TAMM, TopFan backend, WordPress</p></div></div>
-    <div class="row"><span class="step">$70/mo</span><div>
-      <h3>Production logs kept forever</h3>
-      <p><span class="label">What's happening:</span> 2.3 TB of production logs in us-west-2, all kept forever. The largest are <code>/ecs/tamm-prod-socket</code> (782 GB), <code>tamm-prod-web</code> (597 GB) and <code>tamm-prod-api</code> (491 GB).</p>
-      <p><span class="label">Fix:</span> Keep 90 days, exporting older logs to cheap S3 storage first if they're needed for audits. Reduce the socket service's logging level.</p>
-      <p class="owner">Owner: TAMM, TopFan backend</p></div></div>
-    <div class="row"><span class="step">$60/mo</span><div>
-      <h3>Old search engines</h3>
-      <p><span class="label">What's happening:</span> <code>topfan-prod</code> and <code>topfan-cms-staging</code> run Elasticsearch 5.1 from 2016, and the TAMM domains run 6.8. AWS charges $60 a month in extended-support fees for them.</p>
-      <p><span class="label">Fix:</span> Upgrade to OpenSearch 2.x. This needs app testing, because search query formats changed between versions.</p>
-      <p class="owner">Owner: TopFan backend, TAMM</p></div></div>
-    <div class="row"><span class="step">$33/mo</span><div>
-      <h3>Second staging NAT gateway</h3>
-      <p><span class="label">What's happening:</span> The staging VPC in us-east-2 has two NAT gateways. One of them carried 0 bytes in November.</p>
-      <p><span class="label">Fix:</span> Delete the idle one.</p>
-      <p class="owner">Owner: TAMM and TopFan staging (shared network)</p></div></div>
-    <div class="row"><span class="step">$250–400</span><div>
-      <h3>S3 storage classes</h3>
-      <p><span class="label">What's happening:</span> 40 TB, all in Standard. Production media: <code>audio-assets.&lt;DOMAIN_A&gt;</code> 7.7 TB, <code>audio-assets.&lt;DOMAIN_B&gt;</code> 5.6 TB, <code>tamm-assets*</code> 3 TB. Staging copies add up to about 16 TB, including two staging audio buckets (6.5 TB and 3.5 TB). 9 large buckets keep every old version of every file.</p>
-      <p><span class="label">Fix:</span> Use Intelligent-Tiering on production media. S3 moves files nobody has opened in 30+ days to a cheaper tier, with no retrieval fee and the same speed, so playback doesn't change. Delete or tier staging media, and expire old versions after 30 days.</p>
-      <p class="owner">Owner: TopFan backend (audio, probably), TAMM (assets)</p></div></div>
-  </div>
-  <p><strong>Other teams' total: about $1,240–1,390 a month.</strong></p>
-</section>
-
-<section id="unowned" aria-labelledby="unowned-h">
-  <h2 id="unowned-h">3. Leftovers with no clear owner</h2>
-  <p>Ask in a shared channel who owns each item. If nobody claims one in two weeks, snapshot it and delete it.</p>
+<section id="waste" aria-labelledby="waste-h">
+  <h2 id="waste-h">1. Remove waste</h2>
+  <p>Nothing in this section serves users. Each item is idle, broken, duplicated, or billed by mistake. Savings are monthly estimates from November billing, before tax.</p>
   <div class="table-scroll">
     <table class="wide">
-      <thead><tr><th>Item</th><th>What it is</th><th>Action</th><th class="num">Saves / mo</th></tr></thead>
+      <thead><tr><th>Item</th><th>Evidence</th><th>Action</th><th class="num">Saves / mo</th></tr></thead>
       <tbody>
-        <tr><td>r6a.metal server (us-west-1)</td><td>A very large stopped server whose 1.5 TB disk is still billed. Nothing else exists in that region.</td><td>Snapshot to archive storage (~$19/mo), then delete</td><td class="num">~$125</td></tr>
-        <tr><td><code>project-vpc</code> NAT (us-east-1)</td><td>An idle NAT gateway in an unnamed network</td><td>Delete</td><td class="num">~$33</td></tr>
-        <tr><td>Unused Elastic IPs</td><td>8 reserved public addresses attached to nothing, some named after old databases. Partners sometimes allow-list fixed IPs, so ask first.</td><td>Release</td><td class="num">~$36</td></tr>
-        <tr><td>20 CloudWatch dashboards</td><td>Saved monitoring screens. The first 3 are free, the rest cost $3 each.</td><td>Delete the ones nobody opens</td><td class="num">~$40</td></tr>
-        <tr><td>WAF rule set <code>First_TopFans_ACL</code></td><td>A firewall with paid bot detection, attached to nothing</td><td>Delete</td><td class="num">~$25</td></tr>
-        <tr><td>Old stopped servers</td><td>Windows, load-test and other hosts stopped since 2021–2023, whose disks are still billed</td><td>Save an image, then terminate</td><td class="num">~$12</td></tr>
-        <tr class="total"><td>Total</td><td></td><td></td><td class="num">~$270</td></tr>
+        <tr><td>Staging crash loop</td><td><code>topfan-backend-puma-web-service</code> and <code>topfan-cms-staging-queues</code> (us-east-2) restart every 1–5 min: 72 stopped tasks in an hour. Each start pulls a ~1 GB image through NAT <code>&lt;STAGING_NAT_ID&gt;</code>: 7.2 TB in Nov, about 240 GB a day.</td><td>Fix the crash, or set desired count to 0. Add an S3 gateway endpoint to the staging VPC (free; ECR image layers come from S3). Add ECR interface endpoints if staging pulls often.</td><td class="num">~$290</td></tr>
+        <tr><td>CloudFront invalidations</td><td>$362 in Nov, up from $194 in June. Sources: QA/stage Lambda roles (~2,900 calls), SEO white-label builds (one call per distribution), and <code>buildspec-pregeneration.yml</code>, which sends up to 3,000 exact paths before switching to <code>/*</code>. A wildcard counts as one path.</td><td>Use <code>/*</code> whenever a deploy changes more than ~10 paths. Give <code>wls-config.json</code>, <code>manifest.json</code> and <code>index.html</code> a short <code>Cache-Control</code> so the Lambda calls are not needed. Batch the QA Lambda calls per distribution.</td><td class="num">~$320</td></tr>
+        <tr><td>Idle NAT gateways</td><td>5 NATs in us-east-1 (VPCs <code>topfan-dqs</code>, <code>topfan-preprod</code>, <code>project-vpc</code>) and 1 in us-east-2 moved 0 bytes in Nov. They cost $32.85 each.</td><td>Delete them and release their Elastic IPs. If a VPC is later needed, recreate a single NAT.</td><td class="num">~$195</td></tr>
+        <tr><td>DynamoDB QA reads</td><td>1.44 billion read units in Nov. <code>TopFansDb-qa</code> uses 55% and <code>Payment-qa</code> 36%, on tables of a few MB. That pattern points to a scan in a loop or a polling job.</td><td>Find the caller (CloudTrail data events or table metrics by hour). Replace the scans with a key query or index, or stop the job in QA.</td><td class="num">~$165</td></tr>
+        <tr><td>ECR images</td><td>1.9 TB in us-west-2. Prod repos keep 100 images of ~1 GB each. 7 repos have no lifecycle policy.</td><td>Keep the last 20 tagged images per repo and expire untagged images after 7 days. Apply the same policy to every repo.</td><td class="num">~$150</td></tr>
+        <tr><td>Stopped r6a.metal volume</td><td><code>&lt;R6A_INSTANCE_ID&gt;</code> (us-west-1) is stopped, with a 1,500 GB gp3 volume still billed.</td><td>Take a snapshot and move it to the archive tier (~$19/mo), then delete the volume and terminate the instance.</td><td class="num">~$125</td></tr>
+        <tr><td>CloudWatch log retention</td><td>2.9 TB stored. 722 of 750 log groups never expire. Largest: <code>/ecs/tamm-prod-socket</code> 782 GB, <code>/ecs/tamm-prod-web</code> 597 GB, <code>/ecs/tamm-prod-api</code> 491 GB.</td><td>Set retention to 90 days for prod and 14 days for non-prod. Before that, export anything needed for audit to S3. Lower the socket service's log level.</td><td class="num">~$70</td></tr>
+        <tr><td>Pipeline artifact buckets</td><td>About 3.2 TB in <code>codepipeline-*</code> and <code>topfan-lite-*-pipeline</code> buckets, with no lifecycle rules.</td><td>Expire artifacts after 30 days.</td><td class="num">~$65</td></tr>
+        <tr><td>Non-prod Lightsail</td><td>4 Shopify instances in ap-south-1, including <code>shopify-preprod</code> and <code>topfanlite-dqs-shopify</code>.</td><td>Confirm with the owner, then snapshot and delete the non-prod ones.</td><td class="num">~$45</td></tr>
+        <tr><td>CloudWatch dashboards</td><td>20 dashboards, billed $72 in Nov.</td><td>Delete the dashboards nobody opens. Keep 3 or fewer per team.</td><td class="num">~$40</td></tr>
+        <tr><td>Idle Elastic IPs</td><td>8 unattached: 4 in us-east-1, 3 in us-east-2 and 1 in us-west-2. 2 more sit on stopped SEO hosts.</td><td>Release them after confirming none is allow-listed by a partner.</td><td class="num">~$36</td></tr>
+        <tr><td>Unattached WAF</td><td>Regional ACL <code>First_TopFans_ACL</code> runs Bot Control but is attached to 0 resources.</td><td>Delete it.</td><td class="num">~$25</td></tr>
+        <tr><td>Small non-prod extras</td><td>Provisioned concurrency on 4 QA Lambdas ($11). A 0.5 GB API cache on the stage child API ($14). Old stopped EC2 hosts from 2021–2023 with gp2 volumes (~$12).</td><td>Remove the QA provisioned concurrency and the stage cache. Create AMIs, then terminate the old hosts.</td><td class="num">~$37</td></tr>
+        <tr class="total"><td>Total</td><td></td><td></td><td class="num">~$1,560</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section id="rightsize" aria-labelledby="rightsize-h">
+  <h2 id="rightsize-h">2. Right-size and upgrade</h2>
+  <p>These need a test in staging or a maintenance window. None of them should reduce quality. Most remove legacy-engine fees or replace slow storage.</p>
+  <div class="table-scroll">
+    <table class="wide">
+      <thead><tr><th>Item</th><th>Evidence</th><th>Action</th><th class="num">Saves / mo</th></tr></thead>
+      <tbody>
+        <tr><td>S3 storage classes</td><td>40 TB, all Standard. Prod media: <code>audio-assets.&lt;DOMAIN_A&gt;</code> 7.7 TB, <code>audio-assets.&lt;DOMAIN_B&gt;</code> 5.6 TB, <code>tamm-assets*</code> 3 TB. Staging copies total about 16 TB, including two staging audio buckets (6.5 TB and 3.5 TB). 9 large buckets have versioning on, with no rule to expire old versions.</td><td>Use Intelligent-Tiering on prod media. It has no retrieval fee and the same latency, so playback does not change. Expire or tier staging media, and check whether the two staging audio buckets duplicate each other. Expire noncurrent versions after 30 days and clean up incomplete multipart uploads.</td><td class="num">$250–400</td></tr>
+        <tr><td>CodeBuild</td><td>5,233 XLARGE minutes ($418) and 919 2XLARGE minutes ($184) in Nov. 39 of 40 projects have no cache. The Angular build needs a ~10 GB heap, which fits LARGE (15 GB).</td><td>Cache <code>node_modules</code> and <code>.angular/cache</code> (local or S3). Move the SEO builds from XLARGE to LARGE and compare build times. Find which build uses 2XLARGE; it is not set on any current project.</td><td class="num">~$300</td></tr>
+        <tr><td>Phantom OpenSearch nodes</td><td>2 × <code>c5.large.search</code> billed in us-east-1 every day ($6/day). No domain in any region is configured with c5.large.</td><td>Open an AWS Support case. This looks like a stuck blue/green deployment or orphaned nodes.</td><td class="num">~$180</td></tr>
+        <tr><td>MySQL 8.0 extended support</td><td><code>topfans-prod-wordpress</code> (db.t3.small) is billed $144 a month in extended-support fees, more than the instance itself.</td><td>Upgrade to MySQL 8.4 with a blue/green deployment. The newer engine is also faster.</td><td class="num">~$150</td></tr>
+        <tr><td>ElastiCache</td><td>Peak memory: <code>tamm-prod-web-redis</code> 4.8% of m6g.large, <code>topfan-prod-redis</code> 0.6% of t3.medium. <code>tamm-prod-redis</code> 25%. No reserved nodes. Engine Redis 6.0.5.</td><td>Move to Valkey (same protocol, about 20% cheaper). Downsize the two near-empty clusters to t4g.small or t4g.micro.</td><td class="num">~$140</td></tr>
+        <tr><td>RDS backups and storage</td><td>Backup storage costs $165 a month, with 30-day retention on staging as well. 21 manual snapshots hold ~1.9 TB. All 6 databases use gp2, where a 100 GB volume gets only 300 IOPS.</td><td>Use 7-day retention on staging and delete old manual snapshots. Move all volumes to gp3: 20% cheaper with a 3,000 IOPS baseline. Fix <code>topfan-cms-staging-prod</code>, which is in <code>storage-full</code> state.</td><td class="num">~$100</td></tr>
+        <tr><td>Legacy OpenSearch engines</td><td><code>topfan-prod</code> and <code>topfan-cms-staging</code> run Elasticsearch 5.1 on t2. <code>tamm-*</code> runs 6.8. Extended-support fees are $60 a month.</td><td>Upgrade to OpenSearch 2.x on t3 or Graviton. This removes the fees and adds security patches.</td><td class="num">~$60</td></tr>
+        <tr class="total"><td>Total</td><td></td><td></td><td class="num">~$1,180–1,330</td></tr>
       </tbody>
     </table>
   </div>
 </section>
 
 <section id="commitments" aria-labelledby="commit-h">
-  <h2 id="commit-h">4. Savings held by commitments</h2>
-  <p>A commitment works like a phone contract. The account promised AWS (through Savings Plans) and Archera a fixed hourly spend, and pays it whether or not it is used. TAMM and TopFan production use far less CPU than they pay for. Shrinking them now leaves the contract partly unused, so the cash saving only starts when the contract ends or is resized. Right-size anyway: the freed room absorbs growth at no new cost, and the next contract can be smaller.</p>
+  <h2 id="commit-h">3. Savings held by commitments</h2>
+  <p>Production is clearly over-sized, but the compute is prepaid. Right-sizing now leaves commitment unused, so the cash saving starts only when the term ends or Archera resells. Right-size anyway: it frees room for growth at no new cost, and it lets the renewal be smaller.</p>
   <div class="table-scroll">
     <table class="wide">
-      <thead><tr><th>Item</th><th>Evidence</th><th>Action</th><th class="num">Value at list price</th></tr></thead>
+      <thead><tr><th>Item</th><th>Evidence</th><th>Action</th><th class="num">On-demand value</th></tr></thead>
       <tbody>
-        <tr><td>TAMM and TopFan Fargate sizes</td><td><code>tamm-api</code> and <code>tamm-web</code> run 8 tasks each at 1 vCPU / 8 GB. Their busiest hour used 9% and 25% CPU and 20–32% memory. <code>topfan-api</code> (4 vCPU / 16 GB) peaked at 6% CPU, and <code>tamm-queues-critical</code> (4 vCPU / 12 GB) at 5%.</td><td>Halve memory on <code>tamm-api</code> and <code>tamm-web</code>, and drop the two 4-vCPU services to 1–2 vCPU. Build ARM images, which run on cheaper Graviton processors (~20% less).</td><td class="num">~$450</td></tr>
-        <tr><td><code>tamm-prod</code> database</td><td>16 vCPU / 64 GB. Average CPU 5%, busiest hour 19%, about 28 GB of memory in use.</td><td>Move to an 8 vCPU / 64 GB memory-optimised size when Archera's terms allow</td><td class="num">~$300</td></tr>
-        <tr><td>Savings Plan size</td><td>6 plans totalling $2.18/hour. Three small ones are only 44–61% used. End dates aren't visible from this account.</td><td>Size the renewal to the right-sized usage</td><td class="num">—</td></tr>
-        <tr><td>PostgreSQL 14 deadline</td><td><code>topfan-prod</code> and <code>topfan-cms-staging-prod</code> run PostgreSQL 14, whose standard support ends Feb 2027. After that, the same kind of fee as MySQL above applies.</td><td>Upgrade to 16 or 17 before March 2027</td><td class="num">avoids ~$290</td></tr>
+        <tr><td>Fargate prod sizing</td><td><code>tamm-api</code> and <code>tamm-web</code> run 8 tasks each at 1 vCPU / 8 GB. Their busiest hour reached 9% and 25% CPU, with memory at 20–32%. <code>topfan-api</code> (4 vCPU / 16 GB) peaked at 6% CPU, and <code>tamm-queues-critical</code> (4 vCPU / 12 GB) at 5%. All tasks run on x86.</td><td>Drop <code>tamm-api</code> and <code>tamm-web</code> to 4 GB, and <code>topfan-api</code> and <code>tamm-queues-critical</code> to 1–2 vCPU. Build arm64 images; Graviton Fargate is about 20% cheaper. Keep autoscaling at a minimum of 8 until load tests confirm a lower one.</td><td class="num">~$450</td></tr>
+        <tr><td><code>tamm-prod</code> database</td><td>db.m6g.4xlarge (16 vCPU, 64 GB). CPU averaged 5%, with a busiest hour of 19%. About 28 GB is in use. Reserved through Archera as m6g units.</td><td>Move to a memory-optimised 8 vCPU / 64 GB class (r7g.2xlarge), which keeps the cache size. Do this when Archera's terms allow the size or family change.</td><td class="num">~$300</td></tr>
+        <tr><td>Savings Plan fit</td><td>6 Compute Savings Plans totalling $2.18 an hour. Three small ones are only 44–61% used. The term dates are not visible from this account.</td><td>When the plans renew, size the new commitment to the right-sized usage.</td><td class="num">—</td></tr>
+        <tr><td>ElastiCache and OpenSearch reservations</td><td>0% coverage today.</td><td>After the downsizing and engine upgrades above, buy 1-year no-upfront reservations for prod nodes only.</td><td class="num">~$60–100</td></tr>
+        <tr><td>PostgreSQL 14 deadline</td><td><code>topfan-prod</code> runs 14.22 and <code>topfan-cms-staging-prod</code> runs 14.17. Standard support ends Feb 2027, after which extended-support fees apply, like the MySQL fee above.</td><td>Upgrade both to PostgreSQL 16 or 17 before March 2027.</td><td class="num">avoids ~$290</td></tr>
       </tbody>
     </table>
+  </div>
+</section>
+
+<section id="improve" aria-labelledby="improve-h">
+  <h2 id="improve-h">4. Changes that also improve behaviour</h2>
+  <div class="grid">
+    <div><h3>Broken things found</h3>
+      <ul>
+        <li>Two staging services crash-loop and never run.</li>
+        <li>The <code>topfan-cms-staging-prod</code> database is <code>storage-full</code>.</li>
+        <li>About 30 CloudFront distributions point at SEO EC2 hosts that have been stopped since 6 Oct 2026, so they return errors.</li>
+        <li>Some distributions point at origins on hosts that no longer exist (<code>&lt;OLD_HOST_1&gt;</code>, <code>&lt;OLD_HOST_2&gt;</code>).</li>
+      </ul>
+    </div>
+    <div><h3>Speed and safety</h3>
+      <ul>
+        <li>gp3 storage gives every database at least 3,000 IOPS, up from 300–790 on gp2.</li>
+        <li>Cache headers instead of invalidation make deploys finish faster. Today the build waits for <code>invalidation-completed</code>.</li>
+        <li>Build caching shortens CodeBuild runs.</li>
+        <li>Newer engines (MySQL 8.4, PostgreSQL 16+, OpenSearch 2.x, Valkey) bring security patches and better performance.</li>
+      </ul>
+    </div>
+    <div><h3>Prod networking (measure first)</h3>
+      <p>All 36 prod Fargate tasks run in public subnets with public IPs ($131/mo). The two prod NAT gateways ($65/mo) carried 0.4 GB in November. Moving the tasks to private subnets with VPC endpoints would remove their public IPs, which is a security gain, but adds NAT data charges. Measure the tasks' outbound traffic before deciding.</p>
+    </div>
+    <div><h3>Inventory cleanup</h3>
+      <p>The account has 100+ CloudFront distributions, mostly one-off dev white-labels on <code>&lt;DEV_DOMAIN_1&gt;</code> and <code>&lt;DEV_DOMAIN_2&gt;</code>. Removing unused ones cuts invalidation volume and attack surface. It saves little directly, because they serve almost no traffic.</p>
+    </div>
   </div>
 </section>
 
 <section id="order" aria-labelledby="order-h">
   <h2 id="order-h">Order of work</h2>
   <div class="rows">
-    <div class="row"><span class="step">Week 1</span><div><h3>Quick, reversible stops</h3><p>Scale the two crashing staging services to 0 (TopFan backend). Change the invalidation logic and cache headers (TopFansLite). Delete the five idle TopFansLite and unowned NAT gateways and the idle staging one. Open the Support case. Start tagging. About $810 a month.</p></div></div>
-    <div class="row"><span class="step">Week 2</span><div><h3>Cleanup rules</h3><p>Add ECR cleanup rules, log retention, artifact expiry and old-version expiry in S3. Find the QA DynamoDB scan. Post the unowned list and start the two-week clock. About $500 a month.</p></div></div>
-    <div class="row"><span class="step">Weeks 3–4</span><div><h3>Builds and storage</h3><p>Add CodeBuild caching and test LARGE machines. Turn on S3 Intelligent-Tiering for production media and agree on staging media with the owners. Switch to gp3 disks and shorter backups. About $650–800 a month.</p></div></div>
-    <div class="row"><span class="step">Month 2</span><div><h3>Engine upgrades</h3><p>MySQL 8.4, Valkey, OpenSearch 2.x and PostgreSQL 16+, each rehearsed on staging with a rollback ready. Remove the unclaimed leftovers. About $630 a month, plus ~$290 a month in avoided fees.</p></div></div>
-    <div class="row"><span class="step">Before renewal</span><div><h3>Right-size production</h3><p>Shrink the TAMM and TopFan Fargate tasks and the <code>tamm-prod</code> database, then size the next commitment to match.</p></div></div>
+    <div class="row"><span class="step">Week 1</span><div><h3>Stop the bleeding</h3><p>Fix or scale down the crashing staging services and add the S3 gateway endpoint. Change the invalidation thresholds in <code>buildspec-pregeneration.yml</code> and the QA/stage Lambdas. Delete the six idle NATs, the eight free Elastic IPs and the unattached WAF ACL. Open the Support case for the c5.large nodes. About $865 a month, low risk.</p></div></div>
+    <div class="row"><span class="step">Week 2</span><div><h3>Retention and lifecycle</h3><p>Add ECR lifecycle policies, CloudWatch log retention, artifact-bucket expiry and noncurrent-version expiry. Snapshot and remove the us-west-1 volume. Find and fix the QA DynamoDB scan. Clear out the non-prod Lightsail instances, unused dashboards and QA extras. About $700 a month.</p></div></div>
+    <div class="row"><span class="step">Weeks 3–4</span><div><h3>Storage classes and builds</h3><p>Turn on S3 Intelligent-Tiering for prod media and decide what happens to staging media. Add CodeBuild caching and test the LARGE size. Move RDS to gp3 and tighten backup retention. About $650–800 a month.</p></div></div>
+    <div class="row"><span class="step">Month 2</span><div><h3>Engine upgrades</h3><p>Upgrade MySQL to 8.4. Move ElastiCache to Valkey and downsize it. Upgrade OpenSearch to 2.x. Upgrade PostgreSQL 14 to 16+ ahead of the Feb 2027 deadline. Each upgrade gets a staging rehearsal and a blue/green or snapshot rollback. About $350 a month, plus about $290 a month in avoided fees.</p></div></div>
+    <div class="row"><span class="step">Before renewal</span><div><h3>Right-size prod against commitments</h3><p>Shrink the Fargate tasks and build arm64 images. Plan the <code>tamm-prod</code> class change with Archera. Size the next Savings Plan to the new usage.</p></div></div>
   </div>
 </section>
 
 <section id="checks" aria-labelledby="checks-h">
   <h2 id="checks-h">Completion checks</h2>
   <ul>
-    <li>At least 90% of spend carries a <code>Project</code> tag, and each team can see its own monthly cost in Cost Explorer.</li>
-    <li>Monthly total excluding tax under $7.4k for two months in a row.</li>
-    <li>CloudFront invalidation charge under $30 a month.</li>
-    <li>Staging NAT traffic under 50 GB a month. Only production NAT gateways remain.</li>
-    <li>DynamoDB reads under 200 million a month, with no QA table in the top three.</li>
-    <li>Every ECR repo, log group and bucket over 100 GB has a cleanup or retention rule.</li>
-    <li>No extended-support lines on the bill.</li>
-    <li>Production response times, error rates and queue lengths unchanged or better for two weeks after each production change.</li>
+    <li>Monthly Cost Explorer total excluding tax is under $7.4k for two consecutive months, with no new on-demand line above $50.</li>
+    <li>NAT bytes in us-east-2 are under 50 GB a month, and only two NAT gateways remain (prod).</li>
+    <li>CloudFront invalidation charge is under $30 a month.</li>
+    <li>DynamoDB read units under 200 million a month, with no QA table in the top three.</li>
+    <li>Every ECR repo and every log group has a retention policy, and every bucket over 100 GB has a lifecycle rule.</li>
+    <li>No Extended Support lines on the bill for RDS or OpenSearch.</li>
+    <li>Prod p95 latency, error rate and queue depth are unchanged or better for two weeks after each prod change.</li>
   </ul>
 </section>
 
 <section id="unknowns" aria-labelledby="unknowns-h">
   <h2 id="unknowns-h">Unknowns and assumptions</h2>
   <ul>
-    <li><strong>Ownership.</strong> Based on names only. Confirm each team's list before acting.</li>
-    <li><strong>Where TopFansLite production lives.</strong> Only QA, stage, preprod and dev are visible here.</li>
-    <li><strong>Commitment end dates.</strong> Savings Plan and Archera terms aren't readable from this account, probably because they sit in a parent billing account. They decide when section 4 starts saving.</li>
-    <li><strong>Invalidation count gap.</strong> CloudTrail (AWS's activity log) shows ~21.5k paths in November, but the bill implies ~73k. Check <code>buildspec-pregeneration.yml</code> runs first.</li>
-    <li><strong>How often old media is opened.</strong> The S3 range assumes half of production media goes untouched for 30+ days. S3 Storage Lens can confirm this.</li>
-    <li><strong>Rarely used networks.</strong> Zero NAT traffic for a month is strong evidence of disuse. Still, check for anything that only runs quarterly.</li>
-    <li>Estimates use November prices and exclude tax, which falls in proportion (~3.8%).</li>
+    <li><strong>Savings Plan and Archera terms.</strong> End dates are not readable from this account, so they are probably held in the payer account. They decide when section 3 starts saving money.</li>
+    <li><strong>Invalidation count mismatch.</strong> CloudTrail shows ~21.5k paths in November, but the bill implies ~73k. The difference may come from calls outside the lookup window or from another principal. Check <code>buildspec-pregeneration.yml</code> runs first.</li>
+    <li><strong>S3 access patterns.</strong> The Intelligent-Tiering range assumes half of prod media is untouched for 30+ days. S3 Storage Lens or an inventory report would confirm it.</li>
+    <li><strong>Idle NAT VPCs.</strong> Zero bytes for a month is strong evidence, but confirm nothing in <code>topfan-dqs</code> or <code>topfan-preprod</code> runs only rarely, such as a quarterly job.</li>
+    <li><strong>Elastic IPs.</strong> Names such as <code>topfan-preprod-db</code> suggest some may be on partner allow-lists.</li>
+    <li>Prices are November list prices from the bill. Estimates exclude tax, which falls in proportion (~3.8%).</li>
   </ul>
 </section>
 
 <section id="evidence" aria-labelledby="evidence-h">
   <h2 id="evidence-h">Evidence</h2>
   <details>
-    <summary>Commitment use (November)</summary>
+    <summary>Commitment utilisation (November)</summary>
     <div class="evidence">
-      <p>Savings Plans: $1,519 committed, 96.2% used, saving $1,067 against list price. They cover all Fargate and 91% of Lambda. DynamoDB has $262 in on-demand charges with no commitment.</p>
-      <p>Database reservations: m6g.4xlarge, t3.small and t3.medium 100% covered, t3.2xlarge 94%, t3.large 75%. ElastiCache and OpenSearch 0%.</p>
+      <p>Compute Savings Plans: $1,519 committed, 96.2% used, $1,067 net savings. Coverage is 90.4%. ECS Fargate is 100% covered ($2,338 on-demand equivalent), and Lambda is 91% covered. DynamoDB has $262 on-demand with no commitment.</p>
+      <p>RDS reserved coverage: m6g.4xlarge, t3.small and t3.medium 100%. t3.2xlarge 94%, t3.large 75%. ElastiCache and OpenSearch 0%.</p>
     </div>
   </details>
   <details>
-    <summary>Production usage (November)</summary>
+    <summary>Prod utilisation (November, CloudWatch)</summary>
     <div class="evidence">
       <div class="table-scroll">
         <table class="mid">
-          <thead><tr><th>Resource</th><th>Size</th><th class="num">CPU avg</th><th class="num">Busiest hour CPU</th><th class="num">Busiest hour memory</th></tr></thead>
+          <thead><tr><th>Resource</th><th>Size</th><th class="num">CPU avg</th><th class="num">Peak hour CPU</th><th class="num">Peak hour mem</th></tr></thead>
           <tbody>
             <tr><td>tamm-api ×8</td><td>1 vCPU / 8 GB</td><td class="num">1.3%</td><td class="num">8.8%</td><td class="num">20.3%</td></tr>
             <tr><td>tamm-web ×8</td><td>1 vCPU / 8 GB</td><td class="num">5.5%</td><td class="num">25.2%</td><td class="num">22.2%</td></tr>
@@ -540,17 +393,17 @@ dd { margin: 0; }
           </tbody>
         </table>
       </div>
-      <p class="quiet">The reader database hits 99.7% CPU for single minutes, so the plan leaves it unchanged.</p>
+      <p class="quiet">The reader replica reaches 99.7% CPU in single minutes, so it is left as is.</p>
     </div>
   </details>
   <details>
-    <summary>Staging NAT traffic since June</summary>
+    <summary>Largest S3 buckets (Standard storage)</summary>
     <div class="evidence">
-      <p>About 1,600–1,730 GB a week through the staging NAT gateway, every week from June to November. The NAT data charge was $313–326 every month. There's no change around late November.</p>
+      <p class="quiet">audio-assets.&lt;DOMAIN_A&gt; 7.7 TB · staging-audio-assets.&lt;DOMAIN_B&gt; 6.5 TB · audio-assets.&lt;DOMAIN_B&gt; 5.6 TB · &lt;STAGING_AUDIO_BUCKET_2&gt; 3.5 TB · tamm-assets.&lt;DOMAIN_B&gt; 2.2 TB · assets.staging-tamm.&lt;DOMAIN_B&gt; 1.7 TB · tamm-staging-assets.&lt;DOMAIN_B&gt; 1.7 TB · codepipeline-us-east-1-&lt;SUFFIX&gt; 1.1 TB · app-assets.&lt;DOMAIN_A&gt; 1.1 TB · &lt;DEV_PIPELINE_BUCKET&gt; 1.1 TB · app-assets.&lt;DOMAIN_B&gt; 0.9 TB · &lt;LIVE_STREAMS_BUCKET&gt; 0.8 TB · assets.staging-cms.&lt;DOMAIN_B&gt; 0.8 TB · cms-staging-assets.&lt;DOMAIN_B&gt; 0.8 TB · tamm-assets.&lt;DOMAIN_A&gt; 0.8 TB. None of these has a lifecycle rule.</p>
     </div>
   </details>
   <details>
-    <summary>CloudFront invalidation sources (November)</summary>
+    <summary>CloudFront invalidation sources (CloudTrail, November)</summary>
     <div class="evidence">
       <div class="table-scroll">
         <table class="mid">
@@ -565,23 +418,18 @@ dd { margin: 0; }
           </tbody>
         </table>
       </div>
-    </div>
-  </details>
-  <details>
-    <summary>Largest S3 buckets</summary>
-    <div class="evidence">
-      <p class="quiet">audio-assets.&lt;DOMAIN_A&gt; 7.7 TB · staging-audio-assets.&lt;DOMAIN_B&gt; 6.5 TB · audio-assets.&lt;DOMAIN_B&gt; 5.6 TB · &lt;STAGING_AUDIO_BUCKET_2&gt; 3.5 TB · tamm-assets.&lt;DOMAIN_B&gt; 2.2 TB · assets.staging-tamm.&lt;DOMAIN_B&gt; 1.7 TB · tamm-staging-assets.&lt;DOMAIN_B&gt; 1.7 TB · codepipeline-us-east-1-&lt;SUFFIX&gt; 1.1 TB · app-assets.&lt;DOMAIN_A&gt; 1.1 TB · &lt;DEV_PIPELINE_BUCKET&gt; 1.1 TB · app-assets.&lt;DOMAIN_B&gt; 0.9 TB · &lt;LIVE_STREAMS_BUCKET&gt; 0.8 TB · assets.staging-cms.&lt;DOMAIN_B&gt; 0.8 TB · cms-staging-assets.&lt;DOMAIN_B&gt; 0.8 TB · tamm-assets.&lt;DOMAIN_A&gt; 0.8 TB. None of them has a lifecycle rule.</p>
+      <p class="quiet">The first 1,000 paths each month are free. After that, each path costs $0.005, and <code>/*</code> counts as one path.</p>
     </div>
   </details>
   <details>
     <summary>How this was gathered</summary>
     <div class="evidence">
-      <p class="quiet">Read-only AWS CLI calls as <code>&lt;READONLY_IAM_USER&gt;</code>, plus this repo's buildspec files. Sources: Cost Explorer (by service, usage type, region and tag), Savings Plan and reservation coverage, EC2, EBS, Elastic IPs, NAT gateways, VPC endpoints, ECS services and task definitions, ECR, RDS, ElastiCache, OpenSearch, DynamoDB, S3, CloudWatch logs, metrics and dashboards, CloudFront and CloudTrail, CodePipeline and CodeBuild, CloudFormation stacks, WAF, Lightsail and Lambda. Regions: us-east-1, us-east-2, us-west-1, us-west-2, ap-south-1.</p>
+      <p class="quiet">The scan ran read-only through the AWS CLI as <code>&lt;READONLY_IAM_USER&gt;</code>. Sources: Cost Explorer by service, usage type and region; Savings Plan and reservation coverage; EC2, EBS, EIP, NAT, VPC endpoints; ECS services and task definitions; ECR images; RDS, ElastiCache, OpenSearch, DynamoDB; S3 bucket sizes, versioning and lifecycle; CloudWatch logs, metrics and dashboards; CloudFront distributions and CloudTrail invalidation events; CodeBuild projects and builds; WAF, Lightsail and Lambda provisioned concurrency. Regions checked: us-east-1, us-east-2, us-west-1, us-west-2, ap-south-1.</p>
     </div>
   </details>
 </section>
 
-<footer><span>Updated 1 Dec 2026</span><span>Read-only scan. No AWS resources were changed.</span></footer>
+<footer><span>Generated 1 Dec 2026</span><span>Read-only scan. No AWS resources were changed.</span></footer>
 </main>
 </body>
 </html>
