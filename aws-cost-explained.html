@@ -197,7 +197,7 @@ dd { margin: 0; }
 
 <header class="hero">
   <h1>AWS cost plan explained</h1>
-  <p class="deck">A companion to the <a href="/aws-cost-reduction">AWS cost reduction plan</a>. It explains the AWS terms the plan uses, which products share the account, how TopFansLite deploys, and what each finding means, grouped by the team that owns it.</p>
+  <p class="deck">A companion to the <a href="/aws-cost-reduction">AWS cost reduction plan</a>. It explains the AWS (Amazon Web Services) terms the plan uses, which products share the account, how TopFansLite deploys, and what each finding means, grouped by the team that owns it.</p>
   <p class="meta"><span>Account &lt;AWS_ACCOUNT_ID&gt;, read-only scan on 1 Dec 2026</span><span>Billing data: Sep–Nov 2026</span><span>Nothing in AWS was changed</span><span>Account IDs, resource IDs, IPs, hostnames and bucket domains are masked as &lt;PLACEHOLDERS&gt;</span></p>
 </header>
 
@@ -216,17 +216,17 @@ dd { margin: 0; }
   <p>AWS bills almost everything by the hour or by the gigabyte. Something left running costs money every hour, whether anyone uses it or not. That makes forgotten and oversized things the main source of waste. These are the services this plan mentions.</p>
   <dl class="terms">
     <div><dt>Account and region</dt><dd>An account is one bill. A region is a data-centre location, such as us-east-1 (Virginia) or us-west-2 (Oregon). Each resource lives in one region. This account uses five.</dd></div>
-    <div><dt>EC2 instance and EBS volume</dt><dd>An EC2 instance is a rented virtual machine. Its disk is an EBS volume. A stopped instance costs nothing for compute, but its disk is still billed until it is deleted.</dd></div>
-    <div><dt>ECS, Fargate, task, service</dt><dd>ECS runs Docker containers. Fargate is the mode where AWS supplies the machines. A task is one running container. A service keeps a set number of tasks (the desired count) running and restarts any that exit.</dd></div>
-    <div><dt>ECR</dt><dd>A private store for Docker images. ECS downloads an image from here every time it starts a task. It is billed per GB stored.</dd></div>
-    <div><dt>S3</dt><dd>File storage, organised into buckets. Standard is the default storage class. Cheaper classes exist for files that are rarely read. A lifecycle rule moves or deletes old files automatically. Versioning keeps every old copy of a file, and each copy is billed.</dd></div>
-    <div><dt>CloudFront</dt><dd>A CDN: servers around the world keep cached copies of a site so pages load fast. An invalidation tells it to drop cached copies after a deploy. The first 1,000 paths a month are free, then each path costs $0.005. <code>/*</code> clears everything and counts as one path.</dd></div>
+    <div><dt>EC2 (Elastic Compute Cloud) instance and EBS (Elastic Block Store) volume</dt><dd>An EC2 instance is a rented virtual machine. Its disk is an EBS volume. A stopped instance costs nothing for compute, but its disk is still billed until it is deleted.</dd></div>
+    <div><dt>ECS (Elastic Container Service), Fargate, task, service</dt><dd>ECS runs Docker containers. Fargate is the mode where AWS supplies the machines. A task is one running container. A service keeps a set number of tasks (the desired count) running and restarts any that exit.</dd></div>
+    <div><dt>ECR (Elastic Container Registry)</dt><dd>A private store for Docker images. ECS downloads an image from here every time it starts a task. It is billed per GB (gigabyte) stored.</dd></div>
+    <div><dt>S3 (Simple Storage Service)</dt><dd>File storage, organised into buckets. Standard is the default storage class. Cheaper classes exist for files that are rarely read. A lifecycle rule moves or deletes old files automatically. Versioning keeps every old copy of a file, and each copy is billed.</dd></div>
+    <div><dt>CloudFront</dt><dd>A CDN (content delivery network): servers around the world keep cached copies of a site so pages load fast. An invalidation tells it to drop cached copies after a deploy. The first 1,000 paths a month are free, then each path costs $0.005. <code>/*</code> clears everything and counts as one path.</dd></div>
     <div><dt>CodePipeline and CodeBuild</dt><dd>CodePipeline watches a Git branch and starts a deploy when it changes. CodeBuild runs the build steps on a rented machine, billed per minute. Bigger machine sizes cost much more per minute.</dd></div>
-    <div><dt>Lambda and API Gateway</dt><dd>Lambda runs a single function on demand, billed per call and per millisecond. API Gateway turns HTTP requests into Lambda calls. Most of TopFansLite's QA and stage backend runs this way.</dd></div>
+    <div><dt>Lambda and API (application programming interface) Gateway</dt><dd>Lambda runs a single function on demand, billed per call and per millisecond. API Gateway turns HTTP (Hypertext Transfer Protocol) requests into Lambda calls. Most of TopFansLite's QA (quality assurance, the testing environment) and stage backend runs this way.</dd></div>
     <div><dt>DynamoDB</dt><dd>A key-value database. In on-demand mode every read is billed. Reading a whole table (a scan) is billed for every item read, so a scan running in a loop gets expensive quickly.</dd></div>
-    <div><dt>RDS, ElastiCache, OpenSearch</dt><dd>Managed databases. RDS runs PostgreSQL and MySQL. ElastiCache runs Redis, Valkey or Memcached, which are in-memory caches. OpenSearch is a search engine and the successor to Elasticsearch. All three are billed per hour by machine size.</dd></div>
-    <div><dt>VPC, subnet, NAT gateway</dt><dd>A VPC is a private network. A public subnet can reach the internet directly. A private subnet reaches it through a NAT gateway, which costs about $33 a month even when idle, plus $0.045 for every GB it carries.</dd></div>
-    <div><dt>Elastic IP, VPC endpoint</dt><dd>Every public IPv4 address costs about $3.60 a month, attached or not. An Elastic IP is a reserved public address. A VPC endpoint lets a private network reach an AWS service such as S3 without going through the NAT gateway. The S3 endpoint is free.</dd></div>
+    <div><dt>RDS, ElastiCache, OpenSearch</dt><dd>Managed databases. RDS (Relational Database Service) runs PostgreSQL and MySQL. ElastiCache runs Redis, Valkey or Memcached, which are in-memory caches. OpenSearch is a search engine and the successor to Elasticsearch. All three are billed per hour by machine size.</dd></div>
+    <div><dt>VPC (virtual private cloud), subnet, NAT (network address translation) gateway</dt><dd>A VPC is a private network. A public subnet can reach the internet directly. A private subnet reaches it through a NAT gateway, which costs about $33 a month even when idle, plus $0.045 for every GB it carries.</dd></div>
+    <div><dt>Elastic IP, VPC endpoint</dt><dd>Every public IPv4 (Internet Protocol version 4) address costs about $3.60 a month, attached or not. An Elastic IP is a reserved public address. A VPC endpoint lets a private network reach an AWS service such as S3 without going through the NAT gateway. The S3 endpoint is free.</dd></div>
     <div><dt>CloudWatch</dt><dd>Logs and metrics. Logs are billed when written and every month they are kept. By default they are kept forever.</dd></div>
     <div><dt>Savings Plan, reserved instances, Archera</dt><dd>Commitments to spend a fixed amount per hour for one or three years in exchange for a discount of up to ~50%. The commitment is paid whether or not it is used. Archera is a third-party service this account uses to buy such reservations.</dd></div>
     <div><dt>Extended support</dt><dd>AWS charges extra fees for database engine versions past their end of support. Upgrading removes the fee.</dd></div>
@@ -243,10 +243,10 @@ dd { margin: 0; }
       <tbody>
         <tr><td>TopFansLite (this repo)</td><td>Angular frontend and admin built by CodeBuild, stored in S3, served by ~100 CloudFront distributions. Lambda and API Gateway backend stacks, ~290 DynamoDB tables, 2 OpenSearch domains, a MongoDB EC2 host, Shopify servers on Lightsail.</td><td>us-east-1, ap-south-1</td><td>QA, stage, preprod, dev, loadtest. No production stack is visible here, so production probably lives in another account.</td></tr>
         <tr><td>TAMM</td><td>The largest app here. 26 production Fargate tasks (<code>tamm-api</code>, <code>tamm-web</code>, socket, queues, cron), the <code>tamm-prod</code> PostgreSQL database and its reader, 2 Redis caches, Elasticsearch 6.8, <code>tamm-assets*</code> buckets.</td><td>us-west-2 (prod), us-east-2 (staging)</td><td>Production, staging</td></tr>
-        <tr><td>TopFan backend</td><td>The older TopFan API and CMS (<code>topfan-api</code>, <code>topfan-cms</code>, queues), the <code>topfan-prod</code> database, Redis, Memcached, Elasticsearch 5.1. Probably the <code>audio-assets*</code> buckets too.</td><td>us-west-2 (prod), us-east-2 (staging)</td><td>Production, staging</td></tr>
+        <tr><td>TopFan backend</td><td>The older TopFan API and CMS (content management system) (<code>topfan-api</code>, <code>topfan-cms</code>, queues), the <code>topfan-prod</code> database, Redis, Memcached, Elasticsearch 5.1. Probably the <code>audio-assets*</code> buckets too.</td><td>us-west-2 (prod), us-east-2 (staging)</td><td>Production, staging</td></tr>
         <tr><td>TASS</td><td>3 small Fargate services and one small Redis cache.</td><td>us-west-2</td><td>Production</td></tr>
         <tr><td>WordPress site</td><td>An EC2 server and a small MySQL database.</td><td>us-west-2</td><td>Production</td></tr>
-        <tr><td>No clear owner</td><td>A stopped r6a.metal server with a 1.5 TB disk, a stopped Windows server, a stopped load-test server, small utility hosts (chromecast, YouTube URL, bastion, Jupyter), 20 dashboards, unused Elastic IPs.</td><td>All</td><td>—</td></tr>
+        <tr><td>No clear owner</td><td>A stopped r6a.metal server with a 1.5 TB (terabyte) disk, a stopped Windows server, a stopped load-test server, small utility hosts (chromecast, YouTube URL, bastion, Jupyter), 20 dashboards, unused Elastic IPs.</td><td>All</td><td>—</td></tr>
       </tbody>
     </table>
   </div>
@@ -257,7 +257,7 @@ dd { margin: 0; }
 
 <section id="deploy" aria-labelledby="deploy-h">
   <h2 id="deploy-h">How TopFansLite deploys</h2>
-  <p>Read from this repo's buildspec files and the pipeline settings in AWS. TopFansLite's web frontend has no running server. It is a set of pre-built HTML, JS and image files in S3, served through CloudFront.</p>
+  <p>Read from this repo's buildspec files and the pipeline settings in AWS. TopFansLite's web frontend has no running server. It is a set of pre-built HTML (HyperText Markup Language), JS (JavaScript) and image files in S3, served through CloudFront.</p>
   <figure>
     <div class="diagram">
       <svg viewBox="0 0 980 300" role="img" aria-labelledby="dg-t">
@@ -297,7 +297,7 @@ dd { margin: 0; }
   </figure>
   <div class="rows">
     <div class="row"><span class="step">Step 1</span><div><h3>A push starts a pipeline</h3><p>Each environment has its own CodePipeline watching a branch. For example, <code>topfanlite-seo-s3-stage</code> watches <code>release-0.0.27</code>, and the white-label stage pipeline currently watches the selective-prerender branch.</p></div></div>
-    <div class="row"><span class="step">Step 2</span><div><h3>CodeBuild builds and prerenders</h3><p>The build runs <code>npm run $BUILD_ENV</code>. The white-label pipeline (<code>buildspec-parallel.yml</code>) then prerenders every tenant's pages in parallel. Prerendering turns each route into a ready-made HTML file, which helps SEO. It needs ~8 GB of memory, which is why these builds use the large XLARGE machines.</p></div></div>
+    <div class="row"><span class="step">Step 2</span><div><h3>CodeBuild builds and prerenders</h3><p>The build runs <code>npm run $BUILD_ENV</code>. The white-label pipeline (<code>buildspec-parallel.yml</code>) then prerenders every tenant's pages in parallel. Prerendering turns each route into a ready-made HTML file, which helps SEO (search engine optimisation). It needs ~8 GB of memory, which is why these builds use the large XLARGE machines.</p></div></div>
     <div class="row"><span class="step">Step 3</span><div><h3>Files go to S3, then the cache is cleared</h3><p>The output is copied to that environment's S3 bucket. Then the build invalidates CloudFront so visitors get the new files. Separately, backend Lambdas invalidate a few config files (<code>wls-config.json</code>, manifest, splash screen) each time a white-label's settings change.</p></div></div>
   </div>
   <p class="quiet">The repo also has older routes that are no longer in use: <code>serverless.yml</code> (server rendering on Lambda), <code>Dockerfile</code> and <code>taskdef.json</code> (server rendering on ECS), and the SEO EC2 hosts, which were stopped on 6 Oct 2026. About 30 CloudFront distributions still point at those stopped hosts.</p>
@@ -320,7 +320,7 @@ dd { margin: 0; }
       <p class="owner">Owner: TopFansLite frontend. The selective-prerender work in progress also cuts these minutes.</p></div></div>
     <div class="row"><span class="step">$165/mo</span><div>
       <h3>QA DynamoDB reads</h3>
-      <p><span class="label">What's happening:</span> 1.44 billion read units in November. <code>TopFansDb-qa</code> made 55% of them and <code>Payment-qa</code> 36%, although both tables hold only a few MB. Something in QA reads whole tables over and over, most likely a scheduled job or a polling page.</p>
+      <p><span class="label">What's happening:</span> 1.44 billion read units in November. <code>TopFansDb-qa</code> made 55% of them and <code>Payment-qa</code> 36%, although both tables hold only a few MB (megabytes). Something in QA reads whole tables over and over, most likely a scheduled job or a polling page.</p>
       <p><span class="label">Fix:</span> Find the caller with CloudWatch per-hour read graphs, then change the scan to a key lookup or stop the job in QA.</p>
       <p class="owner">Owner: TopFansLite backend (Lambda stacks)</p></div></div>
     <div class="row"><span class="step">$130/mo</span><div>
@@ -378,8 +378,8 @@ dd { margin: 0; }
       <p class="owner">Owner: TAMM, TopFan backend</p></div></div>
     <div class="row"><span class="step">$100/mo</span><div>
       <h3>Database backups and disk type</h3>
-      <p><span class="label">What's happening:</span> Backup storage costs $165 a month. Staging keeps 30 days of backups, and 21 manual snapshots hold ~1.9 TB. All 6 databases use gp2 disks, where a 100 GB disk gets only 300 IO operations per second. <code>topfan-cms-staging-prod</code> has run out of disk space.</p>
-      <p><span class="label">Fix:</span> Keep 7 days of backups on staging and delete old manual snapshots. Switch to gp3 disks, which cost 20% less and give at least 3,000 IOPS, so the databases also get faster. Fix the full staging disk.</p>
+      <p><span class="label">What's happening:</span> Backup storage costs $165 a month. Staging keeps 30 days of backups, and 21 manual snapshots hold ~1.9 TB. All 6 databases use gp2 (general purpose SSD, generation 2; SSD = solid-state drive) disks, where a 100 GB disk gets only 300 IO (input/output) operations per second. <code>topfan-cms-staging-prod</code> has run out of disk space.</p>
+      <p><span class="label">Fix:</span> Keep 7 days of backups on staging and delete old manual snapshots. Switch to gp3 disks, which cost 20% less and give at least 3,000 IOPS (input/output operations per second), so the databases also get faster. Fix the full staging disk.</p>
       <p class="owner">Owner: TAMM, TopFan backend, WordPress</p></div></div>
     <div class="row"><span class="step">$70/mo</span><div>
       <h3>Production logs kept forever</h3>
@@ -416,7 +416,7 @@ dd { margin: 0; }
         <tr><td><code>project-vpc</code> NAT (us-east-1)</td><td>An idle NAT gateway in an unnamed network</td><td>Delete</td><td class="num">~$33</td></tr>
         <tr><td>Unused Elastic IPs</td><td>8 reserved public addresses attached to nothing, some named after old databases. Partners sometimes allow-list fixed IPs, so ask first.</td><td>Release</td><td class="num">~$36</td></tr>
         <tr><td>20 CloudWatch dashboards</td><td>Saved monitoring screens. The first 3 are free, the rest cost $3 each.</td><td>Delete the ones nobody opens</td><td class="num">~$40</td></tr>
-        <tr><td>WAF rule set <code>First_TopFans_ACL</code></td><td>A firewall with paid bot detection, attached to nothing</td><td>Delete</td><td class="num">~$25</td></tr>
+        <tr><td>WAF (web application firewall) rule set <code>First_TopFans_ACL</code></td><td>A firewall with paid bot detection, attached to nothing</td><td>Delete</td><td class="num">~$25</td></tr>
         <tr><td>Old stopped servers</td><td>Windows, load-test and other hosts stopped since 2021–2023, whose disks are still billed</td><td>Save an image, then terminate</td><td class="num">~$12</td></tr>
         <tr class="total"><td>Total</td><td></td><td></td><td class="num">~$270</td></tr>
       </tbody>
@@ -426,12 +426,12 @@ dd { margin: 0; }
 
 <section id="commitments" aria-labelledby="commit-h">
   <h2 id="commit-h">4. Savings held by commitments</h2>
-  <p>A commitment works like a phone contract. The account promised AWS (through Savings Plans) and Archera a fixed hourly spend, and pays it whether or not it is used. TAMM and TopFan production use far less CPU than they pay for. Shrinking them now leaves the contract partly unused, so the cash saving only starts when the contract ends or is resized. Right-size anyway: the freed room absorbs growth at no new cost, and the next contract can be smaller.</p>
+  <p>A commitment works like a phone contract. The account promised AWS (through Savings Plans) and Archera a fixed hourly spend, and pays it whether or not it is used. TAMM and TopFan production use far less CPU (central processing unit, the processor) than they pay for. Shrinking them now leaves the contract partly unused, so the cash saving only starts when the contract ends or is resized. Right-size anyway: the freed room absorbs growth at no new cost, and the next contract can be smaller.</p>
   <div class="table-scroll">
     <table class="wide">
       <thead><tr><th>Item</th><th>Evidence</th><th>Action</th><th class="num">Value at list price</th></tr></thead>
       <tbody>
-        <tr><td>TAMM and TopFan Fargate sizes</td><td><code>tamm-api</code> and <code>tamm-web</code> run 8 tasks each at 1 vCPU / 8 GB. Their busiest hour used 9% and 25% CPU and 20–32% memory. <code>topfan-api</code> (4 vCPU / 16 GB) peaked at 6% CPU, and <code>tamm-queues-critical</code> (4 vCPU / 12 GB) at 5%.</td><td>Halve memory on <code>tamm-api</code> and <code>tamm-web</code>, and drop the two 4-vCPU services to 1–2 vCPU. Build ARM images, which run on cheaper Graviton processors (~20% less).</td><td class="num">~$450</td></tr>
+        <tr><td>TAMM and TopFan Fargate sizes</td><td><code>tamm-api</code> and <code>tamm-web</code> run 8 tasks each at 1 vCPU (virtual CPU) / 8 GB. Their busiest hour used 9% and 25% CPU and 20–32% memory. <code>topfan-api</code> (4 vCPU / 16 GB) peaked at 6% CPU, and <code>tamm-queues-critical</code> (4 vCPU / 12 GB) at 5%.</td><td>Halve memory on <code>tamm-api</code> and <code>tamm-web</code>, and drop the two 4-vCPU services to 1–2 vCPU. Build ARM (Advanced RISC Machines, a processor design; RISC = reduced instruction set computer) images, which run on cheaper Graviton processors (~20% less).</td><td class="num">~$450</td></tr>
         <tr><td><code>tamm-prod</code> database</td><td>16 vCPU / 64 GB. Average CPU 5%, busiest hour 19%, about 28 GB of memory in use.</td><td>Move to an 8 vCPU / 64 GB memory-optimised size when Archera's terms allow</td><td class="num">~$300</td></tr>
         <tr><td>Savings Plan size</td><td>6 plans totalling $2.18/hour. Three small ones are only 44–61% used. End dates aren't visible from this account.</td><td>Size the renewal to the right-sized usage</td><td class="num">—</td></tr>
         <tr><td>PostgreSQL 14 deadline</td><td><code>topfan-prod</code> and <code>topfan-cms-staging-prod</code> run PostgreSQL 14, whose standard support ends Feb 2027. After that, the same kind of fee as MySQL above applies.</td><td>Upgrade to 16 or 17 before March 2027</td><td class="num">avoids ~$290</td></tr>
