@@ -1,0 +1,358 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>TopFan loader gallery</title>
+<style>
+/* ───────── Gallery chrome (not part of any loader) ───────── */
+*{box-sizing:border-box}
+html,body{height:100%;margin:0;background:#191a1c;color:#fff;overflow:hidden;
+  font:13px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-tap-highlight-color:transparent}
+#stage{position:fixed;inset:0;display:grid;place-items:center;cursor:pointer}
+#label{position:fixed;left:20px;bottom:18px;max-width:min(520px,calc(100vw - 140px));pointer-events:none;
+  color:rgba(255,255,255,.5);letter-spacing:.01em}
+#label b{color:rgba(255,255,255,.88);font-weight:600}
+#label .n{font-variant-numeric:tabular-nums;margin-right:8px}
+#label .cost{display:block;color:rgba(255,255,255,.32);font-size:11.5px;margin-top:2px}
+#nav{position:fixed;right:16px;bottom:14px;display:flex;gap:6px}
+#nav button{width:34px;height:34px;border-radius:50%;border:1px solid rgba(255,255,255,.16);background:transparent;
+  color:rgba(255,255,255,.6);font-size:15px;cursor:pointer;transition:background .2s,color .2s}
+#nav button:hover{background:rgba(255,255,255,.08);color:#fff}
+#nav button:focus-visible{outline:2px solid rgba(255,255,255,.6);outline-offset:2px}
+
+/* ───────── 1 · Orbit Ignition ───────── */
+.l1 svg{width:112px;height:112px;overflow:visible;display:block}
+.l1 .arc{transform-origin:87.5px 87.5px;animation:l1-spin 2.4s cubic-bezier(.68,-.28,.27,1.22) infinite}
+.l1 .arc.b{animation-delay:.14s}
+.l1 .ship{transform-origin:87.5px 87.5px;animation:l1-thrust 2.4s cubic-bezier(.45,0,.25,1) infinite}
+.l1 .flame{transform-origin:88px 90px;animation:l1-flame .26s ease-in-out infinite alternate}
+@keyframes l1-spin{to{transform:rotate(360deg)}}
+@keyframes l1-thrust{0%,100%{transform:translate(0,0) scale(1)}14%{transform:translate(-5px,5px) scale(.95)}
+  48%{transform:translate(6px,-6px) scale(1.05)}78%{transform:translate(-1px,1px) scale(1)}}
+@keyframes l1-flame{from{transform:scale(.72)}to{transform:scale(1.18)}}
+
+/* ───────── 2 · Liquid Core ───────── */
+.l2{width:120px;height:120px;position:relative;filter:url(#l2-goo)}
+.l2 .c,.l2 b i{position:absolute;left:50%;top:50%;border-radius:50%;background:#fff}
+.l2 .c{width:38px;height:38px;margin:-19px;animation:l2-breathe 1.6s cubic-bezier(.45,0,.55,1) infinite alternate}
+.l2 b{position:absolute;inset:0;transform:rotate(var(--a));animation:l2-arm 4.8s linear infinite}
+.l2 b i{width:18px;height:18px;margin:-9px;transform:translateX(34px);
+  animation:l2-out 1.6s cubic-bezier(.65,0,.35,1) infinite alternate;animation-delay:var(--d)}
+@keyframes l2-breathe{from{transform:scale(.86)}to{transform:scale(1.12)}}
+@keyframes l2-arm{from{transform:rotate(var(--a))}to{transform:rotate(calc(var(--a) + 360deg))}}
+@keyframes l2-out{from{transform:translateX(4px) scale(.7)}to{transform:translateX(42px) scale(1)}}
+
+/* ───────── 3 · Warp Drive (canvas) ───────── */
+.l3{position:fixed;inset:0;width:100%;height:100%;display:block}
+
+/* ───────── 4 · Crowd Wave ───────── */
+.l4{width:126px;height:126px;position:relative}
+.l4 i{position:absolute;width:7px;height:7px;margin:-3.5px;border-radius:50%;background:#fff;
+  transform:scale(.5);opacity:.34;animation:l4-pop 1.6s cubic-bezier(.4,0,.2,1) infinite;animation-delay:var(--d)}
+.l4 svg{position:absolute;left:50%;top:50%;width:50px;height:50px;margin:-25px;overflow:visible;fill:#fff}
+.l4 .ship{transform-origin:106.5px 69.5px;animation:l4-launch 1.6s infinite}
+.l4 .flame{transform-origin:88px 90px;animation:l4-flame .19s ease-in-out infinite alternate}
+@keyframes l4-pop{0%,76%,100%{transform:scale(.5);opacity:.34}
+  30%{transform:translateY(-5px) scale(1.3);opacity:1;animation-timing-function:cubic-bezier(.5,0,.3,1)}
+  56%{transform:translateY(1.5px) scale(.4);opacity:.4}}
+/* the rocket kicks first, then the cheer radiates outward through the stands */
+@keyframes l4-launch{0%,64%,100%{transform:translate(0,0) scale(1)}
+  0%{animation-timing-function:cubic-bezier(.4,0,.6,1)}
+  10%{transform:translate(-6px,6px) scale(.92);animation-timing-function:cubic-bezier(.3,0,.2,1)}
+  27%{transform:translate(10px,-10px) scale(1.09);animation-timing-function:cubic-bezier(.4,0,.3,1)}
+  47%{transform:translate(-2px,2px) scale(.985);animation-timing-function:cubic-bezier(.4,0,.6,1)}}
+@keyframes l4-flame{from{transform:scale(.7)}to{transform:scale(1.2)}}
+
+/* ───────── 5 · Star Trace ───────── */
+.l5 svg{width:104px;height:104px;overflow:visible;display:block;animation:l5-breathe 2.4s cubic-bezier(.45,0,.55,1) infinite alternate}
+.l5 path{fill:none;stroke:#fff;stroke-width:4;stroke-linejoin:round;stroke-linecap:round}
+.l5 .base{opacity:.13}
+.l5 .run{stroke-dasharray:.3 .7;animation:l5-run 2.4s cubic-bezier(.62,.04,.3,.96) infinite}
+.l5 .run.t{stroke-dasharray:.1 .9;opacity:.45;animation-delay:.2s}
+.l5 .run.u{stroke-dasharray:.04 .96;opacity:.25;animation-delay:.36s}
+@keyframes l5-run{to{stroke-dashoffset:-2}}
+@keyframes l5-breathe{from{transform:scale(.94) rotate(-4deg)}to{transform:scale(1.04) rotate(4deg)}}
+
+/* ───────── 6 · Gyroscope ───────── */
+.l6{width:100px;height:100px;position:relative;perspective:420px}
+.l6 i{position:absolute;border-radius:50%;border:3px solid #fff;border-left-color:rgba(255,255,255,.22)}
+.l6 i:nth-child(1){inset:0;transform:rotate3d(1,1,0,58deg);animation:l6-a 2.6s cubic-bezier(.45,.18,.55,.82) infinite}
+.l6 i:nth-child(2){inset:13px;opacity:.75;transform:rotate3d(1,-1,0,64deg);animation:l6-b 3.4s cubic-bezier(.45,.18,.55,.82) infinite}
+.l6 i:nth-child(3){inset:26px;opacity:.5;transform:rotate3d(.2,1,0,50deg);animation:l6-c 2s cubic-bezier(.45,.18,.55,.82) infinite}
+.l6 u{position:absolute;left:50%;top:50%;width:12px;height:12px;margin:-6px;border-radius:50%;background:#fff;
+  animation:l6-core 1.3s cubic-bezier(.45,0,.55,1) infinite alternate}
+@keyframes l6-a{from{transform:rotate3d(1,1,0,0deg)}to{transform:rotate3d(1,1,0,360deg)}}
+@keyframes l6-b{from{transform:rotate3d(1,-1,0,0deg)}to{transform:rotate3d(1,-1,0,-360deg)}}
+@keyframes l6-c{from{transform:rotate3d(.2,1,0,0deg)}to{transform:rotate3d(.2,1,0,360deg)}}
+@keyframes l6-core{from{transform:scale(.6);opacity:.6}to{transform:scale(1.15);opacity:1}}
+
+/* ───────── 7 · Shapeshifter (canvas) / 8 · Stardust (canvas) ───────── */
+.l7{width:120px;height:120px;display:block}
+.l8{width:168px;height:168px;display:block}
+
+/* ───────── 9 · Fuel Up ───────── */
+.l9 svg{width:118px;height:110px;overflow:visible;display:block}
+.l9 .lvl{transform:translateY(66px);animation:l9-lvl 2.8s cubic-bezier(.65,0,.35,1) infinite alternate}
+.l9 .w1{animation:l9-w1 1.3s linear infinite}
+.l9 .w2{opacity:.45;animation:l9-w2 2.1s linear infinite}
+@keyframes l9-lvl{from{transform:translateY(128px)}to{transform:translateY(4px)}}
+@keyframes l9-w1{from{transform:translateX(0)}to{transform:translateX(-60px)}}
+@keyframes l9-w2{from{transform:translate(-60px,-5px)}to{transform:translate(0,-5px)}}
+
+/* ───────── Reduced motion: calm static frame ───────── */
+@media (prefers-reduced-motion:reduce){
+  #stage *{animation:none!important}
+  .l4 i{transform:scale(.8);opacity:.85}
+  .l5 .run{stroke-dasharray:none}.l5 .run.t,.l5 .run.u{display:none}
+}
+</style>
+</head>
+<body>
+<div id="stage" aria-live="polite"></div>
+<div id="label"></div>
+<div id="nav"><button id="prev" aria-label="Previous loader">←</button><button id="next" aria-label="Next loader">→</button></div>
+
+<script>
+(function(){
+'use strict';
+var REDUCED = matchMedia('(prefers-reduced-motion: reduce)').matches;
+var DPR = Math.min(window.devicePixelRatio || 1, 2);
+
+/* TopFan logo paths (viewBox 0 0 175 175) */
+var P_FLAME = 'M79.4122 80.5254L46.707 123.789L95.8931 98.6038C95.8931 98.6038 82.2771 96.9332 79.4122 80.5254Z';
+var P_ARC_A = 'M41.993 83.8083L17.315 104.649C17.315 104.649 6.35591 69.7316 37.0382 36.2898C37.0382 36.2898 57.7967 7.91159 100.365 17.392L114.437 8.89026C114.437 8.89026 65.641 -16.7351 22.7897 30.8506C22.7897 30.8506 -18.5009 72.2634 12.5971 129.525L47.1369 90.1518L41.993 83.8083Z';
+var P_ROCKET = 'M137.579 35.2947L147.238 32.4845L143.593 41.8606L149.249 50.1782L139.206 49.6101L133.043 57.561L130.482 47.8326L121.015 44.4267L129.475 38.9846L129.787 28.9301L137.579 35.2947ZM62.8428 57.8234C109.021 69.3096 114.379 114.092 114.379 114.092C138.295 104.463 139.128 78.5634 139.128 78.5634C173.697 48.6534 165.469 16.0553 165.469 16.0553C123.071 11.2511 98.7856 38.3475 98.7856 38.3475C71.9872 37.1714 62.8428 57.8234 62.8428 57.8234Z';
+var P_ARC_B = 'M87.9545 132.263L65.2074 155.195C65.2074 155.195 99.1366 168.912 134.925 141.002C134.925 141.002 164.872 122.58 158.827 79.3898L168.427 66.043C168.427 66.043 190.068 116.732 139.207 155.64C139.207 155.64 94.6247 193.486 40.0332 157.909L82.0428 126.629L87.9545 132.263Z';
+
+/* rAF helper: fn(t seconds, dt seconds). Returns a stop function. */
+function loop(fn){
+  var id, t0 = performance.now(), last = t0;
+  function tick(now){ var dt = Math.min((now - last) / 1000, 1/30); last = now; fn((now - t0) / 1000, dt); id = requestAnimationFrame(tick); }
+  if (REDUCED) { fn(0, 0); return function(){}; }
+  id = requestAnimationFrame(tick);
+  return function(){ cancelAnimationFrame(id); };
+}
+function sizeCanvas(c, w, h){ c.width = Math.round(w * DPR); c.height = Math.round(h * DPR); var x = c.getContext('2d'); x.setTransform(DPR,0,0,DPR,0,0); return x; }
+
+/* ── 4: dot markup is static in production; generated here only to keep the file short ── */
+var l4dots = (function(){
+  var out = '', n = 5, gap = 11.5;
+  for (var gy = -n; gy <= n; gy++) for (var gx = -n; gx <= n; gx++){
+    var r = Math.hypot(gx, gy); if (r > 5.2 || r < 2.9) continue;           /* centre is the rocket's launch pad */
+    var a = (Math.atan2(gy, gx) + Math.PI) / (2 * Math.PI);
+    out += '<i style="left:' + (63 + gx * gap) + 'px;top:' + (63 + gy * gap) + 'px;--d:' + ((r - 3) * 0.17 + 0.16 + a * 0.38 - 1.6).toFixed(2) + 's"></i>';
+  }
+  return out;
+})();
+
+/* ── 3: Warp Drive ── */
+function warp(root){
+  var c = root.querySelector('canvas'), ctx, W, H, stars = [], N = 260;
+  var rocket = new Path2D(P_ROCKET), flame = new Path2D(P_FLAME);
+  var NX = .7405, NY = -.672, TAIL = Math.atan2(-NY, -NX);                   /* the logo's own heading */
+  function star(s, fresh){ s.x = Math.random() * 2 - 1; s.y = Math.random() * 2 - 1; s.z = fresh ? Math.random() * .95 + .05 : 1; s.w = .5 + Math.random(); return s; }
+  function resize(){ W = innerWidth; H = innerHeight; ctx = sizeCanvas(c, W, H); }
+  resize(); addEventListener('resize', resize);
+  for (var i = 0; i < N; i++) stars.push(star({}, true));
+  var stop = loop(function(t, dt){
+    var cx = W / 2, cy = H / 2, m = Math.min(W, H), f = Math.max(W, H) * .62;
+    var surge = Math.pow(.5 - .5 * Math.cos(t * Math.PI * 2 / 4.5), 3);      /* smooth cruise ↔ warp */
+    var v = .16 + surge * 1.25, streak = .012 + surge * .11;
+    /* vanishing point sits ahead of the nose, so the field streams back past the hull */
+    var vx = cx + NX * m * .3, vy = cy + NY * m * .3;
+    ctx.clearRect(0, 0, W, H);
+    ctx.lineCap = 'round'; ctx.strokeStyle = '#fff';
+    for (var i = 0; i < N; i++){
+      var s = stars[i]; s.z -= v * dt;
+      if (s.z < .04) star(s);
+      var x = vx + s.x / s.z * f, y = vy + s.y / s.z * f;
+      if (x < -50 || x > W + 50 || y < -50 || y > H + 50){ star(s); continue; }
+      var zp = s.z + streak, px = vx + s.x / zp * f, py = vy + s.y / zp * f, near = 1 - s.z;
+      ctx.globalAlpha = Math.min(1, near * near * 1.3 + .05) * Math.min(1, Math.hypot(x - vx, y - vy) / 70);
+      ctx.lineWidth = (.4 + near * 2) * s.w;
+      ctx.beginPath(); ctx.moveTo(px, py); ctx.lineTo(x, y); ctx.stroke();
+    }
+    /* the rocket: leans into the surge, hums, flame stretches */
+    var k = Math.max(.46, Math.min(.62, m / 1100)), push = surge * (2 - surge) * 16;
+    var hum = surge * 1.1, hx = hum * (Math.sin(t * 43) + .5 * Math.sin(t * 67 + 1.3)), hy = hum * (Math.sin(t * 37 + .7) + .5 * Math.sin(t * 59));
+    var rx = cx + NX * push + hx, ry = cy + NY * push + hy;
+    ctx.globalAlpha = 1;
+    var g = ctx.createRadialGradient(rx, ry, 30 * k, rx, ry, 150 * k);        /* quiet pocket so stars never cut the hull */
+    g.addColorStop(0, 'rgba(25,26,28,.96)'); g.addColorStop(1, 'rgba(25,26,28,0)');
+    ctx.fillStyle = g; ctx.beginPath(); ctx.arc(rx, ry, 150 * k, 0, 7); ctx.fill();
+    ctx.save(); ctx.translate(rx, ry); ctx.scale(k, k); ctx.translate(-106.5, -69.5);
+    /* exhaust trail */
+    var L = 70 + surge * 520, tw = 9 + surge * 5, ex = 82 - NX * 20, ey = 96 - NY * 20;
+    var tx = ex - NX * L, ty = ey - NY * L, tg = ctx.createLinearGradient(ex, ey, tx, ty);
+    tg.addColorStop(0, 'rgba(255,255,255,' + (.1 + surge * .42).toFixed(3) + ')'); tg.addColorStop(1, 'rgba(255,255,255,0)');
+    ctx.fillStyle = tg; ctx.beginPath();
+    ctx.moveTo(ex - NY * tw, ey + NX * tw); ctx.lineTo(tx, ty); ctx.lineTo(ex + NY * tw, ey - NX * tw); ctx.closePath(); ctx.fill();
+    /* flame: flickers along its own axis, lengthens with thrust */
+    var fl = .82 + .13 * Math.sin(t * 27) + .07 * Math.sin(t * 41 + 2) + surge * .75, fw = .94 + .06 * Math.sin(t * 33 + 1) + surge * .1;
+    if (REDUCED) { fl = 1; fw = 1; }
+    ctx.fillStyle = '#fff';
+    ctx.save(); ctx.translate(88, 90); ctx.rotate(TAIL); ctx.scale(fl, fw); ctx.rotate(-TAIL); ctx.translate(-88, -90); ctx.fill(flame); ctx.restore();
+    ctx.fill(rocket);
+    ctx.restore();
+  });
+  return function(){ stop(); removeEventListener('resize', resize); };
+}
+
+/* ── 7: Shapeshifter ── */
+function shapeshifter(root){
+  var ctx = sizeCanvas(root.querySelector('canvas'), 120, 120), M = 120;
+  var rocket = new Path2D(P_ROCKET), flame = new Path2D(P_FLAME);
+  var shapes = [
+    function(){ return 1; },
+    function(a){ var c = Math.cos(a), s = Math.sin(a); return .9 * Math.pow(c*c*c*c + s*s*s*s, -.25); },
+    function(a){ return 1 + .2 * Math.cos(3 * a); },
+    function(a){ return 1 + .3 * Math.cos(5 * a); },
+    function(a){ return 1 + .11 * Math.cos(8 * a); }
+  ];
+  var x = 0, v = 0, target = 0, next = .5;
+  return loop(function(t, dt){
+    if (REDUCED) x = target = 3;
+    if (t > next){ target++; next += 1.05; }
+    var steps = 4, h = dt / steps;                       /* under-damped spring → overshoot */
+    for (var i = 0; i < steps; i++){ v += (150 * (target - x) - 11 * v) * h; x += v * h; }
+    var from = Math.max(target - 1, 0), f = x - from;
+    var A = shapes[from % 5], B = shapes[(from + 1) % 5];
+    var rot = x * Math.PI * .4 + t * .25 - Math.PI / 2, R = 36 * (1 + Math.min(.12, Math.abs(v) * .012));
+    var rmin = 1e9;
+    ctx.clearRect(0, 0, 120, 120); ctx.beginPath();
+    for (var k = 0; k <= M; k++){
+      var a = k / M * Math.PI * 2, r = (A(a) + (B(a) - A(a)) * f) * R;
+      if (r < rmin) rmin = r;
+      ctx.lineTo(60 + Math.cos(a + rot) * r, 60 + Math.sin(a + rot) * r);
+    }
+    ctx.closePath(); ctx.fillStyle = '#fff'; ctx.fill();
+    /* knocked-out rocket: upright, centred, sized off the shape's tightest radius so it breathes
+       with the morph and can never poke out (81 = rocket's circumradius in logo units) */
+    var s = Math.min(rmin * .84, 27) / 81;
+    ctx.save(); ctx.translate(60, 60); ctx.scale(s, s); ctx.translate(-106.5, -69.5);
+    ctx.fillStyle = '#191a1c'; ctx.fill(flame); ctx.fill(rocket); ctx.restore();
+  });
+}
+
+/* ── 8: Stardust Assembly ── */
+function stardust(root){
+  var S = 168, LOGO = 116, k = LOGO / 175, off = (S - LOGO) / 2;
+  var ctx = sizeCanvas(root.querySelector('canvas'), S, S);
+  var paths = [P_FLAME, P_ARC_A, P_ROCKET, P_ARC_B].map(function(d){ return new Path2D(d); });
+  var probe = document.createElement('canvas').getContext('2d');
+  var ps = [], step = 4.3;
+  for (var y = 1; y < 175; y += step) for (var x = 1; x < 175; x += step){
+    var jx = x + (Math.random() - .5) * 1.6, jy = y + (Math.random() - .5) * 1.6;
+    for (var i = 0; i < 4; i++) if (probe.isPointInPath(paths[i], jx, jy)){
+      var a = Math.random() * Math.PI * 2, r = 50 + Math.random() * 28;
+      ps.push({ hx: off + jx * k, hy: off + jy * k, a: a, r: r, w: .9 + Math.random() * .5,
+        d: ((jx - jy) + 175) / 350 * .55 + Math.random() * .12,           /* tail → nose stagger */
+        x: S/2 + Math.cos(a) * r, y: S/2 + Math.sin(a) * r, vx: 0, vy: 0 });
+      break;
+    }
+  }
+  var T = 4.4, HOLD = 2.55;
+  return loop(function(t, dt){
+    ctx.clearRect(0, 0, S, S); ctx.fillStyle = '#fff'; ctx.beginPath();
+    var ph = t % T;
+    for (var i = 0; i < ps.length; i++){
+      var p = ps[i], home = REDUCED || (ph > p.d && ph < HOLD + p.d * .5), tx, ty, K, C;
+      if (home){ tx = p.hx; ty = p.hy; K = 70; C = 10; }
+      else {
+        var ang = p.a + t * 1.5 * p.w, rad = p.r * (1 + .1 * Math.sin(t * 2.2 + p.a * 3));
+        tx = S/2 + Math.cos(ang) * rad; ty = S/2 + Math.sin(ang) * rad; K = 26; C = 6.5;
+      }
+      if (REDUCED){ p.x = tx; p.y = ty; }
+      else {
+        p.vx += (K * (tx - p.x) - C * p.vx) * dt; p.vy += (K * (ty - p.y) - C * p.vy) * dt;
+        p.x += p.vx * dt; p.y += p.vy * dt;
+      }
+      var sz = home ? 1.75 : 1.35;
+      ctx.rect(p.x - sz / 2, p.y - sz / 2, sz, sz);
+    }
+    ctx.fill();
+  });
+}
+
+/* ───────── The nine loaders ───────── */
+var LOADERS = [
+ { name: 'Orbit Ignition', idea: 'The logo comes alive — swoosh arcs wind back and whip round while the rocket leans into the thrust.',
+   cost: 'CSS-only · inline SVG logo · ~1.6 KB',
+   html: '<div class="l1"><svg viewBox="0 0 175 175" fill="#fff" aria-hidden="true">' +
+     '<path class="arc a" d="' + P_ARC_A + '"/><path class="arc b" d="' + P_ARC_B + '"/>' +
+     '<g class="ship"><path class="flame" d="' + P_FLAME + '"/><path d="' + P_ROCKET + '"/></g></svg></div>' },
+
+ { name: 'Liquid Core', idea: 'Gooey metaballs bud off a breathing core and melt back into it.',
+   cost: 'CSS-only + one SVG goo filter · ~0.9 KB (filter repaints a 120px box each frame)',
+   html: '<div class="l2"><i class="c"></i>' + [0,1,2,3,4].map(function(i){
+       return '<b style="--a:' + i * 72 + 'deg;--d:-' + (i * .64).toFixed(2) + 's"><i></i></b>'; }).join('') + '</div>' +
+     '<svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="l2-goo"><feGaussianBlur in="SourceGraphic" stdDeviation="6"/>' +
+     '<feColorMatrix values="1 0 0 0 0 0 1 0 0 0 0 0 1 0 0 0 0 0 24 -11"/></filter></svg>' },
+
+ { name: 'Warp Drive', idea: 'The rocket holds centre-screen while the starfield surges from cruise into hyperspace streaks past its hull.',
+   cost: 'Needs JS · canvas 2D · ~1.6 KB script + logo paths',
+   html: '<canvas class="l3"></canvas>', init: warp },
+
+ { name: 'Crowd Wave', idea: 'A stadium of fans cheering the launch — the rocket kicks, and a spiral wave of dots leaps up around it in turn.',
+   cost: 'CSS-only · 64 static dots with a delay var + inline SVG rocket · ~3.4 KB markup',
+   html: '<div class="l4">' + l4dots + '<svg viewBox="38.5 1.5 136 136" aria-hidden="true"><g class="ship">' +
+     '<path class="flame" d="' + P_FLAME + '"/><path d="' + P_ROCKET + '"/></g></svg></div>' },
+
+ { name: 'Star Trace', idea: 'A comet of light races round a star outline, its tail stretching and catching up.',
+   cost: 'CSS-only · SVG stroke-dash · ~0.7 KB',
+   html: (function(){ var d = 'M50 10L59.99 36.25L88.04 37.64L66.17 55.25L73.51 82.36L50 67L26.49 82.36L33.83 55.25L11.96 37.64L40.01 36.25Z';
+     return '<div class="l5"><svg viewBox="0 0 100 100" aria-hidden="true"><path class="base" d="' + d + '"/>' +
+       '<path class="run u" pathLength="1" d="' + d + '"/><path class="run t" pathLength="1" d="' + d + '"/><path class="run" pathLength="1" d="' + d + '"/></svg></div>'; })() },
+
+ { name: 'Gyroscope', idea: 'Three nested rings tumble in true 3D around a pulsing core, drifting in and out of alignment.',
+   cost: 'CSS-only · 4 elements, 3D transforms · ~0.8 KB',
+   html: '<div class="l6"><i></i><i></i><i></i><u></u></div>' },
+
+ { name: 'Shapeshifter', idea: 'One solid shape springs between circle, squircle, trefoil, star and flower around a knocked-out rocket that breathes with it.',
+   cost: 'Needs JS · canvas 2D spring · ~0.9 KB script + logo paths',
+   html: '<canvas class="l7"></canvas>', init: shapeshifter },
+
+ { name: 'Stardust Assembly', idea: 'A swirling galaxy of particles snaps tail-to-nose into the TopFan logo, holds a beat, then scatters back into orbit.',
+   cost: 'Needs JS · canvas 2D, ~700 spring particles · ~1.1 KB script + logo paths',
+   html: '<canvas class="l8"></canvas>', init: stardust },
+
+ { name: 'Fuel Up', idea: 'The rocket silhouette fills with sloshing liquid light — flame first, then up to the nose — and drains again.',
+   cost: 'CSS-only · SVG clip-path + 2 wave paths · ~1.5 KB',
+   html: '<div class="l9"><svg viewBox="40 5 135 126" aria-hidden="true"><defs><clipPath id="l9-c"><path d="' + P_ROCKET + '"/><path d="' + P_FLAME + '"/></clipPath></defs>' +
+     '<g fill="#fff" opacity=".15"><path d="' + P_ROCKET + '"/><path d="' + P_FLAME + '"/></g>' +
+     '<g clip-path="url(#l9-c)" fill="#fff"><g class="lvl">' +
+     (function(){ var w = 'M-60 0q15 -7 30 0' + new Array(12).join('t30 0') + 'V160H-60Z';
+       return '<path class="w2" d="' + w + '"/><path class="w1" d="' + w + '"/>'; })() + '</g></g></svg></div>' }
+];
+
+/* ───────── Gallery ───────── */
+var stage = document.getElementById('stage'), label = document.getElementById('label');
+var index = 0, cleanup = null;
+function show(i){
+  index = (i + LOADERS.length) % LOADERS.length;
+  if (cleanup) { cleanup(); cleanup = null; }
+  var L = LOADERS[index];
+  stage.innerHTML = '';                                   /* fresh DOM → animation restarts at frame 0 */
+  var holder = document.createElement('div');
+  holder.innerHTML = L.html; stage.appendChild(holder);
+  if (L.init) cleanup = L.init(holder);
+  label.innerHTML = '<span class="n">' + (index + 1) + ' / ' + LOADERS.length + '</span><b></b> — <span class="i"></span><span class="cost"></span>';
+  label.querySelector('b').textContent = L.name;
+  label.querySelector('.i').textContent = L.idea;
+  label.querySelector('.cost').textContent = L.cost;
+  document.title = (index + 1) + '/' + LOADERS.length + ' · ' + L.name;
+}
+addEventListener('keydown', function(e){
+  if (e.key === 'ArrowRight') { show(index + 1); e.preventDefault(); }
+  else if (e.key === 'ArrowLeft') { show(index - 1); e.preventDefault(); }
+});
+stage.addEventListener('click', function(e){ show(index + (e.clientX < innerWidth / 2 ? -1 : 1)); });
+document.getElementById('prev').addEventListener('click', function(){ show(index - 1); this.blur(); });
+document.getElementById('next').addEventListener('click', function(){ show(index + 1); this.blur(); });
+window.__gallery = { show: show, get index(){ return index; } };
+show(0);
+})();
+</script>
+</body>
+</html>
