@@ -29,7 +29,7 @@
       font-family: Inter, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
     }
 
-    h1, h2, ul { margin: 0; }
+    h1, ul { margin: 0; }
 
     .page {
       width: min(900px, calc(100% - 2rem));
@@ -91,36 +91,9 @@
 
     details[open] > summary .disclosure-icon { transform: rotate(90deg); }
 
-    .folder-link {
-      --folder-color: var(--blue);
-      width: fit-content;
-      border-radius: 0.4rem;
-      color: var(--folder-color);
-      font-weight: 750;
-      text-underline-offset: 0.2em;
-    }
-
-    summary:focus-visible,
-    .folder-link:focus-visible {
+    summary:focus-visible {
       outline: 0.15rem solid var(--folder-color);
       outline-offset: 0.3rem;
-    }
-
-    .folder-contents {
-      display: grid;
-      gap: 1.75rem;
-      padding: 0.85rem 0 0 1.75rem;
-    }
-
-    .group {
-      display: grid;
-      gap: 0.75rem;
-    }
-
-    .group-title {
-      color: var(--text);
-      font-size: 1rem;
-      font-weight: 650;
     }
 
     .notes {
@@ -128,11 +101,6 @@
       gap: 0.65rem;
       padding: 0.85rem 0 0 1.75rem;
       list-style: none;
-    }
-
-    .group .notes,
-    .folder-contents > .notes {
-      padding: 0;
     }
 
     .notes a {
@@ -230,11 +198,12 @@
         </details>
 
         <details class="folder" id="platform-engineering" style="--folder-color: var(--amber)" open>
-          <summary><span class="disclosure-icon" aria-hidden="true"></span><span>Platform engineering</span></summary>
+          <summary><span class="disclosure-icon" aria-hidden="true"></span><span>TopFan</span></summary>
           <ul class="notes">
             <li><a href="/topfans-platform-research">TopFan platform research: styling, benchmarks, SEO, diagnostics and icons</a></li>
             <li><a href="/aws-cost-reduction">AWS cost reduction plan</a></li>
             <li><a href="/aws-cost-explained">AWS cost plan explained</a></li>
+            <li><a href="/topfan-loaders">TopFan loader gallery: 9 loading animations</a></li>
           </ul>
         </details>
 
@@ -245,68 +214,19 @@
           </ul>
         </details>
 
-        <a class="folder-link" href="/topfan-loaders">TopFan loader gallery: 9 loading animations</a>
-
-        <details class="folder" style="--folder-color: var(--blue)" open>
-          <summary><span class="disclosure-icon" aria-hidden="true"></span><span>Messages Revamp</span></summary>
-          <div class="folder-contents">
-            <section class="group">
-              <h2 class="group-title">Messages Revamp</h2>
-              <ul class="notes">
-                <li><a href="/messages-modular-components-opus-5-5">Split message-container into pieces you can change safely-opus-5-5</a></li>
-                <li><a href="/messages-modular-components-grok-4-6">Cut message-container into pieces-grok-4-6</a></li>
-                <li><a href="/messages-modularization-plan-sol-6-1">Make messages maintainable: component boundaries and migration plan-sol-6-1</a></li>
-                <li><a href="/messages-module-features-grok-4-6">Messages module features</a></li>
-                <li><a href="/messages-module-features-sonnet-5-5">Messages module: complete feature list (sonnet-5-5)</a></li>
-                <li><a href="/messages-module-features-sol-6-1">Messages module features (sol-6-1)</a></li>
-                <li><a href="/messages-page-load-fast-grok-4-7">Make the messages page load fast-grok-4-7</a></li>
-                <li><a href="/messages-page-load-fast-astra">Make messages load faster (astra)</a></li>
-                <li><a href="/messages-page-load-fast-opus-5-5">Make the messages page load fast (opus-5-5)</a></li>
-                <li><a href="/messages-modularization-and-performance-sol-6-1">Messages modularization and performance (sol-6-1)</a></li>
-                <li><a href="/messages-breakdown-vs-speed-grok-4-6">Speed the messages page first, then split it (grok-4-6)</a></li>
-                <li><a href="/messages-page-performance-diff-sonnet-5-5">Messages page performance: proposed changes (sonnet-5-5)</a></li>
-                <li><a href="/messages-container-split-grok-4-7">Split the messages page after the first speed pass (grok-4-7)</a></li>
-                <li><a href="/messages-chat-api-pagination">Chat cursor pagination</a></li>
-                <li><a href="messages-chat-pagination-changes-sol-6-1.html">Inbox and history pagination: changes and verification (sol-6-1)</a></li>
-                <li><a href="/messages-chat-pagination-verification">Chat cursor pagination, verified on Jon Snow</a></li>
-              </ul>
-            </section>
-            <section class="group">
-              <h2 class="group-title">PR reviews and explanations</h2>
-              <ul class="notes">
-                <li><a href="/pr-10918-review-sol-6-1">PR 10918 review-sol-6-1</a></li>
-                <li><a href="/pr-10910-review-sol-6-1">PR 10910 review-sol-6-1</a></li>
-                <li><a href="/pr-10900-review-sol-6-1">PR 10900 review-sol-6-1</a></li>
-                <li><a href="/pr-10896-review-sol-6-1">PR 10896 review-sol-6-1</a></li>
-                <li><a href="/pr-10895-10896-grok-4-7">PR 10895 and 10896-grok-4-7</a></li>
-                <li><a href="/pr-10885-grok-4-7">PR 10885-grok-4-7</a></li>
-                <li><a href="/messages-phase-1-stop-waiting">Phase 1: history no longer waits on permissions</a></li>
-              </ul>
-            </section>
-          </div>
-        </details>
         <details class="folder" id="devtools" style="--folder-color: var(--blue)" open>
           <summary><span class="disclosure-icon" aria-hidden="true"></span><span>DevTools</span></summary>
           <ul class="notes">
             <li><a href="overidify-improvements.html">Useful improvements for Overidify</a></li>
-            <li><a href="overidify-vs-requestly.html">Overidify and Requestly</a></li>
-            <li><a href="/devtools/overidify-network-rules">How Overidify builds a Network Rule in DevTools</a></li>
             <li><a href="/overidify-mcp-announcement">Overidify now works with AI agents</a></li>
             <li><a href="/overidify-mcp-implementation">How the Overidify MCP server works</a></li>
             <li><a href="/overidify-mcp-code">The Overidify MCP server, file by file</a></li>
-          </ul>
-        </details>
-        <details class="folder" id="ai-coding-tools" style="--folder-color: var(--violet)" open>
-          <summary><span class="disclosure-icon" aria-hidden="true"></span><span>AI coding tools</span></summary>
-          <ul class="notes">
-            <li><a href="/cursor-claude-chatgpt">Cursor, Claude and ChatGPT: coding plan comparison</a></li>
           </ul>
         </details>
         <details class="folder" id="design-studies" style="--folder-color: var(--amber)" open>
           <summary><span class="disclosure-icon" aria-hidden="true"></span><span>Design studies</span></summary>
           <ul class="notes">
             <li><a href="/desktop-concepts">Desktop studies</a></li>
-            <li><a href="/koi-pond">Koi pond</a></li>
             <li><a href="/fable-pond-1">Fable pond 1: spring garden</a></li>
             <li><a href="/fable-pond-2">Fable pond 2: autumn lanterns</a></li>
           </ul>
