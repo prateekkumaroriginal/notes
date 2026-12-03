@@ -91,7 +91,17 @@
 
     details[open] > summary .disclosure-icon { transform: rotate(90deg); }
 
-    summary:focus-visible {
+    .folder-link {
+      --folder-color: var(--blue);
+      width: fit-content;
+      border-radius: 0.4rem;
+      color: var(--folder-color);
+      font-weight: 750;
+      text-underline-offset: 0.2em;
+    }
+
+    summary:focus-visible,
+    .folder-link:focus-visible {
       outline: 0.15rem solid var(--folder-color);
       outline-offset: 0.3rem;
     }
@@ -160,7 +170,7 @@
     </header>
 
     <main>
-      <section class="folders" aria-label="Note folders">
+      <section class="folders" aria-label="Notes">
         <details class="folder">
           <summary><span class="disclosure-icon" aria-hidden="true"></span><span>JavaScript</span></summary>
           <ul class="notes">
@@ -219,21 +229,6 @@
           </ul>
         </details>
 
-        <details class="folder" style="--folder-color: var(--green)" open>
-          <summary><span class="disclosure-icon" aria-hidden="true"></span><span>Signal APIs</span></summary>
-          <ul class="notes">
-            <li><a href="signal-inputs-verification.html">What the signal inputs update shipped</a></li>
-            <li><a href="/pr-10879-grok-4-7">PR 10879-grok-4-7</a></li>
-          </ul>
-        </details>
-
-        <details class="folder" style="--folder-color: var(--amber)" open>
-          <summary><span class="disclosure-icon" aria-hidden="true"></span><span>S3 uploads</span></summary>
-          <ul class="notes">
-            <li><a href="/pr-10927-grok-4-7">PR 10927-grok-4-7</a></li>
-          </ul>
-        </details>
-
         <details class="folder" id="platform-engineering" style="--folder-color: var(--amber)" open>
           <summary><span class="disclosure-icon" aria-hidden="true"></span><span>Platform engineering</span></summary>
           <ul class="notes">
@@ -246,21 +241,11 @@
         <details class="folder" style="--folder-color: var(--pink)" open>
           <summary><span class="disclosure-icon" aria-hidden="true"></span><span>Performance</span></summary>
           <ul class="notes">
-            <li><a href="/route-preloading-verification">Code preloading verification report</a></li>
-            <li><a href="/route-preloading-implementation">Route code preloading in TopFans</a></li>
-            <li><a href="/route-preloading-qa">Preloading places and human QA</a></li>
-            <li><a href="/post-prefetching">Post prefetching on the white-label homepage</a></li>
-            <li><a href="/bondedwealth-vs-tf-site-2">bondedwealth.com vs tf-site-2</a></li>
-            <li><a href="/profile-card-visible">How the profile card got under 2.5s</a></li>
-            <li><a href="/user-by-username-backend">GET user_by_username view cuts (backend)</a></li>
-            <li><a href="/user-by-username-schema">user_by_username response cuts</a></li>
-            <li><a href="/profile-performance-after-service-cleanup">Profile performance after service cleanup: combined review and remaining work</a></li>
-            <li><a href="/profile-performance-implementation">What shipped for profile performance after service cleanup</a></li>
-            <li><a href="/pr-10977-performance">PR 10977: performance hotfix, by concern</a></li>
             <li><a href="/pagespeed-comparison">PageSpeed comparison: 57 marketing and white-label pages</a></li>
-            <li><a href="/topfan-loaders">TopFan loader gallery: 9 loading animations</a></li>
           </ul>
         </details>
+
+        <a class="folder-link" href="/topfan-loaders">TopFan loader gallery: 9 loading animations</a>
 
         <details class="folder" style="--folder-color: var(--blue)" open>
           <summary><span class="disclosure-icon" aria-hidden="true"></span><span>Messages Revamp</span></summary>
