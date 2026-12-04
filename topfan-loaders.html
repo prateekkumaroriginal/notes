@@ -67,29 +67,6 @@ html,body{height:100%;margin:0;background:#191a1c;color:#fff;overflow:hidden;
   47%{transform:translate(-2px,2px) scale(.985);animation-timing-function:cubic-bezier(.4,0,.6,1)}}
 @keyframes l4-flame{from{transform:scale(.7)}to{transform:scale(1.2)}}
 
-/* ───────── 5 · Star Trace ───────── */
-.l5 svg{width:104px;height:104px;overflow:visible;display:block;animation:l5-breathe 2.4s cubic-bezier(.45,0,.55,1) infinite alternate}
-.l5 path{fill:none;stroke:#fff;stroke-width:4;stroke-linejoin:round;stroke-linecap:round}
-.l5 .base{opacity:.13}
-.l5 .run{stroke-dasharray:.3 .7;animation:l5-run 2.4s cubic-bezier(.62,.04,.3,.96) infinite}
-.l5 .run.t{stroke-dasharray:.1 .9;opacity:.45;animation-delay:.2s}
-.l5 .run.u{stroke-dasharray:.04 .96;opacity:.25;animation-delay:.36s}
-@keyframes l5-run{to{stroke-dashoffset:-2}}
-@keyframes l5-breathe{from{transform:scale(.94) rotate(-4deg)}to{transform:scale(1.04) rotate(4deg)}}
-
-/* ───────── 6 · Gyroscope ───────── */
-.l6{width:100px;height:100px;position:relative;perspective:420px}
-.l6 i{position:absolute;border-radius:50%;border:3px solid #fff;border-left-color:rgba(255,255,255,.22)}
-.l6 i:nth-child(1){inset:0;transform:rotate3d(1,1,0,58deg);animation:l6-a 2.6s cubic-bezier(.45,.18,.55,.82) infinite}
-.l6 i:nth-child(2){inset:13px;opacity:.75;transform:rotate3d(1,-1,0,64deg);animation:l6-b 3.4s cubic-bezier(.45,.18,.55,.82) infinite}
-.l6 i:nth-child(3){inset:26px;opacity:.5;transform:rotate3d(.2,1,0,50deg);animation:l6-c 2s cubic-bezier(.45,.18,.55,.82) infinite}
-.l6 u{position:absolute;left:50%;top:50%;width:12px;height:12px;margin:-6px;border-radius:50%;background:#fff;
-  animation:l6-core 1.3s cubic-bezier(.45,0,.55,1) infinite alternate}
-@keyframes l6-a{from{transform:rotate3d(1,1,0,0deg)}to{transform:rotate3d(1,1,0,360deg)}}
-@keyframes l6-b{from{transform:rotate3d(1,-1,0,0deg)}to{transform:rotate3d(1,-1,0,-360deg)}}
-@keyframes l6-c{from{transform:rotate3d(.2,1,0,0deg)}to{transform:rotate3d(.2,1,0,360deg)}}
-@keyframes l6-core{from{transform:scale(.6);opacity:.6}to{transform:scale(1.15);opacity:1}}
-
 /* ───────── 7 · Shapeshifter (canvas) / 8 · Stardust (canvas) ───────── */
 .l7{width:120px;height:120px;display:block}
 .l8{width:168px;height:168px;display:block}
@@ -107,7 +84,6 @@ html,body{height:100%;margin:0;background:#191a1c;color:#fff;overflow:hidden;
 @media (prefers-reduced-motion:reduce){
   #stage *{animation:none!important}
   .l4 i{transform:scale(.8);opacity:.85}
-  .l5 .run{stroke-dasharray:none}.l5 .run.t,.l5 .run.u{display:none}
 }
 </style>
 </head>
@@ -282,7 +258,7 @@ function stardust(root){
   });
 }
 
-/* ───────── The nine loaders ───────── */
+/* ───────── The seven loaders ───────── */
 var LOADERS = [
  { name: 'Orbit Ignition', idea: 'The logo comes alive — swoosh arcs wind back and whip round while the rocket leans into the thrust.',
    cost: 'CSS-only · inline SVG logo · ~1.6 KB',
@@ -307,16 +283,6 @@ var LOADERS = [
    cost: 'CSS-only · 64 static dots with a delay var + inline SVG rocket · ~3.4 KB markup',
    html: '<div class="l4">' + l4dots + '<svg viewBox="38.5 1.5 136 136" aria-hidden="true"><g class="ship">' +
      '<path class="flame" d="' + P_FLAME + '"/><path d="' + P_ROCKET + '"/></g></svg></div>' },
-
- { name: 'Star Trace', idea: 'A comet of light races round a star outline, its tail stretching and catching up.',
-   cost: 'CSS-only · SVG stroke-dash · ~0.7 KB',
-   html: (function(){ var d = 'M50 10L59.99 36.25L88.04 37.64L66.17 55.25L73.51 82.36L50 67L26.49 82.36L33.83 55.25L11.96 37.64L40.01 36.25Z';
-     return '<div class="l5"><svg viewBox="0 0 100 100" aria-hidden="true"><path class="base" d="' + d + '"/>' +
-       '<path class="run u" pathLength="1" d="' + d + '"/><path class="run t" pathLength="1" d="' + d + '"/><path class="run" pathLength="1" d="' + d + '"/></svg></div>'; })() },
-
- { name: 'Gyroscope', idea: 'Three nested rings tumble in true 3D around a pulsing core, drifting in and out of alignment.',
-   cost: 'CSS-only · 4 elements, 3D transforms · ~0.8 KB',
-   html: '<div class="l6"><i></i><i></i><i></i><u></u></div>' },
 
  { name: 'Shapeshifter', idea: 'One solid shape springs between circle, squircle, trefoil, star and flower around a knocked-out rocket that breathes with it.',
    cost: 'Needs JS · canvas 2D spring · ~0.9 KB script + logo paths',
