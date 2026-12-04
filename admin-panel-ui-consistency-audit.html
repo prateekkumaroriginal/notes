@@ -1,0 +1,391 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Admin panel UI consistency audit</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@94,700&family=Geist:wght@400;700&family=Geist+Mono:wght@400&display=swap">
+<style>
+/* Cool near-black reading style.
+   Type: sizes divisible by 4 (12 diagrams / 16 / 20 / 24 / 28 / 32 / 40 / 60), weights 400 and 700 only.
+   Layout: content full width up to 1080px; space, not rules, between sections. */
+:root {
+  color-scheme: dark;
+  --bg: #0a0b0d;
+  --surface: #121418;
+  --surface-2: #181b21;
+  --line: #22262d;
+  --ink: #e6e9ee;
+  --body: #b9bec7;
+  --dim: #8b919b;
+  --faint: #767c87;
+  --button-line: #4b525d;
+  --accent: #7ab1ec;
+  --teal: #8fd0c4;
+  --code: #b3c8de;
+  --title: "Archivo", "Geist", ui-sans-serif, system-ui, sans-serif;
+  --font: "Geist", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --mono: "Geist Mono", ui-monospace, "SFMono-Regular", Consolas, monospace;
+  --size-small: 16px;
+  --size-body: 20px;
+  --size-large: 24px;
+  --size-h2: 32px;
+  --size-stat: 40px;
+  --size-h1: 60px;
+}
+* { box-sizing: border-box; }
+html { background: var(--bg); scroll-behavior: smooth; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+body {
+  margin: 0;
+  padding-top: env(safe-area-inset-top, 0px);
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+  background: var(--bg);
+  color: var(--body);
+  font: 400 var(--size-body)/1.6 var(--font);
+  -webkit-font-smoothing: antialiased;
+  overflow-wrap: break-word;
+}
+::selection { background: color-mix(in srgb, var(--accent) 35%, transparent); color: var(--ink); }
+a { color: var(--ink); text-decoration-color: var(--button-line); text-underline-offset: 4px; text-decoration-thickness: 1px; }
+a:hover { color: var(--accent); text-decoration-color: currentColor; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
+strong { color: var(--ink); font-weight: 700; }
+em { font-style: normal; color: var(--ink); }
+
+/* Page column */
+.page {
+  max-width: 1080px;
+  margin: 0 auto;
+  padding-left: max(20px, env(safe-area-inset-left, 0px), 5vw);
+  padding-right: max(20px, env(safe-area-inset-right, 0px), 5vw);
+}
+@media (min-width: 1240px) {
+  .page { padding-left: max(20px, env(safe-area-inset-left, 0px)); padding-right: max(20px, env(safe-area-inset-right, 0px)); }
+}
+
+/* Titles */
+h1, h2, h3 { font-family: var(--title); font-weight: 700; font-stretch: 94%; color: var(--ink); margin: 0; text-wrap: balance; }
+h1 { font-size: var(--size-h1); line-height: 1.07; letter-spacing: -0.02em; }
+h1 .accent { color: var(--accent); }
+h2 { font-size: var(--size-h2); line-height: 1.25; letter-spacing: -0.01em; }
+h3 { font-size: var(--size-large); line-height: 1.33; }
+
+/* Header */
+.hero { padding-block: 80px 40px; display: grid; gap: 24px; }
+.deck { font-size: var(--size-large); line-height: 1.5; margin: 0; }
+.meta { display: flex; flex-wrap: wrap; gap: 4px 24px; font-size: var(--size-small); color: var(--dim); margin: 0; }
+
+.contents { border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); display: flex; flex-wrap: wrap; gap: 0 4px; padding-block: 4px; }
+.contents a { font-size: var(--size-small); color: var(--body); text-decoration: none; padding: 12px; min-height: 44px; display: inline-flex; align-items: center; }
+.contents a:first-child { padding-left: 0; }
+.contents a:hover { color: var(--ink); text-decoration: underline; text-decoration-color: var(--accent); }
+
+/* Sections: separated by space only */
+section { padding-block: 48px; display: grid; grid-template-columns: minmax(0, 1fr); gap: 24px; scroll-margin-top: 16px; min-width: 0; }
+section > h2 { margin-bottom: 4px; }
+p, ul, ol { margin: 0; }
+ul, ol { padding-left: 24px; }
+li + li { margin-top: 8px; }
+li::marker { color: var(--dim); }
+.quiet { font-size: var(--size-small); color: var(--dim); }
+.success { color: var(--teal); }
+
+/* Steps: labeled rows with inner rules only */
+.rows { display: grid; border-top: 1px solid var(--line); }
+.row { display: grid; grid-template-columns: 96px minmax(0, 1fr); gap: 8px 24px; padding-block: 24px; border-bottom: 1px solid var(--line); }
+.row:last-child { border-bottom: 0; }
+.row > .step { font: 400 var(--size-small)/2 var(--mono); color: var(--accent); }
+.row > div { display: grid; gap: 4px; }
+.rows.plain .row { grid-template-columns: minmax(0, 1fr); }
+
+/* Parallel items */
+.grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 32px; }
+.grid.three { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.grid > div { display: grid; gap: 8px; align-content: start; }
+
+/* Code */
+code { font: 400 var(--size-small)/1.5 var(--mono); color: var(--code); background: var(--surface-2); padding: 2px 6px; overflow-wrap: anywhere; }
+pre { margin: 0; padding: 20px 24px; background: var(--surface); border: 1px solid var(--line); border-left: 2px solid var(--accent); overflow-x: auto; font: 400 var(--size-small)/1.75 var(--mono); color: var(--ink); }
+pre code { font: inherit; color: inherit; background: none; padding: 0; white-space: pre; overflow-wrap: normal; }
+.k { color: var(--accent); }
+.s { color: var(--teal); }
+.c { color: var(--faint); }
+
+/* Tables */
+.table-scroll { overflow-x: auto; border-top: 1px solid var(--line); }
+table { border-collapse: collapse; width: 100%; font-size: var(--size-small); line-height: 1.5; }
+th, td { text-align: left; vertical-align: top; padding: 12px 16px 12px 0; border-bottom: 1px solid var(--line); }
+tr:last-child td { border-bottom: 0; }
+th { font: 400 var(--size-small)/1.5 var(--mono); color: var(--dim); }
+td:first-child { color: var(--ink); }
+
+/* Diagrams */
+figure { margin: 0; display: grid; gap: 12px; min-width: 0; }
+.diagram { overflow-x: auto; background: var(--surface); border: 1px solid var(--line); padding: 24px; }
+.diagram svg { display: block; width: 100%; min-width: 760px; height: auto; }
+figcaption { font-size: var(--size-small); line-height: 1.5; color: var(--dim); }
+.d-box { fill: var(--surface-2); stroke: var(--line); stroke-width: 1.2; }
+.d-box.key { stroke: color-mix(in srgb, var(--accent) 70%, var(--line)); }
+.d-box.ok { stroke: color-mix(in srgb, var(--teal) 70%, var(--line)); }
+.d-title { fill: var(--ink); font: 700 16px var(--font); }
+.d-label { fill: var(--dim); font: 400 12px var(--mono); }
+.d-edge { stroke: var(--accent); stroke-width: 1.6; fill: none; }
+.d-edge.back { stroke: var(--teal); }
+.d-edge.dash { stroke: var(--faint); stroke-dasharray: 5 5; }
+.d-head { fill: var(--accent); }
+.d-head.back { fill: var(--teal); }
+.d-head.dash { fill: var(--dim); }
+
+/* Disclosures */
+details { display: grid; }
+summary { display: flex; align-items: center; gap: 12px; min-height: 44px; list-style: none; cursor: pointer; font-size: var(--size-small); font-weight: 700; color: var(--ink); }
+summary::-webkit-details-marker { display: none; }
+summary::before { content: "+"; width: 16px; text-align: center; color: var(--accent); font: 400 var(--size-large)/1 var(--font); }
+details[open] > summary::before { content: "−"; }
+.problem > summary { color: var(--dim); font-weight: 400; }
+.inset { margin-top: 8px; padding: 16px 20px; background: var(--surface); border-left: 2px solid var(--accent); display: grid; gap: 12px; }
+.evidence { padding-top: 8px; color: var(--body); display: grid; gap: 12px; }
+.source-index { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px 32px; padding-left: 24px; font-size: var(--size-small); }
+
+footer { padding-block: 8px 64px; font-size: var(--size-small); color: var(--faint); display: flex; flex-wrap: wrap; gap: 4px 20px; }
+footer a { color: var(--dim); }
+
+@media (max-width: 680px) {
+  :root { --size-h1: 40px; --size-h2: 28px; --size-stat: 32px; }
+  .hero { padding-block: 48px 32px; gap: 20px; }
+  .contents { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0; }
+  .contents a, .contents a:first-child { padding: 12px 0; }
+  section { padding-block: 32px; gap: 20px; }
+  section > h2 { margin-bottom: 0; }
+  .row { grid-template-columns: minmax(0, 1fr); gap: 4px; padding-block: 16px 20px; }
+  .row > .step { line-height: 1.5; }
+  .grid, .grid.three, .source-index { grid-template-columns: minmax(0, 1fr); gap: 24px; }
+  .diagram { padding: 16px; }
+  pre { padding: 16px; }
+}
+@media print {
+  :root { color-scheme: light; --bg: #fff; --surface: #f2f4f7; --surface-2: #e8ebf0; --line: #d0d5dc; --ink: #0a0b0d; --body: #1d2128; --dim: #4b525d; --faint: #6b717b; --accent: #1f5fa8; --teal: #1d6b5f; --code: #1d2128; }
+  .page { padding: 0; max-width: none; }
+  details::details-content { content-visibility: visible; }
+  details:not([open]) > :not(summary) { display: block; }
+  pre, pre code { white-space: pre-wrap; overflow-wrap: anywhere; }
+}
+.table-scroll table { min-width: 720px; }
+td code, th code { font-size: 16px; }
+.tag { font: 400 16px/1.5 var(--mono); color: var(--accent); white-space: nowrap; }
+.tag.ok { color: var(--teal); }
+</style>
+</head>
+<body>
+<main class="page">
+<header class="hero">
+  <h1>Admin panel <span class="accent">UI consistency</span> audit</h1>
+  <p class="deck">A list of places where the TopFan admin panel looks inconsistent, with the root cause and a fix direction for each. Most of them come from one source: the <code>.tf-rd</code> redesign covers some classes and pages but not others.</p>
+  <p class="meta"><span>Branch <code>hotfix/release-0.0.27/ui-consistency-audit</code> at <code>8f0a4eb6</code></span><span>4 December 2026</span><span>Found by reading the code; not checked in a browser</span></p>
+</header>
+
+<nav class="contents" aria-label="Contents">
+  <a href="#reported">Reported</a>
+  <a href="#sidebar">Sidebar</a>
+  <a href="#forms">Forms</a>
+  <a href="#modals">Modals</a>
+  <a href="#headers">Headers and text</a>
+  <a href="#lists">Lists and states</a>
+  <a href="#buttons">Buttons and colour</a>
+  <a href="#order">Fix order</a>
+  <a href="#method">Method</a>
+</nav>
+
+<section id="reported">
+  <h2>1. The three issues you reported</h2>
+  <p>All three are explained by the code. Each one also shows up on other pages.</p>
+  <div class="rows">
+    <div class="row"><span class="step">1.1</span><div>
+      <h3>Sidebar icons: some white, some grey</h3>
+      <p>The icons are drawn two ways. About half are SVG <code>&lt;img&gt;</code> files filled with white (<code>#fff</code>). The rest are icon-font <code>&lt;em&gt;</code> glyphs, which take the link colour <code>--tf-text-2</code> <code>#a9c1d4</code> (<code>_tf-redesign.scss:206</code>). In Global Settings the colour switches from item to item.</p>
+      <p>Active colours are mixed too. The SVGs turn <code>#1DE9B6</code>, or <code>#15DBC5</code> for International Currencies. The font icons turn <code>--tf-teal</code> <code>#67dac3</code>.</p>
+      <p class="quiet">White SVG: All Users, Creator Requests, User Segmentation, Refunds, Withdrawal Requests, Unregistered Users, Transaction History, Creator Resources, SMS Pricing, International Currencies, all six marketing pages, the Advertising header and its four items. Grey font icon: Executive Dashboard, every group header except Advertising, Top Offenders, Reported Content, Reported Ads, Interests, Creator Types, Commission Levels, Profanity Filters, Wallet Settings, Portfolio Settings, Image Hosting, Pipeline Trigger, Brand Categories, All Admins, Role Configuration.</p>
+      <p><strong>Fix:</strong> pick one technique. The simplest is to render the SVGs as masks, or inline them with <code>fill="currentColor"</code>, so every icon follows <code>--tf-text-2</code> and <code>--tf-teal</code>. Then one active/inactive pair of rules covers all of them, and you no longer need two image files per item.</p>
+    </div></div>
+    <div class="row"><span class="step">1.2</span><div>
+      <h3>Green disc under "Creator Type Management"</h3>
+      <p>The disc is an empty tab. The page wraps its list in <code>&lt;tabset&gt;&lt;tab&gt;</code> with no heading (<code>category-management.component.html:13-15</code>). ngx-bootstrap still draws one blank tab link, and because it is the only tab it is marked active.</p>
+      <p>Legacy CSS hides that tab bar: <code>.admin-container .admin-categoryTabs.admin-categoryTypeTabs .nav-tabs { display: none }</code> (<code>_admin.scss:1516</code>). The redesign shows it again: <code>.admin-container .admin-content.tf-rd .nav-tabs { display: flex }</code> (<code>_tf-redesign.scss:707</code>). Both selectors have the same specificity, and <code>tf-redesign</code> is imported last in <code>main.scss</code>, so the redesign wins.</p>
+      <p>The redesign styles an active tab as a 40px-tall teal pill (<code>_tf-redesign.scss:720-756</code>). With no text inside, that pill becomes a roughly 42 × 40px teal circle.</p>
+      <p class="quiet">The same headingless tabset is used in <code>category-user.component.html:27, 92</code> and <code>seo-added-creators.component.html:32, 146</code>, so those views should show the disc too. Profanity Filters already hides its empty tab bar with <code>ul.nav-tabs:empty</code>.</p>
+      <p><strong>Fix:</strong> remove the unused <code>&lt;tabset&gt;&lt;tab&gt;</code> wrapper in all five places. A quicker but weaker patch is to make the <code>_admin.scss:1516</code> rule more specific than the redesign rule.</p>
+    </div></div>
+    <div class="row"><span class="step">1.3</span><div>
+      <h3>User Type and Creator Type do not take full width</h3>
+      <p>These two fields use <code>&lt;app-topfan-dropdown&gt;</code> (<code>user-segment-filter.component.html:77-103</code>). That component reuses the list-page filter-bar classes <code>.admin-filter-dropdown</code> and <code>.admin-filter-select</code>. The redesign sizes those classes to fit their content (<code>width: auto; min-width: 180px</code>, <code>_tf-redesign.scss:457-485</code>), so each dropdown is about 200px wide.</p>
+      <p>The page already tries to make them full width in <code>user-segmentation.component.scss:89-118</code>, but those rules lose on specificity: (0,3,1) against the redesign's (0,5,0). For the same reason the two dropdowns are 40px tall with a darker background while the other fields are 44px. They also get an extra 25px gap above (<code>_admin.scss:327</code>) and a 12px gap between label and control instead of 6px.</p>
+      <p><strong>Fix:</strong> make the page's selectors more specific, or add a full-width option to <code>app-topfan-dropdown</code> that does not reuse the filter-bar classes.</p>
+    </div></div>
+  </div>
+</section>
+
+<section id="sidebar">
+  <h2>2. Sidebar</h2>
+  <p>The redesign forces every sidebar icon to 18 × 18 (<code>_tf-redesign.scss:210-223</code>), so the 24 × 25 and 20 × 20 sizes set in the HTML have no effect. The icons still look different sizes because many of the SVG files are not square.</p>
+  <div class="table-scroll"><table>
+    <thead><tr><th>Issue</th><th>Where</th><th>Evidence</th></tr></thead>
+    <tbody>
+      <tr><td>Icons look different sizes</td><td>Unregistered Users (37×32), Legacy Pages (35×27), Brands (22×17), Brand Approval (19×23), Intl. Currencies (56×51), marketing pages (385×352)</td><td>Non-square <code>viewBox</code> values leave empty space around the drawing at 18×18</td></tr>
+      <tr><td>Same icon used for different items</td><td><code>icon-post-off</code>: Reported Content, Reported Ads, Image Hosting. <code>icon-new-icons-content-off</code>: Content &amp; Moderation, Interests, Brand Categories. <code>icon-new-icons-setting-off</code>: Global Settings, Pipeline Trigger. <code>profile-2user</code>: All Users, Brand Owners</td><td><code>dashboard-container.component.html:128, 133, 231, 113, 174, 357, 154, 289, 49, 320</code></td></tr>
+      <tr><td>Advertising header is an image</td><td>Advertising group header stays white when the group is active. The other headers turn teal</td><td><code>dashboard-container.component.html:310</code></td></tr>
+      <tr><td>Three icon fonts mixed</td><td><code>icomoon</code>, <code>icomoon-new</code>, <code>icomoon-lite</code> have different stroke weight and spacing</td><td><code>_icon.scss:46</code>, <code>_newicons.scss:17</code>, <code>_icon-lite.scss:17</code></td></tr>
+      <tr><td>Expand chevrons are white</td><td>Group chevrons are white at 0.8 opacity, not the grey used for labels</td><td><code>drop-down-icon.svg</code> fill <code>#FFF</code>; <code>_tf-redesign.scss:154-158</code></td></tr>
+      <tr><td>Amber count badge shows "0"</td><td>Creator Requests and Brand Approval Requests. The badge is the only amber element in the sidebar, and nothing hides it when the count is 0</td><td><code>dashboard-container.component.scss:54-69</code></td></tr>
+      <tr><td>Image and active/inactive order swapped</td><td>Unregistered Users lists the inactive image first, the reverse of every other item</td><td><code>dashboard-container.component.html:94-95</code></td></tr>
+      <tr><td>Alt text varies</td><td>None on most images, <code>alt=""</code> on marketing items, <code>alt="SMS"</code> twice, <code>alt="icon"</code> on chevrons</td><td>Throughout <code>dashboard-container.component.html</code></td></tr>
+      <tr><td>CSS rules that never apply</td><td>Wallet and Portfolio icon sizes, and the <code>.child-nav-item</code> background reset, lose to the redesign. <code>.seo-landing-page</code> only styles an item that is commented out</td><td><code>dashboard-container.component.scss:23-87</code></td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<section id="forms">
+  <h2>3. Forms and inputs</h2>
+  <p>The dropdowns come from three libraries: ng-select, ng-multiselect-dropdown, and ngx-bootstrap inside <code>app-topfan-dropdown</code>. Each is styled by a different set of rules, and several legacy <code>!important</code> rules in <code>_forms.scss</code> still beat the redesign.</p>
+  <div class="table-scroll"><table>
+    <thead><tr><th>What looks off</th><th>Pages</th><th>Cause</th></tr></thead>
+    <tbody>
+      <tr><td>"User Role" is a 55px pill; the inputs next to it are 10px-radius boxes</td><td>All Admins → create/edit admin</td><td><code>_forms.scss:1195-1211</code>; the redesign has no <code>.multiselect-dropdown</code> rule</td></tr>
+      <tr><td>Form card is old navy <code>#002740</code> with 30px corners</td><td>Create Admin, Create Role, Creator Resources support detail, marketing "add" pages</td><td><code>dynamic-form-builder.component.scss:12-16</code></td></tr>
+      <tr><td>Input text has 24px padding and weight 900; dropdown text has 14px padding and weight 400</td><td>Every form, e.g. Min/Max Age vs Gender on User Segmentation</td><td><code>_forms.scss:35-45</code>, not reset by <code>_tf-redesign.scss:845</code></td></tr>
+      <tr><td>Field heights 57 / 56 / 44 / 40px</td><td>Generated forms, User Segmentation, filter bars</td><td><code>_forms.scss:229, 236</code> <code>!important</code> beats <code>_tf-redesign.scss:595</code></td></tr>
+      <tr><td>Text inputs are <code>#002740</code>; the select next to them is <code>--tf-surface</code></td><td>Creator Resources → Service Providers</td><td><code>creator-resources-detail.component.scss:104-110</code></td></tr>
+      <tr><td>Filter dropdown width differs on every page: 150, 170, 180, 185, 200, 210, 280px</td><td>Commission Levels, Reported Content/Ads, Refunds, Withdrawal Requests, Brands, Brand Approval, Ad Campaigns, Funds &amp; Billing, Top Offenders, Creator Requests, Transaction History</td><td>Per-page <code>!important</code> widths, e.g. <code>withdraw-requests.component.scss:126</code></td></tr>
+      <tr><td>"Filter by:" label is 14px white instead of 13px grey</td><td>Withdrawal Requests, Refunds, Unregistered Users (which has no filter, only search)</td><td>Bare <code>&lt;label&gt;</code> outside <code>.admin-filter-dropdown</code>, falls back to <code>_base.scss:43</code></td></tr>
+      <tr><td>Dropdown placeholder is white, <code>#999</code>, or <code>#8faac0</code></td><td>Commission Levels, Advertising filters, everything else</td><td><code>_forms.scss:242</code>, <code>select.component.scss:33-39</code></td></tr>
+      <tr><td>Radio option labels are 13px grey in one form and 16px white in another</td><td>Profanity Filters modal vs Create Admin "Status"</td><td><code>radio-button.component.html:17</code> + <code>_forms.scss:13-21</code></td></tr>
+      <tr><td>Checkbox group headings are 16px white; other labels are 13px</td><td>Generated forms</td><td><code>checkbox.component.html:5-6</code></td></tr>
+      <tr><td>Open dropdown menu is <code>rgb(26,65,88)</code> on some pages and <code>--tf-surface</code> on others</td><td>Withdrawal Requests, Funds &amp; Billing vs Refunds, Brands</td><td><code>withdraw-requests.component.scss:306-310</code></td></tr>
+      <tr><td>Selected value in a form dropdown is weight 900; in a filter it is 400</td><td>Generated forms vs list filters</td><td><code>_forms.scss:262-264</code></td></tr>
+      <tr><td>Placeholder says "Select" next to "Select Gender" and "Select Interest"</td><td>User Segmentation</td><td><code>topfan-dropdown.component.ts:28</code> default</td></tr>
+      <tr><td>Calendar icon is old teal <code>#1de9b6</code></td><td>Transaction History</td><td><code>transaction-history.component.scss:20-21</code></td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<section id="modals">
+  <h2>4. Modals</h2>
+  <p>Modals opened through <code>BsModalService.show()</code> are attached to <code>&lt;body&gt;</code>, outside <code>.admin-content.tf-rd</code>, so none of the redesign applies to them. The shared <code>app-alert-modal</code> opens this way (<code>alert-modal.component.ts:55</code>). Modals written into the page template with <code>bsModal</code> stay inside <code>.tf-rd</code>, so the panel has two looks.</p>
+  <div class="table-scroll"><table>
+    <thead><tr><th>What looks off</th><th>Pages</th><th>Cause</th></tr></thead>
+    <tbody>
+      <tr><td>Old look: navy panel with 30px corners, gradient uppercase weight-900 buttons, pill inputs, 16px white labels</td><td>Wallet Settings, Portfolio Settings, Provider Types, Refunds, Pipeline Trigger, Brand Owners, Creator Resources, Commission Levels, SMS Pricing, User Segmentation "Save segment"</td><td><code>_modal.scss:56</code>, <code>_button.scss:6, 14</code>; <code>_tf-redesign.scss</code> has no modal rules</td></tr>
+      <tr><td>Two close-button and header styles: a "×" glyph with no divider vs <code>icon-cross</code> with <code>&lt;hr&gt;</code> dividers</td><td>Creator Types, Profanity Filters, Interests, All Users, Message Management vs the shared modal</td><td><code>category-management.component.html:282</code> vs <code>alert-modal.component.html:16-21</code></td></tr>
+      <tr><td>Delete confirmation has no title; "No" is the teal main button and "Yes" is plain</td><td>Creator Types, Profanity Filters, Interests, All Users, Message Management</td><td>e.g. <code>category-management.component.html:666-673</code>; the shared <code>app-delete-modal</code> already does this correctly</td></tr>
+      <tr><td>Panel colour <code>#01354f</code>, which is neither the old navy nor <code>--tf-surface</code></td><td>Transaction History, Withdrawal Requests, Refunds, user detail</td><td>e.g. <code>transaction-history.component.scss:318</code></td></tr>
+    </tbody>
+  </table></div>
+  <p><strong>Fix:</strong> add a modal section to <code>_tf-redesign.scss</code> that targets <code>.modal-content</code> directly, or pass <code>class: 'tf-rd'</code> in <code>ModalOptions</code>. Then move the in-page modals to <code>app-alert-modal</code> and <code>app-delete-modal</code>.</p>
+</section>
+
+<section id="headers">
+  <h2>5. Page headers and text</h2>
+  <p>Redesigned pages set <code>text-transform: none</code>, so text is shown exactly as written in the constants, including all-caps strings.</p>
+  <div class="table-scroll"><table>
+    <thead><tr><th>Sidebar label</th><th>Page title shown</th><th>Source</th></tr></thead>
+    <tbody>
+      <tr><td>All Users</td><td>User Management, with subtitle "All Users"</td><td><code>user-management/constant.ts:14-15</code></td></tr>
+      <tr><td>Creator Requests</td><td>User Management - Creator Requests (hardcoded)</td><td><code>creator-request.component.html:3</code></td></tr>
+      <tr><td>Unregistered Users</td><td>Imported &amp; Unregistered Users</td><td><code>imported-unregistered-users.constant.ts:4</code></td></tr>
+      <tr><td>Reported Content</td><td>Content &amp; Moderation - Content Reported as Inappropriate</td><td><code>reported-content.constants.ts:25</code></td></tr>
+      <tr><td>Reported Ads</td><td>Content &amp; Moderation - Ads Reported as inappropriate</td><td><code>reported-ads.constant.ts:13-14</code></td></tr>
+      <tr><td>Profanity Filters</td><td>Content &amp; Moderation - Profanity Filter</td><td><code>profanity-filter.constants.ts:3</code></td></tr>
+      <tr><td>Creator Types</td><td>Creator Type Management</td><td><code>application.enums.ts:36</code></td></tr>
+      <tr><td>Interests</td><td>Interest Management</td><td><code>has-tag.constants.ts:11</code></td></tr>
+      <tr><td>Commission Levels</td><td>Commission Management</td><td><code>commission-management.constants.ts:30</code></td></tr>
+      <tr><td>Ad Campaigns / Brands</td><td>Ad Management / All Brands</td><td><code>advertising.constants.ts:76, 214</code></td></tr>
+      <tr><td>Provider Types</td><td>EDIT PROVIDER TYPES, as a small all-caps <code>h5</code> with a back arrow</td><td><code>provider-types.component.html:27</code></td></tr>
+    </tbody>
+  </table></div>
+  <ul>
+    <li><strong>Header markup differs.</strong> Only All Users uses its own <code>um-header</code> with a subtitle. Portfolio Settings, International Currencies, Image Hosting and Provider Types build their own title outside <code>.admin-breadcrumb</code>, so spacing and line height (40px vs 32px) differ.</li>
+    <li><strong>Back arrow on pages opened from the sidebar.</strong> Home Page, Creator Landing Page and Provider Types show a back arrow, as if they were sub-pages.</li>
+    <li><strong>Provider Types was missed by the redesign.</strong> Its tabs keep a 200px minimum width and "Mark As Inactive" is old teal. Its title only becomes 24px after Portfolio Settings has been opened, because that page's <code>::ng-deep .tf-rd .portfolio-settings</code> rule applies globally once loaded (<code>portfolio-settings.component.scss:18</code>).</li>
+    <li><strong>Breadcrumb casing is mixed.</strong> "POST MANAGEMENT &gt; POST DETAIL" and "REPORTED ADS &gt; AD DETAILS" are all caps; "Brand Owners &gt; X's Brands" is Title Case. The post-detail trail says "Post Management" but links back to Reported Content.</li>
+    <li><strong>Action button casing is mixed.</strong> Sentence case: "Add creator type", "Add role". Title Case: "Add Provider Type", "Add New DSP", "Add New Reason". All caps: "ADD SECTION", "ADD NEW PAGE", "CREATE GUIDE", "ADD FAQ". The "Add creator type" button opens a modal titled "Add Creator Type".</li>
+    <li><strong>Filter text varies.</strong> "Filter by:", "Filter by" and "Filter By".</li>
+  </ul>
+</section>
+
+<section id="lists">
+  <h2>6. Lists, tabs, loaders and empty states</h2>
+  <div class="table-scroll"><table>
+    <thead><tr><th>What looks off</th><th>Pages</th><th>Cause</th></tr></thead>
+    <tbody>
+      <tr><td>Hand-built lists instead of the shared table</td><td>Profanity Filters (own <code>admin-table</code>); Creator Types (row cards with no column header)</td><td><code>profanity-filter.component.html:52-100</code>, <code>category-management.component.html:38-140</code></td></tr>
+      <tr><td>Old <code>app-loader</code> spinner; other pages use skeleton rows</td><td>Profanity Filters</td><td><code>profanity-filter.component.html:106-108</code></td></tr>
+      <tr><td>"No data found" shows before data loads</td><td>Reported Content → post detail (reporter list); user detail (last table)</td><td>No <code>[isLoading]</code> passed: <code>post-details.component.html:82</code>, <code>user-detail.component.html:1562</code></td></tr>
+      <tr><td>Four tab implementations with different spacing and count badges</td><td><code>app-tab-view</code>: Refunds, Wallet, Portfolio, Provider Types, Currencies, Creator Resources. Raw <code>tabset</code>: Message Management, user detail. Hand-built <code>ul.nav-tabs</code>: Post Management, Brands. Empty tabset: Profanity Filters</td><td>e.g. <code>active-brands.component.html:53</code></td></tr>
+      <tr><td>Empty-state images vary, and some use sidebar icons</td><td>SMS Pricing, International Currencies and the four marketing pages use their own sidebar icon as the empty-state picture. Others use eight different one-off images</td><td>e.g. <code>marketing-listing-page.constants.ts:22-24</code>; standard image is <code>fi-ic-illustration.svg</code></td></tr>
+      <tr><td>Empty-state wording varies</td><td>"No user found", "No Sections Found", "No Profanity Words found", "NO SEO LANDING PAGE ", "No withdraw requests available.", "No Become a Creator Requests", role list says "No User found"</td><td>Per-page constants</td></tr>
+      <tr><td>Filters sit in the header on one page and below it on the others</td><td>Brands vs Brand Owners, Ad Campaigns and other lists</td><td><code>active-brands.component.html:21-44</code></td></tr>
+      <tr><td>"Add" button placed three different ways</td><td>Pinned top-right (Provider Types, Portfolio); inside a tab section (Wallet, Refunds); page header (most pages)</td><td><code>providers.component.scss:4-11</code></td></tr>
+      <tr><td>Four filter components and two search components</td><td>Bootstrap dropdown, <code>ng-select</code>, <code>app-select</code>, <code>app-topfan-dropdown</code>; <code>app-searchbar</code> on Refunds only</td><td>—</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<section id="buttons">
+  <h2>7. Buttons, badges and colours</h2>
+  <div class="table-scroll"><table>
+    <thead><tr><th>What looks off</th><th>Pages</th><th>Cause</th></tr></thead>
+    <tbody>
+      <tr><td>Approve/decline in three styles: red gradient, solid Bootstrap red and green, red outline</td><td>Brand Approval detail, Refunds detail, Creator Request decision, user detail</td><td><code>brand-approval-detail.component.html:104</code>, <code>refund-requests.component.html:381, 393</code>, <code>creator-request-decision-modal.component.html:44, 52</code></td></tr>
+      <tr><td>Status badges use emerald, purple, bright red and blue instead of <code>tf-badge</code> colours</td><td>Brand Owners → Funds &amp; Billing, Reported Ads → ad details</td><td><code>funds-billing.component.scss:221-262</code>, <code>ad-details.component.scss:100-140</code></td></tr>
+      <tr><td>Download CSV button in three versions</td><td>All Users (with icon), Creator Requests (<code>app-download-button</code>, no icon), User Segmentation (inline link)</td><td><code>user-management.component.html:8-20</code></td></tr>
+      <tr><td>"View" action is an image; edit and delete are font icons</td><td>Marketing Vertical, Detail, Comparison and Legacy pages</td><td><code>marketing-listing-page.component.html:61</code></td></tr>
+      <tr><td>Old teal <code>rgba(29,233,182,…)</code> hovers and row highlights</td><td>Transaction History, Withdrawal Requests, Refunds</td><td><code>transaction-history.component.scss:65, 176</code>, <code>withdraw-requests.component.scss:103</code>, <code>refund-requests.component.scss:81</code></td></tr>
+      <tr><td>Bootstrap red <code>#dc3545</code> and old navy <code>#002740</code> on redesigned pages</td><td>SMS Pricing, Refunds</td><td><code>sms-international-pricing.component.scss:29, 121</code>, <code>refund.component.scss:20</code></td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<section id="order">
+  <h2>8. Suggested fix order</h2>
+  <p>Changes to the shared stylesheet fix the most pages at once, so do those first.</p>
+  <div class="rows">
+    <div class="row"><span class="step">Step 1</span><div>
+      <h3>Your three reported issues</h3>
+      <p>Make all sidebar icons follow the text colour. Remove the empty <code>&lt;tabset&gt;</code> wrappers. Raise the specificity of the User Segmentation dropdown selectors.</p>
+      <p class="quiet">Check: every inactive sidebar icon matches its label colour. No teal disc on Creator Types, Category Users or SEO Added Creators. User Type and Creator Type are as wide as Interests.</p>
+    </div></div>
+    <div class="row"><span class="step">Step 2</span><div>
+      <h3>Shared stylesheet: <code>_tf-redesign.scss</code></h3>
+      <p>Add a modal section. Add a <code>.multiselect-dropdown</code> rule. Reset <code>.form-control</code> padding and weight. Make the ng-select height and placeholder rules <code>!important</code>. Set the selected-value weight to 400.</p>
+      <p class="quiet">Check: the Wallet Settings modal and the Creator Types modal look the same. All form fields are one height.</p>
+    </div></div>
+    <div class="row"><span class="step">Step 3</span><div>
+      <h3>Per-page colours and widths</h3>
+      <p>Delete the hardcoded filter widths, the <code>#002740</code>, <code>#01354f</code> and old-teal values, and the per-page dropdown-menu backgrounds. Switch status badges to <code>tf-badge</code>.</p>
+      <p class="quiet">Check: <code>grep -rn "1de9b6\|29,233,182\|#002740\|#01354f" src/app</code> finds nothing on redesigned pages.</p>
+    </div></div>
+    <div class="row"><span class="step">Step 4</span><div>
+      <h3>Text and components</h3>
+      <p>Make page titles match the sidebar labels and use sentence case for buttons and empty states. Then move the remaining pages to the shared components: <code>app-topfan-table</code>, <code>app-tab-view</code>, <code>app-delete-modal</code>, <code>app-download-button</code>. Bring Provider Types into the redesign.</p>
+      <p class="quiet">Check: each page title matches its sidebar label. No all-caps buttons remain.</p>
+    </div></div>
+  </div>
+</section>
+
+<section id="method">
+  <h2>9. How this was found</h2>
+  <ul>
+    <li>Everything here comes from reading the templates and SCSS and working out which CSS rule wins on specificity and import order. Pixel sizes are estimates.</li>
+    <li>The live site was not checked. A dev server was started against the QA backend, but nobody logged in, so no page was opened past the login screen. No data was read or changed.</li>
+    <li>The three issues you reported, and the specificity causes behind them, were rechecked by hand in the source.</li>
+    <li>Already consistent: search bars, toggles, required asterisks, infinite-scroll pagination, edit/delete icons, and table header casing. The Executive Dashboard is correctly excluded from the redesign.</li>
+  </ul>
+</section>
+
+<footer>
+  <span>TopFansLite-AdminPanel</span>
+  <span>Read-only audit; no code changed</span>
+</footer>
+</main>
+</body>
+</html>
