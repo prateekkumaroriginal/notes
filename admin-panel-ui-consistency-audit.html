@@ -175,6 +175,12 @@ footer a { color: var(--dim); }
 td code, th code { font-size: 16px; }
 .tag { font: 400 16px/1.5 var(--mono); color: var(--accent); white-space: nowrap; }
 .tag.ok { color: var(--teal); }
+.shot { display: grid; gap: 12px; }
+.shot img { display: block; width: 100%; height: auto; border: 1px solid var(--line); background: var(--surface); }
+.shots { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; align-items: start; }
+.shots.three { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.shots.narrow img { max-width: 320px; }
+@media (max-width: 680px) { .shots, .shots.three { grid-template-columns: minmax(0, 1fr); } }
 </style>
 </head>
 <body>
@@ -182,7 +188,7 @@ td code, th code { font-size: 16px; }
 <header class="hero">
   <h1>Admin panel <span class="accent">UI consistency</span> audit</h1>
   <p class="deck">A list of places where the TopFan admin panel looks inconsistent, with the root cause and a fix direction for each. Most of them come from one source: the <code>.tf-rd</code> redesign covers some classes and pages but not others.</p>
-  <p class="meta"><span>Branch <code>hotfix/release-0.0.27/ui-consistency-audit</code> at <code>8f0a4eb6</code></span><span>4 December 2026</span><span>Found by reading the code; not checked in a browser</span></p>
+  <p class="meta"><span>Branch <code>hotfix/release-0.0.27/ui-consistency-audit</code> at <code>8f0a4eb6</code></span><span>4 December 2026</span><span>Found in the code, then checked on the stage site</span></p>
 </header>
 
 <nav class="contents" aria-label="Contents">
@@ -206,6 +212,14 @@ td code, th code { font-size: 16px; }
       <p>The icons are drawn two ways. About half are SVG <code>&lt;img&gt;</code> files filled with white (<code>#fff</code>). The rest are icon-font <code>&lt;em&gt;</code> glyphs, which take the link colour <code>--tf-text-2</code> <code>#a9c1d4</code> (<code>_tf-redesign.scss:206</code>). In Global Settings the colour switches from item to item.</p>
       <p>Active colours are mixed too. The SVGs turn <code>#1DE9B6</code>, or <code>#15DBC5</code> for International Currencies. The font icons turn <code>--tf-teal</code> <code>#67dac3</code>.</p>
       <p class="quiet">White SVG: All Users, Creator Requests, User Segmentation, Refunds, Withdrawal Requests, Unregistered Users, Transaction History, Creator Resources, SMS Pricing, International Currencies, all six marketing pages, the Advertising header and its four items. Grey font icon: Executive Dashboard, every group header except Advertising, Top Offenders, Reported Content, Reported Ads, Interests, Creator Types, Commission Levels, Profanity Filters, Wallet Settings, Portfolio Settings, Image Hosting, Pipeline Trigger, Brand Categories, All Admins, Role Configuration.</p>
+      <figure class="shot">
+        <div class="shots three">
+          <img src="admin-panel-ui-audit/reported-sidebar-1.webp" alt="User Management items: white icons beside grey-blue labels" loading="lazy">
+          <img src="admin-panel-ui-audit/reported-sidebar-2.webp" alt="Global Settings items: Creator Resources icon white, the rest grey" loading="lazy">
+          <img src="admin-panel-ui-audit/reported-sidebar-3.webp" alt="Portfolio Settings and Image Hosting grey; SMS Pricing, International Currencies, Marketing Vertical Pages white" loading="lazy">
+        </div>
+        <figcaption>Your screenshots. White icons are SVG images; grey ones are icon-font glyphs.</figcaption>
+      </figure>
       <p><strong>Fix:</strong> pick one technique. The simplest is to render the SVGs as masks, or inline them with <code>fill="currentColor"</code>, so every icon follows <code>--tf-text-2</code> and <code>--tf-teal</code>. Then one active/inactive pair of rules covers all of them, and you no longer need two image files per item.</p>
     </div></div>
     <div class="row"><span class="step">1.2</span><div>
@@ -214,12 +228,21 @@ td code, th code { font-size: 16px; }
       <p>Legacy CSS hides that tab bar: <code>.admin-container .admin-categoryTabs.admin-categoryTypeTabs .nav-tabs { display: none }</code> (<code>_admin.scss:1516</code>). The redesign shows it again: <code>.admin-container .admin-content.tf-rd .nav-tabs { display: flex }</code> (<code>_tf-redesign.scss:707</code>). Both selectors have the same specificity, and <code>tf-redesign</code> is imported last in <code>main.scss</code>, so the redesign wins.</p>
       <p>The redesign styles an active tab as a 40px-tall teal pill (<code>_tf-redesign.scss:720-756</code>). With no text inside, that pill becomes a roughly 42 × 40px teal circle.</p>
       <p class="quiet">The same headingless tabset is used in <code>category-user.component.html:27, 92</code> and <code>seo-added-creators.component.html:32, 146</code>, so those views should show the disc too. Profanity Filters already hides its empty tab bar with <code>ul.nav-tabs:empty</code>.</p>
+      <figure class="shot">
+        <img src="admin-panel-ui-audit/creator-types-disc.webp" alt="Creator Type Management header with a teal disc under the title" loading="lazy">
+        <figcaption>Creator Types on stage. The second row also has an empty name; that is a data problem, not a styling one.</figcaption>
+      </figure>
       <p><strong>Fix:</strong> remove the unused <code>&lt;tabset&gt;&lt;tab&gt;</code> wrapper in all five places. A quicker but weaker patch is to make the <code>_admin.scss:1516</code> rule more specific than the redesign rule.</p>
     </div></div>
     <div class="row"><span class="step">1.3</span><div>
       <h3>User Type and Creator Type do not take full width</h3>
       <p>These two fields use <code>&lt;app-topfan-dropdown&gt;</code> (<code>user-segment-filter.component.html:77-103</code>). That component reuses the list-page filter-bar classes <code>.admin-filter-dropdown</code> and <code>.admin-filter-select</code>. The redesign sizes those classes to fit their content (<code>width: auto; min-width: 180px</code>, <code>_tf-redesign.scss:457-485</code>), so each dropdown is about 200px wide.</p>
       <p>The page already tries to make them full width in <code>user-segmentation.component.scss:89-118</code>, but those rules lose on specificity: (0,3,1) against the redesign's (0,5,0). For the same reason the two dropdowns are 40px tall with a darker background while the other fields are 44px. They also get an extra 25px gap above (<code>_admin.scss:327</code>) and a 12px gap between label and control instead of 6px.</p>
+      <p>The live page also shows the Geographic Location and Radius inputs as old rounded pills (about 56px tall). The Min Age and Max Age inputs above them are newer square-cornered boxes (44px). The labels "Geographic Location" and "Radius (miles)" use a different, larger font than the other labels. The "SAVED SEGMENTS" button is all caps.</p>
+      <figure class="shot">
+        <img src="admin-panel-ui-audit/user-segmentation-fields.webp" alt="User Segmentation: pill-shaped location inputs, narrow User Type and Creator Type dropdowns, full-width Interests" loading="lazy">
+        <figcaption>User Segmentation on stage.</figcaption>
+      </figure>
       <p><strong>Fix:</strong> make the page's selectors more specific, or add a full-width option to <code>app-topfan-dropdown</code> that does not reuse the filter-bar classes.</p>
     </div></div>
   </div>
@@ -239,9 +262,17 @@ td code, th code { font-size: 16px; }
       <tr><td>Amber count badge shows "0"</td><td>Creator Requests and Brand Approval Requests. The badge is the only amber element in the sidebar, and nothing hides it when the count is 0</td><td><code>dashboard-container.component.scss:54-69</code></td></tr>
       <tr><td>Image and active/inactive order swapped</td><td>Unregistered Users lists the inactive image first, the reverse of every other item</td><td><code>dashboard-container.component.html:94-95</code></td></tr>
       <tr><td>Alt text varies</td><td>None on most images, <code>alt=""</code> on marketing items, <code>alt="SMS"</code> twice, <code>alt="icon"</code> on chevrons</td><td>Throughout <code>dashboard-container.component.html</code></td></tr>
+      <tr><td>Sidebar background stops short</td><td>On long pages the sidebar's background ends about 1000px down, and the page background shows below it</td><td>Seen in full-page captures of Creator Types and User Segmentation</td></tr>
       <tr><td>CSS rules that never apply</td><td>Wallet and Portfolio icon sizes, and the <code>.child-nav-item</code> background reset, lose to the redesign. <code>.seo-landing-page</code> only styles an item that is commented out</td><td><code>dashboard-container.component.scss:23-87</code></td></tr>
     </tbody>
   </table></div>
+  <figure class="shot">
+    <div class="shots">
+      <img src="admin-panel-ui-audit/sidebar-global-settings.webp" alt="Sidebar with Global Settings open: icons in mixed white and grey, letterboxed sizes" loading="lazy">
+      <img src="admin-panel-ui-audit/sidebar-advertising-badge.webp" alt="Advertising group: Brand Approval Requests shows an amber 0 badge" loading="lazy">
+    </div>
+    <figcaption>Left: Global Settings icons on stage. Right: the amber "0" badge on Brand Approval Requests.</figcaption>
+  </figure>
 </section>
 
 <section id="forms">
@@ -250,7 +281,7 @@ td code, th code { font-size: 16px; }
   <div class="table-scroll"><table>
     <thead><tr><th>What looks off</th><th>Pages</th><th>Cause</th></tr></thead>
     <tbody>
-      <tr><td>"User Role" is a 55px pill; the inputs next to it are 10px-radius boxes</td><td>All Admins → create/edit admin</td><td><code>_forms.scss:1195-1211</code>; the redesign has no <code>.multiselect-dropdown</code> rule</td></tr>
+      <tr><td>Every field is an old rounded pill (about 50px tall). User Segmentation uses newer square-cornered 44px boxes</td><td>All Admins → Create Admin (and Edit Admin)</td><td>Legacy <code>_forms.scss</code> input styles; <code>_forms.scss:1195-1211</code> for the User Role multi-select, which the redesign never styles</td></tr>
       <tr><td>Form card is old navy <code>#002740</code> with 30px corners</td><td>Create Admin, Create Role, Creator Resources support detail, marketing "add" pages</td><td><code>dynamic-form-builder.component.scss:12-16</code></td></tr>
       <tr><td>Input text has 24px padding and weight 900; dropdown text has 14px padding and weight 400</td><td>Every form, e.g. Min/Max Age vs Gender on User Segmentation</td><td><code>_forms.scss:35-45</code>, not reset by <code>_tf-redesign.scss:845</code></td></tr>
       <tr><td>Field heights 57 / 56 / 44 / 40px</td><td>Generated forms, User Segmentation, filter bars</td><td><code>_forms.scss:229, 236</code> <code>!important</code> beats <code>_tf-redesign.scss:595</code></td></tr>
@@ -264,8 +295,23 @@ td code, th code { font-size: 16px; }
       <tr><td>Selected value in a form dropdown is weight 900; in a filter it is 400</td><td>Generated forms vs list filters</td><td><code>_forms.scss:262-264</code></td></tr>
       <tr><td>Placeholder says "Select" next to "Select Gender" and "Select Interest"</td><td>User Segmentation</td><td><code>topfan-dropdown.component.ts:28</code> default</td></tr>
       <tr><td>Calendar icon is old teal <code>#1de9b6</code></td><td>Transaction History</td><td><code>transaction-history.component.scss:20-21</code></td></tr>
+      <tr><td>Status dropdown sits far from the date filters, with a gap in the middle of the row</td><td>Refunds</td><td>Seen on stage</td></tr>
+      <tr><td>Dropdown chevron touches the selected text "Pending Transfer to User"</td><td>Withdrawal Requests</td><td>Seen on stage</td></tr>
+      <tr><td>"Search User" dropdown drops to its own line under the other filters</td><td>Transaction History</td><td>Seen on stage</td></tr>
     </tbody>
   </table></div>
+  <figure class="shot">
+    <img src="admin-panel-ui-audit/create-admin.webp" alt="Create Admin form with pill inputs on an old navy card" loading="lazy">
+    <figcaption>Create Admin: old pill inputs on the old navy card. Compare the User Segmentation fields in 1.3.</figcaption>
+  </figure>
+  <figure class="shot">
+    <div class="shots three">
+      <img src="admin-panel-ui-audit/withdraw-filter.webp" alt="Withdrawal Requests filter row" loading="lazy">
+      <img src="admin-panel-ui-audit/commission-filter.webp" alt="Commission Management filter row" loading="lazy">
+      <img src="admin-panel-ui-audit/refund-filter.webp" alt="Refunds filter row" loading="lazy">
+    </div>
+    <figcaption>Filter rows on Withdrawal Requests, Commission Levels and Refunds: different widths, placement and label styles.</figcaption>
+  </figure>
 </section>
 
 <section id="modals">
@@ -280,6 +326,13 @@ td code, th code { font-size: 16px; }
       <tr><td>Panel colour <code>#01354f</code>, which is neither the old navy nor <code>--tf-surface</code></td><td>Transaction History, Withdrawal Requests, Refunds, user detail</td><td>e.g. <code>transaction-history.component.scss:318</code></td></tr>
     </tbody>
   </table></div>
+  <figure class="shot">
+    <div class="shots">
+      <img src="admin-panel-ui-audit/modal-shared.webp" alt="Wallet Settings modal: rounded panel, pill input, uppercase gradient SAVE button" loading="lazy">
+      <img src="admin-panel-ui-audit/modal-in-page.webp" alt="Add Creator Type modal: square input, sentence-case flat Add button" loading="lazy">
+    </div>
+    <figcaption>Left: shared modal (Wallet Settings edit). Right: in-page modal (Add Creator Type). Both opened on stage and closed without saving.</figcaption>
+  </figure>
   <p><strong>Fix:</strong> add a modal section to <code>_tf-redesign.scss</code> that targets <code>.modal-content</code> directly, or pass <code>class: 'tf-rd'</code> in <code>ModalOptions</code>. Then move the in-page modals to <code>app-alert-modal</code> and <code>app-delete-modal</code>.</p>
 </section>
 
@@ -309,7 +362,24 @@ td code, th code { font-size: 16px; }
     <li><strong>Breadcrumb casing is mixed.</strong> "POST MANAGEMENT &gt; POST DETAIL" and "REPORTED ADS &gt; AD DETAILS" are all caps; "Brand Owners &gt; X's Brands" is Title Case. The post-detail trail says "Post Management" but links back to Reported Content.</li>
     <li><strong>Action button casing is mixed.</strong> Sentence case: "Add creator type", "Add role". Title Case: "Add Provider Type", "Add New DSP", "Add New Reason". All caps: "ADD SECTION", "ADD NEW PAGE", "CREATE GUIDE", "ADD FAQ". The "Add creator type" button opens a modal titled "Add Creator Type".</li>
     <li><strong>Filter text varies.</strong> "Filter by:", "Filter by" and "Filter By".</li>
+    <li><strong>Tab styles differ.</strong> Provider Types uses all-caps pills ("ACTIVE", "INACTIVE"). Portfolio Settings uses pills and then a second row of small boxed tabs. International Currencies uses sentence-case pills.</li>
   </ul>
+  <figure class="shot">
+    <div class="shots three">
+      <img src="admin-panel-ui-audit/provider-types.webp" alt="Provider Types: back arrow, EDIT PROVIDER TYPES title, ACTIVE/INACTIVE pills" loading="lazy">
+      <img src="admin-panel-ui-audit/portfolio-settings.webp" alt="Portfolio Settings: pill tabs plus small boxed Active/Inactive tabs" loading="lazy">
+      <img src="admin-panel-ui-audit/currencies.webp" alt="International Currencies: sentence-case Active/Inactive pills" loading="lazy">
+    </div>
+    <figcaption>The same Active/Inactive switch drawn three ways: Provider Types, Portfolio Settings, International Currencies.</figcaption>
+  </figure>
+  <figure class="shot">
+    <div class="shots three">
+      <img src="admin-panel-ui-audit/creator-request.webp" alt="Creator Requests titled User Management - Creator Requests" loading="lazy">
+      <img src="admin-panel-ui-audit/profanity-filter.webp" alt="Profanity Filters titled Content &amp; Moderation - Profanity Filter" loading="lazy">
+      <img src="admin-panel-ui-audit/reported-content.webp" alt="Reported Content titled Content &amp; Moderation - Content Reported as Inappropriate" loading="lazy">
+    </div>
+    <figcaption>Titles with a section prefix that the sidebar label does not have.</figcaption>
+  </figure>
 </section>
 
 <section id="lists">
@@ -326,8 +396,22 @@ td code, th code { font-size: 16px; }
       <tr><td>Filters sit in the header on one page and below it on the others</td><td>Brands vs Brand Owners, Ad Campaigns and other lists</td><td><code>active-brands.component.html:21-44</code></td></tr>
       <tr><td>"Add" button placed three different ways</td><td>Pinned top-right (Provider Types, Portfolio); inside a tab section (Wallet, Refunds); page header (most pages)</td><td><code>providers.component.scss:4-11</code></td></tr>
       <tr><td>Four filter components and two search components</td><td>Bootstrap dropdown, <code>ng-select</code>, <code>app-select</code>, <code>app-topfan-dropdown</code>; <code>app-searchbar</code> on Refunds only</td><td>—</td></tr>
+      <tr><td>Column headers run together: "APPROVE/SUSPEND" overlaps "ACTIONS"</td><td>Brands</td><td>Seen on stage</td></tr>
+      <tr><td>Page is only an "Upload" tile, with no list, empty state or description</td><td>Image Hosting</td><td>Seen on stage</td></tr>
+      <tr><td>"Filter by:" label in front of a search box, with no filter</td><td>Unregistered Users</td><td>Seen on stage</td></tr>
     </tbody>
   </table></div>
+  <figure class="shot">
+    <img src="admin-panel-ui-audit/brands-header.webp" alt="All Brands table header where APPROVE/SUSPEND and ACTIONS overlap" loading="lazy">
+    <figcaption>Brands: header text overlap in the last two columns.</figcaption>
+  </figure>
+  <figure class="shot">
+    <div class="shots">
+      <img src="admin-panel-ui-audit/image-hosting.webp" alt="Image Hosting page with only an Upload tile" loading="lazy">
+      <img src="admin-panel-ui-audit/unregistered.webp" alt="Unregistered Users: Filter by label before a search box" loading="lazy">
+    </div>
+    <figcaption>Left: Image Hosting. Right: Unregistered Users, "Filter by:" with only a search box.</figcaption>
+  </figure>
 </section>
 
 <section id="buttons">
@@ -341,8 +425,13 @@ td code, th code { font-size: 16px; }
       <tr><td>"View" action is an image; edit and delete are font icons</td><td>Marketing Vertical, Detail, Comparison and Legacy pages</td><td><code>marketing-listing-page.component.html:61</code></td></tr>
       <tr><td>Old teal <code>rgba(29,233,182,…)</code> hovers and row highlights</td><td>Transaction History, Withdrawal Requests, Refunds</td><td><code>transaction-history.component.scss:65, 176</code>, <code>withdraw-requests.component.scss:103</code>, <code>refund-requests.component.scss:81</code></td></tr>
       <tr><td>Bootstrap red <code>#dc3545</code> and old navy <code>#002740</code> on redesigned pages</td><td>SMS Pricing, Refunds</td><td><code>sms-international-pricing.component.scss:29, 121</code>, <code>refund.component.scss:20</code></td></tr>
+      <tr><td>White clock icons sit below the amount instead of beside it, and only some rows have one</td><td>Transaction History</td><td>Seen on stage</td></tr>
     </tbody>
   </table></div>
+  <figure class="shot">
+    <img src="admin-panel-ui-audit/transaction-history-icons.webp" alt="Transaction History amounts with clock icons dropped below the text" loading="lazy">
+    <figcaption>Transaction History: clock icons out of line with the amounts.</figcaption>
+  </figure>
 </section>
 
 <section id="order">
@@ -375,8 +464,9 @@ td code, th code { font-size: 16px; }
 <section id="method">
   <h2>9. How this was found</h2>
   <ul>
-    <li>Everything here comes from reading the templates and SCSS and working out which CSS rule wins on specificity and import order. Pixel sizes are estimates.</li>
-    <li>The live site was not checked. A dev server was started against the QA backend, but nobody logged in, so no page was opened past the login screen. No data was read or changed.</li>
+    <li>The causes come from reading the templates and SCSS and working out which CSS rule wins on specificity and import order. Pixel sizes are estimates.</li>
+    <li>Screenshots come from this branch served locally against the stage backend, at 1600 × 1000. A headless browser only opened pages and two edit/add popups, which were closed without saving. Nothing was submitted, toggled or deleted.</li>
+    <li>Rows marked "Seen on stage" were found on the live pages and have no code reference yet. The three sidebar images in 1.1 are the screenshots you sent.</li>
     <li>The three issues you reported, and the specificity causes behind them, were rechecked by hand in the source.</li>
     <li>Already consistent: search bars, toggles, required asterisks, infinite-scroll pagination, edit/delete icons, and table header casing. The Executive Dashboard is correctly excluded from the redesign.</li>
   </ul>
