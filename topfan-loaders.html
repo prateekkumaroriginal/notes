@@ -45,6 +45,9 @@ html,body{height:100%;margin:0;background:#191a1c;color:#fff;overflow:hidden;
 
 /* ───────── 3 · Warp Drive (canvas) ───────── */
 .l3{position:fixed;inset:0;width:100%;height:100%;display:block}
+/* rocket rides in real 3D: the wrapper's perspective origin is the starfield's vanishing point */
+.l3w{position:fixed;inset:0;perspective:620px;pointer-events:none;overflow:hidden}
+.l3w svg{position:absolute;left:0;top:0;overflow:visible;transform-origin:50% 50%;will-change:transform}
 
 /* ───────── 4 · Crowd Wave ───────── */
 .l4{width:126px;height:126px;position:relative}
@@ -149,12 +152,14 @@ var l4dots = (function(){
 /* ── 3: Warp Drive ── */
 function warp(root){
   var c = root.querySelector('canvas'), ctx, W, H, stars = [], N = 260;
-  var rocket = new Path2D(P_ROCKET), flame = new Path2D(P_FLAME);
-  var NX = .7405, NY = -.672, TAIL = Math.atan2(-NY, -NX);                   /* the logo's own heading */
+  var wrap = root.querySelector('.l3w'), svg = wrap.querySelector('svg'), flEl = svg.querySelector('.fl'), trEl = svg.querySelector('.tr');
+  var grad = svg.querySelector('#l3-tg'), stop0 = grad.querySelector('.s0'), size = 0;
+  var NX = .7405, NY = -.672, TAIL = Math.atan2(-NY, -NX) * 180 / Math.PI;    /* the logo's own heading */
   function star(s, fresh){ s.x = Math.random() * 2 - 1; s.y = Math.random() * 2 - 1; s.z = fresh ? Math.random() * .95 + .05 : 1; s.w = .5 + Math.random(); return s; }
   function resize(){ W = innerWidth; H = innerHeight; ctx = sizeCanvas(c, W, H); }
   resize(); addEventListener('resize', resize);
   for (var i = 0; i < N; i++) stars.push(star({}, true));
+  var f2 = function(n){ return n.toFixed(2); };
   var stop = loop(function(t, dt){
     var cx = W / 2, cy = H / 2, m = Math.min(W, H), f = Math.max(W, H) * .62;
     var surge = Math.pow(.5 - .5 * Math.cos(t * Math.PI * 2 / 4.5), 3);      /* smooth cruise ↔ warp */
@@ -173,28 +178,30 @@ function warp(root){
       ctx.lineWidth = (.4 + near * 2) * s.w;
       ctx.beginPath(); ctx.moveTo(px, py); ctx.lineTo(x, y); ctx.stroke();
     }
-    /* the rocket: leans into the surge, hums, flame stretches */
-    var k = Math.max(.46, Math.min(.62, m / 1100)), push = surge * (2 - surge) * 16;
+    /* the rocket: tilted nose-into-the-screen toward the vanishing point, leans further in on the surge */
+    var k = Math.max(.6, Math.min(.8, m / 900)), push = surge * (2 - surge) * 16;
     var hum = surge * 1.1, hx = hum * (Math.sin(t * 43) + .5 * Math.sin(t * 67 + 1.3)), hy = hum * (Math.sin(t * 37 + .7) + .5 * Math.sin(t * 59));
     var rx = cx + NX * push + hx, ry = cy + NY * push + hy;
     ctx.globalAlpha = 1;
     var g = ctx.createRadialGradient(rx, ry, 30 * k, rx, ry, 150 * k);        /* quiet pocket so stars never cut the hull */
     g.addColorStop(0, 'rgba(25,26,28,.96)'); g.addColorStop(1, 'rgba(25,26,28,0)');
     ctx.fillStyle = g; ctx.beginPath(); ctx.arc(rx, ry, 150 * k, 0, 7); ctx.fill();
-    ctx.save(); ctx.translate(rx, ry); ctx.scale(k, k); ctx.translate(-106.5, -69.5);
-    /* exhaust trail */
-    var L = 70 + surge * 520, tw = 9 + surge * 5, ex = 82 - NX * 20, ey = 96 - NY * 20;
-    var tx = ex - NX * L, ty = ey - NY * L, tg = ctx.createLinearGradient(ex, ey, tx, ty);
-    tg.addColorStop(0, 'rgba(255,255,255,' + (.1 + surge * .42).toFixed(3) + ')'); tg.addColorStop(1, 'rgba(255,255,255,0)');
-    ctx.fillStyle = tg; ctx.beginPath();
-    ctx.moveTo(ex - NY * tw, ey + NX * tw); ctx.lineTo(tx, ty); ctx.lineTo(ex + NY * tw, ey - NX * tw); ctx.closePath(); ctx.fill();
+    var sz = 160 * k;
+    if (sz !== size){ size = sz; svg.style.width = svg.style.height = sz + 'px'; }
+    wrap.style.perspectiveOrigin = f2(vx) + 'px ' + f2(vy) + 'px';
+    /* pitch the nose away about the in-plane axis across the hull, plus a slow lazy roll about the hull itself */
+    var pitch = 52 + surge * 10 + 2.5 * Math.sin(t * 1.1), roll = 9 * Math.sin(t * .8) * (1 - surge * .6);
+    if (REDUCED) { pitch = 55; roll = 0; }
+    svg.style.transform = 'translate(' + f2(rx - sz / 2) + 'px,' + f2(ry - sz / 2) + 'px) rotate3d(' + (-NY) + ',' + NX + ',0,' + f2(pitch) + 'deg) rotate3d(' + NX + ',' + NY + ',0,' + f2(roll) + 'deg)';
+    /* exhaust trail lies in the hull's plane behind the tail, so the tilt swings it out toward the viewer */
+    var L = 60 + surge * 360, tw = 8 + surge * 4, ex = 82 - NX * 20, ey = 96 - NY * 20, tx = ex - NX * L, ty = ey - NY * L, tw2 = tw * 1.5;
+    trEl.setAttribute('d', 'M' + f2(ex - NY * tw) + ' ' + f2(ey + NX * tw) + 'L' + f2(tx - NY * tw2) + ' ' + f2(ty + NX * tw2) + 'L' + f2(tx + NY * tw2) + ' ' + f2(ty - NX * tw2) + 'L' + f2(ex + NY * tw) + ' ' + f2(ey - NX * tw) + 'Z');
+    grad.setAttribute('x1', f2(ex)); grad.setAttribute('y1', f2(ey)); grad.setAttribute('x2', f2(tx)); grad.setAttribute('y2', f2(ty));
+    stop0.setAttribute('stop-opacity', (.1 + surge * .42).toFixed(3));
     /* flame: flickers along its own axis, lengthens with thrust */
     var fl = .82 + .13 * Math.sin(t * 27) + .07 * Math.sin(t * 41 + 2) + surge * .75, fw = .94 + .06 * Math.sin(t * 33 + 1) + surge * .1;
     if (REDUCED) { fl = 1; fw = 1; }
-    ctx.fillStyle = '#fff';
-    ctx.save(); ctx.translate(88, 90); ctx.rotate(TAIL); ctx.scale(fl, fw); ctx.rotate(-TAIL); ctx.translate(-88, -90); ctx.fill(flame); ctx.restore();
-    ctx.fill(rocket);
-    ctx.restore();
+    flEl.setAttribute('transform', 'translate(88 90) rotate(' + f2(TAIL) + ') scale(' + f2(fl) + ' ' + f2(fw) + ') rotate(' + f2(-TAIL) + ') translate(-88 -90)');
   });
   return function(){ stop(); removeEventListener('resize', resize); };
 }
@@ -292,7 +299,9 @@ var LOADERS = [
 
  { name: 'Warp Drive', idea: 'The rocket holds centre-screen while the starfield surges from cruise into hyperspace streaks past its hull.',
    cost: 'Needs JS · canvas 2D · ~1.6 KB script + logo paths',
-   html: '<canvas class="l3"></canvas>', init: warp },
+   html: '<canvas class="l3"></canvas><div class="l3w"><svg viewBox="26.5 -10.5 160 160" aria-hidden="true">' +
+     '<defs><linearGradient id="l3-tg" gradientUnits="userSpaceOnUse"><stop class="s0" offset="0" stop-color="#fff"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient></defs>' +
+     '<path class="tr" fill="url(#l3-tg)"/><path class="fl" fill="#fff" d="' + P_FLAME + '"/><path fill="#fff" d="' + P_ROCKET + '"/></svg></div>', init: warp },
 
  { name: 'Crowd Wave', idea: 'A stadium of fans cheering the launch — the rocket kicks, and a spiral wave of dots leaps up around it in turn.',
    cost: 'CSS-only · 64 static dots with a delay var + inline SVG rocket · ~3.4 KB markup',
