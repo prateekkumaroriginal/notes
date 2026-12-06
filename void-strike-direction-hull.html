@@ -1,0 +1,109 @@
+<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Void Strike · UI direction: industrial hull</title>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Bangers&family=Black+Ops+One&family=Chakra+Petch:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:'Chakra Petch',system-ui,sans-serif}
+.lead{font-size:13px;opacity:.7;margin:0 0 14px}
+h2{font:700 15px/1 'Chakra Petch';letter-spacing:.14em;text-transform:uppercase;margin:26px 0 4px}
+h2 span{opacity:.55;font-weight:500;letter-spacing:.04em;text-transform:none;margin-left:8px}
+.cap{font:600 10px/1 'Chakra Petch';letter-spacing:.2em;text-transform:uppercase;opacity:.55;margin:12px 0 6px}
+.f{aspect-ratio:16/9;position:relative;overflow:hidden;container-type:inline-size}
+.f>*{position:absolute}
+.i{width:1em;height:1em;fill:none;stroke:currentColor;stroke-width:2;stroke-linejoin:round;stroke-linecap:round;display:block}
+.p{display:flex;gap:.4cqw}.p b{flex:1;height:.8cqw;background:rgba(127,127,127,.3)}.p b.on{background:var(--a)}.p b.nx{background:#fff}
+.menu{display:flex;flex-direction:column}
+.cards{display:flex;gap:2.2cqw}
+.chips{display:flex;gap:1.4cqw}
+
+/* ===== 1 mission poster ===== */
+.P{background-color:#07080c;color:#efe9dc;font-family:'Anton',Impact,sans-serif;text-transform:uppercase}
+.P .planet{width:78cqw;height:78cqw;border-radius:50%;right:-24cqw;top:13cqw;background:radial-gradient(circle at 32% 26%,#ff3b1f 0 61%,#a81c0a 61.2%)}
+.P .planet.dim{opacity:.28}
+.P .ship{width:27cqw;right:15cqw;top:3cqw;transform:rotate(-24deg)}
+.P .rule{left:4cqw;right:4cqw;height:.18cqw;background:#efe9dc;opacity:.5}
+.P .kick{left:4cqw;top:3.1cqw;font:600 1.25cqw/1 'Chakra Petch';letter-spacing:.34em}
+.P .kick.r{left:auto;right:4cqw}
+.P .logo{left:3.8cqw;top:6.4cqw;font-size:17cqw;line-height:.87;letter-spacing:-.01em}
+.P .logo.sm{font-size:13cqw}
+.P .menu{left:4cqw;bottom:4.4cqw;align-items:flex-start;font-size:3.7cqw;line-height:1.14}
+.P .menu span{padding:0 1cqw}.P .menu .s{background:#ff3b1f;color:#07080c}
+.P .cards{left:4cqw;bottom:4.4cqw}
+.P .card{width:21cqw;height:27cqw;background:var(--a);color:#07080c;padding:1.5cqw;display:flex;flex-direction:column;justify-content:space-between}
+.P .card.s{box-shadow:0 0 0 .5cqw #07080c,0 0 0 1cqw #efe9dc;transform:translateY(-1.6cqw)}
+.P .card .top,.P .card .bot{display:flex;justify-content:space-between;align-items:flex-start}
+.P .card .bot{align-items:flex-end}
+.P .card .nm{font-size:4.1cqw;line-height:.93}.P .card .i{font-size:4.6cqw;stroke-width:2.4}
+.P .card .n{font-size:9cqw;line-height:.78}
+.P .card .ef{font:700 1.15cqw/1.3 'Chakra Petch';letter-spacing:.14em;max-width:9cqw}
+.P .card .key{font:700 1.3cqw/1 'Chakra Petch';background:#07080c;color:var(--a);padding:.4cqw .7cqw;align-self:flex-start}
+.P .chips{left:4cqw;bottom:4.4cqw}
+.P .chip{background:var(--a);color:#07080c;display:flex;align-items:center;gap:1.2cqw;padding:.5cqw 1.2cqw;font-size:2.1cqw;line-height:1}
+.P .chip b{font-weight:400;font-size:3.2cqw}
+
+/* ===== 2 hull deck ===== */
+.H{background:repeating-linear-gradient(90deg,#14171b 0 24.8cqw,#07080a 24.8cqw 25cqw);color:#d8dde2;font-family:'Black Ops One','Chakra Petch',sans-serif;text-transform:uppercase}
+.H .hz{left:0;right:0;height:1.5cqw;background:repeating-linear-gradient(-45deg,#ff8a00 0 1.5cqw,#0c0e11 1.5cqw 3cqw)}
+.H .port{right:5cqw;top:6.5cqw;width:43cqw;height:43cqw;border-radius:50%;border:2.4cqw solid #2a2f36;outline:.35cqw solid #49515a;background-color:#020305;overflow:hidden;box-shadow:inset 0 0 0 .5cqw #07080a}
+.H .port.dim{opacity:.3}
+.H .port .ship{position:absolute;width:62%;left:19%;top:16%;transform:rotate(18deg)}
+.H .rv{width:1cqw;height:1cqw;border-radius:50%;background:#59626d;box-shadow:inset 0 -.2cqw 0 #1c2025}
+.H .lbl{left:5cqw;top:5.4cqw;font:600 1.2cqw/1 'Chakra Petch';letter-spacing:.3em;color:#7b8590}
+.H .logo{left:5cqw;top:8.6cqw;font-size:8.2cqw;line-height:.98;color:#ff8a00;letter-spacing:.03em}
+.H .logo:after{content:"";display:block;width:34cqw;height:1.2cqw;margin-top:1.4cqw;background:repeating-linear-gradient(-45deg,#ff8a00 0 1.2cqw,transparent 1.2cqw 2.4cqw)}
+.H .logo.c{left:0;right:0;top:6cqw;text-align:center;font-size:6.4cqw}.H .logo.c:after{display:none}
+.H .menu{left:5cqw;bottom:5.4cqw;gap:.8cqw;font-size:2cqw;letter-spacing:.08em}
+.H .menu span{width:30cqw;padding:1.1cqw 1.6cqw;background:#24282d;border:.28cqw solid #3a4047;border-left-width:1.1cqw}
+.H .menu .s{border-color:#ff8a00;color:#ff8a00}
+.H .menu.c{left:35cqw;bottom:auto;top:16cqw}
+.H .cards{left:0;right:0;top:17cqw;justify-content:center;gap:3.4cqw}
+.H .card{width:21cqw;background:#1a1e23;border:.3cqw solid #3a4047;display:flex;flex-direction:column;clip-path:polygon(0 0,calc(100% - 2.4cqw) 0,100% 2.4cqw,100% 100%,0 100%)}
+.H .wrap{position:relative}
+.H .wrap i{position:absolute;inset:0;border:.3cqw solid #3a4047;background:#14171b}
+.H .wrap .card{position:relative}
+.H .wrap.s .card{border-color:var(--a)}
+.H .card .st{height:1.6cqw;background:repeating-linear-gradient(-45deg,var(--a) 0 1.2cqw,#0c0e11 1.2cqw 2.4cqw)}
+.H .card .in{padding:1.4cqw;display:flex;flex-direction:column;gap:1.3cqw}
+.H .card .i{font-size:8cqw;color:var(--a);align-self:center}
+.H .card .nm{font-size:2.3cqw;line-height:1.05;min-height:4.9cqw}
+.H .card .ef{font:600 1.1cqw/1 'Chakra Petch';letter-spacing:.14em;color:var(--a)}
+.H .card .p b{height:1.2cqw;background:#2a2f36}.H .card .p b.on{background:var(--a)}.H .card .p b.nx{background:#fff}
+.H .card .key{font:700 1.2cqw/1 'Chakra Petch';color:#7b8590;letter-spacing:.2em}
+.H .chips{left:0;right:0;bottom:5cqw;justify-content:center}
+.H .chip{display:flex;align-items:center;gap:1cqw;background:#1a1e23;border:.25cqw solid #3a4047;padding-right:1.2cqw;font-size:1.5cqw;height:4cqw}
+.H .chip:before{content:"";align-self:stretch;width:1.8cqw;background:repeating-linear-gradient(-45deg,var(--a) 0 .8cqw,#0c0e11 .8cqw 1.6cqw)}
+.H .chip .i{font-size:2cqw;color:var(--a)}.H .chip b{font-weight:400;color:var(--a)}
+
+/* ===== 3 space comic ===== */
+.C{background:#15133a radial-gradient(#2c2a78 .22cqw,transparent .25cqw) 0 0/1.7cqw 1.7cqw;color:#0b0b0b;font-family:'Bangers','Chakra Petch',cursive;text-transform:uppercase}
+.C .burst{width:96cqw;height:96cqw;right:-22cqw;top:-22cqw;background:repeating-conic-gradient(#3a36a8 0 6deg,transparent 6deg 12deg);-webkit-mask:radial-gradient(circle,#000 18%,transparent 66%);mask:radial-gradient(circle,#000 18%,transparent 66%)}
+.C .burst.dim{opacity:.45}
+.C .pl{width:13cqw;height:13cqw;border-radius:50%;background:#ff3d6e;border:.55cqw solid #0b0b0b;box-shadow:inset -2cqw -1.4cqw 0 #c81f52}
+.C .rg{width:23cqw;height:5.4cqw;border-radius:50%;border:.5cqw solid #0b0b0b;box-shadow:inset 0 0 0 .8cqw #ffe14a,inset 0 0 0 1.3cqw #0b0b0b;transform:rotate(-16deg)}
+.C .ship{width:31cqw;right:9cqw;top:5cqw;transform:rotate(-22deg);filter:drop-shadow(.35cqw 0 0 #0b0b0b) drop-shadow(-.35cqw 0 0 #0b0b0b) drop-shadow(0 .35cqw 0 #0b0b0b) drop-shadow(0 -.35cqw 0 #0b0b0b) drop-shadow(.9cqw .9cqw 0 #0b0b0b)}
+.C .sp{color:#fff;font:400 3cqw/1 serif;-webkit-text-stroke:.12cqw #0b0b0b}
+.C .logo{left:4.4cqw;top:5.4cqw;font-size:13.6cqw;line-height:.9;color:#ffe14a;-webkit-text-stroke:.5cqw #0b0b0b;paint-order:stroke fill;text-shadow:.8cqw .8cqw 0 #0b0b0b;transform:rotate(-5deg);letter-spacing:.03em}
+.C .logo.c{left:0;right:0;top:3.4cqw;text-align:center;font-size:9cqw;transform:rotate(-3deg)}
+.C .menu{left:5.4cqw;bottom:5cqw;gap:1.3cqw;font-size:3cqw;letter-spacing:.06em}
+.C .menu span{width:25cqw;text-align:center;padding:.5cqw;background:#fff;border:.45cqw solid #0b0b0b;box-shadow:.6cqw .6cqw 0 #0b0b0b}
+.C .menu .s{background:#ffe14a;transform:rotate(-2deg) scale(1.07)}
+.C .menu.c{left:37.5cqw;bottom:auto;top:16cqw}
+.C .cards{left:0;right:0;top:16.5cqw;justify-content:center;gap:3cqw}
+.C .card{width:20cqw;background:#fff;border:.5cqw solid #0b0b0b;box-shadow:.8cqw .8cqw 0 #0b0b0b;display:flex;flex-direction:column}
+.C .card:nth-child(1){transform:rotate(-3deg) translateY(-1.2cqw) scale(1.06);background:#ffe14a}
+.C .card:nth-child(3){transform:rotate(2deg)}
+.C .card .art{height:12cqw;background:var(--a);border-bottom:.5cqw solid #0b0b0b;display:grid;place-items:center;font-size:8cqw;position:relative}
+.C .card .art .i{stroke-width:2.4}
+.C .card .key{position:absolute;left:.8cqw;top:.6cqw;font-size:2.2cqw}
+.C .card .nm{font-size:2.9cqw;line-height:1;padding:1.2cqw 1.2cqw .4cqw;min-height:7.4cqw}
+.C .card .stub{border-top:.4cqw dashed #0b0b0b;padding:.7cqw 1.2cqw;display:flex;justify-content:space-between;align-items:center;font-size:1.9cqw}
+.C .card .stub b{font-weight:400;font-size:3.4cqw;line-height:.9}
+.C .chips{left:0;right:0;bottom:4.6cqw;justify-content:center;gap:2cqw}
+.C .chip{display:flex;align-items:center;gap:.9cqw;background:var(--a);border:.4cqw solid #0b0b0b;box-shadow:.4cqw .4cqw 0 #0b0b0b;padding:.3cqw 1.2cqw;font-size:2cqw}
+.C .chip:nth-child(odd){transform:rotate(-2deg)}.C .chip:nth-child(even){transform:rotate(2deg)}
+.C .chip .i{font-size:2cqw;stroke-width:2.6}.C .chip b{font-weight:400;font-size:2.6cqw}
+</style><style>html{background:#05070b;color:#f2f5f7;color-scheme:dark;--font-sans:system-ui,sans-serif;--foreground:#f2f5f7;--muted-foreground:#8a96a6;--radius:8px}body{padding:clamp(16px,3vw,40px)}</style></head><body>
+<svg width="0" height="0" style="position:absolute"><defs>
+<symbol id="bolt" viewBox="0 0 24 24"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></symbol>
+<symbol id="mag" viewBox="0 0 24 24"><path d="M6 3v9a6 6 0 0 0 12 0V3h-4v9a2 2 0 0 1-4 0V3zM6 7h4M14 7h4"/></symbol>
+<symbol id="shd" viewBox="0 0 24 24"><path d="M12 2 4 5v6c0 5 3.5 9 8 11 4.5-2 8-6 8-11V5zM12 8v6M9 11h6"/></symbol>
+</defs></svg><h2>2 · Hull deck<span>from style D + cards 1 / 19</span></h2><div class="cap">Title</div><div class="f H" style=""><div class="hz" style="top:0"></div><div class="hz" style="bottom:0"></div><div class="port" style="background-image:radial-gradient(0.8px 0.8px at 63% 12%,#fff,transparent),radial-gradient(1.6px 1.6px at 89% 22%,#fff,transparent),radial-gradient(1.0px 1.0px at 9% 69%,#fff,transparent),radial-gradient(1.6px 1.6px at 59% 53%,#fff,transparent),radial-gradient(1.0px 1.0px at 52% 35%,#fff,transparent),radial-gradient(1.6px 1.6px at 32% 61%,#fff,transparent),radial-gradient(0.8px 0.8px at 64% 17%,#fff,transparent),radial-gradient(1.0px 1.0px at 44% 56%,#fff,transparent),radial-gradient(0.8px 0.8px at 61% 68%,#fff,transparent),radial-gradient(1.6px 1.6px at 41% 14%,#fff,transparent),radial-gradient(0.8px 0.8px at 25% 54%,#fff,transparent),radial-gradient(1.0px 1.0px at 80% 4%,#fff,transparent),radial-gradient(1.0px 1.0px at 34% 17%,#fff,transparent),radial-gradient(1.0px 1.0px at 90% 3%,#fff,transparent),radial-gradient(1.6px 1.6px at 5% 25%,#fff,transparent),radial-gradient(1.0px 1.0px at 20% 30%,#fff,transparent),radial-gradient(1.6px 1.6px at 2% 88%,#fff,transparent),radial-gradient(1.6px 1.6px at 37% 42%,#fff,transparent),radial-gradient(0.8px 0.8px at 93% 46%,#fff,transparent),radial-gradient(1.0px 1.0px at 32% 80%,#fff,transparent),radial-gradient(1.6px 1.6px at 64% 14%,#fff,transparent),radial-gradient(1.0px 1.0px at 64% 94%,#fff,transparent),radial-gradient(1.0px 1.0px at 75% 16%,#fff,transparent),radial-gradient(1.0px 1.0px at 66% 80%,#fff,transparent),radial-gradient(1.0px 1.0px at 33% 92%,#fff,transparent),radial-gradient(1.6px 1.6px at 26% 90%,#fff,transparent),radial-gradient(1.0px 1.0px at 68% 56%,#fff,transparent),radial-gradient(1.0px 1.0px at 3% 49%,#fff,transparent),radial-gradient(1.0px 1.0px at 82% 53%,#fff,transparent),radial-gradient(1.0px 1.0px at 68% 79%,#fff,transparent),radial-gradient(1.6px 1.6px at 21% 69%,#fff,transparent),radial-gradient(1.0px 1.0px at 27% 81%,#fff,transparent),radial-gradient(1.6px 1.6px at 69% 82%,#fff,transparent),radial-gradient(0.8px 0.8px at 28% 68%,#fff,transparent),radial-gradient(0.8px 0.8px at 28% 70%,#fff,transparent),radial-gradient(1.6px 1.6px at 79% 76%,#fff,transparent),radial-gradient(0.8px 0.8px at 18% 30%,#fff,transparent),radial-gradient(0.8px 0.8px at 95% 81%,#fff,transparent),radial-gradient(1.6px 1.6px at 45% 24%,#fff,transparent),radial-gradient(0.8px 0.8px at 41% 78%,#fff,transparent)"><img class="ship" src="void-strike-ship.png" alt=""></div><b class="rv" style="position:absolute;right:5.70cqw;top:27.50cqw"></b><b class="rv" style="position:absolute;right:8.42cqw;top:37.65cqw"></b><b class="rv" style="position:absolute;right:15.85cqw;top:45.08cqw"></b><b class="rv" style="position:absolute;right:26.00cqw;top:47.80cqw"></b><b class="rv" style="position:absolute;right:36.15cqw;top:45.08cqw"></b><b class="rv" style="position:absolute;right:43.58cqw;top:37.65cqw"></b><b class="rv" style="position:absolute;right:46.30cqw;top:27.50cqw"></b><b class="rv" style="position:absolute;right:43.58cqw;top:17.35cqw"></b><b class="rv" style="position:absolute;right:36.15cqw;top:9.92cqw"></b><b class="rv" style="position:absolute;right:26.00cqw;top:7.20cqw"></b><b class="rv" style="position:absolute;right:15.85cqw;top:9.92cqw"></b><b class="rv" style="position:absolute;right:8.42cqw;top:17.35cqw"></b><div class="lbl">Launch bay 01</div><div class="logo">Void<br>Strike</div><div class="menu"><span class="s">Play</span><span class="">Archive</span><span class="">Quit</span></div></div><div class="cap">Level up</div><div class="f H" style=""><div class="hz" style="top:0"></div><div class="hz" style="bottom:0"></div><div class="logo c">Level 3</div><div class="cards"><div class="wrap s" style="--a:#ff4d7d"><i style="transform:translate(1.6cqw,-1.6cqw)"></i><i style="transform:translate(0.8cqw,-0.8cqw)"></i><div class="card"><div class="st"></div><div class="in"><span class="key">1</span><svg class="i" viewBox="0 0 24 24"><use href="#bolt"/></svg><div class="nm">Rapid Fire</div><span class="ef">Weapon cooldown</span><div class="p"><b class="on"></b><b class="on"></b><b class="nx"></b><b class=""></b><b class=""></b></div></div></div></div><div class="wrap" style="--a:#b08cff"><i style="transform:translate(0.8cqw,-0.8cqw)"></i><div class="card"><div class="st"></div><div class="in"><span class="key">2</span><svg class="i" viewBox="0 0 24 24"><use href="#mag"/></svg><div class="nm">Magnet Core</div><span class="ef">XP pickup range</span><div class="p"><b class="on"></b><b class="nx"></b><b class=""></b><b class=""></b><b class=""></b></div></div></div></div><div class="wrap" style="--a:#b8ff3c"><i style="transform:translate(2.4cqw,-2.4cqw)"></i><i style="transform:translate(1.6cqw,-1.6cqw)"></i><i style="transform:translate(0.8cqw,-0.8cqw)"></i><div class="card"><div class="st"></div><div class="in"><span class="key">3</span><svg class="i" viewBox="0 0 24 24"><use href="#shd"/></svg><div class="nm">Reinforced Hull</div><span class="ef">Max health</span><div class="p"><b class="on"></b><b class="on"></b><b class="on"></b><b class="nx"></b><b class=""></b></div></div></div></div></div></div><div class="cap">Pause</div><div class="f H" style=""><div class="hz" style="top:0"></div><div class="hz" style="bottom:0"></div><div class="logo c">Paused</div><div class="menu c"><span class="s">Resume</span><span class="">Restart</span><span class="">Main Menu</span></div><div class="chips"><div class="chip" style="--a:#ff4d7d"><svg class="i" viewBox="0 0 24 24"><use href="#bolt"/></svg>Rapid Fire<b>MK 2</b></div><div class="chip" style="--a:#b08cff"><svg class="i" viewBox="0 0 24 24"><use href="#mag"/></svg>Magnet Core<b>MK 1</b></div><div class="chip" style="--a:#b8ff3c"><svg class="i" viewBox="0 0 24 24"><use href="#shd"/></svg>Reinforced Hull<b>MK 3</b></div></div></div></body></html>

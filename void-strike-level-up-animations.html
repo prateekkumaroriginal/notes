@@ -1,0 +1,165 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Void Strike · Level-up animation concepts</title>
+
+
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Chakra+Petch:ital,wght@0,600;0,700;1,700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}
+body{margin:0;color:#f2f5f7;font-family:'Chakra Petch',system-ui,sans-serif}
+.top{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding-bottom:12px}
+.top p{margin:0;flex:1;font-size:13px;color:#8a96a6;min-width:240px}
+button.rp{font:700 11px/1 'Chakra Petch',sans-serif;letter-spacing:.14em;text-transform:uppercase;color:#c9d2dc;background:#1a1f27;border:1px solid #2c3440;padding:8px 12px;cursor:pointer}
+button.rp:hover{background:#262d38;color:#fff}
+.grid{display:grid;gap:14px;grid-template-columns:repeat(auto-fill,minmax(330px,1fr))}
+.cell{background:#070a0e;border:1px solid #161c24;border-radius:8px;overflow:hidden;display:flex;flex-direction:column}
+.cell h3{margin:0;padding:10px 12px;font:600 12px/1 'Chakra Petch',sans-serif;letter-spacing:.14em;text-transform:uppercase;color:#c9d2dc;display:flex;align-items:center;gap:10px}
+.cell h3 i{font-style:normal;color:#b8ff3c}.cell h3 span{flex:1}
+.cell p{margin:0;padding:10px 12px;font-size:12px;line-height:1.45;color:#7d8896}
+
+/* ---------- shared stage ---------- */
+.stage{aspect-ratio:16/9;position:relative;overflow:hidden;container-type:inline-size;cursor:pointer;
+  background:#05070b radial-gradient(1px 1px at 12% 22%,#cfd8e6,transparent),radial-gradient(1px 1px at 31% 71%,#cfd8e6,transparent),radial-gradient(1.4px 1.4px at 55% 14%,#cfd8e6,transparent),radial-gradient(1px 1px at 72% 48%,#cfd8e6,transparent),radial-gradient(1px 1px at 88% 82%,#cfd8e6,transparent),radial-gradient(1.4px 1.4px at 8% 88%,#cfd8e6,transparent),radial-gradient(1px 1px at 44% 40%,#cfd8e6,transparent),radial-gradient(1px 1px at 93% 18%,#cfd8e6,transparent),radial-gradient(1px 1px at 64% 90%,#cfd8e6,transparent),radial-gradient(1px 1px at 22% 52%,#cfd8e6,transparent)}
+.stage>*{position:absolute}
+.ship{width:8cqw;left:46cqw;top:38cqw}
+.xp{left:3cqw;top:3cqw;width:26cqw;height:1.2cqw;border:.15cqw solid #1fb8ff;transform:skewX(-20deg)}
+.xp b{display:block;height:100%;width:100%;background:#3df2ff}
+.ring{left:50cqw;top:42cqw;width:10cqw;height:10cqw;border-radius:50%;border:.7cqw solid #3df2ff;opacity:0;transform:translate(-50%,-50%)}
+.scrim{inset:0;background:rgba(5,7,11,.72)}
+.title{left:0;right:0;top:5cqw;text-align:center;font:italic 700 5.6cqw/1 'Chakra Petch',sans-serif;text-transform:uppercase}
+.title:after{content:"";display:block;width:9cqw;height:.6cqw;background:#b8ff3c;transform:skewX(-12deg);margin:1.2cqw auto 0}
+.hand{left:0;right:0;top:18.5cqw;display:flex;justify-content:center;gap:3cqw}
+.mc{width:13cqw;height:19cqw;border:.45cqw solid #efe6d2;border-radius:1cqw;position:relative;overflow:hidden;transform:rotate(var(--r));
+  background:#121212 linear-gradient(-36deg,transparent 30%,var(--a) 30% 44%,transparent 44% 50%,var(--a) 50% 58%,transparent 58%)}
+.mc:after{content:"";position:absolute;left:0;right:0;bottom:0;height:2.4cqw;background:var(--a)}
+.fx{opacity:0}
+
+.play .scrim{animation:fade var(--t) ease-in both}
+.play .title{animation:titleIn .32s cubic-bezier(.2,1.3,.3,1) both;animation-delay:var(--t)}
+.play .mc{animation:deal .5s cubic-bezier(.2,1.2,.3,1) both;animation-delay:calc(var(--t) + var(--i)*.11s + .1s)}
+.play .xp b{animation:xp .25s ease-out both}
+@keyframes fade{from{opacity:0}}
+@keyframes xp{from{width:55%}}
+@keyframes titleIn{from{opacity:0;transform:translateY(-2cqw) scale(1.2)}}
+@keyframes deal{from{opacity:0;transform:translateY(8cqw) rotate(calc(var(--r) + 14deg)) scale(.8)}}
+@keyframes ring{0%{opacity:1;transform:translate(-50%,-50%) scale(.3)}100%{opacity:0;transform:translate(-50%,-50%) scale(5)}}
+@keyframes shake{20%{transform:translate(-.8cqw,.5cqw)}40%{transform:translate(.7cqw,-.6cqw)}60%{transform:translate(-.5cqw,-.3cqw)}80%{transform:translate(.3cqw,.4cqw)}}
+
+/* ---------- 1 banner wipe ---------- */
+.c1{--t:1s}
+.c1 .bar{left:-15%;right:-15%;top:22cqw;height:12cqw;background:#b8ff3c;transform:skewX(-12deg)}
+.c1 .txt{left:0;right:0;top:24.3cqw;text-align:center;font:italic 700 8cqw/1 'Chakra Petch',sans-serif;color:#05070b;letter-spacing:.04em}
+.c1.play .ring{animation:ring .7s ease-out both}
+.c1.play .bar{animation:c1bar var(--t) cubic-bezier(.7,0,.2,1) both}
+.c1.play .txt{animation:c1txt var(--t) cubic-bezier(.2,.9,.3,1) both}
+@keyframes c1bar{0%{opacity:1;clip-path:inset(0 100% 0 0)}18%,76%{opacity:1;clip-path:inset(0)}100%{opacity:1;clip-path:inset(0 0 0 100%)}}
+@keyframes c1txt{0%{opacity:0;transform:translateX(-10cqw) scale(1.25)}20%{opacity:1;transform:none}76%{opacity:1;transform:translateX(2cqw)}100%{opacity:0;transform:translateX(12cqw)}}
+
+/* ---------- 2 print stamp ---------- */
+.c2{--t:1.15s}
+.c2 .tone{left:50cqw;top:28cqw;width:70cqw;height:70cqw;border-radius:50%;background:radial-gradient(#efe6d2 .35cqw,transparent .4cqw) 0 0/1.6cqw 1.6cqw;-webkit-mask:radial-gradient(circle,#000 20%,transparent 68%);mask:radial-gradient(circle,#000 20%,transparent 68%)}
+.c2 .streaks{inset:14cqw -10cqw;background:repeating-linear-gradient(-36deg,#f07a1f 0 3cqw,transparent 3cqw 5cqw,#2aa8e8 5cqw 7cqw,transparent 7cqw 11cqw,#8f5bd8 11cqw 15cqw,transparent 15cqw 20cqw);-webkit-mask:linear-gradient(-36deg,transparent 30%,#000 44% 56%,transparent 70%);mask:linear-gradient(-36deg,transparent 30%,#000 44% 56%,transparent 70%)}
+.c2 .stamp{left:50cqw;top:28cqw;padding:1.2cqw 3cqw 1.6cqw;background:#efe6d2;color:#121212;border:.7cqw solid #121212;outline:.5cqw solid #efe6d2;border-radius:1.4cqw;font:400 11cqw/1 'Anton',Impact,sans-serif;white-space:nowrap;text-transform:uppercase}
+.c2.play .tone{animation:c2tone var(--t) ease-out both}
+.c2.play .streaks{animation:c2streak var(--t) ease-out both}
+.c2.play .stamp{animation:c2stamp var(--t) cubic-bezier(.2,1.4,.4,1) both}
+.c2.play .ship{animation:shake .3s .2s}
+@keyframes c2tone{0%{opacity:0;transform:translate(-50%,-50%) scale(.3)}22%,74%{opacity:.5;transform:translate(-50%,-50%) scale(1)}100%{opacity:0;transform:translate(-50%,-50%) scale(1.3)}}
+@keyframes c2streak{0%{opacity:0;transform:translateX(-30cqw)}20%,74%{opacity:1;transform:none}100%{opacity:0;transform:translateX(30cqw)}}
+@keyframes c2stamp{0%{opacity:0;transform:translate(-50%,-50%) rotate(-18deg) scale(3.2)}20%{opacity:1;transform:translate(-50%,-50%) rotate(-5deg) scale(.94)}30%,74%{opacity:1;transform:translate(-50%,-50%) rotate(-6deg) scale(1)}100%{opacity:0;transform:translate(-50%,-150%) rotate(0deg) scale(.4)}}
+
+/* ---------- 3 level counter ---------- */
+.c3{--t:1.25s}
+.c3 .lbl{left:0;right:0;top:11cqw;text-align:center;font:700 2.4cqw/1 'Chakra Petch',sans-serif;letter-spacing:.6em;padding-left:.6em;color:#3df2ff}
+.c3 .odo{left:50cqw;top:30cqw;height:24cqw;overflow:hidden;font:italic 700 24cqw/1 'Chakra Petch',sans-serif}
+.c3 .odo span{display:flex;flex-direction:column}
+.c3 .odo em{font-style:italic;height:24cqw;display:block;color:#5a6676}.c3 .odo em + em{color:#fff;text-shadow:0 0 3cqw #3df2ff}
+.c3 .ring{top:30cqw}
+.c3.play .xp{animation:c3xp .5s ease-out both}
+.c3.play .lbl{animation:c3fade var(--t) ease-out both}
+.c3.play .odo{animation:c3odo var(--t) ease-out both}
+.c3.play .odo span{animation:c3roll var(--t) cubic-bezier(.3,1.5,.4,1) both}
+.c3.play .ring{animation:ring .7s .42s ease-out both}
+@keyframes c3xp{60%{box-shadow:0 0 2cqw #3df2ff;filter:brightness(2)}100%{box-shadow:none}}
+@keyframes c3fade{0%{opacity:0}15%,78%{opacity:1}100%{opacity:0}}
+@keyframes c3odo{0%{opacity:0;transform:translate(-50%,-50%) scale(.7)}15%,76%{opacity:1;transform:translate(-50%,-50%) scale(1)}100%{opacity:0;transform:translate(-50%,-150%) scale(.3)}}
+@keyframes c3roll{0%,28%{transform:none}48%,100%{transform:translateY(-50%)}}
+
+/* ---------- 4 cards from the ship ---------- */
+.c4{--t:.55s}
+.c4 .r2{border-color:#fff}
+.c4.play .ship{animation:c4ship .55s ease-out both}
+.c4.play .ring{animation:ring .7s ease-out both}
+.c4.play .r2{animation:ring .5s .1s ease-out both}
+.c4.play .mc{animation-name:c4deal;animation-duration:.6s}
+@keyframes c4ship{35%{transform:scale(1.5);filter:brightness(3)}}
+@keyframes c4deal{from{opacity:0;transform:translate(calc((1 - var(--i))*16cqw),22cqw) rotate(200deg) scale(.08)}30%{opacity:1}}
+
+/* ---------- 5 shutter ---------- */
+.c5{--t:1.2s}
+.c5 .sh{left:0;right:0;height:50%;background:#05070b}
+.c5 .sh.a{top:0;border-bottom:.35cqw solid #b8ff3c}.c5 .sh.b{bottom:0;border-top:.35cqw solid #b8ff3c}
+.c5 .txt{left:0;right:0;top:23.6cqw;text-align:center;font:italic 700 9cqw/1 'Chakra Petch',sans-serif;letter-spacing:.06em}
+.c5.play .sh.a{animation:c5a var(--t) cubic-bezier(.7,0,.2,1) both}
+.c5.play .sh.b{animation:c5b var(--t) cubic-bezier(.7,0,.2,1) both}
+.c5.play .txt{animation:c5txt var(--t) ease-out both}
+.c5.play .scrim{animation:c5scrim var(--t) step-end both}
+@keyframes c5a{0%{opacity:1;transform:translateY(-100%)}30%,68%{opacity:1;transform:none}100%{opacity:1;transform:translateY(-100%)}}
+@keyframes c5b{0%{opacity:1;transform:translateY(100%)}30%,68%{opacity:1;transform:none}100%{opacity:1;transform:translateY(100%)}}
+@keyframes c5txt{0%,28%{opacity:0;letter-spacing:.6em}40%,66%{opacity:1;letter-spacing:.06em}76%,100%{opacity:0;letter-spacing:.06em}}
+@keyframes c5scrim{0%{opacity:0}40%{opacity:1}}
+
+/* ---------- 6 warp ---------- */
+.c6{--t:1.15s}
+.c6 .warp{inset:-30%;background:repeating-conic-gradient(from 0deg at 50% 62%,rgba(207,216,230,.75) 0 .35deg,transparent .35deg 5deg,rgba(61,242,255,.6) 5deg 5.3deg,transparent 5.3deg 9deg);-webkit-mask:radial-gradient(circle at 50% 62%,transparent 9%,#000 38%);mask:radial-gradient(circle at 50% 62%,transparent 9%,#000 38%)}
+.c6 .txt{left:0;right:0;top:15cqw;text-align:center;font:italic 700 15cqw/1 'Chakra Petch',sans-serif}
+.c6 .txt small{font-size:5cqw;letter-spacing:.2em;color:#b8ff3c}
+.c6.play .warp{animation:c6warp var(--t) ease-in both}
+.c6.play .ship{animation:c6ship var(--t) cubic-bezier(.3,0,.2,1) both}
+.c6.play .txt{animation:c6txt var(--t) cubic-bezier(.2,1.5,.4,1) both}
+@keyframes c6warp{0%{opacity:0;transform:scale(.6)}35%,60%{opacity:1}100%{opacity:0;transform:scale(1.7)}}
+@keyframes c6ship{35%,60%{transform:translateY(-7cqw) scale(1.25)}100%{transform:none}}
+@keyframes c6txt{0%,34%{opacity:0;transform:scale(2.6)}46%,74%{opacity:1;transform:scale(1)}100%{opacity:0;transform:translateY(-12cqw) scale(.4)}}
+
+@media (prefers-reduced-motion:reduce){.play *{animation-duration:1ms !important;animation-delay:0s !important}}
+</style>
+<style>html{background:#05070b;color:#f2f5f7;color-scheme:dark;--font-sans:system-ui,sans-serif;--foreground:#f2f5f7;--muted-foreground:#8a96a6;--radius:8px}body{padding:clamp(16px,3vw,40px)}</style></head>
+<body>
+<div class="top"><p>Each tile plays the moment of levelling up, then lands on the same title and skill cards. Click a tile to replay it.</p><button class="rp" id="all">Replay all</button></div>
+<div class="grid" id="grid"></div>
+
+<script>
+(() => {
+  if (window.top === window) { document.documentElement.style.background = '#05060a'; document.body.style.padding = '16px'; }
+  const SHIP = 'void-strike-ship.png';
+  const base = `<div class="xp"><b></b></div><img class="ship" src="${SHIP}" alt="">`;
+  const end = `<div class="scrim"></div><div class="title">Level 2</div><div class="hand">
+    <div class="mc" style="--i:0;--r:-3deg;--a:#f07a1f"></div><div class="mc" style="--i:1;--r:0deg;--a:#2aa8e8"></div><div class="mc" style="--i:2;--r:3deg;--a:#8f5bd8"></div></div>`;
+  const CONCEPTS = [
+    { cls: 'c1', name: 'Banner wipe (current)', note: 'Ring from the ship, lime bar wipes across and away. 1.0s. Matches the menus, not the cards.',
+      fx: '<div class="ring fx"></div>', over: '<div class="bar fx"></div><div class="txt fx">LEVEL UP</div>' },
+    { cls: 'c2', name: 'Print stamp', note: 'A cream "LEVEL UP" label slams down like a rubber stamp over card-coloured streaks and halftone, then lifts into the title. 1.15s. Same visual language as the new skill cards.',
+      fx: '', over: '<div class="tone fx"></div><div class="streaks fx"></div><div class="stamp fx">Level up</div>' },
+    { cls: 'c3', name: 'Level counter', note: 'XP bar flashes full, a giant number rolls from 1 to 2 like an odometer with a ring pulse, then shrinks into the title. 1.25s. Tells you the new level instead of just "level up".',
+      fx: '', over: '<div class="lbl fx">LEVEL</div><div class="ring fx"></div><div class="odo fx"><span><em>1</em><em>2</em></span></div>' },
+    { cls: 'c4', name: 'Cards from the ship', note: 'No banner. The ship flares and the three cards spin out of it into place. 0.55s, the fastest, so it interrupts play the least.',
+      fx: '<div class="ring fx"></div><div class="ring r2 fx"></div>', over: '' },
+    { cls: 'c5', name: 'Shutter', note: 'Two panels close over the screen with a lime seam, "LEVEL UP" appears on the seam, panels open again onto the cards. 1.2s. Hides the frozen battlefield completely.',
+      fx: '', over: '<div class="sh a fx"></div><div class="sh b fx"></div><div class="txt fx">LEVEL UP</div>' },
+    { cls: 'c6', name: 'Warp surge', note: 'Stars stretch into streaks around the ship, it surges forward, "LV 2" punches in, then everything settles. 1.15s. The most "space", and the most motion.',
+      fx: '<div class="warp fx"></div>', over: '<div class="txt fx"><small>LV</small> 2</div>' }
+  ];
+  const grid = document.getElementById('grid');
+  grid.innerHTML = CONCEPTS.map((c, i) => `<div class="cell"><h3><i>${i + 1}</i><span>${c.name}</span><button class="rp">Replay</button></h3>
+    <div class="stage ${c.cls}">${base}${c.fx}${end}${c.over}</div><p>${c.note}</p></div>`).join('');
+  const play = (stage) => { stage.classList.remove('play'); void stage.offsetWidth; stage.classList.add('play'); };
+  const stages = [...grid.querySelectorAll('.stage')];
+  grid.addEventListener('click', (e) => { const cell = e.target.closest('.cell'); if (cell && (e.target.closest('.stage') || e.target.closest('.rp'))) play(cell.querySelector('.stage')); });
+  document.getElementById('all').addEventListener('click', () => stages.forEach(play));
+  const seen = new IntersectionObserver((entries) => entries.forEach((en) => { if (en.isIntersecting) { play(en.target); seen.unobserve(en.target); } }), { threshold: 0.6 });
+  stages.forEach((s) => seen.observe(s));
+})();
+</script>
+</body>
+</html>

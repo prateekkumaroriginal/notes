@@ -1,0 +1,122 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Void Strike · Skill cards: first pass</title><style>html{background:#05070b;color:#f2f5f7;color-scheme:dark;--font-sans:system-ui,sans-serif;--foreground:#f2f5f7;--muted-foreground:#8a96a6;--radius:8px}body{padding:clamp(16px,3vw,40px)}</style></head><body>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:ital,wght@0,500;0,600;0,700;1,700&display=swap" rel="stylesheet">
+<style>
+  .wrap { display: flex; flex-direction: column; gap: 28px; font-family: "Chakra Petch", var(--font-sans); }
+  .label { display: flex; align-items: baseline; gap: 10px; color: var(--foreground); font-weight: 700; letter-spacing: .08em; text-transform: uppercase; font-size: 14px; }
+  .label small { color: var(--muted-foreground); font-weight: 500; letter-spacing: .02em; text-transform: none; font-size: 13px; }
+  .stage { background: #06080c; border-radius: var(--radius); padding: 22px 16px; display: flex; flex-direction: column; gap: 18px; color: #f2f5f7; }
+  .row { display: flex; gap: 14px; justify-content: center; flex-wrap: wrap; }
+  .sub { color: #6b7684; font-size: 11px; letter-spacing: .24em; text-transform: uppercase; text-align: center; }
+  svg.i { fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+  .rose { --a: #ff4a87; } .amber { --a: #ffb020; } .violet { --a: #c65bff; } .lime { --a: #97e04a; } .cyan { --a: #26cdff; }
+
+  /* ---------- A: Loadout plate ---------- */
+  .a { position: relative; display: flex; width: 196px; padding: 2px; background: color-mix(in srgb, var(--a) 45%, #2a323c);
+       clip-path: polygon(0 0, calc(100% - 22px) 0, 100% 22px, 100% 100%, 22px 100%, 0 calc(100% - 22px)); }
+  .a .in { flex: 1; background: linear-gradient(180deg, #0d1218, #080b10); display: flex; flex-direction: column; gap: 14px; padding: 14px 16px 16px;
+       clip-path: polygon(0 0, calc(100% - 21px) 0, 100% 21px, 100% 100%, 21px 100%, 0 calc(100% - 21px)); }
+  .a .top { display: flex; justify-content: space-between; align-items: center; font-size: 11px; letter-spacing: .2em; color: #6b7684; font-weight: 600; }
+  .a .key { display: grid; place-items: center; width: 22px; height: 22px; background: #1a212a; color: #c9d2dc; font-weight: 700; letter-spacing: 0; transform: skewX(-10deg); }
+  .a .art { height: 112px; display: grid; place-items: center; color: var(--a);
+       background: repeating-linear-gradient(-55deg, color-mix(in srgb, var(--a) 9%, transparent) 0 6px, transparent 6px 14px); }
+  .a .art svg { width: 68px; height: 68px; }
+  .a .name { min-height: 42px; font-size: 21px; font-weight: 700; font-style: italic; text-transform: uppercase; letter-spacing: .03em; line-height: 1; }
+  .a .fx { font-size: 12px; font-weight: 600; letter-spacing: .1em; text-transform: uppercase; color: var(--a); }
+  .a .rank { display: flex; gap: 4px; margin-top: auto; }
+  .a .rank i { flex: 1; height: 7px; background: #1c232c; transform: skewX(-20deg); }
+  .a .rank i.on { background: var(--a); }
+  .a .rank i.next { background: #f2f5f7; }
+  .a.sel { background: var(--a); transform: translateY(-8px); }
+  .a.sel .in { background: linear-gradient(180deg, color-mix(in srgb, var(--a) 16%, #0d1218), #080b10); }
+  .a.sel .key { background: #f2f5f7; color: #05070b; }
+
+  /* A compact (pause) */
+  .am { display: flex; align-items: center; gap: 10px; width: 216px; padding: 8px 12px 8px 8px; background: #0d1218; border-left: 3px solid var(--a);
+        clip-path: polygon(0 0, calc(100% - 10px) 0, 100% 10px, 100% 100%, 0 100%); }
+  .am .ic { width: 34px; height: 34px; display: grid; place-items: center; color: var(--a); background: color-mix(in srgb, var(--a) 12%, transparent); }
+  .am .ic svg { width: 20px; height: 20px; }
+  .am .tx { display: flex; flex-direction: column; gap: 6px; flex: 1; min-width: 0; }
+  .am .name { font-size: 13px; font-weight: 700; font-style: italic; text-transform: uppercase; letter-spacing: .05em; line-height: 1; }
+  .am .rank { display: flex; gap: 3px; }
+  .am .rank i { flex: 1; height: 4px; background: #1c232c; transform: skewX(-20deg); }
+  .am .rank i.on { background: var(--a); }
+
+  /* ---------- B: Banner rows ---------- */
+  .bcol { display: flex; flex-direction: column; gap: 8px; width: 100%; max-width: 520px; margin: 0 auto; }
+  .b { position: relative; display: flex; align-items: center; gap: 16px; padding: 0 22px 0 0; height: 64px; background: #0d1218; transform: skewX(-8deg); }
+  .b > * { transform: skewX(8deg); }
+  .b .ic { align-self: stretch; width: 68px; display: grid; place-items: center; background: var(--a); color: #05070b; transform: none; }
+  .b .ic svg { width: 30px; height: 30px; transform: skewX(8deg); stroke-width: 2; }
+  .b .tx { flex: 1; display: flex; flex-direction: column; gap: 5px; }
+  .b .name { font-size: 20px; font-weight: 700; font-style: italic; text-transform: uppercase; line-height: 1; }
+  .b .fx { font-size: 11px; font-weight: 600; letter-spacing: .12em; text-transform: uppercase; color: #8a95a3; }
+  .b .lv { font-size: 12px; font-weight: 700; letter-spacing: .12em; color: var(--a); white-space: nowrap; }
+  .b.sel { background: #f2f5f7; color: #05070b; margin-left: 14px; }
+  .b.sel .fx { color: #3a444f; } .b.sel .lv { color: #05070b; }
+
+  /* ---------- C: Hex badge ---------- */
+  .c { width: 168px; display: flex; flex-direction: column; align-items: center; gap: 12px; padding: 18px 12px 16px; border-top: 2px solid #1c232c; background: linear-gradient(180deg, #0d1218, transparent); }
+  .c .hex { width: 96px; height: 106px; display: grid; place-items: center; color: var(--a); background: color-mix(in srgb, var(--a) 14%, #0a0e13);
+       clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%); }
+  .c .hex svg { width: 46px; height: 46px; }
+  .c .name { font-size: 16px; font-weight: 700; text-transform: uppercase; letter-spacing: .08em; text-align: center; line-height: 1.05; }
+  .c .lv { font-size: 11px; font-weight: 700; letter-spacing: .2em; color: #05070b; background: var(--a); padding: 2px 8px; transform: skewX(-10deg); }
+  .c.sel { border-top-color: var(--a); background: linear-gradient(180deg, color-mix(in srgb, var(--a) 18%, #0d1218), transparent); }
+  .c.sel .hex { background: var(--a); color: #05070b; }
+</style>
+
+<div class="wrap">
+  <div>
+    <div class="label">A · Loadout plate <small>— recommended; middle card is the focused one</small></div>
+  </div>
+  <div class="stage">
+    <div class="row">
+      <div class="a rose"><div class="in">
+        <div class="top"><span class="key">1</span><span>RANK 0 › 1</span></div>
+        <div class="art"><svg class="i" viewBox="0 0 24 24"><path d="M4 14a1 1 0 0 1-.78-1.63l9.9-10.2a.5.5 0 0 1 .86.46l-1.92 6.02A1 1 0 0 0 13 10h7a1 1 0 0 1 .78 1.63l-9.9 10.2a.5.5 0 0 1-.86-.46l1.92-6.02A1 1 0 0 0 11 14z"/></svg></div>
+        <div class="name">Rapid Fire</div><div class="fx">▼ Weapon cooldown</div>
+        <div class="rank"><i class="next"></i><i></i><i></i><i></i><i></i></div>
+      </div></div>
+      <div class="a violet sel"><div class="in">
+        <div class="top"><span class="key">2</span><span>RANK 1 › 2</span></div>
+        <div class="art"><svg class="i" viewBox="0 0 24 24"><path d="m6 15-4-4 6.75-6.77a7.79 7.79 0 0 1 11 11L13 22l-4-4 6.39-6.36a2.14 2.14 0 0 0-3-3L6 15"/><path d="m5 8 4 4"/><path d="m12 15 4 4"/></svg></div>
+        <div class="name">Magnet Core</div><div class="fx">▲ XP pickup range</div>
+        <div class="rank"><i class="on"></i><i class="next"></i><i></i><i></i><i></i></div>
+      </div></div>
+      <div class="a lime"><div class="in">
+        <div class="top"><span class="key">3</span><span>RANK 3 › 4</span></div>
+        <div class="art"><svg class="i" viewBox="0 0 24 24"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/><path d="M9 12h6"/><path d="M12 9v6"/></svg></div>
+        <div class="name">Reinforced Hull</div><div class="fx">▲ Maximum health</div>
+        <div class="rank"><i class="on"></i><i class="on"></i><i class="on"></i><i class="next"></i><i></i></div>
+      </div></div>
+    </div>
+    <div class="sub">Pause menu version</div>
+    <div class="row">
+      <div class="am violet"><div class="ic"><svg class="i" viewBox="0 0 24 24"><path d="m6 15-4-4 6.75-6.77a7.79 7.79 0 0 1 11 11L13 22l-4-4 6.39-6.36a2.14 2.14 0 0 0-3-3L6 15"/><path d="m5 8 4 4"/><path d="m12 15 4 4"/></svg></div><div class="tx"><div class="name">Magnet Core</div><div class="rank"><i class="on"></i><i class="on"></i><i></i><i></i><i></i></div></div></div>
+      <div class="am rose"><div class="ic"><svg class="i" viewBox="0 0 24 24"><path d="M4 14a1 1 0 0 1-.78-1.63l9.9-10.2a.5.5 0 0 1 .86.46l-1.92 6.02A1 1 0 0 0 13 10h7a1 1 0 0 1 .78 1.63l-9.9 10.2a.5.5 0 0 1-.86-.46l1.92-6.02A1 1 0 0 0 11 14z"/></svg></div><div class="tx"><div class="name">Rapid Fire</div><div class="rank"><i class="on"></i><i></i><i></i><i></i><i></i></div></div></div>
+      <div class="am lime"><div class="ic"><svg class="i" viewBox="0 0 24 24"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/><path d="M9 12h6"/><path d="M12 9v6"/></svg></div><div class="tx"><div class="name">Reinforced Hull</div><div class="rank"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i></i></div></div></div>
+    </div>
+  </div>
+
+  <div class="label">B · Banner rows <small>— fastest to read mid-fight; matches the menu highlight bar</small></div>
+  <div class="stage">
+    <div class="bcol">
+      <div class="b rose"><div class="ic"><svg class="i" viewBox="0 0 24 24"><path d="M4 14a1 1 0 0 1-.78-1.63l9.9-10.2a.5.5 0 0 1 .86.46l-1.92 6.02A1 1 0 0 0 13 10h7a1 1 0 0 1 .78 1.63l-9.9 10.2a.5.5 0 0 1-.86-.46l1.92-6.02A1 1 0 0 0 11 14z"/></svg></div><div class="tx"><div class="name">Rapid Fire</div><div class="fx">▼ Weapon cooldown</div></div><div class="lv">NEW</div></div>
+      <div class="b violet sel"><div class="ic"><svg class="i" viewBox="0 0 24 24"><path d="m6 15-4-4 6.75-6.77a7.79 7.79 0 0 1 11 11L13 22l-4-4 6.39-6.36a2.14 2.14 0 0 0-3-3L6 15"/><path d="m5 8 4 4"/><path d="m12 15 4 4"/></svg></div><div class="tx"><div class="name">Magnet Core</div><div class="fx">▲ XP pickup range</div></div><div class="lv">LV 1 › 2</div></div>
+      <div class="b lime"><div class="ic"><svg class="i" viewBox="0 0 24 24"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/><path d="M9 12h6"/><path d="M12 9v6"/></svg></div><div class="tx"><div class="name">Reinforced Hull</div><div class="fx">▲ Maximum health</div></div><div class="lv">LV 3 › 4</div></div>
+    </div>
+  </div>
+
+  <div class="label">C · Hex badges <small>— most compact; icon-first, least text</small></div>
+  <div class="stage">
+    <div class="row">
+      <div class="c rose"><div class="hex"><svg class="i" viewBox="0 0 24 24"><path d="M4 14a1 1 0 0 1-.78-1.63l9.9-10.2a.5.5 0 0 1 .86.46l-1.92 6.02A1 1 0 0 0 13 10h7a1 1 0 0 1 .78 1.63l-9.9 10.2a.5.5 0 0 1-.86-.46l1.92-6.02A1 1 0 0 0 11 14z"/></svg></div><div class="name">Rapid Fire</div><div class="lv">NEW</div></div>
+      <div class="c violet sel"><div class="hex"><svg class="i" viewBox="0 0 24 24"><path d="m6 15-4-4 6.75-6.77a7.79 7.79 0 0 1 11 11L13 22l-4-4 6.39-6.36a2.14 2.14 0 0 0-3-3L6 15"/><path d="m5 8 4 4"/><path d="m12 15 4 4"/></svg></div><div class="name">Magnet Core</div><div class="lv">LV 2</div></div>
+      <div class="c lime"><div class="hex"><svg class="i" viewBox="0 0 24 24"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/><path d="M9 12h6"/><path d="M12 9v6"/></svg></div><div class="name">Reinforced Hull</div><div class="lv">LV 4</div></div>
+    </div>
+  </div>
+</div>
+
+</body></html>
