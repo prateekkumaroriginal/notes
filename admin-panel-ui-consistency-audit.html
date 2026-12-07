@@ -217,41 +217,24 @@ td code, th code { font-size: 16px; }
       </div></figure>
     </div></div>
     <div class="row"><span class="step">1.2</span><div>
-      <h3>Some icons look smaller or squashed</h3>
-      <p><strong>Location:</strong> Sidebar: Unregistered Users, Brands, Brand Approval Requests, Legacy Pages, International Currencies, the marketing pages.</p>
-      <p class="expected"><strong>Expected:</strong> All sidebar icons are the same size, with their normal proportions.</p>
-      <figure class="shot"><img src="admin-panel-ui-audit/sidebar-global-settings.webp" alt="Sidebar with Global Settings open" loading="lazy" style="max-width:320px"></figure>
-    </div></div>
-    <div class="row"><span class="step">1.3</span><div>
-      <h3>The same icon is used for different items</h3>
-      <p><strong>Location:</strong> Sidebar: Reported Content, Reported Ads and Image Hosting share one icon. Content &amp; Moderation, Interests and Brand Categories share one icon. Global Settings and Pipeline Trigger share one icon. All Users and Brand Owners share one icon.</p>
-      <p class="expected"><strong>Expected:</strong> Each sidebar item has its own icon.</p>
-    </div></div>
-    <div class="row"><span class="step">1.4</span><div>
       <h3>Advertising header icon does not turn teal</h3>
       <p><strong>Location:</strong> Sidebar → Advertising.</p>
       <p><strong>Condition:</strong> When a page inside Advertising is open. Other group header icons turn teal.</p>
       <p class="expected"><strong>Expected:</strong> The Advertising header icon turns teal when one of its pages is open, like the other group headers.</p>
+      <figure class="shot"><img src="admin-panel-ui-audit/sidebar-headers.webp" alt="Left: Content and Moderation open with teal header icon. Right: Advertising open with white header icon" loading="lazy" style="max-width:520px"><figcaption>Left: Content &amp; Moderation open; its header icon is teal. Right: Advertising open; its header icon stays white.</figcaption></figure>
     </div></div>
-    <div class="row"><span class="step">1.5</span><div>
+    <div class="row"><span class="step">1.3</span><div>
       <h3>Group expand arrows are white, not grey</h3>
       <p><strong>Location:</strong> Sidebar, every group header.</p>
       <p class="expected"><strong>Expected:</strong> Expand arrows are the same grey as the unselected icons.</p>
-      <figure class="shot"><img src="admin-panel-ui-audit/sidebar-headers.webp" alt="Left: Content and Moderation open with teal header icon. Right: Advertising open with white header icon" loading="lazy" style="max-width:520px"><figcaption>Left: Content &amp; Moderation open; its header icon is teal, and Reported Content and Reported Ads share an icon. Right: Advertising open; its header icon stays white. Covers 1.3 to 1.5.</figcaption></figure>
+      <figure class="shot"><img src="admin-panel-ui-audit/sidebar-arrows.webp" alt="Sidebar group headers with white expand arrows next to grey icons" loading="lazy" style="max-width:248px"></figure>
     </div></div>
-    <div class="row"><span class="step">1.6</span><div>
+    <div class="row"><span class="step">1.4</span><div>
       <h3>Amber badge shows "0"</h3>
       <p><strong>Location:</strong> Sidebar → Creator Requests and Brand Approval Requests.</p>
       <p><strong>Condition:</strong> When there are no pending requests.</p>
       <p class="expected"><strong>Expected:</strong> The badge is hidden when there are no pending requests.</p>
       <figure class="shot"><img src="admin-panel-ui-audit/sidebar-advertising-badge.webp" alt="Brand Approval Requests with an amber 0 badge" loading="lazy" style="max-width:320px"></figure>
-    </div></div>
-    <div class="row"><span class="step">1.7</span><div>
-      <h3>Sidebar background stops partway down</h3>
-      <p><strong>Location:</strong> Sidebar on long pages, e.g. Creator Types, User Segmentation.</p>
-      <p><strong>Condition:</strong> Scroll past about 1000px. The page background shows below the sidebar.</p>
-      <p class="expected"><strong>Expected:</strong> The sidebar background runs the full height of the page.</p>
-      <figure class="shot"><img src="admin-panel-ui-audit/sidebar-cutoff.webp" alt="Full Creator Types page where the sidebar background ends halfway down" loading="lazy" style="max-width:540px"><figcaption>Whole Creator Types page, scaled down.</figcaption></figure>
     </div></div>
   </div>
 </section>
@@ -263,17 +246,19 @@ td code, th code { font-size: 16px; }
       <h3>User Type and Creator Type are narrow</h3>
       <p><strong>Location:</strong> User Management → User Segmentation. They are about 200px wide; Interests and Geographic Location span the full width.</p>
       <p class="expected"><strong>Expected:</strong> User Type and Creator Type span the full width, like Interests and Geographic Location.</p>
+      <figure class="shot"><img src="admin-panel-ui-audit/seg-narrow-selects.webp" alt="User Type and Creator Type selects about 200px wide above a full-width Interests select" loading="lazy"></figure>
     </div></div>
     <div class="row"><span class="step">2.2</span><div>
       <h3>Geographic Location and Radius use the old style</h3>
       <p><strong>Location:</strong> User Management → User Segmentation. The inputs are tall rounded pills, while Min Age and Max Age are square-cornered boxes. Their labels are in a different, larger font.</p>
       <p class="expected"><strong>Expected:</strong> Geographic Location and Radius use the same square-cornered boxes and label font as Min Age and Max Age.</p>
+      <figure class="shot"><img src="admin-panel-ui-audit/seg-geo-inputs.webp" alt="Square Min Age and Max Age boxes above rounded Geographic Location and Radius pills with larger labels" loading="lazy"></figure>
     </div></div>
     <div class="row"><span class="step">2.3</span><div>
       <h3>Placeholder wording differs</h3>
       <p><strong>Location:</strong> User Segmentation: User Type and Creator Type say "Select"; Gender and Interests say "Select Gender" and "Select Interest".</p>
       <p class="expected"><strong>Expected:</strong> Every placeholder names its field: "Select User Type", "Select Creator Type", like "Select Gender".</p>
-      <figure class="shot"><img src="admin-panel-ui-audit/user-segmentation-fields.webp" alt="User Segmentation form with mixed input styles and narrow dropdowns" loading="lazy"><figcaption>Covers 2.1 to 2.3.</figcaption></figure>
+      <figure class="shot"><img src="admin-panel-ui-audit/user-segmentation-fields.webp" alt="User Segmentation form with mixed input styles and narrow dropdowns" loading="lazy"></figure>
     </div></div>
     <div class="row"><span class="step">2.4</span><div>
       <h3>Create Admin and Create Role forms use the old style</h3>
@@ -324,8 +309,9 @@ td code, th code { font-size: 16px; }
     </div></div>
     <div class="row"><span class="step">2.9</span><div>
       <h3>"Search User" drops to its own line</h3>
-      <p><strong>Location:</strong> User Management → Transaction History, filter row. Visible in the right-hand image of 2.8.</p>
+      <p><strong>Location:</strong> User Management → Transaction History, filter row.</p>
       <p class="expected"><strong>Expected:</strong> "Search User" stays on the same line as the other filters.</p>
+      <figure class="shot"><img src="admin-panel-ui-audit/txn-filter-row.webp" alt="Transaction History filter row with Search User wrapped to a second line" loading="lazy"></figure>
     </div></div>
     <div class="row"><span class="step">2.10</span><div>
       <h3>"Filter by" label differs</h3>
@@ -418,6 +404,7 @@ td code, th code { font-size: 16px; }
       <p><strong>Location:</strong> Global Settings → Provider Types. Small all-caps title, a back arrow, all-caps tabs.</p>
       <p><strong>Condition:</strong> The title only grows to the normal size if Portfolio Settings was opened earlier in the session.</p>
       <p class="expected"><strong>Expected:</strong> The Provider Types header matches other pages: normal-size title, not all caps, no back arrow, tabs not all caps. Its size does not depend on which page was opened before.</p>
+      <figure class="shot"><img src="admin-panel-ui-audit/provider-types-header.webp" alt="Provider Types header: back arrow, small all-caps title EDIT PROVIDER TYPES, all-caps ACTIVE and INACTIVE tabs" loading="lazy"></figure>
     </div></div>
     <div class="row"><span class="step">4.3</span><div>
       <h3>Active/Inactive tabs are drawn three ways</h3>
@@ -427,7 +414,7 @@ td code, th code { font-size: 16px; }
         <img src="admin-panel-ui-audit/provider-types.webp" alt="Provider Types header and tabs" loading="lazy">
         <img src="admin-panel-ui-audit/portfolio-settings.webp" alt="Portfolio Settings tabs" loading="lazy">
         <img src="admin-panel-ui-audit/currencies.webp" alt="International Currencies tabs" loading="lazy">
-      </div><figcaption>Covers 4.2 and 4.3.</figcaption></figure>
+      </div></figure>
     </div></div>
     <div class="row"><span class="step">4.4</span><div>
       <h3>Back arrow on pages opened from the sidebar</h3>
@@ -437,8 +424,12 @@ td code, th code { font-size: 16px; }
     </div></div>
     <div class="row"><span class="step">4.5</span><div>
       <h3>Only All Users has a subtitle</h3>
-      <p><strong>Location:</strong> User Management → All Users. See the right-hand image in 2.10.</p>
+      <p><strong>Location:</strong> User Management → All Users.</p>
       <p class="expected"><strong>Expected:</strong> No subtitle on All Users, so it matches the other pages. Its title becomes "All Users" (see 4.1). <span class="rec">Recommendation, please confirm.</span></p>
+      <figure class="shot"><div class="shots">
+        <img src="admin-panel-ui-audit/all-users-subtitle.webp" alt="User Management title with All Users subtitle" loading="lazy">
+        <img src="admin-panel-ui-audit/currencies-no-subtitle.webp" alt="International Currencies title with no subtitle" loading="lazy">
+      </div><figcaption>All Users (subtitle) and International Currencies (no subtitle).</figcaption></figure>
     </div></div>
     <div class="row"><span class="step">4.6</span><div>
       <h3>Breadcrumb casing differs</h3>
@@ -482,8 +473,13 @@ td code, th code { font-size: 16px; }
     </div></div>
     <div class="row"><span class="step">5.4</span><div>
       <h3>Lists built differently from the rest</h3>
-      <p><strong>Location:</strong> Creator Types (rows with no column header; see 5.1) and Profanity Filters (see 4.1, middle image).</p>
+      <p><strong>Location:</strong> Creator Types (rows inside an inner card, no column header) and Profanity Filters (smaller column header text).</p>
       <p class="expected"><strong>Expected:</strong> These lists use the same layout as the other lists, with a column header row.</p>
+      <figure class="shot"><div class="shots three">
+        <img src="admin-panel-ui-audit/list-creator-types.webp" alt="Creator Types list with no column header" loading="lazy">
+        <img src="admin-panel-ui-audit/list-profanity.webp" alt="Profanity Filters list with small header text" loading="lazy">
+        <img src="admin-panel-ui-audit/list-currencies.webp" alt="International Currencies list with the usual header" loading="lazy">
+      </div><figcaption>Creator Types, Profanity Filters, and International Currencies for comparison.</figcaption></figure>
     </div></div>
     <div class="row"><span class="step">5.5</span><div>
       <h3>Old spinner instead of skeleton rows</h3>
@@ -530,7 +526,11 @@ td code, th code { font-size: 16px; }
       <h3>Download CSV button in different versions</h3>
       <p><strong>Location:</strong> All Users and Transaction History (with icon), Creator Requests (no icon), User Segmentation (inside the results header, after a search).</p>
       <p class="expected"><strong>Expected:</strong> One Download CSV button: same style with the icon, in the title row, as on All Users. <span class="rec">Recommendation, please confirm.</span></p>
-      <p class="quiet">See 2.10 (All Users), 2.8 (Transaction History) and 4.1 (Creator Requests).</p>
+      <figure class="shot"><div class="shots three">
+        <img src="admin-panel-ui-audit/csv-all-users.webp" alt="Download CSV with icon on All Users" loading="lazy">
+        <img src="admin-panel-ui-audit/csv-txn.webp" alt="Download CSV with icon on Transaction History" loading="lazy">
+        <img src="admin-panel-ui-audit/csv-creator-requests.webp" alt="Download CSV without icon on Creator Requests" loading="lazy">
+      </div><figcaption>All Users, Transaction History, Creator Requests. The User Segmentation version only appears after running a search, which was not done.</figcaption></figure>
     </div></div>
     <div class="row"><span class="step">5.11</span><div>
       <h3>"View" icon looks different from edit and delete</h3>
@@ -567,8 +567,12 @@ td code, th code { font-size: 16px; }
     </div></div>
     <div class="row"><span class="step">6.4</span><div>
       <h3>"Mark As Inactive" is white on one page and teal on another</h3>
-      <p><strong>Location:</strong> White on Provider Types; teal on International Currencies and Portfolio Settings. See 4.3.</p>
+      <p><strong>Location:</strong> White on Provider Types; teal on International Currencies and Portfolio Settings.</p>
       <p class="expected"><strong>Expected:</strong> "Mark As Inactive" is the same teal on every page, as on International Currencies and Portfolio Settings.</p>
+      <figure class="shot"><div class="shots">
+        <img src="admin-panel-ui-audit/inactive-provider.webp" alt="White Mark As Inactive on Provider Types" loading="lazy">
+        <img src="admin-panel-ui-audit/inactive-currencies.webp" alt="Teal Mark As Inactive on International Currencies" loading="lazy">
+      </div><figcaption>Provider Types and International Currencies.</figcaption></figure>
     </div></div>
   </div>
 </section>
