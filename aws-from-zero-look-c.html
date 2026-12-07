@@ -1,0 +1,112 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><title>AWS from zero: look C</title><meta name="viewport" content="width=device-width, initial-scale=1"><style>
+body{margin:0;background:#211D1A;color:#FBF6EF;font:16px/1.5 system-ui,sans-serif}main{max-width:1500px;margin:0 auto;padding:32px 24px 80px}h1{font:700 34px system-ui,sans-serif;margin:0 0 4px}h2{font:700 24px system-ui,sans-serif;margin:56px 0 16px;padding-top:20px;border-top:2px solid #5A5048}h3{font:700 15px system-ui;text-transform:uppercase;letter-spacing:.06em;color:#B8AC9E;margin:32px 0 12px}p.lead{color:#B8AC9E;margin:0 0 24px;max-width:70ch}
+img{max-width:100%;height:auto;display:block}.look{border:2px solid #5A5048;border-radius:12px}.pal{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:14px}.sw{display:flex;gap:14px;align-items:center}.sw i{flex:none;width:64px;height:64px;border-radius:12px;border:2px solid #5A5048}.sw b{display:block}.sw code,.t code{font:14px ui-monospace,monospace}.sw span{color:#B8AC9E;font-size:14px}
+.t{display:grid;grid-template-columns:260px 1fr;gap:20px;align-items:center;padding:10px 0;border-bottom:1px solid #5A5048}.t div{font-size:14px;color:#B8AC9E}.t b{color:#FBF6EF;font-size:16px;display:block}.scroll{overflow-x:auto}
+.icons{min-width:1760px}.icons .names{display:grid;grid-template-columns:repeat(22,80px);font-size:11px;text-align:center;color:#B8AC9E}.icons .names b{display:block;color:#FBF6EF;font-weight:600}
+.vend{display:flex;flex-wrap:wrap;gap:28px}.vend div{width:220px;font-size:14px;color:#B8AC9E}.vend img{width:72px;height:72px;margin-bottom:8px}.vend b{color:#FBF6EF;display:block;font-size:16px}
+.inv{display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:28px 24px;align-items:end}.inv figure{margin:0}.inv figcaption{font-size:14px;color:#B8AC9E;margin-top:8px}.inv b{color:#FBF6EF;font-size:16px;display:block}.inv .wide{grid-column:1/-1}
+</style></head><body><main><nav style="display:flex;gap:10px;flex-wrap:wrap;margin:0 0 20px;font-size:15px"><a href="/aws-from-zero-look-a" style="padding:6px 14px;border-radius:999px;text-decoration:none;color:inherit;border:2px solid currentColor;opacity:0.55">A · Soft cards</a><a href="/aws-from-zero-look-b" style="padding:6px 14px;border-radius:999px;text-decoration:none;color:inherit;border:2px solid currentColor;opacity:0.55">B · Blueprint</a><a href="/aws-from-zero-look-c" style="padding:6px 14px;border-radius:999px;text-decoration:none;color:inherit;border:2px solid currentColor;opacity:1" aria-current=page>C · Poster</a></nav>
+<h1>AWS from zero: series look C</h1><p class="lead">Look C, &quot;Poster&quot;: chunky cut-outs on warm black. Solid blocks with hard black offset shadows, pills and discs instead of boxes, tilted sticker labels, heavy Archivo headings. Violet for the provider, lime for what is yours. Dark theme, Archivo and Geist. Every picture below is drawn by the video renderer at 1920×1080, so this is what the cuts will show. Elements are in their resting state; motion comes next.</p>
+<h2>Look frame</h2><p class="lead">Scene 5, "Rent it instead", composed in full.</p><img class="look" src="/aws-from-zero-look/c/look.png" alt="Look frame">
+<h2>Palette</h2><div class="pal">
+<div class="sw"><i style="background:#211D1A"></i><div><b>Stage</b><code>#211D1A</code><br><span>Background of every scene</span></div></div>
+<div class="sw"><i style="background:#302A26"></i><div><b>Surface</b><code>#302A26</code><br><span>Cards, chips, servers</span></div></div>
+<div class="sw"><i style="background:#453D36"></i><div><b>Surface 2</b><code>#453D36</code><br><span>Idle servers in the pool, rack frames, unlit tiles</span></div></div>
+<div class="sw"><i style="background:#5A5048"></i><div><b>Line</b><code>#5A5048</code><br><span>Card borders, dividers</span></div></div>
+<div class="sw"><i style="background:#FBF6EF"></i><div><b>Ink</b><code>#FBF6EF</code><br><span>Text</span></div></div>
+<div class="sw"><i style="background:#B8AC9E"></i><div><b>Muted</b><code>#B8AC9E</code><br><span>Captions, axis labels, secondary text</span></div></div>
+<div class="sw"><i style="background:#7A6F64"></i><div><b>Faint</b><code>#7A6F64</code><br><span>Empty slots, dashed &quot;not yet&quot; lines, map dots</span></div></div>
+<div class="sw"><i style="background:#FBF6EF"></i><div><b>Stroke</b><code>#FBF6EF</code><br><span>Outlines of drawn things: servers, buildings, graph axes</span></div></div>
+<div class="sw"><i style="background:#FBF6EF"></i><div><b>Page</b><code>#FBF6EF</code><br><span>The Frontrow site on a screen</span></div></div>
+<div class="sw"><i style="background:#B9F24B"></i><div><b>Yours</b><code>#B9F24B</code><br><span>Frontrow: its traffic line, its servers in the pool, brackets</span></div></div>
+<div class="sw"><i style="background:#A78BFF"></i><div><b>Provider</b><code>#A78BFF</code><br><span>The cloud provider: its data centre, the link to it, defined terms, region dots</span></div></div>
+<div class="sw"><i style="background:#7C5CFF"></i><div><b>Provider, fill</b><code>#7C5CFF</code><br><span>Layers the provider runs</span></div></div>
+<div class="sw"><i style="background:#FFB627"></i><div><b>Money</b><code>#FFB627</code><br><span>Anything paid for: &quot;What you bought&quot;, up-front cost, the meter</span></div></div>
+<div class="sw"><i style="background:#3F3010"></i><div><b>Money, soft</b><code>#3F3010</code><br><span>Fill for paid-but-unused capacity</span></div></div>
+<div class="sw"><i style="background:#FF5C4D"></i><div><b>Trouble</b><code>#FF5C4D</code><br><span>Site down, outage, cross-outs</span></div></div>
+<div class="sw"><i style="background:#45201B"></i><div><b>Trouble, soft</b><code>#45201B</code><br><span>Fill for lost sales</span></div></div>
+<div class="sw"><i style="background:#E8C9A0"></i><div><b>Other customer A</b><code>#E8C9A0</code><br><span>Other customers in the shared pool</span></div></div>
+<div class="sw"><i style="background:#8EC5D6"></i><div><b>Other customer B</b><code>#8EC5D6</code><br><span>Other customers in the shared pool</span></div></div>
+<div class="sw"><i style="background:#5E4B10"></i><div><b>Highlight</b><code>#5E4B10</code><br><span>Marker behind a word being explained</span></div></div>
+</div><h2>Type</h2><p class="lead">Archivo for headings and key sentences, Geist for body and captions, Geist Mono for addresses and numbers; labels follow the look. Nothing a viewer reads is below 28 px.</p>
+<div class="t"><div><b>Scene heading</b>Archivo · 84 px · weight 800</div><div class="scroll"><img src="/aws-from-zero-look/c/type-56.png" alt="Scene heading sample"></div></div>
+<div class="t"><div><b>Big number</b>Archivo · 88 px · weight 700</div><div class="scroll"><img src="/aws-from-zero-look/c/type-88.png" alt="Big number sample"></div></div>
+<div class="t"><div><b>Definition, key sentence</b>Archivo · 44 px · weight 500 (term 700)</div><div class="scroll"><img src="/aws-from-zero-look/c/type-44.png" alt="Definition, key sentence sample"></div></div>
+<div class="t"><div><b>Tile title</b>Archivo · 40 px · weight 600</div><div class="scroll"><img src="/aws-from-zero-look/c/type-40.png" alt="Tile title sample"></div></div>
+<div class="t"><div><b>Step name</b>Archivo · 36 px · weight 800</div><div class="scroll"><img src="/aws-from-zero-look/c/type-36.png" alt="Step name sample"></div></div>
+<div class="t"><div><b>Label</b>Archivo · 32 px · weight 800</div><div class="scroll"><img src="/aws-from-zero-look/c/type-32.png" alt="Label sample"></div></div>
+<div class="t"><div><b>Body</b>Geist · 30 px · weight 500</div><div class="scroll"><img src="/aws-from-zero-look/c/type-30.png" alt="Body sample"></div></div>
+<div class="t"><div><b>Caption (chips: Archivo 28)</b>Geist · 28 px · weight 500</div><div class="scroll"><img src="/aws-from-zero-look/c/type-28.png" alt="Caption (chips: Archivo 28) sample"></div></div>
+<div class="t"><div><b>Address, number on an axis</b>Geist Mono · 30 px · weight 600</div><div class="scroll"><img src="/aws-from-zero-look/c/type-mono30.png" alt="Address, number on an axis sample"></div></div>
+<div class="t"><div><b>Meter readout</b>Geist Mono · 38 px · weight 600</div><div class="scroll"><img src="/aws-from-zero-look/c/type-mono38.png" alt="Meter readout sample"></div></div>
+<h2>Icons</h2><p class="lead">Lucide, one stroke weight. Each was named correctly by a reviewer who saw only the shuffled grid with no labels.</p><div class="scroll"><div class="icons"><img src="/aws-from-zero-look/c/icons.png" alt="Icon grid"><div class="names">
+<div><b>Person</b>user</div>
+<div><b>Frontrow logo</b>ticket</div>
+<div><b>Always on</b>plug</div>
+<div><b>The internet</b>globe</div>
+<div><b>Data centre</b>building-2</div>
+<div><b>Power</b>zap</div>
+<div><b>Cooling</b>snowflake</div>
+<div><b>Locked doors</b>lock</div>
+<div><b>Paid up front</b>receipt</div>
+<div><b>Failed disk</b>hard-drive</div>
+<div><b>Updates</b>refresh-cw</div>
+<div><b>Spare parts</b>package</div>
+<div><b>Ask for a server</b>mouse-pointer-click</div>
+<div><b>Minutes, not weeks</b>clock</div>
+<div><b>Billing meter</b>timer</div>
+<div><b>Switched off</b>power</div>
+<div><b>Provider outage</b>cloud-off</div>
+<div><b>Site down</b>triangle-alert</div>
+<div><b>Web email</b>mail</div>
+<div><b>Run a server</b>server</div>
+<div><b>Store a file</b>folder</div>
+<div><b>Shared security</b>layers</div>
+</div></div></div><h2>Official AWS icons</h2><p class="lead">Each AWS service is shown with its official architecture icon, as published.</p><div class="vend">
+<div><img src="/aws-from-zero-look/vendor/ec2.svg" alt="Amazon EC2"><b>Amazon EC2</b>Slot &quot;A server&quot;, end card &quot;Next: EC2&quot;, timeline &quot;August 2006&quot;</div>
+<div><img src="/aws-from-zero-look/vendor/s3.svg" alt="Amazon S3"><b>Amazon S3</b>Slot &quot;File storage&quot;, timeline &quot;March 2006&quot;</div>
+<div><img src="/aws-from-zero-look/vendor/iam.svg" alt="AWS IAM"><b>AWS IAM</b>Slot &quot;Permissions&quot;</div>
+<div><img src="/aws-from-zero-look/vendor/vpc.svg" alt="Amazon VPC"><b>Amazon VPC</b>Slot &quot;A private network&quot;</div>
+<div><img src="/aws-from-zero-look/vendor/rds.svg" alt="Amazon RDS"><b>Amazon RDS</b>Slot &quot;A database&quot;</div>
+</div><h2>Inventory</h2>
+<h3>Actors</h3><div class="inv">
+<figure><img src="/aws-from-zero-look/c/el-laptop.png" alt="Laptop with Frontrow"><figcaption><b>Laptop with Frontrow</b>Where Frontrow lives at the start: the site running on localhost</figcaption></figure>
+<figure><img src="/aws-from-zero-look/c/el-phone.png" alt="Phone"><figcaption><b>Phone</b>A stranger trying to reach Frontrow</figcaption></figure>
+<figure><img src="/aws-from-zero-look/c/el-person.png" alt="Person"><figcaption><b>Person</b>The visitor holding the phone</figcaption></figure>
+<figure><img src="/aws-from-zero-look/c/el-server.png" alt="Server"><figcaption><b>Server</b>One always-on computer; also stacked in racks</figcaption></figure>
+<figure><img src="/aws-from-zero-look/c/el-datacentre.png" alt="Data centre"><figcaption><b>Data centre</b>A building of racks with power, cooling and locked doors</figcaption></figure>
+<figure class=wide><img src="/aws-from-zero-look/c/el-pool.png" alt="Provider&#x27;s data centre"><figcaption><b>Provider&#x27;s data centre</b>The huge shared pool; coloured cells are the servers each customer rents</figcaption></figure>
+<figure><img src="/aws-from-zero-look/c/el-slices.png" alt="Sliced machine"><figcaption><b>Sliced machine</b>One physical machine shared as private slices</figcaption></figure>
+<figure><img src="/aws-from-zero-look/c/el-calendar.png" alt="Calendar"><figcaption><b>Calendar</b>Weeks of waiting for hardware</figcaption></figure>
+<figure class=wide><img src="/aws-from-zero-look/c/el-steps.png" alt="Timeline steps"><figcaption><b>Timeline steps</b>Order, Wait, Install, Run</figcaption></figure>
+<figure><img src="/aws-from-zero-look/c/el-tile.png" alt="Property tile"><figcaption><b>Property tile</b>One of the four things that change, with its small picture</figcaption></figure>
+<figure class=wide><img src="/aws-from-zero-look/c/el-scale.png" alt="Balance scale"><figcaption><b>Balance scale</b>Benefits on one pan, what you take on on the other</figcaption></figure>
+<figure><img src="/aws-from-zero-look/c/el-stack.png" alt="Layer stack"><figcaption><b>Layer stack</b>Who runs each layer: provider (teal) or you (indigo)</figcaption></figure>
+<figure class=wide><img src="/aws-from-zero-look/c/el-map.png" alt="World map"><figcaption><b>World map</b>Regions as dots</figcaption></figure>
+<figure><img src="/aws-from-zero-look/c/el-tilegrid.png" alt="Service wall"><figcaption><b>Service wall</b>AWS as many single-job services</figcaption></figure>
+<figure><img src="/aws-from-zero-look/c/el-slot.png" alt="Architecture slot, filled"><figcaption><b>Architecture slot, filled</b>A service added to Frontrow&#x27;s architecture</figcaption></figure>
+<figure><img src="/aws-from-zero-look/c/el-slot-empty.png" alt="Architecture slot, empty"><figcaption><b>Architecture slot, empty</b>A service still to come</figcaption></figure>
+</div>
+<h3>Messages</h3><div class="inv">
+<figure><img src="/aws-from-zero-look/c/el-address.png" alt="Address"><figcaption><b>Address</b>localhost:3000 and the public address 203.0.113.10</figcaption></figure>
+<figure><img src="/aws-from-zero-look/c/el-chip.png" alt="Chip"><figcaption><b>Chip</b>A short fact attached to something: &quot;Always on&quot;, &quot;over the internet&quot;</figcaption></figure>
+<figure><img src="/aws-from-zero-look/c/el-cost.png" alt="Cost chip"><figcaption><b>Cost chip</b>Money already spent</figcaption></figure>
+<figure><img src="/aws-from-zero-look/c/el-callout.png" alt="Callout"><figcaption><b>Callout</b>What a region of the graph means</figcaption></figure>
+<figure><img src="/aws-from-zero-look/c/el-meter.png" alt="Billing meter"><figcaption><b>Billing meter</b>Seconds being billed</figcaption></figure>
+<figure><img src="/aws-from-zero-look/c/el-row.png" alt="List row"><figcaption><b>List row</b>Upkeep jobs under &quot;Run&quot;</figcaption></figure>
+<figure class=wide><img src="/aws-from-zero-look/c/el-definition.png" alt="Definition band"><figcaption><b>Definition band</b>The one-line definition of a new term</figcaption></figure>
+<figure><img src="/aws-from-zero-look/c/el-counter.png" alt="Counter"><figcaption><b>Counter</b>A dated number</figcaption></figure>
+<figure><img src="/aws-from-zero-look/c/el-question.png" alt="Question mark"><figcaption><b>Question mark</b>Something not yet possible or not yet known</figcaption></figure>
+<figure><img src="/aws-from-zero-look/c/el-endcard.png" alt="End card"><figcaption><b>End card</b>What the next episode covers</figcaption></figure>
+</div>
+<h3>Connections</h3><div class="inv">
+<figure><img src="/aws-from-zero-look/c/el-link.png" alt="Link"><figcaption><b>Link</b>Solid: reachable. Dashed: not reachable yet</figcaption></figure>
+<figure class=wide><img src="/aws-from-zero-look/c/el-graph.png" alt="Traffic graph"><figcaption><b>Traffic graph</b>Visitors over time, with what you bought drawn against it</figcaption></figure>
+</div>
+<h3>Emphasis</h3><div class="inv">
+<figure><img src="/aws-from-zero-look/c/el-highlight.png" alt="Highlight"><figcaption><b>Highlight</b>Marks the word being explained</figcaption></figure>
+<figure><img src="/aws-from-zero-look/c/el-glow.png" alt="Focus ring"><figcaption><b>Focus ring</b>Marks the slot this episode fills</figcaption></figure>
+<figure><img src="/aws-from-zero-look/c/el-bracket.png" alt="Bracket"><figcaption><b>Bracket</b>Groups things under one label</figcaption></figure>
+<figure><img src="/aws-from-zero-look/c/el-crossout.png" alt="Cross-out"><figcaption><b>Cross-out</b>Something the cloud removes</figcaption></figure>
+</div>
+<h3>Text</h3><p class="lead">Scene headings, labels, body, captions and numbers are shown under Type above.</p></main></body></html>
