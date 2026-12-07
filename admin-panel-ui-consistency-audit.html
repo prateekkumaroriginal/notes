@@ -175,6 +175,8 @@ footer a { color: var(--dim); }
 td code, th code { font-size: 16px; }
 .tag { font: 400 16px/1.5 var(--mono); color: var(--accent); white-space: nowrap; }
 .tag.ok { color: var(--teal); }
+.expected strong { color: var(--teal); }
+.rec { color: var(--faint); font-style: italic; }
 .shot { display: grid; gap: 12px; }
 .shot img { display: block; width: 100%; height: auto; border: 1px solid var(--line); background: var(--surface); }
 .shots { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; align-items: start; }
@@ -187,7 +189,7 @@ td code, th code { font-size: 16px; }
 <main class="page">
 <header class="hero">
   <h1>Admin panel <span class="accent">UI consistency</span> audit</h1>
-  <p class="deck">Places in the TopFan admin panel that look inconsistent. Each entry gives the location, the condition needed to see it if there is one, and a screenshot.</p>
+  <p class="deck">Places in the TopFan admin panel that look inconsistent. Each entry gives the location, the condition needed to see it if there is one, what it should look like, and a screenshot. Where the app has no clear standard, the expected look is marked as a recommendation.</p>
   <p class="meta"><span>4 December 2026</span><span>Screenshots from the stage site at 1600 × 1000</span></p>
 </header>
 
@@ -207,6 +209,7 @@ td code, th code { font-size: 16px; }
       <h3>Icons are white on some items and grey on others</h3>
       <p><strong>Location:</strong> Sidebar. White: All Users, Creator Requests, User Segmentation, Refunds, Withdrawal Requests, Unregistered Users, Transaction History, Creator Resources, SMS Pricing, International Currencies, the six marketing pages, the Advertising header and its items. Grey: all other items.</p>
       <p><strong>Condition:</strong> Always. Selected items also turn two different teals.</p>
+      <p class="expected"><strong>Expected:</strong> All sidebar icons use the same grey, and the selected item uses the same teal on every page.</p>
       <figure class="shot"><div class="shots three">
         <img src="admin-panel-ui-audit/reported-sidebar-1.webp" alt="User Management items with white icons" loading="lazy">
         <img src="admin-panel-ui-audit/reported-sidebar-2.webp" alt="Global Settings items, Creator Resources white and the rest grey" loading="lazy">
@@ -216,32 +219,38 @@ td code, th code { font-size: 16px; }
     <div class="row"><span class="step">1.2</span><div>
       <h3>Some icons look smaller or squashed</h3>
       <p><strong>Location:</strong> Sidebar: Unregistered Users, Brands, Brand Approval Requests, Legacy Pages, International Currencies, the marketing pages.</p>
+      <p class="expected"><strong>Expected:</strong> All sidebar icons are the same size, with their normal proportions.</p>
       <figure class="shot"><img src="admin-panel-ui-audit/sidebar-global-settings.webp" alt="Sidebar with Global Settings open" loading="lazy" style="max-width:320px"></figure>
     </div></div>
     <div class="row"><span class="step">1.3</span><div>
       <h3>The same icon is used for different items</h3>
       <p><strong>Location:</strong> Sidebar: Reported Content, Reported Ads and Image Hosting share one icon. Content &amp; Moderation, Interests and Brand Categories share one icon. Global Settings and Pipeline Trigger share one icon. All Users and Brand Owners share one icon.</p>
+      <p class="expected"><strong>Expected:</strong> Each sidebar item has its own icon.</p>
     </div></div>
     <div class="row"><span class="step">1.4</span><div>
       <h3>Advertising header icon does not turn teal</h3>
       <p><strong>Location:</strong> Sidebar → Advertising.</p>
       <p><strong>Condition:</strong> When a page inside Advertising is open. Other group header icons turn teal.</p>
+      <p class="expected"><strong>Expected:</strong> The Advertising header icon turns teal when one of its pages is open, like the other group headers.</p>
     </div></div>
     <div class="row"><span class="step">1.5</span><div>
       <h3>Group expand arrows are white, not grey</h3>
       <p><strong>Location:</strong> Sidebar, every group header.</p>
+      <p class="expected"><strong>Expected:</strong> Expand arrows are the same grey as the unselected icons.</p>
       <figure class="shot"><img src="admin-panel-ui-audit/sidebar-headers.webp" alt="Left: Content and Moderation open with teal header icon. Right: Advertising open with white header icon" loading="lazy" style="max-width:520px"><figcaption>Left: Content &amp; Moderation open; its header icon is teal, and Reported Content and Reported Ads share an icon. Right: Advertising open; its header icon stays white. Covers 1.3 to 1.5.</figcaption></figure>
     </div></div>
     <div class="row"><span class="step">1.6</span><div>
       <h3>Amber badge shows "0"</h3>
       <p><strong>Location:</strong> Sidebar → Creator Requests and Brand Approval Requests.</p>
       <p><strong>Condition:</strong> When there are no pending requests.</p>
+      <p class="expected"><strong>Expected:</strong> The badge is hidden when there are no pending requests.</p>
       <figure class="shot"><img src="admin-panel-ui-audit/sidebar-advertising-badge.webp" alt="Brand Approval Requests with an amber 0 badge" loading="lazy" style="max-width:320px"></figure>
     </div></div>
     <div class="row"><span class="step">1.7</span><div>
       <h3>Sidebar background stops partway down</h3>
       <p><strong>Location:</strong> Sidebar on long pages, e.g. Creator Types, User Segmentation.</p>
       <p><strong>Condition:</strong> Scroll past about 1000px. The page background shows below the sidebar.</p>
+      <p class="expected"><strong>Expected:</strong> The sidebar background runs the full height of the page.</p>
       <figure class="shot"><img src="admin-panel-ui-audit/sidebar-cutoff.webp" alt="Full Creator Types page where the sidebar background ends halfway down" loading="lazy" style="max-width:540px"><figcaption>Whole Creator Types page, scaled down.</figcaption></figure>
     </div></div>
   </div>
@@ -253,19 +262,23 @@ td code, th code { font-size: 16px; }
     <div class="row"><span class="step">2.1</span><div>
       <h3>User Type and Creator Type are narrow</h3>
       <p><strong>Location:</strong> User Management → User Segmentation. They are about 200px wide; Interests and Geographic Location span the full width.</p>
+      <p class="expected"><strong>Expected:</strong> User Type and Creator Type span the full width, like Interests and Geographic Location.</p>
     </div></div>
     <div class="row"><span class="step">2.2</span><div>
       <h3>Geographic Location and Radius use the old style</h3>
       <p><strong>Location:</strong> User Management → User Segmentation. The inputs are tall rounded pills, while Min Age and Max Age are square-cornered boxes. Their labels are in a different, larger font.</p>
+      <p class="expected"><strong>Expected:</strong> Geographic Location and Radius use the same square-cornered boxes and label font as Min Age and Max Age.</p>
     </div></div>
     <div class="row"><span class="step">2.3</span><div>
       <h3>Placeholder wording differs</h3>
       <p><strong>Location:</strong> User Segmentation: User Type and Creator Type say "Select"; Gender and Interests say "Select Gender" and "Select Interest".</p>
+      <p class="expected"><strong>Expected:</strong> Every placeholder names its field: "Select User Type", "Select Creator Type", like "Select Gender".</p>
       <figure class="shot"><img src="admin-panel-ui-audit/user-segmentation-fields.webp" alt="User Segmentation form with mixed input styles and narrow dropdowns" loading="lazy"><figcaption>Covers 2.1 to 2.3.</figcaption></figure>
     </div></div>
     <div class="row"><span class="step">2.4</span><div>
       <h3>Create Admin and Create Role forms use the old style</h3>
       <p><strong>Location:</strong> Admin Management → All Admins → Create Admin (and Edit Admin); Role Configuration → Create Role. Every field is a rounded pill on the old navy card, and the fields are taller than on User Segmentation.</p>
+      <p class="expected"><strong>Expected:</strong> Create Admin, Edit Admin and Create Role use the same field style, field height and card as User Segmentation.</p>
       <figure class="shot"><div class="shots">
         <img src="admin-panel-ui-audit/create-admin.webp" alt="Create Admin form with pill inputs" loading="lazy">
         <img src="admin-panel-ui-audit/create-role.webp" alt="Create Role form with pill inputs" loading="lazy">
@@ -275,6 +288,7 @@ td code, th code { font-size: 16px; }
       <h3>Typed text is bold; picked values show as chips</h3>
       <p><strong>Location:</strong> User Segmentation (Min Age, Gender); Create Admin (User Role).</p>
       <p><strong>Condition:</strong> Type a value or pick an option. Typed numbers are bold. Multi-select values become small outlined chips, while single-select filters show plain text.</p>
+      <p class="expected"><strong>Expected:</strong> Typed text is regular weight, like selected values. Multi-select values show as the same chips on every form; single-select values show as plain text. <span class="rec">Recommendation, please confirm.</span></p>
       <figure class="shot"><div class="shots">
         <img src="admin-panel-ui-audit/typed-values.webp" alt="User Segmentation with 25 typed in Min Age and Male chip in Gender" loading="lazy">
         <img src="admin-panel-ui-audit/role-selected.webp" alt="Create Admin with Co-CEO chip in User Role" loading="lazy">
@@ -283,11 +297,13 @@ td code, th code { font-size: 16px; }
     <div class="row"><span class="step">2.6</span><div>
       <h3>Creator Resources form mixes styles and shows "undefined"</h3>
       <p><strong>Location:</strong> Global Settings → Creator Resources → Service providers → add. The title placeholder reads "Type the undefined Title…". The title is a rounded pill next to a square Module select. The page title and toggles are all caps.</p>
+      <p class="expected"><strong>Expected:</strong> The placeholder names the field (e.g. "Type the service provider title…"). Title and Module use the same square field style. The page title and toggles are not all caps.</p>
       <figure class="shot"><img src="admin-panel-ui-audit/creator-resources-form.webp" alt="Create New Service Provider form with undefined in the placeholder" loading="lazy"></figure>
     </div></div>
     <div class="row"><span class="step">2.7</span><div>
       <h3>Filter dropdown widths, spacing and placeholders differ</h3>
       <p><strong>Location:</strong> Filter row on Commission Levels, Reported Content, Reported Ads, Refunds, Withdrawal Requests, Brands, Brand Approval Requests, Ad Campaigns, Top Offenders, Creator Requests, Transaction History, and Brand Owners → Funds &amp; Billing. On Refunds the status filter sits far from the date filters. Placeholders are white on Commission Levels and grey on Ad Campaigns.</p>
+      <p class="expected"><strong>Expected:</strong> Filter dropdowns have the same width and spacing on every page and sit together in one group. Placeholders are the same grey everywhere. "Reset filters" appears on every filtered list. <span class="rec">Recommendation, please confirm.</span></p>
       <figure class="shot"><div class="shots three">
         <img src="admin-panel-ui-audit/withdraw-filter.webp" alt="Withdrawal Requests filter row" loading="lazy">
         <img src="admin-panel-ui-audit/commission-filter.webp" alt="Commission Levels filter row" loading="lazy">
@@ -299,6 +315,7 @@ td code, th code { font-size: 16px; }
       <h3>Open dropdown menus look different, and some cut off text</h3>
       <p><strong>Location:</strong> Withdrawal Requests status filter (options cut off: "Pending Transfer To U…", and the arrow touches the selected text); Refunds status filter; Transaction History type filter.</p>
       <p><strong>Condition:</strong> Open the filter dropdown.</p>
+      <p class="expected"><strong>Expected:</strong> Open menus look the same on every page and are wide enough to show the full option text, with space between the arrow and the selected text.</p>
       <figure class="shot"><div class="shots three">
         <img src="admin-panel-ui-audit/dropdown-withdraw.webp" alt="Withdrawal Requests open dropdown with cut-off options" loading="lazy">
         <img src="admin-panel-ui-audit/dropdown-refund.webp" alt="Refunds open status dropdown" loading="lazy">
@@ -308,10 +325,12 @@ td code, th code { font-size: 16px; }
     <div class="row"><span class="step">2.9</span><div>
       <h3>"Search User" drops to its own line</h3>
       <p><strong>Location:</strong> User Management → Transaction History, filter row. Visible in the right-hand image of 2.8.</p>
+      <p class="expected"><strong>Expected:</strong> "Search User" stays on the same line as the other filters.</p>
     </div></div>
     <div class="row"><span class="step">2.10</span><div>
       <h3>"Filter by" label differs</h3>
       <p><strong>Location:</strong> Larger and white on Withdrawal Requests, Refunds, Unregistered Users; small and grey elsewhere. "Filter by" without a colon on All Users, "Filter By" on Funds &amp; Billing. On Unregistered Users it sits in front of a search box, with no filter.</p>
+      <p class="expected"><strong>Expected:</strong> One "Filter by" style everywhere: small, grey, written "Filter by", as on most pages. No "Filter by" label where there is no filter (Unregistered Users). <span class="rec">Recommendation, please confirm.</span></p>
       <figure class="shot"><div class="shots">
         <img src="admin-panel-ui-audit/unregistered.webp" alt="Unregistered Users with Filter by label before a search box" loading="lazy">
         <img src="admin-panel-ui-audit/all-users-header.webp" alt="All Users header with Filter by without a colon" loading="lazy">
@@ -321,6 +340,7 @@ td code, th code { font-size: 16px; }
       <h3>Radio options and popup title casing differ</h3>
       <p><strong>Location:</strong> Profanity Filters → Add universal moderated words popup (small grey radio labels, title "Add UNIVERSAL Moderated Words") vs Create Admin → Status (large white radio labels, see 2.4).</p>
       <p><strong>Condition:</strong> Open the add popup.</p>
+      <p class="expected"><strong>Expected:</strong> Radio labels have the same size and colour in every form. The popup title has no all-caps word: "Add universal moderated words".</p>
       <figure class="shot"><img src="admin-panel-ui-audit/popup-profanity-add.webp" alt="Add UNIVERSAL Moderated Words popup with small radio labels" loading="lazy" style="max-width:540px"></figure>
     </div></div>
   </div>
@@ -333,6 +353,7 @@ td code, th code { font-size: 16px; }
       <h3>Popups come in two looks</h3>
       <p><strong>Location:</strong> Old look (rounded panel, pill input, uppercase gradient buttons): Wallet Settings, SMS Pricing, Portfolio Settings, Provider Types, Refunds → Config reasons, Pipeline Trigger, Brand Owners, Creator Resources, Commission Levels, User Segmentation → Save Segment Settings. New look: Creator Types, Profanity Filters, Interests, All Users, Message Management.</p>
       <p><strong>Condition:</strong> Open an add or edit popup. The close button and header divider also differ.</p>
+      <p class="expected"><strong>Expected:</strong> Every popup uses the new look, as on Creator Types and Profanity Filters: same panel, inputs, buttons, close button and header divider.</p>
       <figure class="shot"><div class="shots three">
         <img src="admin-panel-ui-audit/modal-shared.webp" alt="Wallet Settings edit popup in the old look" loading="lazy">
         <img src="admin-panel-ui-audit/popup-sms-edit.webp" alt="SMS Pricing Update Default Margin popup in the old look" loading="lazy">
@@ -343,6 +364,7 @@ td code, th code { font-size: 16px; }
       <h3>Delete confirmations highlight "No", and some have no title</h3>
       <p><strong>Location:</strong> Every delete confirmation makes "No" the teal button and "Yes" plain. Profanity Filters, Interests, All Users and Message Management have no title; Creator Types has one ("Delete Category").</p>
       <p><strong>Condition:</strong> Click a delete icon. Both popups below were closed without confirming.</p>
+      <p class="expected"><strong>Expected:</strong> Every delete confirmation has a title naming what is deleted (e.g. "Delete interest"), and the confirm button ("Yes") is the highlighted one. <span class="rec">Recommendation, please confirm.</span></p>
       <figure class="shot"><div class="shots">
         <img src="admin-panel-ui-audit/popup-profanity-delete.webp" alt="Profanity delete confirmation without a title" loading="lazy">
         <img src="admin-panel-ui-audit/popup-creatortype-delete.webp" alt="Creator Types delete confirmation with title Delete Category" loading="lazy">
@@ -352,6 +374,7 @@ td code, th code { font-size: 16px; }
       <h3>Detail popups use a third style</h3>
       <p><strong>Location:</strong> Refunds → View (transaction details); Transaction History → View. Different panel colour, all-caps gradient buttons.</p>
       <p><strong>Condition:</strong> Click "View" in a row.</p>
+      <p class="expected"><strong>Expected:</strong> Detail popups use the same new popup look as in 3.1, with buttons that are not all caps.</p>
       <figure class="shot"><div class="shots">
         <img src="admin-panel-ui-audit/popup-refund-view.webp" alt="Refunds transaction details popup with Decline Refund and Process Refund buttons" loading="lazy">
         <img src="admin-panel-ui-audit/popup-txn-view.webp" alt="Transaction History transaction details popup" loading="lazy">
@@ -383,6 +406,7 @@ td code, th code { font-size: 16px; }
           <tr><td>Provider Types</td><td>EDIT PROVIDER TYPES</td></tr>
         </tbody>
       </table></div>
+      <p class="expected"><strong>Expected:</strong> The page title matches the sidebar label, e.g. "Creator Types", "Commission Levels", "Ad Campaigns", without a section prefix. <span class="rec">Recommendation, please confirm.</span></p>
       <figure class="shot"><div class="shots three">
         <img src="admin-panel-ui-audit/creator-request.webp" alt="Creator Requests page title" loading="lazy">
         <img src="admin-panel-ui-audit/profanity-filter.webp" alt="Profanity Filters page title" loading="lazy">
@@ -393,10 +417,12 @@ td code, th code { font-size: 16px; }
       <h3>Provider Types header is the old style</h3>
       <p><strong>Location:</strong> Global Settings → Provider Types. Small all-caps title, a back arrow, all-caps tabs.</p>
       <p><strong>Condition:</strong> The title only grows to the normal size if Portfolio Settings was opened earlier in the session.</p>
+      <p class="expected"><strong>Expected:</strong> The Provider Types header matches other pages: normal-size title, not all caps, no back arrow, tabs not all caps. Its size does not depend on which page was opened before.</p>
     </div></div>
     <div class="row"><span class="step">4.3</span><div>
       <h3>Active/Inactive tabs are drawn three ways</h3>
       <p><strong>Location:</strong> Provider Types (all-caps pills), Portfolio Settings (small boxed tabs under pills), International Currencies (sentence-case pills).</p>
+      <p class="expected"><strong>Expected:</strong> One Active/Inactive tab style on all three pages: the sentence-case pills from International Currencies. <span class="rec">Recommendation, please confirm.</span></p>
       <figure class="shot"><div class="shots three">
         <img src="admin-panel-ui-audit/provider-types.webp" alt="Provider Types header and tabs" loading="lazy">
         <img src="admin-panel-ui-audit/portfolio-settings.webp" alt="Portfolio Settings tabs" loading="lazy">
@@ -406,16 +432,19 @@ td code, th code { font-size: 16px; }
     <div class="row"><span class="step">4.4</span><div>
       <h3>Back arrow on pages opened from the sidebar</h3>
       <p><strong>Location:</strong> Home Page, Creator Landing Page, Provider Types.</p>
+      <p class="expected"><strong>Expected:</strong> No back arrow on pages opened from the sidebar; back arrows only on detail pages.</p>
       <figure class="shot"><img src="admin-panel-ui-audit/home-page-header.webp" alt="Edit Home Page title with a back arrow" loading="lazy"></figure>
     </div></div>
     <div class="row"><span class="step">4.5</span><div>
       <h3>Only All Users has a subtitle</h3>
       <p><strong>Location:</strong> User Management → All Users. See the right-hand image in 2.10.</p>
+      <p class="expected"><strong>Expected:</strong> No subtitle on All Users, so it matches the other pages. Its title becomes "All Users" (see 4.1). <span class="rec">Recommendation, please confirm.</span></p>
     </div></div>
     <div class="row"><span class="step">4.6</span><div>
       <h3>Breadcrumb casing differs</h3>
       <p><strong>Location:</strong> Reported Content → post detail ("POST MANAGEMENT &gt; POST DETAIL", which links back to Reported Content) and Reported Ads → ad detail are all caps; Brand Owners → brands is Title Case.</p>
       <p><strong>Condition:</strong> Open a detail page.</p>
+      <p class="expected"><strong>Expected:</strong> Breadcrumbs use Title Case everywhere, as on Brand Owners: "Post Management > Post Detail".</p>
       <figure class="shot"><div class="shots">
         <img src="admin-panel-ui-audit/breadcrumb-post.webp" alt="POST MANAGEMENT > POST DETAIL breadcrumb in capitals" loading="lazy">
         <img src="admin-panel-ui-audit/breadcrumb-brand-owner.webp" alt="Brand Owners > Sumit Payal's Brands breadcrumb in title case" loading="lazy">
@@ -424,6 +453,7 @@ td code, th code { font-size: 16px; }
     <div class="row"><span class="step">4.7</span><div>
       <h3>Button casing differs</h3>
       <p><strong>Location:</strong> Sentence case: "Add creator type", "Add new reason", "New announcement". Title Case: "Add Provider Type", "Add New DSP", "Save Segment Settings". All caps: "ADD SECTION" (Home Page and other marketing pages), "APPLY" and "RESET FILTERS" (Funds &amp; Billing), "CREATE NEW SERVICE PROVIDER", "DISABLE / ENABLE" (Creator Resources form; see 2.6), "CANCEL / SAVE" (old-look popups; see 3.1).</p>
+      <p class="expected"><strong>Expected:</strong> One button casing everywhere: sentence case, as on the redesigned pages ("Add creator type", "Apply", "Reset filters", "Save"). <span class="rec">Recommendation, please confirm.</span></p>
       <figure class="shot"><img src="admin-panel-ui-audit/home-page-add-section.webp" alt="PAGE SECTIONS heading and ADD SECTION button in capitals" loading="lazy"><figcaption>Home Page, bottom of the form.</figcaption></figure>
     </div></div>
   </div>
@@ -435,43 +465,51 @@ td code, th code { font-size: 16px; }
     <div class="row"><span class="step">5.1</span><div>
       <h3>Green disc under the page title</h3>
       <p><strong>Location:</strong> Global Settings → Creator Types. The same is expected on the Category Users and SEO Added Creators views.</p>
+      <p class="expected"><strong>Expected:</strong> No disc under the title; the list starts right after the title row.</p>
       <figure class="shot"><img src="admin-panel-ui-audit/creator-types-disc.webp" alt="Creator Type Management with a teal disc under the title" loading="lazy"><figcaption>The second row has no name. That is bad data on stage, not a styling problem.</figcaption></figure>
     </div></div>
     <div class="row"><span class="step">5.2</span><div>
       <h3>Column headers overlap</h3>
       <p><strong>Location:</strong> Advertising → Brands. "APPROVE/SUSPEND" runs into "ACTIONS". This is also the only list with its filter and search in the title row.</p>
+      <p class="expected"><strong>Expected:</strong> Column headers have room and do not overlap. Filter and search sit in the filter row, as on other lists.</p>
       <figure class="shot"><img src="admin-panel-ui-audit/brands-header.webp" alt="Brands table header with overlapping column titles" loading="lazy"></figure>
     </div></div>
     <div class="row"><span class="step">5.3</span><div>
       <h3>Image Hosting page is almost empty</h3>
       <p><strong>Location:</strong> Global Settings → Image Hosting. Only an "Upload" tile: no list, empty message or description.</p>
+      <p class="expected"><strong>Expected:</strong> The page lists uploaded images, with a short description and an empty message when there are none. <span class="rec">Recommendation, please confirm.</span></p>
       <figure class="shot"><img src="admin-panel-ui-audit/image-hosting.webp" alt="Image Hosting page with only an Upload tile" loading="lazy" style="max-width:540px"></figure>
     </div></div>
     <div class="row"><span class="step">5.4</span><div>
       <h3>Lists built differently from the rest</h3>
       <p><strong>Location:</strong> Creator Types (rows with no column header; see 5.1) and Profanity Filters (see 4.1, middle image).</p>
+      <p class="expected"><strong>Expected:</strong> These lists use the same layout as the other lists, with a column header row.</p>
     </div></div>
     <div class="row"><span class="step">5.5</span><div>
       <h3>Old spinner instead of skeleton rows</h3>
       <p><strong>Location:</strong> Content &amp; Moderation → Profanity Filters.</p>
       <p><strong>Condition:</strong> While the list loads.</p>
+      <p class="expected"><strong>Expected:</strong> Skeleton rows while the list loads, as on other lists.</p>
       <figure class="shot"><img src="admin-panel-ui-audit/loading-profanity.webp" alt="Profanity Filters with a small spinner while loading" loading="lazy"><figcaption>Captured with the server response held back to keep the page loading.</figcaption></figure>
     </div></div>
     <div class="row"><span class="step">5.6</span><div>
       <h3>"No data found" shows while data is loading</h3>
       <p><strong>Location:</strong> Reported Content → post detail (Times Reported list). The poster also shows as "Null Null" until data arrives.</p>
       <p><strong>Condition:</strong> While loading.</p>
+      <p class="expected"><strong>Expected:</strong> A loading skeleton until data arrives. "No data found" only once loading finishes with nothing to show. No "Null Null" placeholder name.</p>
       <figure class="shot"><img src="admin-panel-ui-audit/loading-post-detail.webp" alt="Post detail loading with No data found and Null Null visible behind the loader" loading="lazy"><figcaption>Captured with the server response held back.</figcaption></figure>
     </div></div>
     <div class="row"><span class="step">5.7</span><div>
       <h3>Tabs look different between pages</h3>
       <p><strong>Location:</strong> Message Management ("Bulk Messages" next to lowercase "report messages") vs Refunds, Wallet Settings and the others. Spacing and count badges differ.</p>
+      <p class="expected"><strong>Expected:</strong> Message Management tabs match Refunds and Wallet Settings in spacing and count badges, and read "Report Messages" to match "Bulk Messages".</p>
       <figure class="shot"><img src="admin-panel-ui-audit/message-management.webp" alt="Message Management tabs Bulk Messages and report messages, with an empty state" loading="lazy"></figure>
     </div></div>
     <div class="row"><span class="step">5.8</span><div>
       <h3>Empty states use different pictures and wording</h3>
       <p><strong>Location:</strong> All Users ("No user found", round icon), SMS Pricing ("No pricing records found", the SMS sidebar icon), Reported Content ("No content found", tiny icon), Brand Owners ("No advertisers found", large document icon), Message Management ("No bulk messages found"; see 5.7).</p>
       <p><strong>Condition:</strong> When the list is empty, e.g. after a search with no results.</p>
+      <p class="expected"><strong>Expected:</strong> One empty state on every list: the same icon at the same size, and wording "No &lt;items&gt; found". <span class="rec">Recommendation, please confirm.</span></p>
       <figure class="shot"><div class="shots">
         <img src="admin-panel-ui-audit/empty-users.webp" alt="All Users empty state" loading="lazy">
         <img src="admin-panel-ui-audit/empty-sms.webp" alt="SMS Pricing empty state" loading="lazy">
@@ -482,6 +520,7 @@ td code, th code { font-size: 16px; }
     <div class="row"><span class="step">5.9</span><div>
       <h3>"Add" button placed in different spots</h3>
       <p><strong>Location:</strong> Inside the tab on Refunds → Config reasons and Wallet Settings → Manual wallet adjustment reasons; top-right corner on Provider Types and Portfolio Settings (see 4.3); in the title row everywhere else.</p>
+      <p class="expected"><strong>Expected:</strong> The Add button sits in the title row on every page.</p>
       <figure class="shot"><div class="shots">
         <img src="admin-panel-ui-audit/add-button-refund.webp" alt="Refunds Config reasons with Add new reason inside the tab" loading="lazy">
         <img src="admin-panel-ui-audit/add-button-wallet.webp" alt="Wallet Settings manual reasons with Add new reason inside the tab" loading="lazy">
@@ -490,11 +529,13 @@ td code, th code { font-size: 16px; }
     <div class="row"><span class="step">5.10</span><div>
       <h3>Download CSV button in different versions</h3>
       <p><strong>Location:</strong> All Users and Transaction History (with icon), Creator Requests (no icon), User Segmentation (inside the results header, after a search).</p>
+      <p class="expected"><strong>Expected:</strong> One Download CSV button: same style with the icon, in the title row, as on All Users. <span class="rec">Recommendation, please confirm.</span></p>
       <p class="quiet">See 2.10 (All Users), 2.8 (Transaction History) and 4.1 (Creator Requests).</p>
     </div></div>
     <div class="row"><span class="step">5.11</span><div>
       <h3>"View" icon looks different from edit and delete</h3>
       <p><strong>Location:</strong> Marketing Vertical, Detail, Comparison and Legacy Pages, Actions column.</p>
+      <p class="expected"><strong>Expected:</strong> The View icon has the same style, size and colour as the edit and delete icons.</p>
       <figure class="shot"><img src="admin-panel-ui-audit/marketing-view-icon.webp" alt="Marketing Vertical Pages actions column with eye, edit and delete icons" loading="lazy" style="max-width:540px"></figure>
     </div></div>
   </div>
@@ -506,11 +547,13 @@ td code, th code { font-size: 16px; }
     <div class="row"><span class="step">6.1</span><div>
       <h3>Clock icons sit below the amounts</h3>
       <p><strong>Location:</strong> User Management → Transaction History, Amount column. Only some rows have one.</p>
+      <p class="expected"><strong>Expected:</strong> The clock icon sits on the same line as the amount, vertically centred.</p>
       <figure class="shot"><img src="admin-panel-ui-audit/transaction-history-icons.webp" alt="Transaction History amounts with clock icons below the text" loading="lazy" style="max-width:540px"></figure>
     </div></div>
     <div class="row"><span class="step">6.2</span><div>
       <h3>Approve and decline buttons in different styles</h3>
       <p><strong>Location:</strong> Refunds → View (red and green gradient, all caps), Creator Requests → user detail (red outline and teal, sentence case), Brand Approval Requests → detail (red gradient).</p>
+      <p class="expected"><strong>Expected:</strong> One approve/decline style everywhere: the Creator Requests style (red outline decline, teal approve, sentence case). <span class="rec">Recommendation, please confirm.</span></p>
       <figure class="shot"><div class="shots">
         <img src="admin-panel-ui-audit/popup-refund-view.webp" alt="Refunds popup with DECLINE REFUND and PROCESS REFUND" loading="lazy">
         <img src="admin-panel-ui-audit/creator-request-decision.webp" alt="Creator request user detail with Decline and Approve" loading="lazy">
@@ -519,11 +562,13 @@ td code, th code { font-size: 16px; }
     <div class="row"><span class="step">6.3</span><div>
       <h3>Status badges and filter text differ on Funds &amp; Billing</h3>
       <p><strong>Location:</strong> Advertising → Brand Owners → an owner → Funds &amp; Billing. Solid green "Success" badges where other lists use outlined teal; all-caps "APPLY", "RESET FILTERS", "ALL BRANDS", "ALL ADS".</p>
+      <p class="expected"><strong>Expected:</strong> Status badges are outlined teal like other lists. Filter text and buttons are not all caps.</p>
       <figure class="shot"><img src="admin-panel-ui-audit/funds-billing.webp" alt="Funds and Billing tab with solid green badges and capitalised filter text" loading="lazy"></figure>
     </div></div>
     <div class="row"><span class="step">6.4</span><div>
       <h3>"Mark As Inactive" is white on one page and teal on another</h3>
       <p><strong>Location:</strong> White on Provider Types; teal on International Currencies and Portfolio Settings. See 4.3.</p>
+      <p class="expected"><strong>Expected:</strong> "Mark As Inactive" is the same teal on every page, as on International Currencies and Portfolio Settings.</p>
     </div></div>
   </div>
 </section>
