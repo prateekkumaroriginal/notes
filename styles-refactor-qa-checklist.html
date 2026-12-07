@@ -1,0 +1,300 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Styles refactor regression checklist</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@94,700&amp;family=Geist:wght@400;700&amp;family=Geist+Mono:wght@400&amp;display=swap">
+<style>
+/* Cool near-black reading style.
+   Type: sizes divisible by 4 (12 diagrams / 16 / 20 / 24 / 28 / 32 / 40 / 60), weights 400 and 700 only.
+   Layout: content full width up to 1080px; space, not rules, between sections. */
+:root {
+  color-scheme: dark;
+  --bg: #0a0b0d;
+  --surface: #121418;
+  --surface-2: #181b21;
+  --line: #22262d;
+  --ink: #e6e9ee;
+  --body: #b9bec7;
+  --dim: #8b919b;
+  --faint: #767c87;
+  --button-line: #4b525d;
+  --accent: #7ab1ec;
+  --teal: #8fd0c4;
+  --code: #b3c8de;
+  --title: "Archivo", "Geist", ui-sans-serif, system-ui, sans-serif;
+  --font: "Geist", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --mono: "Geist Mono", ui-monospace, "SFMono-Regular", Consolas, monospace;
+  --size-small: 16px;
+  --size-body: 20px;
+  --size-large: 24px;
+  --size-h2: 32px;
+  --size-stat: 40px;
+  --size-h1: 60px;
+}
+* { box-sizing: border-box; }
+html { background: var(--bg); scroll-behavior: smooth; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+body {
+  margin: 0;
+  padding-top: env(safe-area-inset-top, 0px);
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+  background: var(--bg);
+  color: var(--body);
+  font: 400 var(--size-body)/1.6 var(--font);
+  -webkit-font-smoothing: antialiased;
+  overflow-wrap: break-word;
+}
+::selection { background: color-mix(in srgb, var(--accent) 35%, transparent); color: var(--ink); }
+a { color: var(--ink); text-decoration-color: var(--button-line); text-underline-offset: 4px; text-decoration-thickness: 1px; }
+a:hover { color: var(--accent); text-decoration-color: currentColor; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
+strong { color: var(--ink); font-weight: 700; }
+em { font-style: normal; color: var(--ink); }
+
+/* Page column */
+.page {
+  max-width: 1080px;
+  margin: 0 auto;
+  padding-left: max(20px, env(safe-area-inset-left, 0px), 5vw);
+  padding-right: max(20px, env(safe-area-inset-right, 0px), 5vw);
+}
+@media (min-width: 1240px) {
+  .page { padding-left: max(20px, env(safe-area-inset-left, 0px)); padding-right: max(20px, env(safe-area-inset-right, 0px)); }
+}
+
+/* Titles */
+h1, h2, h3 { font-family: var(--title); font-weight: 700; font-stretch: 94%; color: var(--ink); margin: 0; text-wrap: balance; }
+h1 { font-size: var(--size-h1); line-height: 1.07; letter-spacing: -0.02em; }
+h1 .accent { color: var(--accent); }
+h2 { font-size: var(--size-h2); line-height: 1.25; letter-spacing: -0.01em; }
+h3 { font-size: var(--size-large); line-height: 1.33; }
+
+/* Header */
+.hero { padding-block: 80px 40px; display: grid; gap: 24px; }
+.deck { font-size: var(--size-large); line-height: 1.5; margin: 0; }
+.meta { display: flex; flex-wrap: wrap; gap: 4px 24px; font-size: var(--size-small); color: var(--dim); margin: 0; }
+
+.contents { border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); display: flex; flex-wrap: wrap; gap: 0 4px; padding-block: 4px; }
+.contents a { font-size: var(--size-small); color: var(--body); text-decoration: none; padding: 12px; min-height: 44px; display: inline-flex; align-items: center; }
+.contents a:first-child { padding-left: 0; }
+.contents a:hover { color: var(--ink); text-decoration: underline; text-decoration-color: var(--accent); }
+
+/* Sections: separated by space only */
+section { padding-block: 48px; display: grid; grid-template-columns: minmax(0, 1fr); gap: 24px; scroll-margin-top: 16px; min-width: 0; }
+section > h2 { margin-bottom: 4px; }
+p, ul, ol { margin: 0; }
+ul, ol { padding-left: 24px; }
+li + li { margin-top: 8px; }
+li::marker { color: var(--dim); }
+.quiet { font-size: var(--size-small); color: var(--dim); }
+.success { color: var(--teal); }
+
+/* Steps: labeled rows with inner rules only */
+.rows { display: grid; border-top: 1px solid var(--line); }
+.row { display: grid; grid-template-columns: 96px minmax(0, 1fr); gap: 8px 24px; padding-block: 24px; border-bottom: 1px solid var(--line); }
+.row:last-child { border-bottom: 0; }
+.row > .step { font: 400 var(--size-small)/2 var(--mono); color: var(--accent); }
+.row > div { display: grid; gap: 4px; }
+.rows.plain .row { grid-template-columns: minmax(0, 1fr); }
+
+/* Parallel items */
+.grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 32px; }
+.grid.three { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.grid > div { display: grid; gap: 8px; align-content: start; }
+
+/* Code */
+code { font: 400 var(--size-small)/1.5 var(--mono); color: var(--code); background: var(--surface-2); padding: 2px 6px; overflow-wrap: anywhere; }
+pre { margin: 0; padding: 20px 24px; background: var(--surface); border: 1px solid var(--line); border-left: 2px solid var(--accent); overflow-x: auto; font: 400 var(--size-small)/1.75 var(--mono); color: var(--ink); }
+pre code { font: inherit; color: inherit; background: none; padding: 0; white-space: pre; overflow-wrap: normal; }
+.k { color: var(--accent); }
+.s { color: var(--teal); }
+.c { color: var(--faint); }
+
+/* Tables */
+.table-scroll { overflow-x: auto; border-top: 1px solid var(--line); }
+table { border-collapse: collapse; width: 100%; font-size: var(--size-small); line-height: 1.5; }
+th, td { text-align: left; vertical-align: top; padding: 12px 16px 12px 0; border-bottom: 1px solid var(--line); }
+tr:last-child td { border-bottom: 0; }
+th { font: 400 var(--size-small)/1.5 var(--mono); color: var(--dim); }
+td:first-child { color: var(--ink); }
+
+/* Diagrams */
+figure { margin: 0; display: grid; gap: 12px; min-width: 0; }
+.diagram { overflow-x: auto; background: var(--surface); border: 1px solid var(--line); padding: 24px; }
+.diagram svg { display: block; width: 100%; min-width: 760px; height: auto; }
+figcaption { font-size: var(--size-small); line-height: 1.5; color: var(--dim); }
+.d-box { fill: var(--surface-2); stroke: var(--line); stroke-width: 1.2; }
+.d-box.key { stroke: color-mix(in srgb, var(--accent) 70%, var(--line)); }
+.d-box.ok { stroke: color-mix(in srgb, var(--teal) 70%, var(--line)); }
+.d-title { fill: var(--ink); font: 700 16px var(--font); }
+.d-label { fill: var(--dim); font: 400 12px var(--mono); }
+.d-edge { stroke: var(--accent); stroke-width: 1.6; fill: none; }
+.d-edge.back { stroke: var(--teal); }
+.d-edge.dash { stroke: var(--faint); stroke-dasharray: 5 5; }
+.d-head { fill: var(--accent); }
+.d-head.back { fill: var(--teal); }
+.d-head.dash { fill: var(--dim); }
+
+/* Disclosures */
+details { display: grid; }
+summary { display: flex; align-items: center; gap: 12px; min-height: 44px; list-style: none; cursor: pointer; font-size: var(--size-small); font-weight: 700; color: var(--ink); }
+summary::-webkit-details-marker { display: none; }
+summary::before { content: "+"; width: 16px; text-align: center; color: var(--accent); font: 400 var(--size-large)/1 var(--font); }
+details[open] > summary::before { content: "−"; }
+.problem > summary { color: var(--dim); font-weight: 400; }
+.inset { margin-top: 8px; padding: 16px 20px; background: var(--surface); border-left: 2px solid var(--accent); display: grid; gap: 12px; }
+.evidence { padding-top: 8px; color: var(--body); display: grid; gap: 12px; }
+.source-index { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px 32px; padding-left: 24px; font-size: var(--size-small); }
+
+footer { padding-block: 8px 64px; font-size: var(--size-small); color: var(--faint); display: flex; flex-wrap: wrap; gap: 4px 20px; }
+footer a { color: var(--dim); }
+
+@media (max-width: 680px) {
+  :root { --size-h1: 40px; --size-h2: 28px; --size-stat: 32px; }
+  .hero { padding-block: 48px 32px; gap: 20px; }
+  .contents { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0; }
+  .contents a, .contents a:first-child { padding: 12px 0; }
+  section { padding-block: 32px; gap: 20px; }
+  section > h2 { margin-bottom: 0; }
+  .row { grid-template-columns: minmax(0, 1fr); gap: 4px; padding-block: 16px 20px; }
+  .row > .step { line-height: 1.5; }
+  .grid, .grid.three, .source-index { grid-template-columns: minmax(0, 1fr); gap: 24px; }
+  .diagram { padding: 16px; }
+  pre { padding: 16px; }
+}
+@media print {
+  :root { color-scheme: light; --bg: #fff; --surface: #f2f4f7; --surface-2: #e8ebf0; --line: #d0d5dc; --ink: #0a0b0d; --body: #1d2128; --dim: #4b525d; --faint: #6b717b; --accent: #1f5fa8; --teal: #1d6b5f; --code: #1d2128; }
+  .page { padding: 0; max-width: none; }
+  details::details-content { content-visibility: visible; }
+  details:not([open]) > :not(summary) { display: block; }
+  pre, pre code { white-space: pre-wrap; overflow-wrap: anywhere; }
+}
+
+
+.check { font: 400 var(--size-small)/2 var(--mono); color: var(--accent); }
+.where { font-size: var(--size-small); color: var(--dim); }
+.callout { padding: 16px 20px; background: var(--surface); border-left: 2px solid var(--accent); display: grid; gap: 8px; }
+.url { font: 400 var(--size-small)/1.5 var(--mono); color: var(--code); overflow-wrap: anywhere; }
+
+</style>
+</head>
+<body>
+<div class="page">
+<header class="hero">
+<h1>Styles refactor <span class="accent">regression checklist</span></h1>
+<p class="deck">Seven style commits on <code>refactor/reorganize-styles</code> should change nothing you can see. Open each screen on the changed site and on the base site side by side, and report anything that differs.</p>
+<p class="meta"><span>Changed: <code>ad49327a40</code></span><span>Base: <code>66e0b21d6d</code></span><span>Backend: QA</span><span>6 December 2026</span></p>
+</header>
+<nav class="contents" aria-label="Contents">
+<a href="#sites">Sites</a><a href="#method">How to check</a><a href="#a">A. Every page</a><a href="#b">B. Posting</a><a href="#c">C. Creator tools</a><a href="#d">D. Stores and dialogs</a><a href="#e">E. White-label site</a><a href="#f">F. TopFans sheet</a><a href="#commits">Commits</a><a href="#automated">Already checked</a><a href="#report">Report</a>
+</nav>
+<main>
+<section id="sites">
+<h2>Sites</h2>
+<p>Each pair was built with the same commands (<code>prerender-all-qa</code> and <code>prerender-all-naruto-uzumaki-qa</code>) and talks to the same QA backend. The only difference is the seven commits.</p>
+<div class="table-scroll"><table>
+<thead><tr><th>Site</th><th>Changed (check this)</th><th>Base (reference)</th></tr></thead>
+<tbody>
+<tr><td>TopFans</td><td><a class="url" href="https://tf-css-1-normal.web.app">tf-css-1-normal.web.app</a></td><td><a class="url" href="https://tf-css-1-normal--base-9r36zjes.web.app">tf-css-1-normal--base-9r36zjes.web.app</a></td></tr>
+<tr><td>White-label (naruto-uzumaki)</td><td><a class="url" href="https://tf-css-1.web.app">tf-css-1.web.app</a></td><td><a class="url" href="https://tf-css-1--base-5019cl7k.web.app">tf-css-1--base-5019cl7k.web.app</a></td></tr>
+</tbody></table></div>
+<div class="callout">
+<p><strong>Second white-label reference:</strong> <a class="url" href="https://rudeus.prateekkumar.site">rudeus.prateekkumar.site</a> (stage). It serves <code>styles-2KTSULU7.css</code>, the same file as the base build, so its styles are exactly the "before" state.</p>
+<p>It is a different creator on the stage backend, so content, colours and cover page sections differ. Use it to compare how a component looks, such as icon positions, spacing, dialogs and the Appearance preview. For same-page comparisons, especially E1, use the naruto base site.</p>
+<p class="quiet">Any other stage white-label site works the same way if its <code>styles-*.css</code> file in DevTools → Network is <code>styles-2KTSULU7.css</code>.</p>
+</div>
+<p class="quiet">Do not use www7.topfan.dev or naruto.prateekkumar.site as the reference. They run other code, so they differ for reasons unrelated to this work. bonded-wealth is not deployed and needs no check.</p>
+</section>
+
+<section id="method">
+<h2>How to check</h2>
+<div class="rows">
+<div class="row"><span class="step">Widths</span><div><p>Check each screen at <strong>390px</strong> (phone), <strong>1000px</strong> (tablet) and <strong>1440px</strong> (desktop), with both tabs at the same width. DevTools device mode works.</p></div></div>
+<div class="row"><span class="step">Sign-in</span><div><p>Sign in separately on each site; sessions do not carry across. Use the QA creator account for creator checks and the QA fan account for fan checks.</p></div></div>
+<div class="row"><span class="step">Data</span><div><p>These sites write to the QA backend. Open forms and dialogs, but <strong>cancel instead of publishing or saving</strong> unless a check says otherwise.</p></div></div>
+<div class="row"><span class="step">Pass</span><div><p>Same position, spacing, alignment, colours, icons and behaviour as base. Different content, such as new posts or counts, is not a regression.</p></div></div>
+<div class="row"><span class="step">Ignore</span><div><p>Things that move by themselves differ between any two loads: video players, number counters, the naruto cover 3D carousel and scroll-pinned card rows.</p></div></div>
+</div>
+</section>
+
+<section id="a"><h2>A. Every page</h2><div class="rows">
+<div class="row"><span class="step">A1</span><div><h3>Public pages</h3><p>Header, footer, fonts, button shapes and spacing match the base site at all three widths.</p><p class="where">TopFans: <code>/</code>, <code>/pricing</code>, <code>/about</code>, <code>/help-faq</code>, <code>/creators</code>, <code>/auth/login</code>, <code>/auth/signup</code>, <code>/not-found</code></p></div></div>
+<div class="row"><span class="step">A2</span><div><h3>Theme colours</h3><p>Switch between the light and dark themes. Page background, text, card and button colours match base in both themes.</p><p class="where">TopFans, signed in: the theme selector</p></div></div>
+<div class="row"><span class="step">A3</span><div><h3>Creator profile header</h3><p>The creator name sits flush with the left edge of its column. Below 992px wide, the Sign in button sits at the right of the header.</p><p class="where">TopFans: <code>/naruto-uzumaki</code>, signed out, at 390px and 1440px</p></div></div>
+</div></section>
+<section id="b"><h2>B. Posting and the editor</h2><div class="rows">
+<div class="row"><span class="step">B1</span><div><h3>Info message under post fields</h3><p>For each post type, the small info message under the fields starts flush left, with no extra gap before the icon.</p><p class="where">TopFans creator: Dashboard → New post → text, image, video, audio, link, poll, giveaway, fundraiser, reels</p></div></div>
+<div class="row"><span class="step">B2</span><div><h3>Watermark sliders</h3><p>Each of the three watermark slider rows has the same space below it as on base, on phone and on desktop.</p><p class="where">TopFans creator: New post → Image (and Video → trim) → watermark controls</p></div></div>
+<div class="row"><span class="step">B3</span><div><h3>Emoji picker icons</h3><p>Open the emoji picker in the text editor. Its icons keep their colours.</p><p class="where">TopFans creator: New post → Text; Forum → create post</p></div></div>
+<div class="row"><span class="step">B4</span><div><h3>Store share card</h3><p>Insert a store item into the editor. The share card has the same layout as base at 768px and wider.</p><p class="where">TopFans creator: New post → Text → share a store item</p></div></div>
+<div class="row"><span class="step">B5</span><div><h3>Forum post dialog</h3><p>The info message in the create-post dialog starts flush left.</p><p class="where">TopFans creator: <code>/forum</code> → create post</p></div></div>
+</div></section>
+<section id="c"><h2>C. Creator tools</h2><div class="rows">
+<div class="row"><span class="step">C1</span><div><h3>Insights segments</h3><p>The delete icons sit at the right edge of each segment row. The segment Save button and the Download CSV button line up as on base.</p><p class="where">TopFans creator: <code>/insights</code></p></div></div>
+<div class="row"><span class="step">C2</span><div><h3>Mailer type dialog</h3><p>The option list has no left indent.</p><p class="where">TopFans creator: <code>/insights</code> → send a message to a segment</p></div></div>
+<div class="row"><span class="step">C3</span><div><h3>Message composer</h3><p>The upload icon next to the message box lines up as on base. The tabs above the conversation look the same.</p><p class="where">TopFans creator: <code>/messages</code></p></div></div>
+<div class="row"><span class="step">C4</span><div><h3>Create plan</h3><p>In the plan feature list, the action button and the remove icon keep their gap from the text.</p><p class="where">TopFans creator: <code>/monetize/subscription/create</code></p></div></div>
+<div class="row"><span class="step">C5</span><div><h3>Add downloadable, create course</h3><p>The info message under the fields starts flush left.</p><p class="where">TopFans creator: <code>/monetize/downloadable/add</code>, <code>/monetize/courses/create-course</code></p></div></div>
+<div class="row"><span class="step">C6</span><div><h3>All merchandise</h3><p>Store header icons, the download icon and the content image line up as on base.</p><p class="where">TopFans creator: Dashboard → store → view all merchandise</p></div></div>
+<div class="row"><span class="step">C7</span><div><h3>Creator resources</h3><p>The provider badge on each resource card sits where it does on base.</p><p class="where">TopFans creator: <code>/resources</code></p></div></div>
+<div class="row"><span class="step">C8</span><div><h3>Wallet purchase tabs</h3><p>The courses, downloadables, tips and merchandise orders tabs render and look as on base.</p><p class="where">TopFans fan: Wallet → My purchases</p></div></div>
+<div class="row"><span class="step">C9</span><div><h3>Forms with validation messages</h3><p>Error messages under invalid fields look the same. Leave a required field empty to trigger one, then cancel.</p><p class="where">TopFans: reset password page; Edit preference → Portfolio → add album; Edit preference → Delegation</p></div></div>
+</div></section>
+<section id="d"><h2>D. Stores and dialogs</h2><div class="rows">
+<div class="row"><span class="step">D1</span><div><h3>Store item detail</h3><p>The edit or share icon sits at the right edge of the title row.</p><p class="where">Creator profile → store → a downloadable, an experience and a merchandise item</p></div></div>
+<div class="row"><span class="step">D2</span><div><h3>Merchandise share modal</h3><p>The provider badge sits where it does on base.</p><p class="where">Merchandise item → share</p></div></div>
+<div class="row"><span class="step">D3</span><div><h3>Subscription upgrade dialog</h3><p>The primary button keeps its gap from the button before it.</p><p class="where">Wallet → subscription plan → upgrade, or profile → subscribe → upgrade</p></div></div>
+<div class="row"><span class="step">D4</span><div><h3>White-label dialog</h3><p>The text block keeps its left gap.</p><p class="where">TopFans creator: <code>/edit-preference/whitelabel</code> → open the white-label dialog</p></div></div>
+<div class="row"><span class="step">D5</span><div><h3>Logo cropper</h3><p>The crop overlay looks and works as on base. Cancel instead of saving.</p><p class="where">White-label creator: Preferences → White Label Site → Appearance → upload a logo</p></div></div>
+</div></section>
+<section id="e"><h2>E. White-label site</h2><p>Run these on <span class="url">tf-css-1.web.app</span> against <span class="url">tf-css-1--base-5019cl7k.web.app</span>. For E2–E4 and D5, <span class="url">rudeus.prateekkumar.site</span> also works as a reference. Repeat A1 here as well. D5 runs here.</p><div class="rows">
+<div class="row"><span class="step">E1</span><div><h3>Cover page</h3><p>Every section of the home page, its colours and its fonts match base at all three widths.</p><p class="where">White-label: <code>/</code></p></div></div>
+<div class="row"><span class="step">E2</span><div><h3>Sign-in pages</h3><p>Sign in and create account use the naruto colours and match base.</p><p class="where">White-label: <code>/auth/login</code>, <code>/auth/signup</code></p></div></div>
+<div class="row"><span class="step">E3</span><div><h3>Appearance preview</h3><p>Signed in as the creator, open the Appearance panel. The quick preview shows the site in its colours. Pick a different colour: the preview updates without reloading. Do not save.</p><p class="where">White-label creator: Preferences → White Label Site → Appearance</p></div></div>
+<div class="row"><span class="step">E4</span><div><h3>Fan pages</h3><p>Feed, store and a post detail page match base.</p><p class="where">White-label, signed in as a fan</p></div></div>
+</div></section>
+<section id="f"><h2>F. White-label sheet on TopFans</h2><p>TopFans no longer downloads the white-label theme on normal pages, which saves about 30 kB of gzipped CSS per visit. These checks confirm it stays off normal pages and still works where it is needed.</p><div class="rows">
+<div class="row"><span class="step">F1</span><div><h3>The white-label sheet stays off normal pages</h3><p>Open DevTools → Network, filter by CSS, and reload. Only <code>styles-*.css</code> loads. <code>lazy-white-label-theme.css</code> does not appear.</p><p class="where">TopFans: any page, signed in or out</p></div></div>
+<div class="row"><span class="step">F2</span><div><h3>Embed preview on TopFans</h3><p>Open the URL below. <code>lazy-white-label-theme.css</code> loads and the page ends up dark blue with orange accents. A short moment in TopFans colours first is expected.<br><span class="url">https://tf-css-1-normal.web.app/8d17d6cc-5b1f-498f-ae25-60ba91083d60/?embed=true&amp;preview=true&amp;bg_color=%23123456&amp;theme_color=%23ff6600</span></p><p class="where">TopFans only. Nothing in the TopFans UI links here; it is the one place the change is visible.</p></div></div>
+</div></section>
+
+<section id="commits">
+<h2>Commits and the checks that cover them</h2>
+<div class="table-scroll"><table>
+<thead><tr><th>Commit</th><th>Change</th><th>Checks</th></tr></thead>
+<tbody>
+<tr><td><code>1467d1443d</code></td><td>Removed 54 empty component stylesheets</td><td>C3, C8, C9</td></tr>
+<tr><td><code>1ec80911da</code></td><td>Dropped copies of Bootstrap utilities</td><td>B2</td></tr>
+<tr><td><code>3d5ce10fd8</code></td><td>Renamed Bootstrap 4 utility classes to Bootstrap 5 names</td><td>A3, B1, B5, C1–C7, D1–D4</td></tr>
+<tr><td><code>c199157776</code></td><td>Theme colour defaults are written once</td><td>A2, E1</td></tr>
+<tr><td><code>eaaa64ae33</code></td><td>Build size limit for the global stylesheet</td><td>None (build only)</td></tr>
+<tr><td><code>33ebca5b97</code></td><td>Shared rules moved out of the white-label sheet</td><td>B3, B4, D5</td></tr>
+<tr><td><code>ad49327a40</code></td><td>White-label sheet loads on demand on TopFans</td><td>A1, F1, F2, E1–E4</td></tr>
+</tbody></table></div>
+</section>
+
+<section id="automated">
+<h2>Already checked automatically</h2>
+<p>Before handing over, every commit was compared with base using recorded API responses, a fixed clock and frozen animations:</p>
+<ul>
+<li>52 pages, each at 390, 991, 993 and 1440px wide, across TopFans, naruto-uzumaki and bonded-wealth, signed out, as a fan and as a creator. That is 208 screenshots and every element's computed style per run.</li>
+<li>Only the moving parts listed under "Ignore" differed. No element that carries a renamed class changed.</li>
+<li>The TopFans embed preview ended with the same 2,235 white-label rules and 0 changed pixels.</li>
+<li>Type check and lint passed. Build warnings are the same 41 as base, with no size-limit warning.</li>
+</ul>
+<p class="quiet">The automated run cannot open dialogs, fill forms or use the editor. That is why sections B, C and D focus on them.</p>
+</section>
+
+<section id="report">
+<h2>Report a problem</h2>
+<div class="callout">
+<p>For each failure, send the <strong>check ID</strong> (for example C1), the <strong>site</strong>, the <strong>width</strong>, the <strong>URL</strong>, and one screenshot from each site.</p>
+</div>
+</section>
+</main>
+<footer><span>Branch <code>refactor/reorganize-styles</code></span><span>Not merged or pushed</span></footer>
+</div>
+</body>
+</html>

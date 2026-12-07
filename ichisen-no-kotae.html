@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="A short anime episode: long multiplication against the Vedic vertically-and-crosswise method, English dub.">
+  <title>The Answer in One Flash</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #0c1015;
+      --surface: #121923;
+      --text: #e8edf3;
+      --muted: #99a6b5;
+      --line: #2b3745;
+      --blue: #68d7ff;
+      --amber: #f1c66d;
+      --pink: #ff91b8;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: Inter, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+
+    h1, h2, p, ul, figure { margin: 0; }
+
+    .page {
+      width: min(900px, calc(100% - 2rem));
+      margin-inline: auto;
+      padding-block: 5rem;
+    }
+
+    .back { color: var(--muted); text-underline-offset: 0.2em; }
+    .back:hover { color: var(--blue); }
+
+    header { padding-top: 2rem; }
+    h1 { padding-bottom: 0.75rem; }
+    header p { color: var(--muted); }
+
+    main { padding-top: 3rem; }
+
+    video {
+      display: block;
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      border-radius: 0.75rem;
+      background: var(--surface);
+    }
+
+    section + section { padding-top: 2.5rem; }
+    main > figure + section { padding-top: 2.5rem; }
+
+    h2 { padding-bottom: 0.75rem; font-size: 1.17em; }
+
+    section p, section li { color: var(--muted); }
+    section ul { display: grid; gap: 0.65rem; padding-left: 1.25rem; }
+
+    .ren { color: var(--pink); }
+    .hikari { color: var(--blue); }
+    .num { color: var(--amber); }
+
+    @media (max-width: 720px) {
+      .page { padding-block: 3rem; }
+    }
+  </style>
+</head>
+<body>
+  <div class="page">
+    <a class="back" href="/">Development notes</a>
+    <header>
+      <h1>The Answer in One Flash</h1>
+      <p>Episode 7 of an anime about multiplication duels. English dub, 1 minute 36 seconds.</p>
+    </header>
+
+    <main>
+      <figure>
+        <video controls playsinline preload="metadata" poster="videos/ichisen-no-kotae-ep7-poster.jpg">
+          <source src="videos/ichisen-no-kotae-ep7-english.mp4" type="video/mp4">
+        </video>
+      </figure>
+
+      <section>
+        <h2>The duel</h2>
+        <p>On a school rooftop at sunset, <span class="ren">Ren</span> challenges <span class="hikari">Hikari</span> to multiply <span class="num">23 × 41</span>. The first to answer wins.</p>
+      </section>
+
+      <section>
+        <h2>Two techniques</h2>
+        <ul>
+          <li><span class="ren">Ren's Step-by-Step Slash</span> is long multiplication: <span class="num">23 × 1 = 23</span>, then <span class="num">23 × 4 = 92</span> shifted to <span class="num">920</span>, then the sum. Three steps and two rows before the answer.</li>
+          <li><span class="hikari">Hikari's Urdhva Tiryagbhyam</span>, "vertically and crosswise", writes the answer in one line, right to left: <span class="num">3 × 1 = 3</span>; crosswise <span class="num">2 × 1 + 3 × 4 = 14</span>, write 4 and carry 1; then <span class="num">2 × 4 + 1 = 9</span>. The answer is <span class="num">943</span>.</li>
+        </ul>
+      </section>
+    </main>
+  </div>
+</body>
+</html>
