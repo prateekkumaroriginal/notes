@@ -108,6 +108,136 @@ img.ic{display:block;object-fit:contain}
 /* 10 Minimal */
 .c10 .L,.c10 .R{opacity:.78}
 
+/* ---------- round 2 ---------- */
+/* 11 Dial comms */
+.c11 .L,.c11 .R{gap:1.2cqw}
+.c11 .g{width:10.5cqw;height:10.5cqw;position:relative}
+.c11 .g svg{position:absolute;inset:0;width:100%;height:100%;rotate:135deg}
+.c11 .por{position:absolute;inset:20%;background:var(--panel);clip-path:polygon(30% 0,70% 0,100% 30%,100% 70%,70% 100%,30% 100%,0 70%,0 30%)}
+.c11 .por img{width:100%;height:100%}
+.c11 .por:after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(0deg,rgba(184,255,60,.09) 0 1px,transparent 1px 3px)}
+.c11 .chip{position:absolute;left:50%;bottom:0;translate:-50% 0;font-size:1.1cqw;line-height:1;padding:.3cqw .8cqw;background:var(--cyan);color:var(--void);transform:skewX(-12deg)}
+.c11 .chip.w{background:var(--rose)}
+.c11 .num{font-size:3cqw;line-height:.9}.c11 .num small{font-size:1.2cqw;color:#4d5661}
+.c11 .lab{font-size:1cqw;letter-spacing:.22em}
+.c11 .wn{position:absolute;inset:0;display:grid;place-items:center;font-size:3.6cqw;line-height:1;padding-bottom:.6cqw}
+.c11 .R .tx{text-align:right;align-items:flex-end;gap:.35cqw}
+
+/* 12 Tach */
+.c12 .L,.c12 .R{gap:.5cqw}
+.c12 .R{align-items:flex-end}
+.c12 svg{display:block;width:16cqw;height:9.28cqw}
+.c12 .rd{gap:.8cqw;background:rgba(13,18,24,.92);padding:.5cqw 1.1cqw;--k:.8cqw;min-width:16cqw;white-space:nowrap}
+.c12 .rd img{width:2.4cqw}
+.c12 .rd b{font-size:2.2cqw;line-height:1}
+.c12 .rd small{font-size:1cqw;letter-spacing:.18em}
+.c12 .rd .sp{margin-left:auto}
+
+/* 13 Live frame */
+.c13 .L,.c13 .R{gap:1.2cqw}
+.c13 .fr{width:8.6cqw;height:8.6cqw;position:relative;flex:none}
+.c13 .ring{position:absolute;inset:0;--k:1.7cqw;background:conic-gradient(var(--c,var(--lime)) 0 var(--v),rgba(255,255,255,.13) 0);-webkit-mask:repeating-conic-gradient(#000 0 33.6deg,transparent 0 36deg);mask:repeating-conic-gradient(#000 0 33.6deg,transparent 0 36deg)}
+.c13 .in{position:absolute;inset:.75cqw;--k:1.25cqw;background:var(--panel)}
+.c13 .in img{width:100%;height:100%}
+.c13 .in.p:after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(0deg,rgba(184,255,60,.07) 0 1px,transparent 1px 3px)}
+.c13 .lvc{position:absolute;right:-.9cqw;bottom:-.5cqw;font-size:1.1cqw;line-height:1;padding:.3cqw .7cqw;background:var(--cyan);color:var(--void);transform:skewX(-12deg)}
+.c13 .big{font-size:3.4cqw;line-height:.85}.c13 .big small{font-size:1.2cqw;color:#4d5661}
+.c13 .lab{font-size:1cqw;letter-spacing:.22em}
+.c13 .tx{gap:.5cqw;justify-content:center}
+.c13 .R .tx{text-align:right;align-items:flex-end}
+
+/* 14 Octa dial */
+.c14 .L,.c14 .R{gap:1.2cqw}
+.c14 .g{width:10cqw;height:10cqw;position:relative;flex:none}
+.c14 .g svg{position:absolute;inset:0;width:100%;height:100%}
+.c14 .g img{position:absolute;inset:24%;width:52%;height:52%}
+.c14 .lv{position:absolute;left:50%;bottom:.1cqw;translate:-50% 0;font-size:1.1cqw;line-height:1;color:var(--cyan);white-space:nowrap}
+.c14 .num{font-size:3.2cqw;line-height:.85}
+.c14 .lab{font-size:1cqw;letter-spacing:.22em}
+.c14 .tx{gap:.45cqw;justify-content:center}
+.c14 .R .tx{text-align:right;align-items:flex-end}
+
+/* 15 Ink stamp */
+.c15 .L{display:flex;background:var(--panel);border:.32cqw solid var(--ink);box-shadow:.55cqw .55cqw 0 var(--lime);rotate:-2deg}
+.c15 .por{width:6.6cqw;background:var(--lime);border-right:.32cqw solid var(--ink);display:grid;place-items:end center}
+.c15 .por img{width:100%}
+.c15 .tb{padding:.7cqw 1.3cqw .9cqw 1.1cqw;gap:.55cqw}
+.c15 .nm{font-size:1.7cqw;line-height:1;display:flex;justify-content:space-between;gap:2cqw}
+.c15 .nm span{color:var(--lime)}
+.c15 .pips{display:flex;gap:.5cqw;padding:.2cqw .25cqw}
+.c15 .pips i{width:1.3cqw;height:1.3cqw;rotate:45deg;background:var(--lime);border:.18cqw solid var(--ink)}
+.c15 .pips i.off{background:none;border-color:#56606c}
+.c15 .xp{height:.9cqw;border:.18cqw solid var(--ink)}
+.c15 .xp i{display:block;height:100%;width:62%;background:var(--cyan)}
+.c15 .lvb{position:absolute;left:-1.3cqw;bottom:-1.5cqw;background:var(--cyan);color:var(--void);font-size:1.3cqw;line-height:1;padding:.3cqw .8cqw;rotate:-6deg;border:.22cqw solid var(--void)}
+.c15 .R{display:flex;align-items:stretch;background:var(--panel);border:.32cqw solid var(--ink);box-shadow:.55cqw .55cqw 0 var(--rose);rotate:2deg}
+.c15 .wb{padding:.5cqw 1.1cqw;align-items:center;justify-content:center;background:var(--ink);color:var(--void)}
+.c15 .wb small{font-size:1cqw;letter-spacing:.25em}
+.c15 .wb b{font-size:3.6cqw;line-height:.9}
+.c15 .wi{padding:.7cqw 1.2cqw;gap:.5cqw;justify-content:center}
+.c15 .sq{display:flex;gap:.3cqw}
+.c15 .sq i{width:1.05cqw;height:1.05cqw;border:.16cqw solid #56606c}
+.c15 .sq i.on{background:var(--rose);border-color:var(--rose)}
+.c15 .sq i.cur{border-color:var(--ink);background:linear-gradient(90deg,var(--ink) 55%,transparent 0)}
+.c15 .lft{position:absolute;right:-1.2cqw;bottom:-1.5cqw;background:var(--rose);color:var(--void);font-size:1.3cqw;line-height:1;padding:.3cqw .8cqw;rotate:5deg;border:.22cqw solid var(--void)}
+
+/* 16 Fill plate */
+.c16 .L,.c16 .R{gap:.5cqw}
+.c16 .R{align-items:flex-end}
+.c16 .pl{width:30cqw;height:5.4cqw;position:relative;transform:skewX(-12deg);border:.25cqw solid var(--c,var(--lime));background:rgba(13,18,24,.9)}
+.c16 .pl .f{position:absolute;inset:0 auto 0 0;width:var(--v);background:var(--c,var(--lime))}
+.c16 .pl .f:after{content:"";position:absolute;inset:0 0 0 auto;width:5cqw;background-image:radial-gradient(rgba(5,7,11,.5) 32%,transparent 36%);background-size:.8cqw .8cqw;-webkit-mask:linear-gradient(90deg,transparent,#000);mask:linear-gradient(90deg,transparent,#000)}
+.c16 .pl .t{position:absolute;inset:0;transform:skewX(12deg);padding:0 1.6cqw;gap:.9cqw;color:var(--void)}
+.c16 .pl img{width:4cqw;filter:brightness(0)}
+.c16 .pl b{font-size:4cqw;line-height:1}
+.c16 .pl small{font-size:1.05cqw;letter-spacing:.2em}
+.c16 .pl .end{margin-left:auto;color:var(--c,var(--lime));font-size:1.3cqw}
+.c16 .xp{width:21cqw;height:2cqw;--c:var(--cyan);margin-left:-.55cqw}
+.c16 .xp .t{padding:0 .9cqw;font-size:1.05cqw;letter-spacing:.12em}
+.c16 .xp .f:after{display:none}
+.c16 .R .pl{--c:var(--rose);width:27cqw}
+.c16 .R .pl .f{inset:0 0 0 auto}
+.c16 .R .pl .f:after{inset:0 auto 0 0;width:2.6cqw;-webkit-mask:linear-gradient(270deg,transparent,#000);mask:linear-gradient(270deg,transparent,#000)}
+.c16 .R .pl .t{justify-content:flex-end}
+.c16 .R .pl .end{margin:0 auto 0 0}
+.c16 .ws{gap:.8cqw;font-size:1.1cqw;letter-spacing:.14em;margin-right:.6cqw}
+.c16 .ws .segs>i{width:1.1cqw;height:.8cqw}
+
+/* 17 Tape deck */
+.c17 .pn{background:rgba(13,18,24,.92);padding:1cqw 1.2cqw;--k:1.3cqw;gap:1.1cqw;align-items:stretch}
+.c17 .por{width:7.6cqw;height:7.6cqw;--k:1.2cqw;background:#161d26;position:relative;flex:none}
+.c17 .por img{width:100%;height:100%}
+.c17 .por:after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(0deg,rgba(184,255,60,.07) 0 1px,transparent 1px 3px)}
+.c17 .tp{gap:.4cqw;align-items:flex-start}
+.c17 .tp>small{font-size:1cqw;line-height:1;letter-spacing:.2em}
+.c17 .tape{flex:1;width:var(--w,1.5cqw);position:relative;background:rgba(255,255,255,.08)}
+.c17 .tape>i{position:absolute;inset:auto 0 0 0;height:var(--v);background:var(--c,var(--lime))}
+.c17 .tape:before{content:"";position:absolute;inset:0 auto 0 100%;width:.7cqw;background:repeating-linear-gradient(0deg,#56606c 0 .12cqw,transparent .12cqw 10%)}
+.c17 .flag{position:absolute;left:calc(100% + .2cqw);bottom:var(--v);translate:0 50%;background:var(--c,var(--ink));color:var(--void);font-size:1.25cqw;line-height:1;padding:.3cqw .6cqw .3cqw 1cqw;white-space:nowrap;clip-path:polygon(.7cqw 0,100% 0,100% 100%,.7cqw 100%,0 50%)}
+.c17 .lad{flex:1;width:1.8cqw;display:flex;flex-direction:column-reverse;gap:.18cqw;position:relative}
+.c17 .lad i{flex:1;background:rgba(255,255,255,.09)}
+.c17 .lad i.on{background:var(--rose)}
+.c17 .lad i.cur{background:var(--ink)}
+.c17 .R{min-height:9.6cqw}
+.c17 .wt{gap:.4cqw;justify-content:center;text-align:right;align-items:flex-end}
+
+/* 18 Breakout */
+.c18 .L,.c18 .R{top:4.4cqw;align-items:flex-end}
+.c18 .L{left:3cqw}.c18 .R{right:3cqw}
+.c18 .bk{width:8cqw;height:5.6cqw;position:relative;flex:none}
+.c18 .bk:before{content:"";position:absolute;inset:0;background:var(--c,var(--lime));transform:skewX(-12deg);box-shadow:.5cqw .5cqw 0 var(--ink)}
+.c18 .bk img{position:absolute;left:50%;bottom:-.6cqw;width:8.4cqw;max-width:none;translate:-50% 0;clip-path:inset(-1cqw -1cqw .6cqw -1cqw);filter:drop-shadow(.25cqw 0 0 var(--void)) drop-shadow(-.25cqw 0 0 var(--void)) drop-shadow(0 -.25cqw 0 var(--void))}
+.c18 .pt{background:rgba(13,18,24,.94);transform:skewX(-12deg);padding:.7cqw 1.6cqw .7cqw 1.8cqw;border-bottom:.3cqw solid var(--c,var(--lime));margin-left:1cqw;position:relative}
+.c18 .pt>div{transform:skewX(12deg);gap:.45cqw}
+.c18 .hd{gap:.8cqw;align-items:baseline}
+.c18 .hd b{font-size:2.8cqw;line-height:.9}
+.c18 .hd small{font-size:1cqw;letter-spacing:.2em}
+.c18 .st{position:absolute;right:-1.4cqw;top:-1.3cqw;background:var(--cyan);color:var(--void);font-size:1.25cqw;line-height:1;padding:.3cqw .8cqw;transform:skewX(12deg) rotate(5deg);border:.22cqw solid var(--void)}
+.c18 .R .pt{--c:var(--rose);margin:0 1cqw 0 0;padding:.7cqw 1.8cqw .7cqw 1.6cqw}
+.c18 .R .pt>div{align-items:flex-end;text-align:right}
+.c18 .R .bk{--c:var(--rose)}
+.c18 .R .st{right:auto;left:-1.4cqw;background:var(--rose);transform:skewX(12deg) rotate(-5deg)}
+
 .round{display:flex;flex-direction:column;gap:6px}
 .round .rh{margin:0;font:italic 700 20px/1 'Chakra Petch',sans-serif;text-transform:uppercase;color:#b8ff3c}
 .round p{margin:0;font-size:13px;color:#8a96a6}
@@ -271,6 +401,141 @@ img.ic{display:block;object-fit:contain}
 </div>
 <p>As small as it can be while still showing everything. Slightly transparent, and in the game it would fade further when the ship flies into a corner. For when the arena should own the screen and the bullets get dense.</p>
 <div class="tags"><span>minimal</span><span>max arena space</span><span>easy to miss low HP</span></div></div>
+
+</div>
+<div class="round"><h2 class="rh">Round 2</h2><p>Built on the round 1 favourites: the pilot from 02 and the dials from 06, alone and combined, plus on-theme takes on the loud printed look of 03. No terminal text, no chevrons.</p></div>
+<div class="grid" id="grid2">
+
+<div class="cell"><h2><i>11</i>Dial comms</h2>
+<div class="stage c11" data-arena>
+  <div class="L row">
+    <div class="g">
+      <svg viewBox="0 0 100 100"><g fill="none"><circle cx="50" cy="50" r="44" stroke="rgba(255,255,255,.09)" stroke-width="7" pathLength="100" stroke-dasharray="75 100"/><circle cx="50" cy="50" r="44" stroke="#b8ff3c" stroke-width="7" pathLength="100" stroke-dasharray="54 100"/><circle cx="50" cy="50" r="36" stroke="rgba(53,224,255,.15)" stroke-width="2.5" pathLength="100" stroke-dasharray="75 100"/><circle cx="50" cy="50" r="36" stroke="#35e0ff" stroke-width="2.5" pathLength="100" stroke-dasharray="46 100"/></g></svg>
+      <div class="por"><img class="ic" src="void-strike-hud/pilot-portrait.png" alt=""></div>
+      <span class="chip it">LV 7</span>
+    </div>
+    <div class="col it" style="gap:.35cqw"><span class="lab" style="color:var(--lime)">VX-07 · Hull</span><span class="num">72 <small>/ 100</small></span><span class="lab" style="color:var(--cyan)">XP 62%</span></div>
+  </div>
+  <div class="R row">
+    <div class="col it tx"><span class="lab mut">Hostiles left</span><span class="num row" style="gap:.5cqw;color:var(--rose)"><img class="ic" src="void-strike-hud/threat-skull.png" alt="" style="width:2.4cqw">18</span><span class="lab mut">02:41</span></div>
+    <div class="g">
+      <svg viewBox="0 0 100 100"><g fill="none"><circle cx="50" cy="50" r="44" stroke="rgba(255,255,255,.09)" stroke-width="7" pathLength="100" stroke-dasharray="6.5 1 6.5 1 6.5 1 6.5 1 6.5 1 6.5 1 6.5 1 6.5 1 6.5 1 6.5 100"/><circle cx="50" cy="50" r="44" stroke="#ef3f6b" stroke-width="7" pathLength="100" stroke-dasharray="6.5 1 6.5 1 6.5 1 0 100"/><circle cx="50" cy="50" r="44" stroke="#f2f5f7" stroke-width="7" pathLength="100" stroke-dasharray="0 22.5 6.5 100"/><circle cx="50" cy="50" r="36" stroke="rgba(239,63,107,.18)" stroke-width="2.5" pathLength="100" stroke-dasharray="75 100"/><circle cx="50" cy="50" r="36" stroke="#ef3f6b" stroke-width="2.5" pathLength="100" stroke-dasharray="41 100"/></g></svg>
+      <span class="wn it">04</span>
+      <span class="chip w it">of 10</span>
+    </div>
+  </div>
+</div>
+<p>02 and 06 in one piece: the pilot sits inside the dial, so the face and the health arc are a single thing to glance at. The wave dial puts the wave number where the face is, with one notch per wave and a thin inner arc for kills in the current wave.</p>
+<div class="tags"><span>pilot plus dial</span><span>one glance per corner</span><span>portrait gets small</span></div></div>
+
+<div class="cell"><h2><i>12</i>Tach</h2>
+<div class="stage c12" data-arena>
+  <div class="L col">
+    <svg viewBox="0 0 100 58"><g fill="none"><path d="M2.5 52A47.5 47.5 0 0 1 97.5 52" stroke="#56606c" stroke-width="3" pathLength="101" stroke-dasharray="1 9"/><path d="M8 52A42 42 0 0 1 92 52" stroke="rgba(255,255,255,.09)" stroke-width="7"/><path d="M8 52A42 42 0 0 1 92 52" stroke="#b8ff3c" stroke-width="7" pathLength="100" stroke-dasharray="72 100"/><path d="M17 52A33 33 0 0 1 83 52" stroke="rgba(53,224,255,.15)" stroke-width="2.5"/><path d="M17 52A33 33 0 0 1 83 52" stroke="#35e0ff" stroke-width="2.5" pathLength="100" stroke-dasharray="62 100"/></g><polygon points="48.5,50.7 51.5,53.3 75.5,21.2" fill="#f2f5f7" stroke="#05070b" stroke-width="1"/><polygon points="50,47 55,52 50,57 45,52" fill="#f2f5f7" stroke="#05070b" stroke-width="1"/></svg>
+    <div class="rd row cut it"><img class="ic" src="void-strike-hud/ship-emblem.png" alt=""><b>72</b><small class="mut">Hull</small><small class="sp" style="color:var(--cyan)">LV 7</small></div>
+  </div>
+  <div class="R col">
+    <svg viewBox="0 0 100 58"><g fill="none"><path d="M8 52A42 42 0 0 1 92 52" stroke="rgba(255,255,255,.09)" stroke-width="7" pathLength="100" stroke-dasharray="9.2 .8"/><path d="M8 52A42 42 0 0 1 92 52" stroke="#ef3f6b" stroke-width="7" pathLength="100" stroke-dasharray="9.2 .8 9.2 .8 9.2 .8 0 100"/><path d="M8 52A42 42 0 0 1 92 52" stroke="#f2f5f7" stroke-width="7" pathLength="100" stroke-dasharray="0 30 9.2 100"/><path d="M17 52A33 33 0 0 1 83 52" stroke="rgba(239,63,107,.18)" stroke-width="2.5"/><path d="M17 52A33 33 0 0 1 83 52" stroke="#ef3f6b" stroke-width="2.5" pathLength="100" stroke-dasharray="55 100"/></g><polygon points="48.2,52.9 51.8,51.1 32.1,16.2" fill="#f2f5f7" stroke="#05070b" stroke-width="1"/><polygon points="50,47 55,52 50,57 45,52" fill="#f2f5f7" stroke="#05070b" stroke-width="1"/></svg>
+    <div class="rd row cut it"><small class="mut">Wave</small><b>4<span class="mut" style="font-size:1.3cqw">/10</span></b><small class="sp row" style="gap:.35cqw;color:var(--rose)"><img class="ic" src="void-strike-hud/threat-skull.png" alt="" style="width:1.5cqw">18</small><small class="mut">02:41</small></div>
+  </div>
+</div>
+<p>A pair of half-dial tachometers with real needles. The lime band is hull, the thin cyan band under it is XP, and the needle gives the eye one moving thing to track. The wave tach is cut into ten blocks with the needle resting on the current wave.</p>
+<div class="tags"><span>needle motion</span><span>strong cockpit feel</span><span>tallest of the set</span></div></div>
+
+<div class="cell"><h2><i>13</i>Live frame</h2>
+<div class="stage c13" data-arena>
+  <div class="L row">
+    <div class="fr"><div class="ring cut" style="--v:72%"></div><div class="in p cut"><img class="ic" src="void-strike-hud/pilot-portrait.png" alt=""></div><span class="lvc it">LV 7</span></div>
+    <div class="col it tx"><span class="lab mut">Hull</span><span class="big">72 <small>/ 100</small></span><div class="row" style="gap:.6cqw"><span class="lab" style="color:var(--cyan)">XP</span><div class="bar skew" style="width:12cqw;height:.45cqw;--c:var(--cyan);--v:62%"><i></i></div></div></div>
+  </div>
+  <div class="R row">
+    <div class="col it tx"><span class="lab mut">Wave</span><span class="big">04 <small>/ 10</small></span><span class="row lab" style="gap:.5cqw;letter-spacing:.14em"><img class="ic" src="void-strike-hud/threat-skull.png" alt="" style="width:1.5cqw"><span style="color:var(--rose)">18 left</span><span class="mut">02:41</span></span></div>
+    <div class="fr"><div class="ring cut" style="--v:55%;--c:var(--rose)"></div><div class="in cut"><img class="ic" src="void-strike-hud/wave-emblem.png" alt=""></div></div>
+  </div>
+</div>
+<p>The comms frame from 02 becomes the gauge from 06. The lime border around the pilot is the health meter, split into ten pieces that go dark clockwise as you take hits. The wave frame works the same way in rose, emptying as the wave is cleared.</p>
+<div class="tags"><span>frame is the meter</span><span>keeps cut corners</span><span>uneven piece sizes</span></div></div>
+
+<div class="cell"><h2><i>14</i>Octa dial</h2>
+<div class="stage c14" data-arena>
+  <div class="L row">
+    <div class="g">
+      <svg viewBox="0 0 100 100"><g fill="none" stroke-linejoin="miter"><path d="M32.4 92.5L7.5 67.6V32.4L32.4 7.5H67.6L92.5 32.4V67.6L67.6 92.5" stroke="rgba(255,255,255,.09)" stroke-width="7"/><path d="M32.4 92.5L7.5 67.6V32.4L32.4 7.5H67.6L92.5 32.4V67.6L67.6 92.5" stroke="#b8ff3c" stroke-width="7" pathLength="100" stroke-dasharray="70 100"/><path d="M32.4 92.5L7.5 67.6V32.4L32.4 7.5H67.6L92.5 32.4V67.6L67.6 92.5" stroke="#05070b" stroke-width="8" pathLength="100" stroke-dasharray=".8 9.2" stroke-dashoffset="-9.6"/><path d="M36.6 82.3L17.7 63.4V36.6L36.6 17.7H63.4L82.3 36.6V63.4L63.4 82.3" stroke="rgba(53,224,255,.15)" stroke-width="2.5"/><path d="M36.6 82.3L17.7 63.4V36.6L36.6 17.7H63.4L82.3 36.6V63.4L63.4 82.3" stroke="#35e0ff" stroke-width="2.5" pathLength="100" stroke-dasharray="62 100"/></g></svg>
+      <img class="ic" src="void-strike-hud/ship-emblem.png" alt="">
+      <span class="lv it">LV 7</span>
+    </div>
+    <div class="col it tx"><span class="num">7<span class="mut" style="font-size:1.4cqw"> /10</span></span><span class="lab mut">Hull</span><span class="lab" style="color:var(--cyan)">XP 62%</span></div>
+  </div>
+  <div class="R row">
+    <div class="col it tx"><span class="num" style="color:var(--rose)">18</span><span class="lab mut">Hostiles</span><span class="lab">Wave 4<span class="mut">/10 · 02:41</span></span></div>
+    <div class="g">
+      <svg viewBox="0 0 100 100"><g fill="none" stroke-linejoin="miter"><path d="M35.8 6.25L64.2 6.25L87.2 23L96 50L87.2 77L64.2 93.75L35.8 93.75L12.8 77L4 50L12.8 23Z" stroke="rgba(255,255,255,.09)" stroke-width="7" pathLength="100" stroke-dasharray="9 1" stroke-dashoffset="-.5"/><path d="M35.8 6.25L64.2 6.25L87.2 23L96 50L87.2 77L64.2 93.75L35.8 93.75L12.8 77L4 50L12.8 23Z" stroke="#ef3f6b" stroke-width="7" pathLength="100" stroke-dasharray="9 1 9 1 9 1 0 100" stroke-dashoffset="-.5"/><path d="M35.8 6.25L64.2 6.25L87.2 23L96 50L87.2 77L64.2 93.75L35.8 93.75L12.8 77L4 50L12.8 23Z" stroke="#f2f5f7" stroke-width="7" pathLength="100" stroke-dasharray="0 30 9 100" stroke-dashoffset="-.5"/><path d="M39.2 16.7L60.8 16.7L78.3 29.4L85 50L78.3 70.6L60.8 83.3L39.2 83.3L21.7 70.6L15 50L21.7 29.4Z" stroke="rgba(239,63,107,.18)" stroke-width="2.5"/><path d="M39.2 16.7L60.8 16.7L78.3 29.4L85 50L78.3 70.6L60.8 83.3L39.2 83.3L21.7 70.6L15 50L21.7 29.4Z" stroke="#ef3f6b" stroke-width="2.5" pathLength="100" stroke-dasharray="55 100"/></g></svg>
+      <img class="ic" src="void-strike-hud/wave-emblem.png" alt="">
+    </div>
+  </div>
+</div>
+<p>The 06 dials redrawn with no curves, so they match the hard angles of the menus. Hull is an eight-sided ring cut into ten countable blocks with XP as the thin ring inside. The wave dial has ten sides, one side per wave, and the current side is white.</p>
+<div class="tags"><span>dials in menu language</span><span>countable hull</span><span>corners blur when small</span></div></div>
+
+<div class="cell"><h2><i>15</i>Ink stamp</h2>
+<div class="stage c15" data-arena>
+  <div class="L">
+    <div class="por"><img class="ic" src="void-strike-hud/pilot-portrait.png" alt=""></div>
+    <div class="col tb it"><div class="nm">Hull <span>7/10</span></div><div class="pips"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i class="off"></i><i class="off"></i><i class="off"></i></div><div class="xp"><i></i></div></div>
+    <span class="lvb it">LV 7</span>
+  </div>
+  <div class="R">
+    <div class="col wb it"><small>Wave</small><b>04</b><small>of 10</small></div>
+    <div class="col wi it"><div class="sq"><i class="on"></i><i class="on"></i><i class="on"></i><i class="cur"></i><i></i><i></i><i></i><i></i><i></i><i></i></div><span style="font-size:1.6cqw;line-height:1">02:41</span></div>
+    <span class="lft it">18 left</span>
+  </div>
+</div>
+<p>03 with the paper swapped for the game's own colours. Same thick outline, hard offset shadow, slight tilt, diamond pips and slapped-on labels, but the panel is dark, the outline is white and the shadows are lime and rose. It keeps the comic punch without looking like it came from another game.</p>
+<div class="tags"><span>03 on theme</span><span>loud</span><span>tilt costs a little space</span></div></div>
+
+<div class="cell"><h2><i>16</i>Fill plate</h2>
+<div class="stage c16" data-arena>
+  <div class="L col">
+    <div class="pl" style="--v:72%"><i class="f"></i><div class="t row it"><img class="ic" src="void-strike-ship.png" alt=""><b>72</b><small>Hull</small><span class="end">/100</span></div></div>
+    <div class="pl xp" style="--v:62%"><i class="f"></i><div class="t row it">LV 7 · XP<span class="end" style="font-size:1.05cqw">LV 8</span></div></div>
+  </div>
+  <div class="R col">
+    <div class="pl" style="--v:55%"><i class="f"></i><div class="t row it"><span class="end">18 left</span><small>Wave</small><b>4</b><small style="font-size:1.6cqw;letter-spacing:0">/10</small></div></div>
+    <div class="ws row it"><span class="segs" style="--c:var(--rose)"><i class="on"></i><i class="on"></i><i class="on"></i><i style="background:var(--ink)"></i><i></i><i></i><i></i><i></i><i></i><i></i></span><span class="mut">02:41</span></div>
+  </div>
+</div>
+<p>The other half of 03's personality: one big flat block of colour with black type on it. The whole lime plate is the health bar, with a printed dot fade at its edge, so damage visibly eats the plate. The rose wave plate drains toward the corner as enemies die.</p>
+<div class="tags"><span>poster loud</span><span>health is huge</span><span>text must flip colour at low HP</span></div></div>
+
+<div class="cell"><h2><i>17</i>Tape deck</h2>
+<div class="stage c17" data-arena>
+  <div class="L pn cut row">
+    <div class="por cut"><img class="ic" src="void-strike-hud/pilot-portrait.png" alt=""></div>
+    <div class="col tp it" style="padding-right:4.6cqw"><small style="color:var(--lime)">HP</small><div class="tape" style="--v:72%"><i></i><span class="flag">72</span></div></div>
+    <div class="col tp it" style="padding-right:5.6cqw"><small style="color:var(--cyan)">XP</small><div class="tape" style="--v:62%;--c:var(--cyan);--w:.8cqw"><i></i><span class="flag">LV 7</span></div></div>
+  </div>
+  <div class="R pn cut row">
+    <div class="col wt it"><span style="font-size:3cqw;line-height:.9;color:var(--rose)">18</span><span class="row" style="gap:.4cqw;font-size:1cqw;letter-spacing:.2em"><img class="ic" src="void-strike-hud/threat-skull.png" alt="" style="width:1.4cqw">Left</span><span class="mut" style="font-size:1.1cqw">02:41</span></div>
+    <div class="col tp it" style="padding-right:1.2cqw"><small style="color:var(--rose)">Kills</small><div class="tape" style="--v:55%;--c:var(--rose);--w:.8cqw"><i></i></div></div>
+    <div class="col tp it" style="padding-right:5.4cqw"><small>Wave</small><div class="lad"><i class="on"></i><i class="on"></i><i class="on"></i><i class="cur"></i><i></i><i></i><i></i><i></i><i></i><i></i><span class="flag" style="--v:35%">4/10</span></div></div>
+  </div>
+</div>
+<p>The other kind of cockpit instrument: vertical tapes with tick marks and a sliding flag that carries the number, like an altimeter. The pilot's comms window sits beside them in one cut panel. On the right the waves stack up as a ladder you climb toward the top.</p>
+<div class="tags"><span>pilot plus instruments</span><span>number rides the level</span><span>biggest panels</span></div></div>
+
+<div class="cell"><h2><i>18</i>Breakout</h2>
+<div class="stage c18" data-arena>
+  <div class="L row">
+    <div class="bk"><img class="ic" src="void-strike-hud/pilot-portrait.png" alt=""></div>
+    <div class="pt"><div class="col it"><div class="row hd"><b>72</b><small class="mut">Hull</small></div><span class="segs"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i></i><i></i><i></i></span><div class="bar skew" style="width:18.7cqw;height:.4cqw;--c:var(--cyan);--v:62%"><i></i></div></div><span class="st it">LV 7</span></div>
+  </div>
+  <div class="R row">
+    <div class="pt"><div class="col it"><div class="row hd"><small class="mut">Wave</small><b>4<span class="mut" style="font-size:1.4cqw">/10</span></b></div><span class="segs" style="--c:var(--rose)"><i class="on"></i><i class="on"></i><i class="on"></i><i style="background:var(--ink)"></i><i></i><i></i><i></i><i></i><i></i><i></i></span><span class="mut" style="font-size:1.1cqw;letter-spacing:.14em">02:41</span></div><span class="st it">18 left</span></div>
+    <div class="bk"><img class="ic" src="void-strike-hud/enemy-tank.png" alt=""></div>
+  </div>
+</div>
+<p>The 02 pilot with 03's attitude. The portrait is bigger than its skewed lime block and breaks out of the top, with a hard white shadow under the block and the level slapped on as a sticker. The wave side answers with the toughest enemy type breaking out of a rose block.</p>
+<div class="tags"><span>pilot as hero</span><span>you versus them</span><span>art pokes into the arena</span></div></div>
 
 </div>
 <script>
