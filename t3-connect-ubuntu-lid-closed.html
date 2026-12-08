@@ -1,0 +1,190 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <meta name="theme-color" content="#0c1015">
+  <title>Keep an Ubuntu T3 Code host reachable with the lid closed</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/code-blocks.css">
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #0c1015;
+      --surface: #121923;
+      --text: #e8edf3;
+      --muted: #99a6b5;
+      --line: #2b3745;
+      --blue: #68d7ff;
+      --green: #8ee6a2;
+      --violet: #d5a6ff;
+      --amber: #f1c66d;
+      --pink: #ff91b8;
+    }
+
+    * { box-sizing: border-box; }
+
+    html, body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: Inter, system-ui, sans-serif;
+    }
+
+    h1, h2, h3, p, ul, ol, pre { margin: 0; }
+
+    .page {
+      width: min(900px, calc(100% - 2rem));
+      margin-inline: auto;
+      padding-block: 5rem;
+    }
+
+    h1 { padding-bottom: 0.75rem; }
+    h2 { padding-bottom: 0.75rem; }
+
+    main { padding-top: 3rem; }
+    section + section { padding-top: 2.5rem; }
+
+    p, li { color: var(--muted); }
+
+    .stack {
+      display: grid;
+      gap: 1rem;
+    }
+
+    .steps {
+      display: grid;
+      gap: 1.75rem;
+      padding-left: 1.5rem;
+    }
+
+    .steps > li {
+      display: grid;
+      gap: 0.75rem;
+    }
+
+    .steps h3 { color: var(--text); font-size: 1rem; }
+
+    ul.plain {
+      display: grid;
+      gap: 0.6rem;
+      padding-left: 1.3rem;
+    }
+
+    pre {
+      padding: 1.25rem;
+      overflow: auto;
+      background: var(--surface);
+      line-height: 1.5;
+    }
+
+    code, pre { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+    pre code { color: var(--text); white-space: pre; }
+    .c { color: var(--muted); }
+
+    p code, li code {
+      color: var(--text);
+      background: var(--surface);
+      padding: 0.1em 0.35em;
+      border-radius: 0.3rem;
+    }
+
+    strong { color: var(--text); }
+    .blue { color: var(--blue); }
+    .amber { color: var(--amber); }
+    .pink { color: var(--pink); }
+    .green { color: var(--green); }
+
+    a { color: var(--blue); border-radius: 0.2rem; }
+    a:focus-visible { outline: 2px solid var(--blue); outline-offset: 3px; }
+
+    @media (max-width: 720px) {
+      .page { padding-block: 3rem; }
+    }
+  </style>
+  <script src="/copy-code.js" defer></script>
+</head>
+<body>
+  <div class="page">
+    <header>
+      <h1>Keep an Ubuntu T3 Code host reachable with the lid closed</h1>
+      <p>Why a linked Ubuntu laptop shows as <span class="amber">unreachable</span> in T3 Code once it is locked with the lid down, and how to keep its T3 Connect tunnel online.</p>
+    </header>
+
+    <main>
+      <section>
+        <h2>Symptom</h2>
+        <div class="stack">
+          <p>Another machine shows a <strong>Reconnecting</strong> banner for the Ubuntu laptop, and <strong>Retry now</strong> does nothing. The linked environment reports <span class="amber">unreachable</span> with no error, so the other machine cannot reach the laptop at all.</p>
+          <p>The laptop seems fine: the lid-close action is set to do nothing, and a scheduled script reconnects the network every 15 minutes. It is only locked with the lid closed.</p>
+        </div>
+      </section>
+
+      <section>
+        <h2>Why it happens</h2>
+        <div class="stack">
+          <p>The laptop is most likely <span class="pink">suspending anyway</span>. While suspended, nothing runs, including T3 Code, its tunnel and the 15-minute reconnect script. Ubuntu has separate settings that can suspend a laptop, and turning off one leaves the others on:</p>
+          <ul class="plain">
+            <li><span class="blue">GNOME automatic suspend</span> suspends after a period of inactivity. It is not tied to the lid and still works while the screen is locked. Most "I disabled lid sleep" setups miss this one.</li>
+            <li><span class="blue">systemd-logind's lid setting</span> has separate versions for battery, charger and docked. If only one was changed, the lid can still suspend the laptop when it is on the charger.</li>
+            <li><span class="blue">Wi-Fi power saving</span> can drop the connection even when the laptop stays awake.</li>
+          </ul>
+        </div>
+      </section>
+
+      <section>
+        <h2>Fix it on the Ubuntu laptop</h2>
+        <ol class="steps">
+          <li>
+            <h3>Check whether it has been suspending</h3>
+            <p>Open the lid, unlock it and run:</p>
+            <pre><code>journalctl -b | grep -iE "suspend|lid|sleep" | tail -30</code></pre>
+            <p>Lines like <code>Lid closed</code> or <code>Suspending system...</code> confirm it.</p>
+          </li>
+          <li>
+            <h3>Turn off automatic suspend</h3>
+            <p>Use Settings → Power → Automatic Suspend, or:</p>
+            <pre><code>gsettings set org.gnome.settings-daemon.plugins.power sleep-inactive-ac-type 'nothing'
+gsettings set org.gnome.settings-daemon.plugins.power sleep-inactive-battery-type 'nothing'</code></pre>
+          </li>
+          <li>
+            <h3>Make the lid ignored in every case</h3>
+            <p>Edit <code>/etc/systemd/logind.conf</code> and set:</p>
+            <pre><code>HandleLidSwitch=ignore
+HandleLidSwitchExternalPower=ignore
+HandleLidSwitchDocked=ignore</code></pre>
+            <p>Then restart logind. This ends your graphical session, so <span class="amber">save your work first</span>, or reboot instead.</p>
+            <pre><code>sudo systemctl restart systemd-logind</code></pre>
+          </li>
+          <li>
+            <h3>Optionally, block suspend completely</h3>
+            <p>Nothing will be able to suspend the laptop until you undo this with the same command using <code>unmask</code>.</p>
+            <pre><code>sudo systemctl mask sleep.target suspend.target hibernate.target hybrid-sleep.target</code></pre>
+          </li>
+          <li>
+            <h3>Turn off Wi-Fi power saving</h3>
+            <pre><code>echo -e "[connection]\nwifi.powersave = 2" | sudo tee /etc/NetworkManager/conf.d/wifi-powersave-off.conf
+sudo systemctl restart NetworkManager</code></pre>
+          </li>
+          <li>
+            <h3>Check that the tunnel is back</h3>
+            <p>Confirm T3 Code is still running and its tunnel shows online in <strong>Settings → Sharing &amp; access</strong>. Then click <strong>Retry now</strong> on the other machine.</p>
+          </li>
+        </ol>
+      </section>
+
+      <section>
+        <h2>Test it</h2>
+        <div class="stack">
+          <p>Close the lid, wait about 20 minutes and check whether the laptop <span class="green">stays reachable</span> from the other machine.</p>
+          <p>If it still drops, collect the output of step 1 and the end of the tunnel log on the laptop. Together they show whether the laptop suspended, lost the network, or the tunnel process itself failed.</p>
+          <pre><code>tail -n 50 ~/.t3/userdata/logs/relay-client.ndjson</code></pre>
+        </div>
+      </section>
+    </main>
+  </div>
+</body>
+</html>
