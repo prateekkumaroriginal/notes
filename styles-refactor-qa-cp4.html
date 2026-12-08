@@ -1,0 +1,266 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Styles checkpoint 4</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@94,700&amp;family=Geist:wght@400;700&amp;family=Geist+Mono:wght@400&amp;display=swap">
+<style>
+/* Cool near-black reading style.
+   Type: sizes divisible by 4 (12 diagrams / 16 / 20 / 24 / 28 / 32 / 40 / 60), weights 400 and 700 only.
+   Layout: content full width up to 1080px; space, not rules, between sections. */
+:root {
+  color-scheme: dark;
+  --bg: #0a0b0d;
+  --surface: #121418;
+  --surface-2: #181b21;
+  --line: #22262d;
+  --ink: #e6e9ee;
+  --body: #b9bec7;
+  --dim: #8b919b;
+  --faint: #767c87;
+  --button-line: #4b525d;
+  --accent: #7ab1ec;
+  --teal: #8fd0c4;
+  --code: #b3c8de;
+  --title: "Archivo", "Geist", ui-sans-serif, system-ui, sans-serif;
+  --font: "Geist", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --mono: "Geist Mono", ui-monospace, "SFMono-Regular", Consolas, monospace;
+  --size-small: 16px;
+  --size-body: 20px;
+  --size-large: 24px;
+  --size-h2: 32px;
+  --size-stat: 40px;
+  --size-h1: 60px;
+}
+* { box-sizing: border-box; }
+html { background: var(--bg); scroll-behavior: smooth; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+body {
+  margin: 0;
+  padding-top: env(safe-area-inset-top, 0px);
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+  background: var(--bg);
+  color: var(--body);
+  font: 400 var(--size-body)/1.6 var(--font);
+  -webkit-font-smoothing: antialiased;
+  overflow-wrap: break-word;
+}
+::selection { background: color-mix(in srgb, var(--accent) 35%, transparent); color: var(--ink); }
+a { color: var(--ink); text-decoration-color: var(--button-line); text-underline-offset: 4px; text-decoration-thickness: 1px; }
+a:hover { color: var(--accent); text-decoration-color: currentColor; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
+strong { color: var(--ink); font-weight: 700; }
+em { font-style: normal; color: var(--ink); }
+
+/* Page column */
+.page {
+  max-width: 1080px;
+  margin: 0 auto;
+  padding-left: max(20px, env(safe-area-inset-left, 0px), 5vw);
+  padding-right: max(20px, env(safe-area-inset-right, 0px), 5vw);
+}
+@media (min-width: 1240px) {
+  .page { padding-left: max(20px, env(safe-area-inset-left, 0px)); padding-right: max(20px, env(safe-area-inset-right, 0px)); }
+}
+
+/* Titles */
+h1, h2, h3 { font-family: var(--title); font-weight: 700; font-stretch: 94%; color: var(--ink); margin: 0; text-wrap: balance; }
+h1 { font-size: var(--size-h1); line-height: 1.07; letter-spacing: -0.02em; }
+h1 .accent { color: var(--accent); }
+h2 { font-size: var(--size-h2); line-height: 1.25; letter-spacing: -0.01em; }
+h3 { font-size: var(--size-large); line-height: 1.33; }
+
+/* Header */
+.hero { padding-block: 80px 40px; display: grid; gap: 24px; }
+.deck { font-size: var(--size-large); line-height: 1.5; margin: 0; }
+.meta { display: flex; flex-wrap: wrap; gap: 4px 24px; font-size: var(--size-small); color: var(--dim); margin: 0; }
+
+.contents { border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); display: flex; flex-wrap: wrap; gap: 0 4px; padding-block: 4px; }
+.contents a { font-size: var(--size-small); color: var(--body); text-decoration: none; padding: 12px; min-height: 44px; display: inline-flex; align-items: center; }
+.contents a:first-child { padding-left: 0; }
+.contents a:hover { color: var(--ink); text-decoration: underline; text-decoration-color: var(--accent); }
+
+/* Sections: separated by space only */
+section { padding-block: 48px; display: grid; grid-template-columns: minmax(0, 1fr); gap: 24px; scroll-margin-top: 16px; min-width: 0; }
+section > h2 { margin-bottom: 4px; }
+p, ul, ol { margin: 0; }
+ul, ol { padding-left: 24px; }
+li + li { margin-top: 8px; }
+li::marker { color: var(--dim); }
+.quiet { font-size: var(--size-small); color: var(--dim); }
+.success { color: var(--teal); }
+
+/* Steps: labeled rows with inner rules only */
+.rows { display: grid; border-top: 1px solid var(--line); }
+.row { display: grid; grid-template-columns: 96px minmax(0, 1fr); gap: 8px 24px; padding-block: 24px; border-bottom: 1px solid var(--line); }
+.row:last-child { border-bottom: 0; }
+.row > .step { font: 400 var(--size-small)/2 var(--mono); color: var(--accent); }
+.row > div { display: grid; gap: 4px; }
+.rows.plain .row { grid-template-columns: minmax(0, 1fr); }
+
+/* Parallel items */
+.grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 32px; }
+.grid.three { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.grid > div { display: grid; gap: 8px; align-content: start; }
+
+/* Code */
+code { font: 400 var(--size-small)/1.5 var(--mono); color: var(--code); background: var(--surface-2); padding: 2px 6px; overflow-wrap: anywhere; }
+pre { margin: 0; padding: 20px 24px; background: var(--surface); border: 1px solid var(--line); border-left: 2px solid var(--accent); overflow-x: auto; font: 400 var(--size-small)/1.75 var(--mono); color: var(--ink); }
+pre code { font: inherit; color: inherit; background: none; padding: 0; white-space: pre; overflow-wrap: normal; }
+.k { color: var(--accent); }
+.s { color: var(--teal); }
+.c { color: var(--faint); }
+
+/* Tables */
+.table-scroll { overflow-x: auto; border-top: 1px solid var(--line); }
+table { border-collapse: collapse; width: 100%; font-size: var(--size-small); line-height: 1.5; }
+th, td { text-align: left; vertical-align: top; padding: 12px 16px 12px 0; border-bottom: 1px solid var(--line); }
+tr:last-child td { border-bottom: 0; }
+th { font: 400 var(--size-small)/1.5 var(--mono); color: var(--dim); }
+td:first-child { color: var(--ink); }
+
+/* Diagrams */
+figure { margin: 0; display: grid; gap: 12px; min-width: 0; }
+.diagram { overflow-x: auto; background: var(--surface); border: 1px solid var(--line); padding: 24px; }
+.diagram svg { display: block; width: 100%; min-width: 760px; height: auto; }
+figcaption { font-size: var(--size-small); line-height: 1.5; color: var(--dim); }
+.d-box { fill: var(--surface-2); stroke: var(--line); stroke-width: 1.2; }
+.d-box.key { stroke: color-mix(in srgb, var(--accent) 70%, var(--line)); }
+.d-box.ok { stroke: color-mix(in srgb, var(--teal) 70%, var(--line)); }
+.d-title { fill: var(--ink); font: 700 16px var(--font); }
+.d-label { fill: var(--dim); font: 400 12px var(--mono); }
+.d-edge { stroke: var(--accent); stroke-width: 1.6; fill: none; }
+.d-edge.back { stroke: var(--teal); }
+.d-edge.dash { stroke: var(--faint); stroke-dasharray: 5 5; }
+.d-head { fill: var(--accent); }
+.d-head.back { fill: var(--teal); }
+.d-head.dash { fill: var(--dim); }
+
+/* Disclosures */
+details { display: grid; }
+summary { display: flex; align-items: center; gap: 12px; min-height: 44px; list-style: none; cursor: pointer; font-size: var(--size-small); font-weight: 700; color: var(--ink); }
+summary::-webkit-details-marker { display: none; }
+summary::before { content: "+"; width: 16px; text-align: center; color: var(--accent); font: 400 var(--size-large)/1 var(--font); }
+details[open] > summary::before { content: "−"; }
+.problem > summary { color: var(--dim); font-weight: 400; }
+.inset { margin-top: 8px; padding: 16px 20px; background: var(--surface); border-left: 2px solid var(--accent); display: grid; gap: 12px; }
+.evidence { padding-top: 8px; color: var(--body); display: grid; gap: 12px; }
+.source-index { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px 32px; padding-left: 24px; font-size: var(--size-small); }
+
+footer { padding-block: 8px 64px; font-size: var(--size-small); color: var(--faint); display: flex; flex-wrap: wrap; gap: 4px 20px; }
+footer a { color: var(--dim); }
+
+@media (max-width: 680px) {
+  :root { --size-h1: 40px; --size-h2: 28px; --size-stat: 32px; }
+  .hero { padding-block: 48px 32px; gap: 20px; }
+  .contents { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0; }
+  .contents a, .contents a:first-child { padding: 12px 0; }
+  section { padding-block: 32px; gap: 20px; }
+  section > h2 { margin-bottom: 0; }
+  .row { grid-template-columns: minmax(0, 1fr); gap: 4px; padding-block: 16px 20px; }
+  .row > .step { line-height: 1.5; }
+  .grid, .grid.three, .source-index { grid-template-columns: minmax(0, 1fr); gap: 24px; }
+  .diagram { padding: 16px; }
+  pre { padding: 16px; }
+}
+@media print {
+  :root { color-scheme: light; --bg: #fff; --surface: #f2f4f7; --surface-2: #e8ebf0; --line: #d0d5dc; --ink: #0a0b0d; --body: #1d2128; --dim: #4b525d; --faint: #6b717b; --accent: #1f5fa8; --teal: #1d6b5f; --code: #1d2128; }
+  .page { padding: 0; max-width: none; }
+  details::details-content { content-visibility: visible; }
+  details:not([open]) > :not(summary) { display: block; }
+  pre, pre code { white-space: pre-wrap; overflow-wrap: anywhere; }
+}
+
+
+.check { font: 400 var(--size-small)/2 var(--mono); color: var(--accent); }
+.where { font-size: var(--size-small); color: var(--dim); }
+.callout { padding: 16px 20px; background: var(--surface); border-left: 2px solid var(--accent); display: grid; gap: 8px; }
+.url { font: 400 var(--size-small)/1.5 var(--mono); color: var(--code); overflow-wrap: anywhere; }
+
+</style>
+</head>
+<body>
+<div class="page">
+<header class="hero">
+<h1>Styles refactor <span class="accent">checkpoint 4</span></h1>
+<p class="deck">Size tokens. About 12,300 font sizes, font weights, corner radii and paddings, margins and gaps now read a named token like <code>var(--space-md)</code> instead of a number like <code>12px</code>. Every token has exactly the number it replaced, so nothing should look different. Compare each screen on checkpoint 4 with checkpoint 3.</p>
+<p class="meta"><span>Checkpoint 4: <code>c2f9f675ab</code></span><span>Compared with checkpoint 3: <code>87dc57f527</code></span><span>Backend: QA</span><span>7 December 2026</span></p>
+</header>
+<nav class="contents" aria-label="Contents">
+<a href="#sites">Sites</a><a href="#method">How to check</a><a href="#t">T. Loading</a><a href="#s">S. Sweep</a><a href="#o">O. Overlays</a><a href="#commits">Commits</a><a href="#automated">Already checked</a><a href="#report">Report</a>
+</nav>
+<main>
+<section id="sites">
+<h2>Sites</h2>
+<p>Same build commands and the same QA backend as before. Each site has <code>/__build.txt</code> with its commit.</p>
+<div class="table-scroll"><table>
+<thead><tr><th>Site</th><th>Checkpoint 4 (check this)</th><th>Checkpoint 3 (reference)</th></tr></thead>
+<tbody>
+<tr><td>TopFans</td><td><a class="url" href="https://tf-css-4-normal.web.app">tf-css-4-normal.web.app</a></td><td><a class="url" href="https://tf-css-3-normal.web.app">tf-css-3-normal.web.app</a></td></tr>
+<tr><td>White-label (naruto-uzumaki)</td><td><a class="url" href="https://tf-css-4.web.app">tf-css-4.web.app</a></td><td><a class="url" href="https://tf-css-3.web.app">tf-css-3.web.app</a></td></tr>
+</tbody></table></div>
+<p class="quiet">Checkpoints 2 and 3 are still unchecked. Comparing checkpoint 4 with checkpoint 1 (<span class="url">tf-css-1-normal.web.app</span>, <span class="url">tf-css-1.web.app</span>) covers all three at once. The checkpoint 2 and 3 lists still apply.</p>
+</section>
+<section id="method">
+<h2>How to check</h2>
+<div class="rows">
+<div class="row"><span class="step">Widths</span><div><p><strong>390px</strong>, <strong>1000px</strong> and <strong>1440px</strong>, both tabs at the same width.</p></div></div>
+<div class="row"><span class="step">What breaks</span><div><p>If a token were missing, its element would fall back: text at the browser default or inherited size, square corners, or no padding. Look for text that is suddenly bigger or smaller, corners that lost their rounding, and items that touch each other.</p></div></div>
+<div class="row"><span class="step">Accounts</span><div><p>Use the <strong>naruto creator on tf-css-4.web.app</strong> for Dashboard, Monetize and Insights; the QA TopFans creator redirects those to setup.</p></div></div>
+<div class="row"><span class="step">Data</span><div><p>These sites write to the QA backend. <strong>Cancel instead of sending, publishing or saving.</strong></p></div></div>
+<div class="row"><span class="step">Ignore</span><div><p>Video players, number counters, the TopFans home video wall, the naruto cover 3D carousel, the poster stack and scroll-pinned card rows move by themselves.</p></div></div>
+</div>
+</section>
+<section id="t"><h2>T. Loading</h2><p>The tokens are defined in <code>styles.css</code>. Prerendered pages show before it loads, so they must carry the definitions inline.</p><div class="rows">
+<div class="row"><span class="step">T1</span><div><h3>Slow reload</h3><p>DevTools → Network: Disable cache, throttle to <strong>Slow 4G</strong>. Reload the home page, a creator profile and the login page. Text sizes, rounded corners and spacing are right from the first frame, the same as checkpoint 3 under the same throttling.</p><p class="where">TopFans <code>/</code>, <code>/naruto-uzumaki</code>, <code>/auth/login</code>; white-label <code>/</code></p></div></div>
+<div class="row"><span class="step">T2</span><div><h3>Signed-in reload</h3><p>Same throttling, signed in: reload the dashboard, messages and edit preference. No moment with wrong sizes.</p><p class="where">naruto creator</p></div></div>
+</div></section>
+<section id="s"><h2>S. Sweep</h2><p>Every component changed, so this is a broad pass. Check each screen at 390px and 1440px.</p><div class="rows">
+<div class="row"><span class="step">S1</span><div><h3>Marketing and sign-in</h3><p>Home, pricing, creators, help, contact, login, sign-up, forgot password.</p><p class="where">TopFans signed out</p></div></div>
+<div class="row"><span class="step">S2</span><div><h3>Creator profile and posts</h3><p>A profile page, a text, image, video and article post, comments open.</p><p class="where">Both sites</p></div></div>
+<div class="row"><span class="step">S3</span><div><h3>Creator tools</h3><p>Dashboard home, new post, leaderboard, monetize (plans, VIP offers, courses), insights, forum.</p><p class="where">naruto creator</p></div></div>
+<div class="row"><span class="step">S4</span><div><h3>Settings and wallet</h3><p>Edit preference sections (profile, white-label site, link in bio, gamification), wallet balance and purchases.</p><p class="where">Both sites</p></div></div>
+<div class="row"><span class="step">S5</span><div><h3>Messages</h3><p>Conversation list, an open thread, the composer, a long message.</p><p class="where"><code>/messages</code></p></div></div>
+<div class="row"><span class="step">S6</span><div><h3>Themes</h3><p>Switch between dark and light on TopFans, and check the white-label colours on naruto. Sizes stay the same in each theme.</p><p class="where">Theme selector</p></div></div>
+</div></section>
+<section id="o"><h2>O. Overlays and states</h2><p>The automated runs can't open these.</p><div class="rows">
+<div class="row"><span class="step">O1</span><div><h3>Dialogs and sheets</h3><p>Open a few dialogs (subscribe or plans, share, report, delete confirm) and, at 390px, a bottom sheet. Cancel.</p><p class="where">Anywhere</p></div></div>
+<div class="row"><span class="step">O2</span><div><h3>Menus, dropdowns, toasts</h3><p>The account menu, a select dropdown, the date picker, the emoji picker, and any toast message.</p><p class="where">New post, edit preference</p></div></div>
+<div class="row"><span class="step">O3</span><div><h3>Hover and focus</h3><p>Hover buttons, cards and sidebar links; tab through a form. Focus rings and hover states match.</p><p class="where">Desktop</p></div></div>
+<div class="row"><span class="step">O4</span><div><h3>Appearance preview</h3><p>White-label Appearance preview: the preview looks and reacts to colour changes as on checkpoint 3. Don't save.</p><p class="where">naruto: Preferences → White Label Site → Appearance</p></div></div>
+</div></section>
+<section id="commits">
+<h2>Commits and the checks that cover them</h2>
+<div class="table-scroll"><table>
+<thead><tr><th>Commit</th><th>Change</th><th>Values</th><th>Checks</th></tr></thead>
+<tbody>
+<tr><td><code>f776b9ff27</code></td><td>Token layer <code>tokens/_scale.scss</code>, ADR-0007, <code>knowledge/tokens.md</code></td><td>39 tokens</td><td>T1–T2</td></tr>
+<tr><td><code>4a3134aecc</code></td><td>Font size (and per-component style budget 45 → 48 kB)</td><td>3,256</td><td>S, O</td></tr>
+<tr><td><code>e132ef9c49</code></td><td>Font weight</td><td>1,864</td><td>S, O</td></tr>
+<tr><td><code>86dccb0467</code></td><td>Border radius</td><td>1,560</td><td>S, O</td></tr>
+<tr><td><code>c2f9f675ab</code></td><td>Padding, margin, gap</td><td>5,632</td><td>S, O</td></tr>
+</tbody></table></div>
+<p>Size cost: every page's <code>styles.css</code> grows 2.5 kB gzip (1.2 kB brotli) on TopFans and 2.7 kB gzip on naruto. Component styles in all lazy JS chunks together grow 13 kB gzip, spread across pages.</p>
+<p class="quiet">Off-scale values (13px, 15px, 10px and 30px spacing, 9999px pills) stay plain numbers. Moving them onto the scale would change the look, so it needs your sign-off.</p>
+</section>
+<section id="automated">
+<h2>Already checked automatically</h2>
+<ul>
+<li><strong>Source:</strong> all 623 stylesheets compile to exactly the old CSS once each token is swapped back for its number.</li>
+<li><strong>Built files:</strong> all 61 CSS files across the three tenants are equivalent to checkpoint 3 after the same swap. The only raw differences are the minifier shortening values it can now read, like <code>12px 0 0 0</code> to <code>12px 0 0</code>.</li>
+<li><strong>Slow stylesheet:</strong> with <code>styles.css</code> held back 4 seconds on the live sites, checkpoint 3 and 4 render the same first frame and the same computed sizes on home, pricing, a profile and login, both sites, 390 and 1440. Prerendered pages carry the token definitions inline.</li>
+<li><strong>Name clashes:</strong> no bundled library defines any of the token names.</li>
+<li><strong>Screenshots:</strong> 352 captures at four widths: TopFans signed out, creator and fan; naruto signed out and creator; bonded-wealth signed out and fan (writes blocked). The run combines the checkpoint 1 and checkpoint 3 page lists. Compared with checkpoint 3, only the "Ignore" items differ: video players, the naruto cover carousel, a stats counter, and a hidden profile picture whose placeholder comes and goes with image-load timing on both builds.</li>
+<li>All three tenants build with the same warnings as before; the per-component style budget had to go from 45 to 48 kB (see the font-size commit).</li>
+</ul>
+</section>
+<section id="report">
+<h2>Report a problem</h2>
+<div class="callout"><p>Send the <strong>check ID</strong>, the <strong>site</strong>, the <strong>width</strong>, the <strong>URL</strong>, and one screenshot from each site.</p></div>
+</section>
+</main>
+<footer><span>Branch <code>refactor/reorganize-styles</code></span><span>Not merged or pushed</span><span><a href="/styles-refactor-qa-cp3">Checkpoint 3 checklist</a></span><span><a href="/styles-refactor-qa-cp2">Checkpoint 2 checklist</a></span><span><a href="/styles-refactor-qa-checklist">Checkpoint 1 checklist</a></span></footer>
+</div>
+</body>
+</html>
