@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>MMU Camp Server on the LAN</title>
+<title>MMU UI LAN Fix</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@94,700&family=Geist:wght@400;700&family=Geist+Mono:wght@400&display=swap">
 <style>
 /* Cool near-black reading style.
@@ -176,98 +176,39 @@ footer a { color: var(--dim); }
 <body>
 <main class="page">
 <header class="hero">
-  <h1>MMU camp server on the <span class="accent">LAN</span></h1>
-  <p class="deck">The MMU UI and four backend APIs run in Docker on one laptop, behind nginx on port 8080. Other PCs on the LAN open the UI and log in. Three fixes made that work: relative API paths, a CORS origin rule, and a cookie rewrite.</p>
-  <p class="meta"><span>Status: working, login verified from the LAN</span><span>Follows: <a href="/mmu-ui-lan-api-urls">API URLs point to localhost</a></span></p>
+  <h1>Serve the MMU UI on the <span class="accent">LAN</span></h1>
+  <p class="deck">An MMU camp server works on its own screen but fails from other PCs that open it by IP. Three fixes make it work: relative API paths in the UI build, LAN origins in CORS, and a cookie rewrite in nginx.</p>
+  <p class="meta"><span>Status: verified, login works from another LAN PC</span><span>Background: <a href="/mmu-ui-lan-api-urls">API URLs point to localhost</a></span></p>
 </header>
 
 <nav class="contents" aria-label="Contents">
-  <a href="#stack">Stack</a>
-  <a href="#fixes">LAN fixes</a>
-  <a href="#build">Build</a>
-  <a href="#config">Config</a>
-  <a href="#run">Run</a>
-  <a href="#issues">Issues hit</a>
-  <a href="#limits">Limits</a>
+  <a href="#why">Why</a>
+  <a href="#fix-1">Fix 1</a>
+  <a href="#fix-2">Fix 2</a>
+  <a href="#fix-3">Fix 3</a>
+  <a href="#verify">Verify</a>
+  <a href="#notes">Notes</a>
 </nav>
 
-<section id="stack">
-  <h2>Stack</h2>
-  <p>Everything runs in Docker from one folder, <code>~/amrit-local</code>. Nothing is installed on the host apart from Docker.</p>
-  <figure>
-    <div class="diagram">
-      <svg viewBox="0 0 760 300" role="img" aria-label="LAN browsers call nginx on port 8080. nginx serves the UI at /mmu/ and proxies four API paths to Spring Boot containers, which use MySQL and Redis.">
-        <defs>
-          <marker id="h" markerWidth="11" markerHeight="11" refX="10" refY="5.5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L11,5.5 L0,11 z" class="d-head"/></marker>
-          <marker id="hb" markerWidth="11" markerHeight="11" refX="10" refY="5.5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L11,5.5 L0,11 z" class="d-head back"/></marker>
-        </defs>
-        <rect class="d-box" x="10" y="110" width="150" height="80"/>
-        <text class="d-title" x="26" y="146">LAN browser</text>
-        <text class="d-label" x="26" y="170">any PC</text>
-        <rect class="d-box key" x="220" y="90" width="180" height="120"/>
-        <text class="d-title" x="236" y="122">nginx :8080</text>
-        <text class="d-label" x="236" y="146">/mmu/ → UI files</text>
-        <text class="d-label" x="236" y="166">/*-api/ → APIs</text>
-        <text class="d-label" x="236" y="186">cookie rewrite</text>
-        <path class="d-edge" d="M160 140 L218 140" marker-end="url(#h)"/>
-        <path class="d-edge back" d="M218 166 L162 166" marker-end="url(#hb)"/>
-        <rect class="d-box" x="460" y="20" width="150" height="44"/><text class="d-title" x="476" y="48">common-api</text>
-        <rect class="d-box" x="460" y="84" width="150" height="44"/><text class="d-title" x="476" y="112">mmu-api</text>
-        <rect class="d-box" x="460" y="148" width="150" height="44"/><text class="d-title" x="476" y="176">identity-api</text>
-        <rect class="d-box" x="460" y="212" width="150" height="44"/><text class="d-title" x="476" y="240">admin-api</text>
-        <path class="d-edge" d="M400 130 L458 42" marker-end="url(#h)"/>
-        <path class="d-edge" d="M400 140 L458 106" marker-end="url(#h)"/>
-        <path class="d-edge" d="M400 160 L458 170" marker-end="url(#h)"/>
-        <path class="d-edge" d="M400 170 L458 234" marker-end="url(#h)"/>
-        <rect class="d-box ok" x="650" y="84" width="100" height="44"/><text class="d-title" x="666" y="112">MySQL 8</text>
-        <rect class="d-box ok" x="650" y="148" width="100" height="44"/><text class="d-title" x="666" y="176">Redis 7</text>
-        <path class="d-edge dash" d="M610 138 L648 138" marker-end="url(#h)"/>
-      </svg>
-    </div>
-    <figcaption>One origin: the browser gets the UI and every API from the same host and port.</figcaption>
-  </figure>
+<section id="why">
+  <h2>Why it works only on the server</h2>
+  <p>The setup has one origin: nginx on port 8080 serves the UI at <code>/mmu/</code> and passes each <code>/xxx-api/</code> path to its API. On the server, the browser address is <code>localhost</code>, and browsers treat <code>localhost</code> specially. That hides all three problems. Each one appears only when another PC opens <code>http://&lt;server-ip&gt;:8080/mmu/</code>.</p>
   <div class="table-scroll">
   <table>
-    <thead><tr><th>Part</th><th>Source</th><th>Notes</th></tr></thead>
+    <thead><tr><th>Symptom from a LAN PC</th><th>Cause</th><th>Fix</th></tr></thead>
     <tbody>
-      <tr><td>MMU UI</td><td>MMU-UI <code>release-3.16.0</code></td><td>Built with relative API paths, served by nginx at <code>/mmu/</code></td></tr>
-      <tr><td>MMU-API</td><td><code>release-3.16.0</code></td><td>Built from the repo Dockerfile</td></tr>
-      <tr><td>Admin-API</td><td><code>release-3.18.0</code></td><td>Built from the repo Dockerfile</td></tr>
-      <tr><td>Identity-API</td><td><code>release-3.13.0</code></td><td>Needs an Elasticsearch host name even when Elasticsearch is off</td></tr>
-      <tr><td>Common-API</td><td><code>release-3.14.0</code></td><td>Built with <code>-Dmaven.test.skip=true</code>: a test file on this branch does not compile</td></tr>
-      <tr><td>Data</td><td>UAT SQL dump</td><td><code>db_iemr</code>, <code>db_identity</code>, <code>db_reporting</code>, <code>db_fleet</code></td></tr>
+      <tr><td>Login request goes to <code>localhost:8080</code> and fails</td><td>The UI build has <code>http://localhost:8080/...</code> API addresses</td><td>Fix 1</td></tr>
+      <tr><td>Login returns 403 "Invalid CORS request"</td><td>The API does not allow the LAN origin</td><td>Fix 2</td></tr>
+      <tr><td>Login succeeds, then <code>centralAuth/status</code> and <code>getLoginResponse</code> return 401</td><td>The browser drops the <code>Secure</code> session cookie over HTTP</td><td>Fix 3</td></tr>
     </tbody>
   </table>
   </div>
 </section>
 
-<section id="fixes">
-  <h2>LAN fixes</h2>
-  <p>On the server itself, <code>localhost</code> hides all three problems. Each one appears only when another PC opens the UI by IP.</p>
-  <div class="rows">
-    <div class="row"><span class="step">Fix 1</span><div>
-      <h3>Relative API paths in the UI build</h3>
-      <p>The build writes API addresses into the JS. With <code>http://localhost:8080/common-api/</code>, a LAN browser calls its own machine. With <code>/common-api/</code>, it calls the host that served the page.</p>
-    </div></div>
-    <div class="row"><span class="step">Fix 2</span><div>
-      <h3>Allow LAN origins in CORS</h3>
-      <p>Browsers send an <code>Origin</code> header on POST even to the same origin. The APIs allowed only <code>localhost</code>, so LAN logins got 403 "Invalid CORS request". Allow any host on port 8080, so the laptop's IP can change.</p>
-    </div></div>
-    <div class="row"><span class="step">Fix 3</span><div>
-      <h3>Rewrite the session cookie in nginx</h3>
-      <p>Common-API sets <code>Jwttoken</code> with <code>Secure; SameSite=None</code>. Browsers keep Secure cookies only over HTTPS or on <code>localhost</code>. Over <code>http://&lt;ip&gt;</code> the token was dropped, so the calls after login got 401. nginx removes <code>Secure</code> and sets <code>SameSite=Lax</code>.</p>
-    </div></div>
-  </div>
-<pre><code><span class="c"># Fix 2: api-base.env</span>
-CORS_ALLOWED_ORIGINS=http://localhost:*,http://127.0.0.1:*,http://*:8080
-
-<span class="c"># Fix 3: nginx proxy.inc, included in every API location</span>
-proxy_cookie_flags ~ nosecure samesite=lax;</code></pre>
-</section>
-
-<section id="build">
-  <h2>Build</h2>
-  <p>The UI is built in a <code>node:22</code> container from a separate MMU-UI worktree, so the working checkout stays untouched. The CI template reads these values.</p>
+<section id="fix-1">
+  <h2>Fix 1: relative API paths in the UI build</h2>
+  <p>The build writes the API addresses into the JS files, and the browser makes the calls. <code>localhost</code> then means the user's own PC. With a path only, the browser calls the host that served the page, whatever its IP.</p>
+  <p>Set these values for <code>npm run build-ci</code>, which fills <code>environment.ci.ts.template</code>. Use the paths your nginx actually routes.</p>
 <pre><code>COMMON_API_BASE=/common-api/
 MMU_API_BASE=/mmu-api/
 TM_API_BASE=/tm-api/
@@ -276,81 +217,56 @@ IDENTITY_API_BASE=/identity-api/
 SCHEDULER_API_BASE=/scheduler-api/
 FHIR_API_BASE=/fhir-api/
 MMU_UI_BASE=/mmu/
-SCHEDULER_UI_BASE=/scheduler      <span class="c"># no trailing slash: template adds "/#/?"</span>
-INVENTORY_UI=/inventory/          <span class="c"># trailing slash: template adds "#/redirin?"</span>
-COMMON_API_OPEN_SYNC=https://&lt;central server&gt;/common-api/   <span class="c"># stays absolute</span>
-IOT_API_BASE=http://localhost:8085/ezdx-hub-connect-srv      <span class="c"># device hub on each PC</span></code></pre>
-<pre><code>touch src/environments/environment.ts   <span class="c"># gitignored; the ng build file replacement needs it</span>
-node scripts/ci-prebuild.js
-node --max_old_space_size=5048 ./node_modules/@angular/cli/bin/ng build --configuration=ci --aot
-
-<span class="c"># check: only the device hub may remain</span>
-grep -rhoE "https?://localhost:[0-9]+[^\"'\`]*" dist/ | sort -u</code></pre>
+SCHEDULER_UI_BASE=/scheduler      <span class="c"># no trailing slash: the template adds "/#/?"</span>
+INVENTORY_UI=/inventory/          <span class="c"># trailing slash: the template adds "#/redirin?"</span>
+COMMON_API_OPEN_SYNC=https://&lt;central server&gt;/common-api/   <span class="c"># keep absolute</span>
+IOT_API_BASE=http://localhost:8085/ezdx-hub-connect-srv      <span class="c"># device hub runs on each PC</span></code></pre>
+  <p>Check the build output. Only the device hub may still use <code>localhost</code>:</p>
+<pre><code>grep -rhoE "https?://localhost:[0-9]+[^\"'\`]*" dist/ | sort -u</code></pre>
+  <details>
+    <summary>If the server installs a prebuilt bundle you cannot rebuild</summary>
+    <div class="evidence">
+      <p>Patch the installed bundle instead. Back it up first, outside the web root. Replace only <code>http://localhost:8080/</code> with <code>/</code> in the <code>.js</code> files, then run the check above again.</p>
+      <p>The <code>.js</code> files may be cached for a long time, and the patch keeps their names. If only <code>main.*.js</code> changed, rename it and update its <code>&lt;script&gt;</code> tag in <code>index.html</code> so every browser fetches the new file. A reinstall of the bundle undoes the patch. The lasting fix is the same values in the job that builds the bundle.</p>
+    </div>
+  </details>
 </section>
 
-<section id="config">
-  <h2>Config</h2>
-  <div class="table-scroll">
-  <table>
-    <thead><tr><th>File</th><th>Holds</th></tr></thead>
-    <tbody>
-      <tr><td><code>docker-compose.yml</code></td><td>MySQL, Redis, four APIs, nginx on host port 8080. MySQL is bound to <code>127.0.0.1:3307</code> only.</td></tr>
-      <tr><td><code>api-base.env</code></td><td>Every <code>${...}</code> the four APIs read. Unused features (SMS, email, Everwell, Jitsi) are empty; schedulers, captcha, Firebase and Elasticsearch are off.</td></tr>
-      <tr><td><code>.env</code> (mode 600)</td><td>Generated MySQL root password and JWT secret. All APIs share the JWT secret.</td></tr>
-      <tr><td><code>nginx/amrit.conf</code></td><td><code>/mmu/</code> serves the UI. <code>/(common|mmu|admin|identity)-api/</code> proxies to the matching container. <code>index.html</code> is sent with <code>no-store</code>.</td></tr>
-      <tr><td><code>nginx/proxy.inc</code></td><td>Forwarding headers and the cookie rewrite.</td></tr>
-      <tr><td><code>mysql-init/</code></td><td>Creates the four empty databases on first start.</td></tr>
-    </tbody>
-  </table>
-  </div>
-  <p>The APIs call each other by container name, for example <code>http://identity-api:8080/</code>. Sync to the central server uses its full HTTPS address.</p>
+<section id="fix-2">
+  <h2>Fix 2: allow LAN origins in CORS</h2>
+  <p>Browsers send an <code>Origin</code> header on POST requests even to the same origin. The APIs check it against <code>CORS_ALLOWED_ORIGINS</code> (property <code>cors.allowed-origins</code>). Add the origin that LAN users open. A pattern for any host on port 8080 keeps working when the server's IP changes:</p>
+<pre><code>CORS_ALLOWED_ORIGINS=http://localhost:*,http://127.0.0.1:*,http://*:8080</code></pre>
+  <p>Set it for every API the UI calls, then restart them.</p>
 </section>
 
-<section id="run">
-  <h2>Run</h2>
-<pre><code>cd ~/amrit-local
-docker compose up -d                  <span class="c"># start all; restart: unless-stopped brings them back after reboot</span>
-docker compose stop                   <span class="c"># stop all</span>
-docker compose logs -f mmu-api        <span class="c"># follow one service</span>
-
-<span class="c"># after editing api-base.env</span>
-docker compose up -d --force-recreate common-api mmu-api admin-api identity-api
-
-<span class="c"># import a dump (the dump creates its own databases)</span>
-docker compose exec -T mysql sh -c 'mysql -uroot -p"$MYSQL_ROOT_PASSWORD" --max_allowed_packet=512M' &lt; dump.sql</code></pre>
-  <p>Open <code>http://&lt;server-ip&gt;:8080/mmu/</code> from any LAN PC. In DevTools → Network, <code>userAuthenticate</code> must go to <code>&lt;server-ip&gt;:8080/common-api/</code>, and <code>centralAuth/status</code> must return 200.</p>
+<section id="fix-3">
+  <h2>Fix 3: rewrite the session cookie in nginx</h2>
+  <p>After login, Common-API sets the <code>Jwttoken</code> cookie with <code>Secure; SameSite=None</code>. Browsers store a <code>Secure</code> cookie only over HTTPS, or on <code>localhost</code>. Over <code>http://&lt;server-ip&gt;</code> the token is dropped, so every call after login has no token and gets 401.</p>
+  <p>Remove <code>Secure</code> and set <code>SameSite=Lax</code> in nginx. Lax is right because the UI and APIs share one origin. Put it in every API <code>location</code>:</p>
+<pre><code>proxy_cookie_flags ~ nosecure samesite=lax;</code></pre>
+  <p>Result: <code>Jwttoken=…; Path=/; Max-Age=36000; HttpOnly; SameSite=Lax</code>. Needs nginx 1.19.3 or later. Run <code>nginx -t</code>, then <code>nginx -s reload</code>.</p>
 </section>
 
-<section id="issues">
-  <h2>Issues hit</h2>
-  <div class="table-scroll">
-  <table>
-    <thead><tr><th>Symptom</th><th>Cause</th><th>Fix</th></tr></thead>
-    <tbody>
-      <tr><td>Dump import stops with "Row size too large"</td><td>Strict InnoDB row-size check; the source server has it off</td><td>MySQL flag <code>--innodb_strict_mode=OFF</code>, then import again</td></tr>
-      <tr><td>Views and routines fail after import</td><td>Their <code>DEFINER</code> user does not exist locally</td><td>Create that user before the import</td></tr>
-      <tr><td>Common-API and Identity-API restart in a loop</td><td>JDBC URLs mangled: <code>sed</code> reads <code>&amp;</code> in the replacement as "matched text"</td><td>Escape it as <code>\&amp;</code></td></tr>
-      <tr><td>Identity-API: "Host name may not be empty"</td><td>The Elasticsearch client is built even when disabled</td><td><code>ELASTICSEARCH_HOST=localhost</code></td></tr>
-      <tr><td>401 through nginx, 200 directly</td><td>nginx resolved container IPs once at start; recreated containers got new IPs</td><td><code>resolver 127.0.0.11 valid=10s</code> and a variable in <code>proxy_pass</code></td></tr>
-      <tr><td>Login 403 from the LAN</td><td>Origin not in the CORS list</td><td>Fix 2</td></tr>
-      <tr><td>Login ok, next calls 401 from the LAN</td><td>Secure cookie dropped over HTTP</td><td>Fix 3</td></tr>
-    </tbody>
-  </table>
-  </div>
-</section>
-
-<section id="limits">
-  <h2>Limits</h2>
+<section id="verify">
+  <h2>Verify</h2>
   <ul>
-    <li>TM, FHIR (ABHA) and Scheduler APIs do not run, so those screens fail.</li>
-    <li>Common-API's email and NHM schedulers log a SQL error every minute: a column is missing from the dump's schema. Login is not affected.</li>
-    <li>The database stores password hashes only. Log in with a password known for that environment.</li>
-    <li>Plain HTTP only. The cookie rewrite is right for this LAN setup; an HTTPS deployment should keep <code>Secure</code>.</li>
-    <li>A server that installs the prebuilt <code>mmu-&lt;version&gt;.zip</code> needs Fix 1 at the zip's build job, or a patch of the bundle after each install. It needs Fix 2 and Fix 3 too.</li>
+    <li>From another LAN PC, open <code>http://&lt;server-ip&gt;:8080/mmu/#/login</code> and hard-refresh (Ctrl+Shift+R).</li>
+    <li>In DevTools → Network, <code>userAuthenticate</code> goes to <code>&lt;server-ip&gt;:8080/common-api/</code>, not <code>localhost</code>.</li>
+    <li>Login succeeds, and <code>centralAuth/status</code> and <code>getLoginResponse</code> return 200.</li>
+    <li>On the server itself, <code>http://localhost:8080/mmu/</code> still works.</li>
   </ul>
 </section>
 
-<footer><span>MMU camp server LAN setup</span></footer>
+<section id="notes">
+  <h2>Notes</h2>
+  <ul>
+    <li>Fix 3 is for plain HTTP only. On HTTPS, keep <code>Secure</code> and drop the rewrite.</li>
+    <li>APIs that are not running still fail, for example TM, FHIR or Scheduler with a 502. These fixes do not cause that.</li>
+    <li>The 401 body "Full authentication is required to access this resource" comes from the API's token check. It means the token was missing, not that the password was wrong.</li>
+  </ul>
+</section>
+
+<footer><span>MMU UI LAN fix</span></footer>
 </main>
 </body>
 </html>
