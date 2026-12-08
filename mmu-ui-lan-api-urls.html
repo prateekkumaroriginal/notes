@@ -1,0 +1,281 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Serve MMU UI on the LAN</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@94,700&family=Geist:wght@400;700&family=Geist+Mono:wght@400&display=swap">
+<style>
+/* Cool near-black reading style.
+   Type: sizes divisible by 4 (12 diagrams / 16 / 20 / 24 / 28 / 32 / 40 / 60), weights 400 and 700 only.
+   Layout: content full width up to 1080px; space, not rules, between sections. */
+:root {
+  color-scheme: dark;
+  --bg: #0a0b0d;
+  --surface: #121418;
+  --surface-2: #181b21;
+  --line: #22262d;
+  --ink: #e6e9ee;
+  --body: #b9bec7;
+  --dim: #8b919b;
+  --faint: #767c87;
+  --button-line: #4b525d;
+  --accent: #7ab1ec;
+  --teal: #8fd0c4;
+  --code: #b3c8de;
+  --title: "Archivo", "Geist", ui-sans-serif, system-ui, sans-serif;
+  --font: "Geist", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --mono: "Geist Mono", ui-monospace, "SFMono-Regular", Consolas, monospace;
+  --size-small: 16px;
+  --size-body: 20px;
+  --size-large: 24px;
+  --size-h2: 32px;
+  --size-stat: 40px;
+  --size-h1: 60px;
+}
+* { box-sizing: border-box; }
+html { background: var(--bg); scroll-behavior: smooth; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+body {
+  margin: 0;
+  padding-top: env(safe-area-inset-top, 0px);
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+  background: var(--bg);
+  color: var(--body);
+  font: 400 var(--size-body)/1.6 var(--font);
+  -webkit-font-smoothing: antialiased;
+  overflow-wrap: break-word;
+}
+::selection { background: color-mix(in srgb, var(--accent) 35%, transparent); color: var(--ink); }
+a { color: var(--ink); text-decoration-color: var(--button-line); text-underline-offset: 4px; text-decoration-thickness: 1px; }
+a:hover { color: var(--accent); text-decoration-color: currentColor; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
+strong { color: var(--ink); font-weight: 700; }
+em { font-style: normal; color: var(--ink); }
+
+/* Page column */
+.page {
+  max-width: 1080px;
+  margin: 0 auto;
+  padding-left: max(20px, env(safe-area-inset-left, 0px), 5vw);
+  padding-right: max(20px, env(safe-area-inset-right, 0px), 5vw);
+}
+@media (min-width: 1240px) {
+  .page { padding-left: max(20px, env(safe-area-inset-left, 0px)); padding-right: max(20px, env(safe-area-inset-right, 0px)); }
+}
+
+/* Titles */
+h1, h2, h3 { font-family: var(--title); font-weight: 700; font-stretch: 94%; color: var(--ink); margin: 0; text-wrap: balance; }
+h1 { font-size: var(--size-h1); line-height: 1.07; letter-spacing: -0.02em; }
+h1 .accent { color: var(--accent); }
+h2 { font-size: var(--size-h2); line-height: 1.25; letter-spacing: -0.01em; }
+h3 { font-size: var(--size-large); line-height: 1.33; }
+
+/* Header */
+.hero { padding-block: 80px 40px; display: grid; gap: 24px; }
+.deck { font-size: var(--size-large); line-height: 1.5; margin: 0; }
+.meta { display: flex; flex-wrap: wrap; gap: 4px 24px; font-size: var(--size-small); color: var(--dim); margin: 0; }
+
+.contents { border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); display: flex; flex-wrap: wrap; gap: 0 4px; padding-block: 4px; }
+.contents a { font-size: var(--size-small); color: var(--body); text-decoration: none; padding: 12px; min-height: 44px; display: inline-flex; align-items: center; }
+.contents a:first-child { padding-left: 0; }
+.contents a:hover { color: var(--ink); text-decoration: underline; text-decoration-color: var(--accent); }
+
+/* Sections: separated by space only */
+section { padding-block: 48px; display: grid; grid-template-columns: minmax(0, 1fr); gap: 24px; scroll-margin-top: 16px; min-width: 0; }
+section > h2 { margin-bottom: 4px; }
+p, ul, ol { margin: 0; }
+ul, ol { padding-left: 24px; }
+li + li { margin-top: 8px; }
+li::marker { color: var(--dim); }
+.quiet { font-size: var(--size-small); color: var(--dim); }
+.success { color: var(--teal); }
+
+/* Steps: labeled rows with inner rules only */
+.rows { display: grid; border-top: 1px solid var(--line); }
+.row { display: grid; grid-template-columns: 96px minmax(0, 1fr); gap: 8px 24px; padding-block: 24px; border-bottom: 1px solid var(--line); }
+.row:last-child { border-bottom: 0; }
+.row > .step { font: 400 var(--size-small)/2 var(--mono); color: var(--accent); }
+.row > div { display: grid; gap: 4px; }
+.rows.plain .row { grid-template-columns: minmax(0, 1fr); }
+
+/* Parallel items */
+.grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 32px; }
+.grid.three { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.grid > div { display: grid; gap: 8px; align-content: start; }
+
+/* Code */
+code { font: 400 var(--size-small)/1.5 var(--mono); color: var(--code); background: var(--surface-2); padding: 2px 6px; overflow-wrap: anywhere; }
+pre { margin: 0; padding: 20px 24px; background: var(--surface); border: 1px solid var(--line); border-left: 2px solid var(--accent); overflow-x: auto; font: 400 var(--size-small)/1.75 var(--mono); color: var(--ink); }
+pre code { font: inherit; color: inherit; background: none; padding: 0; white-space: pre; overflow-wrap: normal; }
+.k { color: var(--accent); }
+.s { color: var(--teal); }
+.c { color: var(--faint); }
+
+/* Tables */
+.table-scroll { overflow-x: auto; border-top: 1px solid var(--line); }
+table { border-collapse: collapse; width: 100%; font-size: var(--size-small); line-height: 1.5; }
+th, td { text-align: left; vertical-align: top; padding: 12px 16px 12px 0; border-bottom: 1px solid var(--line); }
+tr:last-child td { border-bottom: 0; }
+th { font: 400 var(--size-small)/1.5 var(--mono); color: var(--dim); }
+td:first-child { color: var(--ink); }
+
+/* Diagrams */
+figure { margin: 0; display: grid; gap: 12px; min-width: 0; }
+.diagram { overflow-x: auto; background: var(--surface); border: 1px solid var(--line); padding: 24px; }
+.diagram svg { display: block; width: 100%; min-width: 760px; height: auto; }
+figcaption { font-size: var(--size-small); line-height: 1.5; color: var(--dim); }
+.d-box { fill: var(--surface-2); stroke: var(--line); stroke-width: 1.2; }
+.d-box.key { stroke: color-mix(in srgb, var(--accent) 70%, var(--line)); }
+.d-box.ok { stroke: color-mix(in srgb, var(--teal) 70%, var(--line)); }
+.d-title { fill: var(--ink); font: 700 16px var(--font); }
+.d-label { fill: var(--dim); font: 400 12px var(--mono); }
+.d-edge { stroke: var(--accent); stroke-width: 1.6; fill: none; }
+.d-edge.back { stroke: var(--teal); }
+.d-edge.dash { stroke: var(--faint); stroke-dasharray: 5 5; }
+.d-head { fill: var(--accent); }
+.d-head.back { fill: var(--teal); }
+.d-head.dash { fill: var(--dim); }
+
+/* Disclosures */
+details { display: grid; }
+summary { display: flex; align-items: center; gap: 12px; min-height: 44px; list-style: none; cursor: pointer; font-size: var(--size-small); font-weight: 700; color: var(--ink); }
+summary::-webkit-details-marker { display: none; }
+summary::before { content: "+"; width: 16px; text-align: center; color: var(--accent); font: 400 var(--size-large)/1 var(--font); }
+details[open] > summary::before { content: "−"; }
+.problem > summary { color: var(--dim); font-weight: 400; }
+.inset { margin-top: 8px; padding: 16px 20px; background: var(--surface); border-left: 2px solid var(--accent); display: grid; gap: 12px; }
+.evidence { padding-top: 8px; color: var(--body); display: grid; gap: 12px; }
+.source-index { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px 32px; padding-left: 24px; font-size: var(--size-small); }
+
+footer { padding-block: 8px 64px; font-size: var(--size-small); color: var(--faint); display: flex; flex-wrap: wrap; gap: 4px 20px; }
+footer a { color: var(--dim); }
+
+@media (max-width: 680px) {
+  :root { --size-h1: 40px; --size-h2: 28px; --size-stat: 32px; }
+  .hero { padding-block: 48px 32px; gap: 20px; }
+  .contents { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0; }
+  .contents a, .contents a:first-child { padding: 12px 0; }
+  section { padding-block: 32px; gap: 20px; }
+  section > h2 { margin-bottom: 0; }
+  .row { grid-template-columns: minmax(0, 1fr); gap: 4px; padding-block: 16px 20px; }
+  .row > .step { line-height: 1.5; }
+  .grid, .grid.three, .source-index { grid-template-columns: minmax(0, 1fr); gap: 24px; }
+  .diagram { padding: 16px; }
+  pre { padding: 16px; }
+}
+@media print {
+  :root { color-scheme: light; --bg: #fff; --surface: #f2f4f7; --surface-2: #e8ebf0; --line: #d0d5dc; --ink: #0a0b0d; --body: #1d2128; --dim: #4b525d; --faint: #6b717b; --accent: #1f5fa8; --teal: #1d6b5f; --code: #1d2128; }
+  .page { padding: 0; max-width: none; }
+  details::details-content { content-visibility: visible; }
+  details:not([open]) > :not(summary) { display: block; }
+  pre, pre code { white-space: pre-wrap; overflow-wrap: anywhere; }
+}
+</style>
+</head>
+<body>
+<main class="page">
+<header class="hero">
+  <h1>Serve MMU UI on the <span class="accent">LAN</span></h1>
+  <p class="deck">The UI loads from <code>172.18.0.157:8080</code>, but its API calls go to <code>localhost:8080</code>. On other computers, that address is the user's own computer. Build the UI again with API paths only, and the calls go back to the same server.</p>
+  <p class="meta"><span>Repo: MMU-UI</span><span>Backend: MMU-API release-3.16.0</span><span>Status: proposed, not built yet</span></p>
+</header>
+
+<nav class="contents" aria-label="Contents">
+  <a href="#problem">Problem</a>
+  <a href="#fix">Fix</a>
+  <a href="#steps">Steps</a>
+  <a href="#values">Values</a>
+  <a href="#exceptions">Exceptions</a>
+  <a href="#checks">Checks</a>
+</nav>
+
+<section id="problem">
+  <h2>Problem</h2>
+  <p>The build writes the API addresses into the UI files. They do not change after the build. This bundle came from <code>npm run build-ci</code>, which fills <code>environment.ci.ts.template</code> from env vars. Those env vars were set to <code>http://localhost:8080/...</code>.</p>
+  <p>The browser sends the API calls, not the server. A browser reads <code>localhost</code> as its own computer. On your computer, this works. On another computer on the LAN, the call goes to that computer, where no API runs, and it fails.</p>
+  <figure>
+    <div class="diagram">
+      <svg viewBox="0 0 760 220" role="img" aria-label="A LAN computer gets the UI from 172.18.0.157:8080, then sends API calls to localhost, which is itself, and fails.">
+        <defs>
+          <marker id="h" markerWidth="11" markerHeight="11" refX="10" refY="5.5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L11,5.5 L0,11 z" class="d-head"/></marker>
+          <marker id="hd" markerWidth="11" markerHeight="11" refX="10" refY="5.5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L11,5.5 L0,11 z" class="d-head dash"/></marker>
+        </defs>
+        <rect class="d-box" x="20" y="60" width="220" height="100"/>
+        <text class="d-title" x="40" y="100">LAN user's browser</text>
+        <text class="d-label" x="40" y="124">another computer</text>
+        <rect class="d-box key" x="520" y="20" width="220" height="80"/>
+        <text class="d-title" x="540" y="56">172.18.0.157:8080</text>
+        <text class="d-label" x="540" y="80">/mmu UI + /common-api ...</text>
+        <path class="d-edge" d="M240 90 L518 60" marker-end="url(#h)"/>
+        <text class="d-label" x="300" y="62">1. GET /mmu/  ok</text>
+        <path class="d-edge dash" d="M180 160 C180 210 80 210 80 162" marker-end="url(#hd)"/>
+        <text class="d-label" x="220" y="200">2. POST localhost:8080/common-api/...  fails</text>
+      </svg>
+    </div>
+    <figcaption>Call 1 works. Call 2 goes back to the user's own computer because of <code>localhost</code>.</figcaption>
+  </figure>
+</section>
+
+<section id="fix">
+  <h2>Fix</h2>
+  <p>The UI and the APIs run on the same server and port. Remove the server part from each API address and keep only the path, for example <code>/common-api/</code>. The browser then sends each call to the server that gave it the UI. This works for <code>localhost</code>, for <code>172.18.0.157</code>, and for any other IP.</p>
+  <p>No code change is needed. The calls go to the same origin, so CORS does not apply. Nothing in the app or in Common-UI builds URLs with <code>new URL()</code>, so relative paths work (checked with grep).</p>
+</section>
+
+<section id="steps">
+  <h2>Steps</h2>
+  <div class="rows">
+    <div class="row"><span class="step">Step 1</span><div><h3>Find the context paths</h3><p>List the API paths that the server serves. The screenshot shows only <code>common-api</code>. The other paths in this plan are guesses.</p></div></div>
+    <div class="row"><span class="step">Step 2</span><div><h3>Set the env vars to paths</h3><p>Set each <code>*_API_BASE</code> to its path only. Keep the trailing slash.</p></div></div>
+    <div class="row"><span class="step">Step 3</span><div><h3>Build again</h3><p>Run <code>npm run build-ci</code> with the new values.</p></div></div>
+    <div class="row"><span class="step">Step 4</span><div><h3>Deploy the new build</h3><p>Replace the old bundle at <code>/mmu</code> on the server.</p></div></div>
+  </div>
+<pre><code>COMMON_API_BASE=/common-api/ \
+COMMON_API_OPEN_SYNC=<span class="s">&lt;central server, keep absolute&gt;</span> \
+MMU_API_BASE=/mmu-api/ \
+TM_API_BASE=/tm-api/ \
+ADMIN_API_BASE=/admin-api/ \
+SCHEDULER_API_BASE=/scheduler-api/ \
+FHIR_API_BASE=/fhir-api/ \
+IDENTITY_API_BASE=/identity-api/ \
+MMU_UI_BASE=/mmu/ \
+IOT_API_BASE=http://localhost:8085/ezdx-hub-connect-srv \
+npm run build-ci</code></pre>
+</section>
+
+<section id="values">
+  <h2>Values</h2>
+  <div class="table-scroll">
+  <table>
+    <thead><tr><th>Env var</th><th>Value</th><th>Why</th></tr></thead>
+    <tbody>
+      <tr><td><code>*_API_BASE</code></td><td>Path only</td><td>The API runs on the server that gives the UI.</td></tr>
+      <tr><td><code>MMU_UI_BASE</code></td><td><code>/mmu/</code></td><td>The case sheet link opens the UI on the same server.</td></tr>
+      <tr><td><code>COMMON_API_OPEN_SYNC</code>, <code>SERVER_IP</code></td><td>Full address</td><td>They point to the central server for offline sync, not this server.</td></tr>
+      <tr><td><code>IOT_API_BASE</code></td><td><code>localhost:8085</code></td><td>The Bluetooth device hub runs on each user's computer. Here <code>localhost</code> is correct.</td></tr>
+    </tbody>
+  </table>
+  </div>
+</section>
+
+<section id="exceptions">
+  <h2>Exceptions</h2>
+  <p>If an API runs on a different port or server, a path does not work for it. Use the LAN IP for that API, for example <code>http://172.18.0.157:&lt;port&gt;/...</code>. Then the backend must allow the UI origin in its CORS settings.</p>
+  <p>Optional follow-up: make <code>environment.ts</code> and <code>environment.prod.ts</code> get the base from <code>window.location.origin</code>, so that local builds also work on the LAN.</p>
+</section>
+
+<section id="checks">
+  <h2>Checks</h2>
+  <ul>
+    <li>From a second computer, open <code>http://172.18.0.157:8080/mmu/#/login</code>.</li>
+    <li>In DevTools Network, <code>userAuthenticate</code> goes to <code>172.18.0.157:8080/common-api/...</code>, not <code>localhost</code>.</li>
+    <li>Login works, and the language labels load.</li>
+    <li>On the server computer, <code>localhost:8080/mmu/</code> still works.</li>
+  </ul>
+</section>
+
+<footer><span>MMU UI LAN deployment note</span></footer>
+</main>
+</body>
+</html>
