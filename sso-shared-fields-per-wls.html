@@ -1,0 +1,476 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SSO data sharing per WLS</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@94,700&family=Geist:wght@400;700&family=Geist+Mono:wght@400&display=swap">
+<style>
+/* Cool near-black reading style.
+   Type: sizes divisible by 4 (12 diagrams / 16 / 20 / 24 / 28 / 32 / 40 / 60), weights 400 and 700 only.
+   Layout: content full width up to 1080px; space, not rules, between sections. */
+:root {
+  color-scheme: dark;
+  --bg: #0a0b0d;
+  --surface: #121418;
+  --surface-2: #181b21;
+  --line: #22262d;
+  --ink: #e6e9ee;
+  --body: #b9bec7;
+  --dim: #8b919b;
+  --faint: #767c87;
+  --button-line: #4b525d;
+  --accent: #7ab1ec;
+  --teal: #8fd0c4;
+  --code: #b3c8de;
+  --title: "Archivo", "Geist", ui-sans-serif, system-ui, sans-serif;
+  --font: "Geist", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --mono: "Geist Mono", ui-monospace, "SFMono-Regular", Consolas, monospace;
+  --size-small: 16px;
+  --size-body: 20px;
+  --size-large: 24px;
+  --size-h2: 32px;
+  --size-stat: 40px;
+  --size-h1: 60px;
+}
+* { box-sizing: border-box; }
+html { background: var(--bg); scroll-behavior: smooth; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+body {
+  margin: 0;
+  padding-top: env(safe-area-inset-top, 0px);
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+  background: var(--bg);
+  color: var(--body);
+  font: 400 var(--size-body)/1.6 var(--font);
+  -webkit-font-smoothing: antialiased;
+  overflow-wrap: break-word;
+}
+::selection { background: color-mix(in srgb, var(--accent) 35%, transparent); color: var(--ink); }
+a { color: var(--ink); text-decoration-color: var(--button-line); text-underline-offset: 4px; text-decoration-thickness: 1px; }
+a:hover { color: var(--accent); text-decoration-color: currentColor; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
+strong { color: var(--ink); font-weight: 700; }
+em { font-style: normal; color: var(--ink); }
+
+/* Page column */
+.page {
+  max-width: 1080px;
+  margin: 0 auto;
+  padding-left: max(20px, env(safe-area-inset-left, 0px), 5vw);
+  padding-right: max(20px, env(safe-area-inset-right, 0px), 5vw);
+}
+@media (min-width: 1240px) {
+  .page { padding-left: max(20px, env(safe-area-inset-left, 0px)); padding-right: max(20px, env(safe-area-inset-right, 0px)); }
+}
+
+/* Titles */
+h1, h2, h3 { font-family: var(--title); font-weight: 700; font-stretch: 94%; color: var(--ink); margin: 0; text-wrap: balance; }
+h1 { font-size: var(--size-h1); line-height: 1.07; letter-spacing: -0.02em; }
+h1 .accent { color: var(--accent); }
+h2 { font-size: var(--size-h2); line-height: 1.25; letter-spacing: -0.01em; }
+h3 { font-size: var(--size-large); line-height: 1.33; }
+
+/* Header */
+.hero { padding-block: 80px 40px; display: grid; gap: 24px; }
+.deck { font-size: var(--size-large); line-height: 1.5; margin: 0; }
+.meta { display: flex; flex-wrap: wrap; gap: 4px 24px; font-size: var(--size-small); color: var(--dim); margin: 0; }
+
+.contents { border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); display: flex; flex-wrap: wrap; gap: 0 4px; padding-block: 4px; }
+.contents a { font-size: var(--size-small); color: var(--body); text-decoration: none; padding: 12px; min-height: 44px; display: inline-flex; align-items: center; }
+.contents a:first-child { padding-left: 0; }
+.contents a:hover { color: var(--ink); text-decoration: underline; text-decoration-color: var(--accent); }
+
+/* Sections: separated by space only */
+section { padding-block: 48px; display: grid; grid-template-columns: minmax(0, 1fr); gap: 24px; scroll-margin-top: 16px; min-width: 0; }
+section > h2 { margin-bottom: 4px; }
+p, ul, ol { margin: 0; }
+ul, ol { padding-left: 24px; }
+li + li { margin-top: 8px; }
+li::marker { color: var(--dim); }
+.quiet { font-size: var(--size-small); color: var(--dim); }
+.success { color: var(--teal); }
+
+/* Steps: labeled rows with inner rules only */
+.rows { display: grid; border-top: 1px solid var(--line); }
+.row { display: grid; grid-template-columns: 96px minmax(0, 1fr); gap: 8px 24px; padding-block: 24px; border-bottom: 1px solid var(--line); }
+.row:last-child { border-bottom: 0; }
+.row > .step { font: 400 var(--size-small)/2 var(--mono); color: var(--accent); }
+.row > div { display: grid; gap: 4px; }
+.rows.plain .row { grid-template-columns: minmax(0, 1fr); }
+
+/* Parallel items */
+.grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 32px; }
+.grid.three { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.grid > div { display: grid; gap: 8px; align-content: start; }
+
+/* Code */
+code { font: 400 var(--size-small)/1.5 var(--mono); color: var(--code); background: var(--surface-2); padding: 2px 6px; overflow-wrap: anywhere; }
+pre { margin: 0; padding: 20px 24px; background: var(--surface); border: 1px solid var(--line); border-left: 2px solid var(--accent); overflow-x: auto; font: 400 var(--size-small)/1.75 var(--mono); color: var(--ink); }
+pre code { font: inherit; color: inherit; background: none; padding: 0; white-space: pre; overflow-wrap: normal; }
+.k { color: var(--accent); }
+.s { color: var(--teal); }
+.c { color: var(--faint); }
+
+/* Tables */
+.table-scroll { overflow-x: auto; border-top: 1px solid var(--line); }
+table { border-collapse: collapse; width: 100%; font-size: var(--size-small); line-height: 1.5; }
+th, td { text-align: left; vertical-align: top; padding: 12px 16px 12px 0; border-bottom: 1px solid var(--line); }
+tr:last-child td { border-bottom: 0; }
+th { font: 400 var(--size-small)/1.5 var(--mono); color: var(--dim); }
+td:first-child { color: var(--ink); }
+
+/* Diagrams */
+figure { margin: 0; display: grid; gap: 12px; min-width: 0; }
+.diagram { overflow-x: auto; background: var(--surface); border: 1px solid var(--line); padding: 24px; }
+.diagram svg { display: block; width: 100%; min-width: 760px; height: auto; }
+figcaption { font-size: var(--size-small); line-height: 1.5; color: var(--dim); }
+.d-box { fill: var(--surface-2); stroke: var(--line); stroke-width: 1.2; }
+.d-box.key { stroke: color-mix(in srgb, var(--accent) 70%, var(--line)); }
+.d-box.ok { stroke: color-mix(in srgb, var(--teal) 70%, var(--line)); }
+.d-title { fill: var(--ink); font: 700 16px var(--font); }
+.d-label { fill: var(--dim); font: 400 12px var(--mono); }
+.d-edge { stroke: var(--accent); stroke-width: 1.6; fill: none; }
+.d-edge.back { stroke: var(--teal); }
+.d-edge.dash { stroke: var(--faint); stroke-dasharray: 5 5; }
+.d-head { fill: var(--accent); }
+.d-head.back { fill: var(--teal); }
+.d-head.dash { fill: var(--dim); }
+
+/* Disclosures */
+details { display: grid; }
+summary { display: flex; align-items: center; gap: 12px; min-height: 44px; list-style: none; cursor: pointer; font-size: var(--size-small); font-weight: 700; color: var(--ink); }
+summary::-webkit-details-marker { display: none; }
+summary::before { content: "+"; width: 16px; text-align: center; color: var(--accent); font: 400 var(--size-large)/1 var(--font); }
+details[open] > summary::before { content: "−"; }
+.problem > summary { color: var(--dim); font-weight: 400; }
+.inset { margin-top: 8px; padding: 16px 20px; background: var(--surface); border-left: 2px solid var(--accent); display: grid; gap: 12px; }
+.evidence { padding-top: 8px; color: var(--body); display: grid; gap: 12px; }
+.source-index { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px 32px; padding-left: 24px; font-size: var(--size-small); }
+
+footer { padding-block: 8px 64px; font-size: var(--size-small); color: var(--faint); display: flex; flex-wrap: wrap; gap: 4px 20px; }
+footer a { color: var(--dim); }
+
+@media (max-width: 680px) {
+  :root { --size-h1: 40px; --size-h2: 28px; --size-stat: 32px; }
+  .hero { padding-block: 48px 32px; gap: 20px; }
+  .contents { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0; }
+  .contents a, .contents a:first-child { padding: 12px 0; }
+  section { padding-block: 32px; gap: 20px; }
+  section > h2 { margin-bottom: 0; }
+  .row { grid-template-columns: minmax(0, 1fr); gap: 4px; padding-block: 16px 20px; }
+  .row > .step { line-height: 1.5; }
+  .grid, .grid.three, .source-index { grid-template-columns: minmax(0, 1fr); gap: 24px; }
+  .diagram { padding: 16px; }
+  pre { padding: 16px; }
+}
+@media print {
+  :root { color-scheme: light; --bg: #fff; --surface: #f2f4f7; --surface-2: #e8ebf0; --line: #d0d5dc; --ink: #0a0b0d; --body: #1d2128; --dim: #4b525d; --faint: #6b717b; --accent: #1f5fa8; --teal: #1d6b5f; --code: #1d2128; }
+  .page { padding: 0; max-width: none; }
+  details::details-content { content-visibility: visible; }
+  details:not([open]) > :not(summary) { display: block; }
+  pre, pre code { white-space: pre-wrap; overflow-wrap: anywhere; }
+}
+td code { white-space: nowrap; }
+</style>
+</head>
+<body>
+<div class="page">
+
+<header class="hero">
+  <h1>SSO data sharing <span class="accent">per white-label site</span></h1>
+  <p class="deck">When a white-label site (WLS) has SSO turned on, its partner's server can read a user's TopFan profile through our API. Admins pick which top-level profile sections that partner may receive, such as <code>subscriptions</code> or <code>eventDetails</code>. Everything else is held back. This page proposes the data model, the API and the admin screen. Nothing is built yet.</p>
+  <p class="meta"><span>Proposal · Dec 9, 2026</span><span>Repos: API (backend), TopFansLite-AdminPanel</span><span>First partner: TAWF</span></p>
+  <nav class="contents" aria-label="Contents">
+    <a href="#today">What exists today</a>
+    <a href="#architecture">Architecture</a>
+    <a href="#model">Data model</a>
+    <a href="#catalog">Field catalog</a>
+    <a href="#api">API</a>
+    <a href="#admin">Admin screen</a>
+    <a href="#rules">Rules</a>
+    <a href="#steps">Build order</a>
+    <a href="#questions">Open questions</a>
+  </nav>
+</header>
+
+<main>
+
+<section id="today">
+  <h2>What exists today</h2>
+  <p>These facts come from reading the two front-end repos. The API repository was not inspected, so anything about the backend is an assumption.</p>
+  <div class="rows plain">
+    <div class="row"><div>
+      <h3>A WLS is a creator account with a <code>wls_url</code></h3>
+      <p>The admin panel shows WLS-only settings on the user detail page when <code>userDetails.wls_url</code> is set. One example is "Allow Fan to Fan Direct Messaging on White Label Site". It saves through <code>PUT users/users</code> (<code>editUserDetails</code>) with <code>is_admin_request: true</code>, behind a confirmation modal (<code>user-detail.component.ts</code>, <code>onToggleAllowFanToFanDM…</code>).</p>
+    </div></div>
+    <div class="row"><div>
+      <h3>The profile response has named top-level sections</h3>
+      <p>The web frontend reads <code>GET api/user_by_username/{username}</code> and uses these top-level keys: <code>data</code>, <code>subscriptions</code>, <code>eventDetails</code>, <code>newsletter</code>, <code>portfolioDetails</code>, <code>upcoming_event</code>, <code>vipOfferDetails</code>, <code>scheduled_livestream</code> and <code>is_store_connected</code> (<code>profile.component.ts</code>). The backend may return more keys that the frontend ignores.</p>
+    </div></div>
+    <div class="row"><div>
+      <h3>No SSO flag exists yet</h3>
+      <p>Neither repo has an SSO flag or an SSO setting. Kevin set up TAWF's Cognito app client by hand on staging. We need a new flag that says "this WLS has SSO".</p>
+    </div></div>
+    <div class="row"><div>
+      <h3>The ID token is a separate channel</h3>
+      <p>What the partner gets at login (the ID token) is controlled in Cognito by each app client's readable attributes, not by this feature. Kevin's test token included <code>birthdate</code>, so that list must be trimmed for TAWF as well.</p>
+    </div></div>
+  </div>
+</section>
+
+<section id="architecture">
+  <h2>Architecture</h2>
+  <p>One list of shareable sections, the <strong>field catalog</strong>, lives in the API code. The admin screen reads it to draw the toggles. The partner endpoint uses each WLS's saved choices to filter the profile before sending it. The filter is an allow-list: a section is sent only if it is in the catalog and the admin switched it on.</p>
+  <figure>
+    <div class="diagram">
+      <svg viewBox="0 0 980 400" role="img" aria-label="Admin saves allowed fields on the WLS record; partner API filters profile by those fields">
+        <defs>
+          <marker id="h" viewBox="0 0 11 11" markerWidth="11" markerHeight="11" refX="11" refY="5.5" orient="auto" markerUnits="userSpaceOnUse"><path class="d-head" d="M0,0 L11,5.5 L0,11 z"/></marker>
+          <marker id="hb" viewBox="0 0 11 11" markerWidth="11" markerHeight="11" refX="11" refY="5.5" orient="auto" markerUnits="userSpaceOnUse"><path class="d-head back" d="M0,0 L11,5.5 L0,11 z"/></marker>
+          <marker id="hd" viewBox="0 0 11 11" markerWidth="11" markerHeight="11" refX="11" refY="5.5" orient="auto" markerUnits="userSpaceOnUse"><path class="d-head dash" d="M0,0 L11,5.5 L0,11 z"/></marker>
+        </defs>
+
+        <rect class="d-box" x="20" y="30" width="220" height="90"/>
+        <text class="d-title" x="40" y="68">Admin panel</text>
+        <text class="d-label" x="40" y="92">user detail → SSO data sharing</text>
+
+        <rect class="d-box key" x="370" y="30" width="250" height="90"/>
+        <text class="d-title" x="390" y="68">Admin API</text>
+        <text class="d-label" x="390" y="92">GET / PUT …/sso/shared-fields</text>
+
+        <rect class="d-box" x="740" y="30" width="220" height="90"/>
+        <text class="d-title" x="760" y="68">WLS record</text>
+        <text class="d-label" x="760" y="92">sso flag + shared fields</text>
+
+        <rect class="d-box key" x="370" y="170" width="250" height="70"/>
+        <text class="d-title" x="390" y="202">Field catalog</text>
+        <text class="d-label" x="390" y="224">in API code, one source of truth</text>
+
+        <rect class="d-box" x="20" y="290" width="220" height="90"/>
+        <text class="d-title" x="40" y="328">Partner server</text>
+        <text class="d-label" x="40" y="352">e.g. TAWF, with its API key</text>
+
+        <rect class="d-box key" x="370" y="290" width="250" height="90"/>
+        <text class="d-title" x="390" y="328">Partner API</text>
+        <text class="d-label" x="390" y="352">build profile → keep allowed keys</text>
+
+        <rect class="d-box" x="740" y="290" width="220" height="90"/>
+        <text class="d-title" x="760" y="328">Profile builder</text>
+        <text class="d-label" x="760" y="352">same as user_by_username</text>
+
+        <path class="d-edge" d="M240,60 L370,60" marker-end="url(#h)"/>
+        <text class="d-label" x="250" y="50">save toggles</text>
+        <path class="d-edge" d="M620,60 L740,60" marker-end="url(#h)"/>
+        <path class="d-edge back" d="M370,100 L240,100" marker-end="url(#hb)"/>
+        <text class="d-label" x="252" y="118">catalog + saved</text>
+
+        <path class="d-edge dash" d="M495,170 L495,120" marker-end="url(#hd)"/>
+        <path class="d-edge dash" d="M495,240 L495,290" marker-end="url(#hd)"/>
+
+        <path class="d-edge" d="M240,320 L370,320" marker-end="url(#h)"/>
+        <text class="d-label" x="250" y="310">GET user by sub</text>
+        <path class="d-edge" d="M620,320 L740,320" marker-end="url(#h)"/>
+        <path class="d-edge back" d="M740,360 L620,360" marker-end="url(#hb)"/>
+        <path class="d-edge back" d="M370,360 L240,360" marker-end="url(#hb)"/>
+        <text class="d-label" x="252" y="378">filtered profile</text>
+
+        <path class="d-edge dash" d="M850,120 L850,262 L590,262 L590,290" marker-end="url(#hd)"/>
+        <text class="d-label" x="840" y="200" text-anchor="end">reads allowed keys</text>
+      </svg>
+    </div>
+    <figcaption>Blue arrows are requests. Teal arrows are responses. Dashed lines are reads. The partner never reaches the profile builder directly.</figcaption>
+  </figure>
+</section>
+
+<section id="model">
+  <h2>Data model</h2>
+  <p>Two new attributes go on the WLS creator's user record, next to existing WLS settings such as <code>allow_fan_to_fan_dm</code>.</p>
+  <pre><code><span class="c">// WLS creator user record (new attributes)</span>
+{
+  <span class="s">"sso_enabled"</span>: true,
+  <span class="s">"sso_shared_fields"</span>: [<span class="s">"subscriptions"</span>, <span class="s">"eventDetails"</span>],
+  <span class="s">"sso_shared_fields_updated_at"</span>: <span class="s">"2026-12-09T10:20:00Z"</span>,
+  <span class="s">"sso_shared_fields_updated_by"</span>: <span class="s">"admin uuid"</span>
+}</code></pre>
+  <ul>
+    <li><strong>Missing or empty <code>sso_shared_fields</code> means share nothing.</strong> A new SSO partner gets only the identity fields until an admin turns sections on.</li>
+    <li><strong>Turning SSO off keeps the list.</strong> The partner endpoint refuses every call while <code>sso_enabled</code> is false. Turning SSO back on restores the old choices.</li>
+    <li><strong>Store keys, not labels.</strong> The catalog owns the labels, so renaming a label never changes saved data.</li>
+  </ul>
+</section>
+
+<section id="catalog">
+  <h2>Field catalog</h2>
+  <p>The catalog is a constant in the API: one entry per top-level key that may be shared. Admins can toggle only keys in the catalog. Any key the profile builder returns that isn't in the catalog is never sent. This list is a starting point and must be checked against the real <code>user_by_username</code> response.</p>
+  <div class="table-scroll">
+  <table>
+    <thead><tr><th>Key</th><th>Label in admin</th><th>What it holds</th><th>Toggle?</th></tr></thead>
+    <tbody>
+      <tr><td><code>subscriptions</code></td><td>Subscriptions</td><td>Subscription plans and status</td><td>Yes</td></tr>
+      <tr><td><code>eventDetails</code></td><td>Event details</td><td>Creator event details</td><td>Yes</td></tr>
+      <tr><td><code>upcoming_event</code></td><td>Upcoming event</td><td>Next event countdown data</td><td>Yes</td></tr>
+      <tr><td><code>scheduled_livestream</code></td><td>Scheduled livestream</td><td>Next scheduled livestream</td><td>Yes</td></tr>
+      <tr><td><code>newsletter</code></td><td>Newsletter</td><td>Newsletter settings</td><td>Yes</td></tr>
+      <tr><td><code>portfolioDetails</code></td><td>Portfolio</td><td>Portfolio items</td><td>Yes</td></tr>
+      <tr><td><code>vipOfferDetails</code></td><td>VIP offer</td><td>VIP offer heading and pricing</td><td>Yes</td></tr>
+      <tr><td><code>is_store_connected</code></td><td>Store connected</td><td>Whether a store is linked</td><td>Yes</td></tr>
+      <tr><td><code>data</code></td><td>(not a toggle)</td><td>The core user record. It includes personal fields such as date of birth.</td><td>No. Always reduced to identity fields.</td></tr>
+    </tbody>
+  </table>
+  </div>
+  <p><strong>Why <code>data</code> is not a toggle:</strong> it carries date of birth and other personal fields, and TAWF asked not to receive those because some athletes are minors. The partner response always includes a fixed identity block (<code>sub</code>, <code>uuid</code>, <code>email</code>, <code>email_verified</code>) and never the rest of <code>data</code>. If partners later need more user fields, add them as separate catalog entries one by one.</p>
+  <pre><code><span class="c">// API: one source of truth</span>
+<span class="k">export const</span> SSO_SHAREABLE_FIELDS = [
+  { key: <span class="s">'subscriptions'</span>,  label: <span class="s">'Subscriptions'</span>,  description: <span class="s">'Subscription plans and status'</span> },
+  { key: <span class="s">'eventDetails'</span>,   label: <span class="s">'Event details'</span>,  description: <span class="s">'Creator event details'</span> },
+  <span class="c">// …one entry per row above, except data</span>
+];</code></pre>
+</section>
+
+<section id="api">
+  <h2>API</h2>
+  <p>There are three endpoints. The paths follow the admin panel's existing <code>admin/…</code> style and use the WLS creator's <code>uuid</code> (<code>gsi4pk</code>), as the existing toggles do.</p>
+
+  <h3>1. Read the catalog and saved choices (admin)</h3>
+  <pre><code>GET admin/wls/{uuid}/sso/shared-fields
+
+<span class="c">200</span>
+{
+  <span class="s">"status"</span>: true,
+  <span class="s">"data"</span>: {
+    <span class="s">"sso_enabled"</span>: true,
+    <span class="s">"catalog"</span>: [
+      { <span class="s">"key"</span>: <span class="s">"subscriptions"</span>, <span class="s">"label"</span>: <span class="s">"Subscriptions"</span>, <span class="s">"description"</span>: <span class="s">"…"</span> },
+      { <span class="s">"key"</span>: <span class="s">"eventDetails"</span>,  <span class="s">"label"</span>: <span class="s">"Event details"</span>, <span class="s">"description"</span>: <span class="s">"…"</span> }
+    ],
+    <span class="s">"shared_fields"</span>: [<span class="s">"subscriptions"</span>],
+    <span class="s">"always_shared"</span>: [<span class="s">"sub"</span>, <span class="s">"uuid"</span>, <span class="s">"email"</span>, <span class="s">"email_verified"</span>],
+    <span class="s">"updated_at"</span>: <span class="s">"2026-12-09T10:20:00Z"</span>,
+    <span class="s">"updated_by"</span>: <span class="s">"admin uuid"</span>
+  }
+}</code></pre>
+
+  <h3>2. Save choices (admin)</h3>
+  <pre><code>PUT admin/wls/{uuid}/sso/shared-fields
+{ <span class="s">"shared_fields"</span>: [<span class="s">"subscriptions"</span>, <span class="s">"eventDetails"</span>] }
+
+<span class="c">200 → same body as the GET, with the saved list</span></code></pre>
+  <p>The body replaces the whole list. Sending the full list is simpler than add and remove calls, and it makes repeating a save harmless. The server removes duplicates and stores keys in catalog order.</p>
+
+  <h3>3. Read a user (partner)</h3>
+  <pre><code>GET partner/v1/users/{sub}
+x-api-key: &lt;key issued to this WLS&gt;
+
+<span class="c">200</span>
+{
+  <span class="s">"sub"</span>: <span class="s">"44d8…"</span>, <span class="s">"uuid"</span>: <span class="s">"ee23…"</span>, <span class="s">"email"</span>: <span class="s">"…"</span>, <span class="s">"email_verified"</span>: true,
+  <span class="s">"shared_fields"</span>: [<span class="s">"subscriptions"</span>, <span class="s">"eventDetails"</span>],
+  <span class="s">"subscriptions"</span>: [ … ],
+  <span class="s">"eventDetails"</span>: { … }
+}</code></pre>
+  <p>The API key identifies the WLS, so the partner never sends a WLS ID. <code>shared_fields</code> tells the partner which sections to expect. A section that is switched on but has no data is sent as <code>null</code>, so "no data" is different from "not allowed".</p>
+
+  <div class="table-scroll">
+  <table>
+    <thead><tr><th>Case</th><th>Endpoint</th><th>Response</th></tr></thead>
+    <tbody>
+      <tr><td>User is not a WLS (no <code>wls_url</code>)</td><td>Admin GET / PUT</td><td><code>404</code> "Not a white-label site"</td></tr>
+      <tr><td>WLS has SSO off</td><td>Admin PUT</td><td><code>409</code> "SSO is not enabled for this site"</td></tr>
+      <tr><td>Key not in catalog, or <code>data</code></td><td>Admin PUT</td><td><code>400</code> naming each bad key. Nothing is saved.</td></tr>
+      <tr><td>Caller lacks the admin permission</td><td>Admin GET / PUT</td><td><code>403</code></td></tr>
+      <tr><td>Missing or unknown API key</td><td>Partner GET</td><td><code>401</code></td></tr>
+      <tr><td>WLS has SSO off</td><td>Partner GET</td><td><code>403</code></td></tr>
+      <tr><td>No user with that <code>sub</code></td><td>Partner GET</td><td><code>404</code></td></tr>
+    </tbody>
+  </table>
+  </div>
+  <p>The admin GET still returns <code>200</code> when SSO is off, with <code>sso_enabled: false</code>. That way the screen can explain why the section is hidden rather than showing an error.</p>
+</section>
+
+<section id="admin">
+  <h2>Admin screen</h2>
+  <p>Add a block called <strong>"SSO data sharing"</strong> to the user detail page, below the existing white-label messaging toggles.</p>
+  <ul>
+    <li><strong>Shown only when</strong> <code>userDetails.wls_url</code> is set <em>and</em> <code>userDetails.sso_enabled</code> is true. For every other user it doesn't render at all.</li>
+    <li><strong>Built from the API.</strong> The block calls the admin GET and draws one checkbox per catalog entry, with its label and description. Adding a section later needs only an API change.</li>
+    <li><strong>Always-shared fields</strong> appear as a read-only line: "Always shared: TopFan ID, email, email verified".</li>
+    <li><strong>One save for the group.</strong> Checkboxes change local state only. A Save button sends the PUT behind the existing confirmation modal and stays disabled until something changes. This is different from the messaging toggles, which save on each click. Several fields are usually decided together, and one save gives one audit entry.</li>
+    <li><strong>Permission:</strong> use the existing <code>hasPermission</code> pipe with a new screen permission, so not every admin can change what a partner receives.</li>
+    <li>Strings go in the component's constants file, as the existing WLS labels do.</li>
+  </ul>
+  <pre><code>SSO data sharing
+Choose what this site's partner can read about its users.
+
+Always shared: TopFan ID, email, email verified
+
+[x] Subscriptions        Subscription plans and status
+[x] Event details        Creator event details
+[ ] Upcoming event       Next event countdown data
+[ ] Newsletter           Newsletter settings
+[ ] Portfolio            Portfolio items
+[ ] VIP offer            VIP offer heading and pricing
+
+Last changed Dec 9, 2026 by an admin            [ Save ]</code></pre>
+</section>
+
+<section id="rules">
+  <h2>Rules that keep data safe</h2>
+  <ul>
+    <li><strong>Filter last.</strong> Build the full profile, then keep only the identity fields and the allowed keys. Never write "remove these keys". New keys added to the profile later stay private by default.</li>
+    <li><strong>Check SSO on every partner call.</strong> Don't rely on the admin screen being hidden.</li>
+    <li><strong>Validate on save.</strong> Accept only catalog keys. Reject <code>data</code> by name.</li>
+    <li><strong>Short cache only.</strong> If the partner endpoint caches the WLS settings, keep it under a minute or clear it on save, so turning a field off takes effect quickly.</li>
+    <li><strong>Audit.</strong> Store who changed the list and when. Log the old and new lists.</li>
+    <li><strong>Token claims are separate.</strong> This feature does not change the ID token. Trim TAWF's Cognito app client readable attributes to <code>email</code> and <code>email_verified</code> (Kevin).</li>
+  </ul>
+</section>
+
+<section id="steps">
+  <h2>Build order</h2>
+  <div class="rows">
+    <div class="row"><span class="step">Step 1</span><div>
+      <h3>Confirm the real keys</h3>
+      <p>List every top-level key <code>user_by_username</code> returns in the API code, and fill in the catalog from that list.</p>
+      <p class="quiet">Done when every key in the response is either in the catalog or deliberately left out.</p>
+    </div></div>
+    <div class="row"><span class="step">Step 2</span><div>
+      <h3>Add the flag and the list</h3>
+      <p>Add <code>sso_enabled</code> and <code>sso_shared_fields</code> to the WLS record, and include both in the admin user detail response.</p>
+      <p class="quiet">Done when the admin user detail response for TAWF's WLS shows both attributes.</p>
+    </div></div>
+    <div class="row"><span class="step">Step 3</span><div>
+      <h3>Admin endpoints</h3>
+      <p>Build the admin GET and PUT, with the catalog, validation, permission check and audit fields.</p>
+      <p class="quiet">Done when each error case in the table above returns the listed status.</p>
+    </div></div>
+    <div class="row"><span class="step">Step 4</span><div>
+      <h3>Admin screen</h3>
+      <p>Build the "SSO data sharing" block on the user detail page.</p>
+      <p class="quiet">Done when the block appears only for a WLS with SSO on, and saving then reloading shows the same choices.</p>
+    </div></div>
+    <div class="row"><span class="step">Step 5</span><div>
+      <h3>Partner endpoint filter</h3>
+      <p>Apply the allow-list in the partner endpoint, with API key lookup and the SSO check.</p>
+      <p class="quiet">Done when turning a field off removes it from the next partner response, <code>data</code> never appears, and turning SSO off returns 403.</p>
+    </div></div>
+  </div>
+</section>
+
+<section id="questions">
+  <h2>Open questions</h2>
+  <ul>
+    <li><strong>Which profile does the partner read?</strong> The listed keys come from a creator's public profile (<code>user_by_username</code>). TAWF wants a <em>fan's</em> purchases, event entries and subscription. Confirm whether the partner endpoint returns this same shape for a fan, or whether we need fan-specific sections such as <code>purchases</code>.</li>
+    <li><strong>Who turns <code>sso_enabled</code> on?</strong> Choose an admin toggle (one more endpoint) or a manual flag Kevin sets together with the Cognito app client.</li>
+    <li><strong>Field level later?</strong> This design is top-level only. If a partner needs part of a section, such as subscription level but not price, that needs nested rules.</li>
+    <li><strong>API keys:</strong> where are partner keys stored and rotated (for example, API Gateway usage plans), and what are the rate limits?</li>
+    <li><strong>Event buyers list:</strong> TAWF also asked for "everyone who bought an entry for event X". It is a separate endpoint and should apply the same allow-list.</li>
+  </ul>
+</section>
+
+</main>
+
+<footer><span>Sources: TopFansLite-AdminPanel user-detail component, TopFansLite-WebFrontend profile component and api-url.enum.ts. The API repository was not inspected.</span></footer>
+</div>
+</body>
+</html>
