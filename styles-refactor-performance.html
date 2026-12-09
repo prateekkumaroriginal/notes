@@ -1,0 +1,383 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Styles refactor performance: cp6 against prod</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@94,700&family=Geist:wght@400;700&family=Geist+Mono:wght@400&display=swap">
+<style>
+/* Cool near-black reading style.
+   Type: sizes divisible by 4 (12 diagrams / 16 / 20 / 24 / 28 / 32 / 40 / 60), weights 400 and 700 only.
+   Layout: content full width up to 1080px; space, not rules, between sections. */
+:root {
+  color-scheme: dark;
+  --bg: #0a0b0d;
+  --surface: #121418;
+  --surface-2: #181b21;
+  --line: #22262d;
+  --ink: #e6e9ee;
+  --body: #b9bec7;
+  --dim: #8b919b;
+  --faint: #767c87;
+  --button-line: #4b525d;
+  --accent: #7ab1ec;
+  --teal: #8fd0c4;
+  --code: #b3c8de;
+  --title: "Archivo", "Geist", ui-sans-serif, system-ui, sans-serif;
+  --font: "Geist", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --mono: "Geist Mono", ui-monospace, "SFMono-Regular", Consolas, monospace;
+  --size-small: 16px;
+  --size-body: 20px;
+  --size-large: 24px;
+  --size-h2: 32px;
+  --size-stat: 40px;
+  --size-h1: 60px;
+}
+* { box-sizing: border-box; }
+html { background: var(--bg); scroll-behavior: smooth; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+body {
+  margin: 0;
+  padding-top: env(safe-area-inset-top, 0px);
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+  background: var(--bg);
+  color: var(--body);
+  font: 400 var(--size-body)/1.6 var(--font);
+  -webkit-font-smoothing: antialiased;
+  overflow-wrap: break-word;
+}
+::selection { background: color-mix(in srgb, var(--accent) 35%, transparent); color: var(--ink); }
+a { color: var(--ink); text-decoration-color: var(--button-line); text-underline-offset: 4px; text-decoration-thickness: 1px; }
+a:hover { color: var(--accent); text-decoration-color: currentColor; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
+strong { color: var(--ink); font-weight: 700; }
+em { font-style: normal; color: var(--ink); }
+
+/* Page column */
+.page {
+  max-width: 1080px;
+  margin: 0 auto;
+  padding-left: max(20px, env(safe-area-inset-left, 0px), 5vw);
+  padding-right: max(20px, env(safe-area-inset-right, 0px), 5vw);
+}
+@media (min-width: 1240px) {
+  .page { padding-left: max(20px, env(safe-area-inset-left, 0px)); padding-right: max(20px, env(safe-area-inset-right, 0px)); }
+}
+
+/* Titles */
+h1, h2, h3 { font-family: var(--title); font-weight: 700; font-stretch: 94%; color: var(--ink); margin: 0; text-wrap: balance; }
+h1 { font-size: var(--size-h1); line-height: 1.07; letter-spacing: -0.02em; }
+h1 .accent { color: var(--accent); }
+h2 { font-size: var(--size-h2); line-height: 1.25; letter-spacing: -0.01em; }
+h3 { font-size: var(--size-large); line-height: 1.33; }
+
+/* Header */
+.hero { padding-block: 80px 40px; display: grid; gap: 24px; }
+.deck { font-size: var(--size-large); line-height: 1.5; margin: 0; }
+.meta { display: flex; flex-wrap: wrap; gap: 4px 24px; font-size: var(--size-small); color: var(--dim); margin: 0; }
+
+.contents { border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); display: flex; flex-wrap: wrap; gap: 0 4px; padding-block: 4px; }
+.contents a { font-size: var(--size-small); color: var(--body); text-decoration: none; padding: 12px; min-height: 44px; display: inline-flex; align-items: center; }
+.contents a:first-child { padding-left: 0; }
+.contents a:hover { color: var(--ink); text-decoration: underline; text-decoration-color: var(--accent); }
+
+/* Sections: separated by space only */
+section { padding-block: 48px; display: grid; grid-template-columns: minmax(0, 1fr); gap: 24px; scroll-margin-top: 16px; min-width: 0; }
+section > h2 { margin-bottom: 4px; }
+p, ul, ol { margin: 0; }
+ul, ol { padding-left: 24px; }
+li + li { margin-top: 8px; }
+li::marker { color: var(--dim); }
+.quiet { font-size: var(--size-small); color: var(--dim); }
+.success { color: var(--teal); }
+
+/* Steps: labeled rows with inner rules only */
+.rows { display: grid; border-top: 1px solid var(--line); }
+.row { display: grid; grid-template-columns: 96px minmax(0, 1fr); gap: 8px 24px; padding-block: 24px; border-bottom: 1px solid var(--line); }
+.row:last-child { border-bottom: 0; }
+.row > .step { font: 400 var(--size-small)/2 var(--mono); color: var(--accent); }
+.row > div { display: grid; gap: 4px; }
+.rows.plain .row { grid-template-columns: minmax(0, 1fr); }
+
+/* Parallel items */
+.grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 32px; }
+.grid.three { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.grid > div { display: grid; gap: 8px; align-content: start; }
+
+/* Code */
+code { font: 400 var(--size-small)/1.5 var(--mono); color: var(--code); background: var(--surface-2); padding: 2px 6px; overflow-wrap: anywhere; }
+pre { margin: 0; padding: 20px 24px; background: var(--surface); border: 1px solid var(--line); border-left: 2px solid var(--accent); overflow-x: auto; font: 400 var(--size-small)/1.75 var(--mono); color: var(--ink); }
+pre code { font: inherit; color: inherit; background: none; padding: 0; white-space: pre; overflow-wrap: normal; }
+.k { color: var(--accent); }
+.s { color: var(--teal); }
+.c { color: var(--faint); }
+
+/* Tables */
+.table-scroll { overflow-x: auto; border-top: 1px solid var(--line); }
+table { border-collapse: collapse; width: 100%; font-size: var(--size-small); line-height: 1.5; }
+th, td { text-align: left; vertical-align: top; padding: 12px 16px 12px 0; border-bottom: 1px solid var(--line); }
+tr:last-child td { border-bottom: 0; }
+th { font: 400 var(--size-small)/1.5 var(--mono); color: var(--dim); }
+td:first-child { color: var(--ink); }
+
+/* Diagrams */
+figure { margin: 0; display: grid; gap: 12px; min-width: 0; }
+.diagram { overflow-x: auto; background: var(--surface); border: 1px solid var(--line); padding: 24px; }
+.diagram svg { display: block; width: 100%; min-width: 760px; height: auto; }
+figcaption { font-size: var(--size-small); line-height: 1.5; color: var(--dim); }
+.d-box { fill: var(--surface-2); stroke: var(--line); stroke-width: 1.2; }
+.d-box.key { stroke: color-mix(in srgb, var(--accent) 70%, var(--line)); }
+.d-box.ok { stroke: color-mix(in srgb, var(--teal) 70%, var(--line)); }
+.d-title { fill: var(--ink); font: 700 16px var(--font); }
+.d-label { fill: var(--dim); font: 400 12px var(--mono); }
+.d-edge { stroke: var(--accent); stroke-width: 1.6; fill: none; }
+.d-edge.back { stroke: var(--teal); }
+.d-edge.dash { stroke: var(--faint); stroke-dasharray: 5 5; }
+.d-head { fill: var(--accent); }
+.d-head.back { fill: var(--teal); }
+.d-head.dash { fill: var(--dim); }
+
+/* Disclosures */
+details { display: grid; }
+summary { display: flex; align-items: center; gap: 12px; min-height: 44px; list-style: none; cursor: pointer; font-size: var(--size-small); font-weight: 700; color: var(--ink); }
+summary::-webkit-details-marker { display: none; }
+summary::before { content: "+"; width: 16px; text-align: center; color: var(--accent); font: 400 var(--size-large)/1 var(--font); }
+details[open] > summary::before { content: "−"; }
+.problem > summary { color: var(--dim); font-weight: 400; }
+.inset { margin-top: 8px; padding: 16px 20px; background: var(--surface); border-left: 2px solid var(--accent); display: grid; gap: 12px; }
+.evidence { padding-top: 8px; color: var(--body); display: grid; gap: 12px; }
+.source-index { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px 32px; padding-left: 24px; font-size: var(--size-small); }
+
+footer { padding-block: 8px 64px; font-size: var(--size-small); color: var(--faint); display: flex; flex-wrap: wrap; gap: 4px 20px; }
+footer a { color: var(--dim); }
+
+@media (max-width: 680px) {
+  :root { --size-h1: 40px; --size-h2: 28px; --size-stat: 32px; }
+  .hero { padding-block: 48px 32px; gap: 20px; }
+  .contents { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0; }
+  .contents a, .contents a:first-child { padding: 12px 0; }
+  section { padding-block: 32px; gap: 20px; }
+  section > h2 { margin-bottom: 0; }
+  .row { grid-template-columns: minmax(0, 1fr); gap: 4px; padding-block: 16px 20px; }
+  .row > .step { line-height: 1.5; }
+  .grid, .grid.three, .source-index { grid-template-columns: minmax(0, 1fr); gap: 24px; }
+  .diagram { padding: 16px; }
+  pre { padding: 16px; }
+}
+@media print {
+  :root { color-scheme: light; --bg: #fff; --surface: #f2f4f7; --surface-2: #e8ebf0; --line: #d0d5dc; --ink: #0a0b0d; --body: #1d2128; --dim: #4b525d; --faint: #6b717b; --accent: #1f5fa8; --teal: #1d6b5f; --code: #1d2128; }
+  .page { padding: 0; max-width: none; }
+  details::details-content { content-visibility: visible; }
+  details:not([open]) > :not(summary) { display: block; }
+  pre, pre code { white-space: pre-wrap; overflow-wrap: anywhere; }
+}
+
+/* Page additions */
+.stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 24px; border-top: 1px solid var(--line); padding-top: 24px; }
+.stats > div { display: grid; gap: 4px; align-content: start; }
+.stat { font: 700 var(--size-stat)/1.1 var(--title); font-stretch: 94%; color: var(--ink); }
+.stat-label { font-size: var(--size-small); line-height: 1.5; color: var(--dim); }
+td .quiet { font-size: var(--size-small); }
+table.metrics { min-width: 880px; }
+table.bytes { min-width: 760px; }
+td.num, th.num { text-align: right; padding-right: 24px; }
+tr.ours td { background: var(--surface); }
+@media (max-width: 680px) {
+  .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+</style>
+</head>
+<body>
+<div class="page">
+<header class="hero">
+  <h1>Styles refactor performance: <span class="accent">cp6</span> against prod</h1>
+  <p class="deck">Checkpoint 6 ships 10–27% less global CSS than prod. Page load metrics are unchanged within run-to-run noise. The biggest CSS saving available on prod is in how CloudFront compresses <code>styles.css</code>, not in the stylesheet itself.</p>
+  <p class="meta"><span>9 December 2026</span><span>Home pages, mobile and desktop</span><span>PageSpeed Insights: 5 runs per page</span><span>Local Lighthouse: 10 runs per page</span></p>
+</header>
+
+<nav class="contents" aria-label="Contents">
+  <a href="#results">Results</a>
+  <a href="#sites">Sites</a>
+  <a href="#css">CSS download</a>
+  <a href="#pagespeed">PageSpeed</a>
+  <a href="#local">Local Lighthouse</a>
+  <a href="#code">Code</a>
+  <a href="#other">Other findings</a>
+  <a href="#method">Method</a>
+</nav>
+
+<main>
+<section id="results">
+  <h2>Results</h2>
+  <div class="stats">
+    <div><span class="stat">−27%</span><span class="stat-label">global CSS on TopFans (1,788 → 1,302 kB raw)</span></div>
+    <div><span class="stat">−10%</span><span class="stat-label">global CSS on white-label (1,788 → 1,608 kB raw)</span></div>
+    <div><span class="stat">−34 kB</span><span class="stat-label">CSS download per first visit on TopFans, Brotli</span></div>
+    <div><span class="stat">~100 kB</span><span class="stat-label">extra CSS download on prod from CloudFront's weaker compression</span></div>
+  </div>
+  <ul>
+    <li><strong>CSS is smaller.</strong> The global stylesheet lost 486 kB raw on TopFans and 180 kB on white-label sites. Compressed the same way, that is 34 kB and 15 kB less per first visit.</li>
+    <li><strong>Page metrics did not move beyond noise.</strong> Between base and cp6, on the same Firebase hosting, score, FCP, LCP, TBT, CLS and style-and-layout time all fall inside each other's run ranges. <code>styles.css</code> loads without blocking render (critical CSS is inlined in the HTML), so a smaller file shortens the download but not first paint.</li>
+    <li><strong>Prod sends 244 kB of CSS where 142 kB would do.</strong> CloudFront compresses <code>styles.css</code> on the fly at a low Brotli level. Firebase serves the same bytes at full compression. Fixing this on prod saves more than the whole refactor did.</li>
+    <li><strong>About 98% of the global CSS is unused on these home pages.</strong> Lighthouse reports 98–99% of <code>styles.css</code> as unused on every site, before and after. Moving more rules into route bundles is the remaining lever.</li>
+  </ul>
+</section>
+
+<section id="sites">
+  <h2>Sites</h2>
+  <p>All six sites call the same QA API (<code>backendapi-qa.topfan.dev</code>) and load images from the same QA bucket through <code>cdn-www7.topfan.dev</code>, including the two prod domains. Only the base and cp6 pairs share hosting and content, so only they isolate the refactor.</p>
+  <div class="table-scroll">
+  <table>
+    <thead><tr><th>Site</th><th>URL</th><th>Code</th><th>Hosting</th></tr></thead>
+    <tbody>
+      <tr><td>Prod · balancewithsienna.com</td><td><code>www.balancewithsienna.com</code></td><td>Prod build, without the refactor</td><td>S3 + CloudFront</td></tr>
+      <tr><td>Prod · bondedwealth.com</td><td><code>www.bondedwealth.com</code></td><td>Prod build, without the refactor</td><td>S3 + CloudFront</td></tr>
+      <tr><td>Base · white-label (naruto)</td><td><code>tf-css-1--base-5019cl7k.web.app</code></td><td><code>release-0.0.28</code> at the fork point</td><td>Firebase</td></tr>
+      <tr class="ours"><td>cp6 · white-label (naruto)</td><td><code>tf-css-6.web.app</code></td><td><code>beae3a92cf</code></td><td>Firebase</td></tr>
+      <tr><td>Base · TopFans</td><td><code>tf-css-1-normal--base-9r36zjes.web.app</code></td><td><code>release-0.0.28</code> at the fork point</td><td>Firebase</td></tr>
+      <tr class="ours"><td>cp6 · TopFans</td><td><code>tf-css-6-normal.web.app</code></td><td><code>beae3a92cf</code></td><td>Firebase</td></tr>
+    </tbody>
+  </table>
+  </div>
+  <p class="quiet">Prod and cp6 white-label pages are different tenants with different hero images and sections, so their load metrics are not a like-for-like test of the CSS. bondedwealth.com was measured only from outside; nothing was built or deployed for it.</p>
+</section>
+
+<section id="css">
+  <h2>CSS download</h2>
+  <p>One global stylesheet per site. bondedwealth.com also loads <code>lazy-videojs.css</code> (47 kB raw, 12 kB sent), which is not counted here. "Sent" is what the browser received in Lighthouse. "Brotli 11" and "gzip 9" compress the downloaded file locally at the highest level, which removes the hosting difference.</p>
+  <div class="table-scroll">
+  <table class="bytes">
+    <thead><tr><th>Site</th><th class="num">Raw</th><th class="num">Sent</th><th class="num">Brotli 11</th><th class="num">gzip 9</th><th class="num">Change vs base</th></tr></thead>
+    <tbody>
+      <tr><td>Prod (both sites)</td><td class="num">1,788,758 B</td><td class="num">244 kB</td><td class="num">142,104 B</td><td class="num">201,433 B</td><td class="num">—</td></tr>
+      <tr><td>Base (both builds)</td><td class="num">1,788,341 B</td><td class="num">142 kB</td><td class="num">142,151 B</td><td class="num">201,360 B</td><td class="num">—</td></tr>
+      <tr class="ours"><td>cp6 · white-label</td><td class="num">1,608,032 B</td><td class="num">127 kB</td><td class="num">127,048 B</td><td class="num">180,207 B</td><td class="num">−10.1% raw, −15.1 kB Brotli</td></tr>
+      <tr class="ours"><td>cp6 · TopFans</td><td class="num">1,302,275 B</td><td class="num">108 kB</td><td class="num">108,441 B</td><td class="num">151,003 B</td><td class="num">−27.2% raw, −33.7 kB Brotli</td></tr>
+    </tbody>
+  </table>
+  </div>
+  <p>Prod deployed a new build at about 09:37 UTC, during the runs. Its <code>styles-SPJVLXSV.css</code> is 1,797,531 B raw, 245 kB sent and 143,176 B at Brotli 11, so the comparison does not change. The table shows the build that every PageSpeed run measured.</p>
+  <p>TopFans saves more because the white-label theme now loads only on the Appearance preview. Rules that only one module uses now load with that module (messages, dashboard, preferences, monetize, forum, post page, insights). Those route bundles don't appear on home pages.</p>
+</section>
+
+<section id="pagespeed">
+  <h2>PageSpeed Insights</h2>
+  <p>Lighthouse 13.7.0 on Google's servers, simulated throttling, performance category only. Each cell is the median of 5 runs, with the min–max range below it. Score is 0–100; CLS has no unit.</p>
+  <h3>Mobile</h3>
+  <div class="table-scroll">
+  <table class="metrics">
+    <thead><tr><th>Site</th><th>Runs</th><th>Score</th><th>FCP</th><th>LCP</th><th>Speed Index</th><th>TBT</th><th>CLS</th><th>Style &amp; layout</th></tr></thead>
+    <tbody>
+<tr><td>Prod · balancewithsienna.com</td><td>5</td><td>85<br><span class="quiet">73–96</span></td><td>956 ms<br><span class="quiet">938 ms–1.1 s</span></td><td>2.0 s<br><span class="quiet">1.9 s–3.8 s</span></td><td>4.5 s<br><span class="quiet">4.0 s–5.2 s</span></td><td>486 ms<br><span class="quiet">126 ms–1.1 s</span></td><td>0.002<br><span class="quiet">0.000–0.002</span></td><td>175 ms<br><span class="quiet">118 ms–548 ms</span></td></tr>
+<tr><td>Prod · bondedwealth.com</td><td>5</td><td>58<br><span class="quiet">39–59</span></td><td>924 ms<br><span class="quiet">923 ms–993 ms</span></td><td>8.8 s<br><span class="quiet">8.4 s–8.9 s</span></td><td>7.1 s<br><span class="quiet">6.0 s–12.1 s</span></td><td>468 ms<br><span class="quiet">414 ms–2.1 s</span></td><td>0.000<br><span class="quiet">0.000–0.001</span></td><td>490 ms<br><span class="quiet">462 ms–1.5 s</span></td></tr>
+<tr><td>Base · white-label (naruto)</td><td>5</td><td>90<br><span class="quiet">88–92</span></td><td>945 ms<br><span class="quiet">941 ms–953 ms</span></td><td>2.1 s<br><span class="quiet">2.1 s–2.3 s</span></td><td>3.2 s<br><span class="quiet">2.9 s–3.4 s</span></td><td>371 ms<br><span class="quiet">289 ms–416 ms</span></td><td>0.002<br><span class="quiet">0.002–0.004</span></td><td>254 ms<br><span class="quiet">225 ms–260 ms</span></td></tr>
+<tr class="ours"><td>cp6 · white-label (naruto)</td><td>5</td><td>90<br><span class="quiet">70–90</span></td><td>948 ms<br><span class="quiet">937 ms–955 ms</span></td><td>2.3 s<br><span class="quiet">2.3 s–4.5 s</span></td><td>3.8 s<br><span class="quiet">3.5 s–4.9 s</span></td><td>321 ms<br><span class="quiet">283 ms–417 ms</span></td><td>0.002<br><span class="quiet">0.002–0.002</span></td><td>227 ms<br><span class="quiet">199 ms–286 ms</span></td></tr>
+<tr><td>Base · TopFans</td><td>5</td><td>96<br><span class="quiet">90–98</span></td><td>950 ms<br><span class="quiet">938 ms–991 ms</span></td><td>1.7 s<br><span class="quiet">1.7 s–1.7 s</span></td><td>3.6 s<br><span class="quiet">3.4 s–4.1 s</span></td><td>180 ms<br><span class="quiet">38 ms–343 ms</span></td><td>0.001<br><span class="quiet">0.000–0.007</span></td><td>282 ms<br><span class="quiet">199 ms–435 ms</span></td></tr>
+<tr class="ours"><td>cp6 · TopFans</td><td>5</td><td>95<br><span class="quiet">90–99</span></td><td>954 ms<br><span class="quiet">945 ms–1.0 s</span></td><td>1.7 s<br><span class="quiet">1.7 s–1.7 s</span></td><td>3.7 s<br><span class="quiet">3.4 s–3.8 s</span></td><td>204 ms<br><span class="quiet">29 ms–356 ms</span></td><td>0.000<br><span class="quiet">0.000–0.005</span></td><td>254 ms<br><span class="quiet">195 ms–406 ms</span></td></tr>
+
+    </tbody>
+  </table>
+  </div>
+  <h3>Desktop</h3>
+  <div class="table-scroll">
+  <table class="metrics">
+    <thead><tr><th>Site</th><th>Runs</th><th>Score</th><th>FCP</th><th>LCP</th><th>Speed Index</th><th>TBT</th><th>CLS</th><th>Style &amp; layout</th></tr></thead>
+    <tbody>
+<tr><td>Prod · balancewithsienna.com</td><td>5</td><td>94<br><span class="quiet">89–100</span></td><td>280 ms<br><span class="quiet">265 ms–286 ms</span></td><td>506 ms<br><span class="quiet">486 ms–506 ms</span></td><td>1.0 s<br><span class="quiet">914 ms–1.7 s</span></td><td>189 ms<br><span class="quiet">34 ms–230 ms</span></td><td>0.002<br><span class="quiet">0.002–0.004</span></td><td>129 ms<br><span class="quiet">82 ms–145 ms</span></td></tr>
+<tr><td>Prod · bondedwealth.com</td><td>5</td><td>47<br><span class="quiet">38–56</span></td><td>265 ms<br><span class="quiet">261 ms–287 ms</span></td><td>1.8 s<br><span class="quiet">1.7 s–1.9 s</span></td><td>2.1 s<br><span class="quiet">1.8 s–2.3 s</span></td><td>468 ms<br><span class="quiet">246 ms–826 ms</span></td><td>0.564<br><span class="quiet">0.564–0.727</span></td><td>477 ms<br><span class="quiet">342 ms–637 ms</span></td></tr>
+<tr><td>Base · white-label (naruto)</td><td>5</td><td>84<br><span class="quiet">71–94</span></td><td>284 ms<br><span class="quiet">268 ms–308 ms</span></td><td>588 ms<br><span class="quiet">547 ms–1.6 s</span></td><td>898 ms<br><span class="quiet">859 ms–1.4 s</span></td><td>353 ms<br><span class="quiet">192 ms–533 ms</span></td><td>0.002<br><span class="quiet">0.002–0.002</span></td><td>177 ms<br><span class="quiet">124 ms–265 ms</span></td></tr>
+<tr class="ours"><td>cp6 · white-label (naruto)</td><td>5</td><td>98<br><span class="quiet">86–100</span></td><td>275 ms<br><span class="quiet">268 ms–281 ms</span></td><td>567 ms<br><span class="quiet">547 ms–588 ms</span></td><td>886 ms<br><span class="quiet">869 ms–1.2 s</span></td><td>134 ms<br><span class="quiet">62 ms–324 ms</span></td><td>0.002<br><span class="quiet">0.002–0.002</span></td><td>122 ms<br><span class="quiet">103 ms–174 ms</span></td></tr>
+<tr><td>Base · TopFans</td><td>5</td><td>100<br><span class="quiet">88–100</span></td><td>284 ms<br><span class="quiet">274 ms–339 ms</span></td><td>445 ms<br><span class="quiet">445 ms–448 ms</span></td><td>938 ms<br><span class="quiet">880 ms–1.2 s</span></td><td>32 ms<br><span class="quiet">26 ms–283 ms</span></td><td>0.000<br><span class="quiet">0.000–0.008</span></td><td>143 ms<br><span class="quiet">114 ms–399 ms</span></td></tr>
+<tr class="ours"><td>cp6 · TopFans</td><td>5</td><td>99<br><span class="quiet">93–100</span></td><td>285 ms<br><span class="quiet">276 ms–296 ms</span></td><td>445 ms<br><span class="quiet">445 ms–449 ms</span></td><td>939 ms<br><span class="quiet">891 ms–984 ms</span></td><td>109 ms<br><span class="quiet">28 ms–218 ms</span></td><td>0.000<br><span class="quiet">0.000–0.000</span></td><td>194 ms<br><span class="quiet">120 ms–271 ms</span></td></tr>
+
+    </tbody>
+  </table>
+  </div>
+  <p>Base and cp6 overlap on every metric. Style-and-layout time is lower on cp6 in three of the four pairs, but the ranges overlap, so this is not a measured improvement.</p>
+</section>
+
+<section id="local">
+  <h2>Local Lighthouse</h2>
+  <p>Lighthouse 13.6.0 on this machine (headless Chromium, simulated throttling), 10 rounds. Each round tested all six sites in turn, so drift during the run affected every site equally. Local runs are noisier than PageSpeed: the CPU is shared and the network is a home connection.</p>
+  <h3>Mobile</h3>
+  <div class="table-scroll">
+  <table class="metrics">
+    <thead><tr><th>Site</th><th>Runs</th><th>Score</th><th>FCP</th><th>LCP</th><th>Speed Index</th><th>TBT</th><th>CLS</th><th>Style &amp; layout</th></tr></thead>
+    <tbody>
+<tr><td>Prod · balancewithsienna.com</td><td>10</td><td>74<br><span class="quiet">64–78</span></td><td>1.3 s<br><span class="quiet">1.1 s–1.5 s</span></td><td>2.4 s<br><span class="quiet">2.1 s–3.5 s</span></td><td>5.1 s<br><span class="quiet">4.3 s–7.7 s</span></td><td>805 ms<br><span class="quiet">654 ms–1.2 s</span></td><td>0.002<br><span class="quiet">0.002–0.002</span></td><td>354 ms<br><span class="quiet">239 ms–448 ms</span></td></tr>
+<tr><td>Prod · bondedwealth.com</td><td>10</td><td>41<br><span class="quiet">39–44</span></td><td>1.2 s<br><span class="quiet">1.0 s–1.6 s</span></td><td>13.5 s<br><span class="quiet">13.2 s–14.1 s</span></td><td>6.9 s<br><span class="quiet">5.8 s–12.5 s</span></td><td>1.5 s<br><span class="quiet">1.4 s–2.6 s</span></td><td>0.001<br><span class="quiet">0.001–0.005</span></td><td>1.5 s<br><span class="quiet">1.2 s–2.7 s</span></td></tr>
+<tr><td>Base · white-label (naruto)</td><td>10</td><td>73<br><span class="quiet">61–78</span></td><td>1.2 s<br><span class="quiet">1.0 s–1.5 s</span></td><td>2.9 s<br><span class="quiet">2.3 s–3.7 s</span></td><td>3.6 s<br><span class="quiet">3.3 s–5.3 s</span></td><td>839 ms<br><span class="quiet">628 ms–4.5 s</span></td><td>0.002<br><span class="quiet">0.002–0.004</span></td><td>462 ms<br><span class="quiet">386 ms–1.4 s</span></td></tr>
+<tr class="ours"><td>cp6 · white-label (naruto)</td><td>10</td><td>72<br><span class="quiet">48–81</span></td><td>1.2 s<br><span class="quiet">995 ms–1.4 s</span></td><td>3.1 s<br><span class="quiet">2.1 s–14.3 s</span></td><td>4.2 s<br><span class="quiet">3.5 s–9.1 s</span></td><td>813 ms<br><span class="quiet">552 ms–1.9 s</span></td><td>0.002<br><span class="quiet">0.002–0.002</span></td><td>433 ms<br><span class="quiet">420 ms–793 ms</span></td></tr>
+<tr><td>Base · TopFans</td><td>10</td><td>81<br><span class="quiet">63–85</span></td><td>1.2 s<br><span class="quiet">992 ms–1.5 s</span></td><td>3.1 s<br><span class="quiet">1.9 s–4.3 s</span></td><td>5.5 s<br><span class="quiet">4.3 s–6.2 s</span></td><td>415 ms<br><span class="quiet">346 ms–1.5 s</span></td><td>0.001<br><span class="quiet">0.000–0.003</span></td><td>724 ms<br><span class="quiet">640 ms–1.3 s</span></td></tr>
+<tr class="ours"><td>cp6 · TopFans</td><td>10</td><td>78<br><span class="quiet">63–87</span></td><td>1.2 s<br><span class="quiet">1.0 s–1.5 s</span></td><td>3.0 s<br><span class="quiet">2.2 s–3.3 s</span></td><td>4.6 s<br><span class="quiet">3.9 s–5.9 s</span></td><td>530 ms<br><span class="quiet">306 ms–2.4 s</span></td><td>0.001<br><span class="quiet">0.000–0.007</span></td><td>821 ms<br><span class="quiet">594 ms–1.8 s</span></td></tr>
+
+    </tbody>
+  </table>
+  </div>
+  <h3>Desktop</h3>
+  <div class="table-scroll">
+  <table class="metrics">
+    <thead><tr><th>Site</th><th>Runs</th><th>Score</th><th>FCP</th><th>LCP</th><th>Speed Index</th><th>TBT</th><th>CLS</th><th>Style &amp; layout</th></tr></thead>
+    <tbody>
+<tr><td>Prod · balancewithsienna.com</td><td>10</td><td>95<br><span class="quiet">94–98</span></td><td>504 ms<br><span class="quiet">387 ms–634 ms</span></td><td>1.2 s<br><span class="quiet">751 ms–1.4 s</span></td><td>1.4 s<br><span class="quiet">1.2 s–1.6 s</span></td><td>73 ms<br><span class="quiet">24 ms–169 ms</span></td><td>0.002<br><span class="quiet">0.002–0.003</span></td><td>85 ms<br><span class="quiet">71 ms–115 ms</span></td></tr>
+<tr><td>Prod · bondedwealth.com</td><td>10</td><td>50<br><span class="quiet">32–57</span></td><td>375 ms<br><span class="quiet">324 ms–770 ms</span></td><td>3.0 s<br><span class="quiet">2.8 s–3.9 s</span></td><td>1.9 s<br><span class="quiet">1.8 s–2.9 s</span></td><td>177 ms<br><span class="quiet">79 ms–735 ms</span></td><td>0.564<br><span class="quiet">0.564–0.564</span></td><td>372 ms<br><span class="quiet">340 ms–744 ms</span></td></tr>
+<tr><td>Base · white-label (naruto)</td><td>10</td><td>97<br><span class="quiet">81–99</span></td><td>382 ms<br><span class="quiet">326 ms–473 ms</span></td><td>1.1 s<br><span class="quiet">755 ms–1.7 s</span></td><td>1.0 s<br><span class="quiet">908 ms–1.3 s</span></td><td>81 ms<br><span class="quiet">37 ms–372 ms</span></td><td>0.002<br><span class="quiet">0.002–0.002</span></td><td>98 ms<br><span class="quiet">91 ms–151 ms</span></td></tr>
+<tr class="ours"><td>cp6 · white-label (naruto)</td><td>10</td><td>94<br><span class="quiet">76–98</span></td><td>401 ms<br><span class="quiet">344 ms–1.0 s</span></td><td>1.3 s<br><span class="quiet">841 ms–1.9 s</span></td><td>1.1 s<br><span class="quiet">896 ms–1.8 s</span></td><td>102 ms<br><span class="quiet">54 ms–541 ms</span></td><td>0.002<br><span class="quiet">0.002–0.124</span></td><td>111 ms<br><span class="quiet">94 ms–280 ms</span></td></tr>
+<tr><td>Base · TopFans</td><td>10</td><td>99<br><span class="quiet">94–99</span></td><td>375 ms<br><span class="quiet">321 ms–726 ms</span></td><td>758 ms<br><span class="quiet">622 ms–1.5 s</span></td><td>1.2 s<br><span class="quiet">1.1 s–1.6 s</span></td><td>25 ms<br><span class="quiet">16 ms–44 ms</span></td><td>0.000<br><span class="quiet">0.000–0.007</span></td><td>163 ms<br><span class="quiet">151 ms–222 ms</span></td></tr>
+<tr class="ours"><td>cp6 · TopFans</td><td>10</td><td>99<br><span class="quiet">87–99</span></td><td>365 ms<br><span class="quiet">338 ms–1.0 s</span></td><td>762 ms<br><span class="quiet">623 ms–1.7 s</span></td><td>1.1 s<br><span class="quiet">984 ms–2.2 s</span></td><td>26 ms<br><span class="quiet">15 ms–193 ms</span></td><td>0.000<br><span class="quiet">0.000–0.009</span></td><td>161 ms<br><span class="quiet">132 ms–244 ms</span></td></tr>
+
+    </tbody>
+  </table>
+  </div>
+  <p>The wide cp6 white-label mobile LCP range (up to 14.3 s) comes from 2 of 10 runs where the hero image took 4–5 s to download from the image CDN. The LCP element and its markup are identical to base. PageSpeed runs of the same page stayed at 2.3–4.5 s.</p>
+</section>
+
+<section id="code">
+  <h2>Code</h2>
+  <p>Counted over every <code>.scss</code> and <code>.css</code> file under <code>src/</code> at the fork point and at cp6.</p>
+  <div class="table-scroll">
+  <table>
+    <thead><tr><th>Measure</th><th class="num">Base</th><th class="num">cp6</th><th class="num">Change</th></tr></thead>
+    <tbody>
+      <tr><td>Stylesheet files</td><td class="num">706</td><td class="num">662</td><td class="num">−44</td></tr>
+      <tr><td>Stylesheet lines</td><td class="num">161,860</td><td class="num">154,851</td><td class="num">−7,009</td></tr>
+      <tr><td><code>!important</code></td><td class="num">11,411</td><td class="num">10,556</td><td class="num">−855</td></tr>
+      <tr><td><code>::ng-deep</code></td><td class="num">864</td><td class="num">854</td><td class="num">−10</td></tr>
+      <tr><td>Raw <code>min-width</code> / <code>max-width</code> media queries</td><td class="num">1,733</td><td class="num">1,058</td><td class="num">−675</td></tr>
+      <tr><td><code>@include breakpoints</code></td><td class="num">1,803</td><td class="num">2,226</td><td class="num">+423</td></tr>
+      <tr><td>Size token uses (font size, weight, radius, space)</td><td class="num">0</td><td class="num">11,987</td><td class="num">+11,987</td></tr>
+      <tr><td>Hex colours</td><td class="num">1,810</td><td class="num">1,672</td><td class="num">−138</td></tr>
+    </tbody>
+  </table>
+  </div>
+  <p>Stylelint now rejects new <code>!important</code>, <code>::ng-deep</code>, raw media queries and raw on-scale sizes on changed lines. The full prerender build (924 routes) took 561 s and 492 s on base, and 463 s and 511 s on the refactor. That is about 7% faster on average, but only two runs each, so treat it as noise.</p>
+</section>
+
+<section id="other">
+  <h2>Other findings</h2>
+  <div class="rows">
+    <div class="row"><span class="step">CSS</span><div><h3>Prod CSS is under-compressed</h3><p>CloudFront sends <code>styles.css</code> as 244 kB of Brotli. Compressed at Brotli 11, the same file is 142 kB. Uploading a pre-compressed copy to S3, or a stronger compression setting, would save about 100 kB on every first visit to every prod tenant, with no code change.</p></div></div>
+    <div class="row"><span class="step">LCP</span><div><h3>bondedwealth.com mobile LCP is 8.4–8.9 s</h3><p>The LCP element is the profile banner image. Lighthouse reports it is not discoverable in the initial HTML, so the download only starts after the app renders the profile (1.1–7.2 s of load delay across runs). Preloading the image, or putting it in the prerendered HTML, is the fix. This is unrelated to the refactor.</p></div></div>
+    <div class="row"><span class="step">CLS</span><div><h3>bondedwealth.com desktop CLS is 0.56–0.73</h3><p>Every desktop run has one large shift. Lighthouse names the header logo and language selector, the profile bio text and the profile loading skeleton's sidebar as the moved elements, which points to the skeleton being replaced by content of a different size. Anything above 0.25 rates as poor. Mobile is near zero. This is unrelated to the refactor.</p></div></div>
+    <div class="row"><span class="step">API</span><div><h3>Prod domains use the QA backend</h3><p>www.balancewithsienna.com and www.bondedwealth.com call <code>backendapi-qa.topfan.dev</code> and load images from the <code>topfan-lite-qa-backend</code> bucket.</p></div></div>
+  </div>
+</section>
+
+<section id="method">
+  <h2>Method</h2>
+  <ul>
+    <li><strong>Pages:</strong> the home page (<code>/</code>) of each site. Lighthouse loaded each page fresh, with no cookies and no sign-in.</li>
+    <li><strong>PageSpeed Insights:</strong> API v5 with an API key, <code>category=performance</code>, <code>strategy=mobile</code> and <code>desktop</code>, 5 rounds, 3 requests at a time. All 60 results have distinct fetch times, so none came from PageSpeed's cache.</li>
+    <li><strong>Local Lighthouse:</strong> CLI 13.6.0 with Playwright's Chromium, default mobile settings and <code>--preset=desktop</code>, 10 rounds, one run at a time. Rounds 6–10 overlapped with the PageSpeed runs, which use Google's machines.</li>
+    <li><strong>Prod build change:</strong> all 20 PageSpeed runs of the prod sites loaded <code>styles-PQWKCAZT.css</code>. Local rounds 9 and 10 (4 of 20 runs per prod site) loaded the newer <code>styles-SPJVLXSV.css</code>.</li>
+    <li><strong>Style &amp; layout</strong> is Lighthouse's main-thread breakdown group for style recalculation and layout.</li>
+    <li><strong>CSS sizes</strong> come from Lighthouse's network records, and from downloading each <code>styles.css</code> and compressing it with Brotli 11 and gzip 9.</li>
+    <li><strong>Limits:</strong> lab data only, no field data. Home pages only; the route bundles mostly help inner pages such as messages and the dashboard, which need sign-in and were not measured.</li>
+  </ul>
+</section>
+</main>
+
+<footer><span>Styles refactor, branch <code>refactor/reorganize-styles</code> at <code>beae3a92cf</code></span><a href="/styles-refactor-qa-cp5">Checkpoint 5 checklist</a></footer>
+</div>
+</body>
+</html>
