@@ -252,7 +252,7 @@ td code { white-space: nowrap; overflow-wrap: normal; }
     <div class="row"><span class="step">Step 2</span><div><h3>PR into that release</h3><p>The PR base is the release in the branch name. Long features may get several PRs from the same branch.</p></div></div>
     <div class="row"><span class="step">Step 3</span><div><h3>Keep long branches current</h3><p>Merge staging back into the branch, either by a PR titled <code>Release 0.0.29</code> with the feature branch as base, or by a local <code>git merge release-0.0.29</code>.</p></div></div>
     <div class="row"><span class="step">Step 4</span><div><h3>Carry QA changes forward</h3><p>Everything merged into <code>release-0.0.28</code> reach staging through a PR from <code>release-0.0.28</code> to <code>release-0.0.29</code>, titled <code>Release 0.0.28</code>.</p></div></div>
-    <div class="row"><span class="step">Step 5</span><div><h3>Promote to production</h3><p>A PR from <code>release-0.0.28</code> to <code>release-0.0.28-prod</code>, titled <code>Release 0.0.28</code> or <code>Production Deployment - 9 Dec</code>. This happens often, sometimes several times a day. A few urgent fixes went straight into a <code>-prod</code> branch (#11303, #11260, #11223).</p></div></div>
+    <div class="row"><span class="step">Step 5</span><div><h3>Promote to production</h3><p>A PR from <code>release-0.0.28</code> to <code>release-0.0.28-prod</code>, titled <code>Release 0.0.28</code> or <code>Production Deployment - 9 Dec</code>. This happens often, sometimes several times a day. A few urgent fixes went straight into a <code>-prod</code> branch.</p></div></div>
     <div class="row"><span class="step">Step 6</span><div><h3>Move up one release</h3><p>When 0.0.29 goes to QA, <code>release-0.0.30</code> becomes staging and the same flow repeats one number higher.</p></div></div>
   </div>
 </section>
@@ -283,11 +283,11 @@ chore(insights): drop the segmentation restore comment</code></pre>
 <section id="merging">
   <h2>Review and merge</h2>
   <ul>
-    <li><strong>Merge commits only.</strong> 181 of the last 500 commits on this line are <code>Merge pull request #…</code>; none are squash merges. So every individual commit message lands in the release history, not just the PR title.</li>
-    <li><strong>Who merges:</strong> SumitPayal-unthink merged 102 of the last 150 PRs and Sparshanandv 47.</li>
-    <li><strong>Reviews:</strong> 110 of 150 merged PRs had at least one review. Reviewers: prateek-kumar-unthinkable 57, SumitPayal-unthink 52, Sparshanandv 50, PrashantSingh1709 19. Release and sync PRs are usually merged without review.</li>
+    <li><strong>Merge commits only.</strong> PRs are merged with a merge commit, never squashed, so every individual commit message lands in the release history, not just the PR title.</li>
+    <li><strong>Who merges:</strong> SumitPayal-unthink and Sparshanandv.</li>
+    <li><strong>Reviews:</strong> feature, hotfix and chore PRs get reviewed by the team. Release and sync PRs are usually merged without review.</li>
     <li><strong>Branches are kept.</strong> Auto-delete on merge is off, so old <code>hotfix/…</code> branches stay on the remote.</li>
-    <li><strong>Drafts</strong> are used for work in progress (#11379 is open as a draft).</li>
+    <li><strong>Drafts</strong> are used for work in progress.</li>
   </ul>
 </section>
 </div>
