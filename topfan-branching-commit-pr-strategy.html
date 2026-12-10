@@ -242,7 +242,7 @@ td code { white-space: nowrap; overflow-wrap: normal; }
         <path class="d-edge" d="M530 290 L530 126" marker-end="url(#ah)"/>
         <text class="d-label" x="540" y="212">Sync: release-0.0.28 =&gt; release-0.0.29</text>
         <path class="d-edge back" d="M500 60 C500 26, 420 52, 322 52" marker-end="url(#ah-back)"/>
-        <text class="d-label" x="420" y="24">Sync: release-0.0.29 =&gt; &lt;branch&gt;</text>
+        <text class="d-label" x="420" y="24">merge release-0.0.29 into the branch</text>
       </svg>
     </div>
     <figcaption>Blue: changes moving toward production. Teal: staging merged back into a long-running branch to keep it current.</figcaption>
@@ -250,7 +250,7 @@ td code { white-space: nowrap; overflow-wrap: normal; }
   <div class="rows">
     <div class="row"><span class="step">Step 1</span><div><h3>Branch from the release you target</h3><p>Pick the type (<code>feature</code>, <code>hotfix</code> or <code>chore</code>) and the release. For staging, cut <code>&lt;type&gt;/release-0.0.29/&lt;name&gt;</code> from <code>release-0.0.29</code>. For QA, cut <code>&lt;type&gt;/release-0.0.28/&lt;name&gt;</code> from <code>release-0.0.28</code>.</p></div></div>
     <div class="row"><span class="step">Step 2</span><div><h3>PR into that release</h3><p>The PR base is the release in the branch name. Long features may get several PRs from the same branch.</p></div></div>
-    <div class="row"><span class="step">Step 3</span><div><h3>Keep long branches current</h3><p>Merge staging back into the branch, either by a sync PR titled <code>Sync: release-0.0.29 =&gt; feature/release-0.0.29/&lt;name&gt;</code>, or by a local <code>git merge release-0.0.29</code>.</p></div></div>
+    <div class="row"><span class="step">Step 3</span><div><h3>Keep long branches current</h3><p>Merge staging back into the branch, either by a PR from <code>release-0.0.29</code> into the branch, or by a local <code>git merge release-0.0.29</code>.</p></div></div>
     <div class="row"><span class="step">Step 4</span><div><h3>Carry QA changes forward</h3><p>Everything merged into <code>release-0.0.28</code> reaches staging through a sync PR titled <code>Sync: release-0.0.28 =&gt; release-0.0.29</code>.</p></div></div>
     <div class="row"><span class="step">Step 5</span><div><h3>Promote to production</h3><p>A PR from <code>release-0.0.28</code> to <code>release-0.0.28-prod</code>, titled <code>Release 0.0.28</code> or <code>Production Deployment - 9 Dec</code>. This happens often, sometimes several times a day. A few urgent fixes went straight into a <code>-prod</code> branch.</p></div></div>
     <div class="row"><span class="step">Step 6</span><div><h3>Move up one release</h3><p>When 0.0.29 goes to QA, <code>release-0.0.30</code> becomes staging and the same flow repeats one number higher.</p></div></div>
@@ -271,7 +271,7 @@ chore(insights): drop the segmentation restore comment</code></pre>
   <h2>PR titles and bodies</h2>
   <ul>
     <li><strong>Check first.</strong> Make sure no PR already exists for the branch, and review the diff against the base so it matches the goal.</li>
-    <li><strong>Sync PRs.</strong> A PR that only merges one branch into another to keep it current is a sync PR. Title it <code>Sync: &lt;source&gt; =&gt; &lt;destination&gt;</code>, for example <code>Sync: release-0.0.28 =&gt; release-0.0.29</code>. No description is needed.</li>
+    <li><strong>Sync PRs.</strong> A PR that merges one release branch into another release branch is a sync PR. It is only for release to release. Title it <code>Sync: &lt;source&gt; =&gt; &lt;destination&gt;</code>, for example <code>Sync: release-0.0.28 =&gt; release-0.0.29</code>. No description is needed.</li>
     <li><strong>Title</strong> (feature, hotfix, chore). It may become the commit message, so follow the repo's title style. Keep it short and say why the change matters: <em>perf(server): cut websocket frame size by 70%+ with gzipping</em>, not <em>perf(server): negotiate permessage-deflate on the websocket</em>.</li>
     <li><strong>Description.</strong> Open with the problem in plain words, then the solution in brief. Don't lead with a list of what changed in the code.</li>
     <li><strong>Verification.</strong> Say how the change was proved: commands run, a scenario, before/after captures. If no permanent test was added, write <code>Tests kept: none</code> and show the proof.</li>
