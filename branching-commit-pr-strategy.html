@@ -182,6 +182,7 @@ td code { white-space: nowrap; overflow-wrap: normal; }
 <nav class="contents" aria-label="Contents">
   <a href="#branches">Branches</a>
   <a href="#flow">PR flow</a>
+  <a href="#conflicts">Resolve conflicts</a>
   <a href="#commits">Commit messages</a>
   <a href="#prs">PR titles and bodies</a>
 </nav>
@@ -254,6 +255,24 @@ td code { white-space: nowrap; overflow-wrap: normal; }
     <div class="row"><span class="step">Step 5</span><div><h3>Promote to production</h3><p>A sync PR titled <code>Sync: release-0.0.28 =&gt; release-0.0.28-prod</code>.</p></div></div>
     <div class="row"><span class="step">Step 6</span><div><h3>Move up one release</h3><p>When 0.0.29 goes to QA, <code>release-0.0.30</code> becomes staging and the same flow repeats one number higher.</p></div></div>
   </div>
+</section>
+
+<section id="conflicts">
+  <h2>Resolve conflicts</h2>
+  <p>Example: <code>hotfix/release-0.0.28/icon-fix</code> has conflicts with <code>release-0.0.28</code>. Resolve them on your branch, not on the release.</p>
+  <div class="rows">
+    <div class="row"><span class="step">Step 1</span><div><h3>Go to your branch</h3><p>Switch to <code>hotfix/release-0.0.28/icon-fix</code>.</p></div></div>
+    <div class="row"><span class="step">Step 2</span><div><h3>Pull the release into it</h3><p>Pull <code>release-0.0.28</code> with <code>--no-rebase</code>, so it is merged into your branch.</p></div></div>
+    <div class="row"><span class="step">Step 3</span><div><h3>Resolve conflicts locally</h3><p>Fix each conflicted file, stage it, and commit the merge.</p></div></div>
+    <div class="row"><span class="step">Step 4</span><div><h3>Push or open a new PR</h3><p>Push the branch to update the open PR, or open a new PR if there is none.</p></div></div>
+  </div>
+  <pre><code>git switch hotfix/release-0.0.28/icon-fix
+git pull --no-rebase origin release-0.0.28
+<span class="c"># fix the conflicted files, then</span>
+git add &lt;files&gt;
+git commit
+git push</code></pre>
+  <p><strong>Only use <code>--no-rebase</code>.</strong> Never rebase: no <code>git pull --rebase</code> and no <code>git rebase</code>. Rebasing rewrites commits other people may already have, and needs a force push.</p>
 </section>
 
 <section id="commits">
