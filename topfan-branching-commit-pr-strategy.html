@@ -184,7 +184,6 @@ td code { white-space: nowrap; overflow-wrap: normal; }
   <a href="#flow">PR flow</a>
   <a href="#commits">Commit messages</a>
   <a href="#prs">PR titles and bodies</a>
-  <a href="#merging">Review and merge</a>
 </nav>
 
 <section id="branches">
@@ -278,17 +277,6 @@ chore(insights): drop the segmentation restore comment</code></pre>
     <li><strong>Credit.</strong> End with the model and tool that made the change, for example <code>Created with Claude Opus 5.5 in Claude Code.</code></li>
     <li><strong>Before submitting.</strong> Check the title, description and attachments for secrets and private details.</li>
     <li><strong>Open a real PR, not a draft</strong>, so review bots run.</li>
-  </ul>
-</section>
-
-<section id="merging">
-  <h2>Review and merge</h2>
-  <ul>
-    <li><strong>Merge commits only.</strong> PRs are merged with a merge commit, never squashed, so every individual commit message lands in the release history, not just the PR title.</li>
-    <li><strong>Who merges:</strong> SumitPayal-unthink and Sparshanandv.</li>
-    <li><strong>Reviews:</strong> feature, hotfix and chore PRs get reviewed by the team. Release and sync PRs are usually merged without review.</li>
-    <li><strong>Branches are kept.</strong> Auto-delete on merge is off, so old <code>hotfix/…</code> branches stay on the remote.</li>
-    <li><strong>Drafts</strong> are used for work in progress.</li>
   </ul>
 </section>
 </div>
