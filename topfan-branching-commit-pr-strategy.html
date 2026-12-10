@@ -270,27 +270,15 @@ feat(i18n): restyle the translations card and link, show only edits</code></pre>
 
 <section id="prs">
   <h2>PR titles and bodies</h2>
-  <div class="grid">
-    <div>
-      <h3>Titles</h3>
-      <ul>
-        <li>A plain sentence about the result: <em>Stop Enter from posting comments and collapse long ones</em>.</li>
-        <li>Or a conventional commit line: <em>fix(seo): keep the path's case in the canonical URL</em>.</li>
-        <li>Release PRs: <em>Release 0.0.28</em> or <em>Production Deployment - 9 Dec</em>.</li>
-        <li>Some PRs keep GitHub's generated title, such as <em>Hotfix/release 0.0.28/email feedbacks</em>.</li>
-      </ul>
-    </div>
-    <div>
-      <h3>Bodies</h3>
-      <ul>
-        <li>Detailed PRs open with the problem in plain words, then the fix, then a <strong>Verification</strong> or <strong>Testing</strong> section listing the commands that ran (<code>tsc --noEmit</code>, <code>ngc</code>, <code>eslint</code>, prerender checks).</li>
-        <li>An <strong>After merge</strong> section when a deploy step is needed, for example a prerender build.</li>
-        <li>Claude-made PRs end with <code>Created with &lt;model&gt; in Claude Code</code> and the Generated-with line.</li>
-        <li>Release, sync and many feature PRs have an empty body.</li>
-      </ul>
-    </div>
-  </div>
-  <p>There is no <code>.github</code> folder, so no PR template, CODEOWNERS or GitHub Actions in this repo.</p>
+  <ul>
+    <li><strong>Check first.</strong> Make sure no PR already exists for the branch, and review the diff against the base so it matches the goal.</li>
+    <li><strong>Title.</strong> It may become the commit message, so follow the repo's title style. Keep it short and say why the change matters: <em>perf(server): cut websocket frame size by 70%+ with gzipping</em>, not <em>perf(server): negotiate permessage-deflate on the websocket</em>.</li>
+    <li><strong>Description.</strong> Open with the problem in plain words, then the solution in brief. Don't lead with a list of what changed in the code.</li>
+    <li><strong>Verification.</strong> Say how the change was proved: commands run, a scenario, before/after captures. If no permanent test was added, write <code>Tests kept: none</code> and show the proof.</li>
+    <li><strong>Credit.</strong> End with the model and tool that made the change, for example <code>Created with Claude Opus 5.5 in Claude Code.</code></li>
+    <li><strong>Before submitting.</strong> Check the title, description and attachments for secrets and private details.</li>
+    <li><strong>Open a real PR, not a draft</strong>, so review bots run.</li>
+  </ul>
 </section>
 
 <section id="merging">
