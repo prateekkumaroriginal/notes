@@ -1,0 +1,435 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Prod AWS plan (with tutorial)</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@94,700&family=Geist:wght@400;700&family=Geist+Mono:wght@400&display=swap">
+<style>
+/* Cool near-black reading style.
+   Type: sizes divisible by 4 (12 diagrams / 16 / 20 / 24 / 28 / 32 / 40 / 60), weights 400 and 700 only.
+   Layout: content full width up to 1080px; space, not rules, between sections. */
+:root {
+  color-scheme: dark;
+  --bg: #0a0b0d;
+  --surface: #121418;
+  --surface-2: #181b21;
+  --line: #22262d;
+  --ink: #e6e9ee;
+  --body: #b9bec7;
+  --dim: #8b919b;
+  --faint: #767c87;
+  --button-line: #4b525d;
+  --accent: #7ab1ec;
+  --teal: #8fd0c4;
+  --code: #b3c8de;
+  --title: "Archivo", "Geist", ui-sans-serif, system-ui, sans-serif;
+  --font: "Geist", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --mono: "Geist Mono", ui-monospace, "SFMono-Regular", Consolas, monospace;
+  --size-small: 16px;
+  --size-body: 20px;
+  --size-large: 24px;
+  --size-h2: 32px;
+  --size-stat: 40px;
+  --size-h1: 60px;
+}
+* { box-sizing: border-box; }
+html { background: var(--bg); scroll-behavior: smooth; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+body {
+  margin: 0;
+  padding-top: env(safe-area-inset-top, 0px);
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+  background: var(--bg);
+  color: var(--body);
+  font: 400 var(--size-body)/1.6 var(--font);
+  -webkit-font-smoothing: antialiased;
+  overflow-wrap: break-word;
+}
+::selection { background: color-mix(in srgb, var(--accent) 35%, transparent); color: var(--ink); }
+a { color: var(--ink); text-decoration-color: var(--button-line); text-underline-offset: 4px; text-decoration-thickness: 1px; }
+a:hover { color: var(--accent); text-decoration-color: currentColor; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
+strong { color: var(--ink); font-weight: 700; }
+em { font-style: normal; color: var(--ink); }
+
+/* Page column */
+.page {
+  max-width: 1080px;
+  margin: 0 auto;
+  padding-left: max(20px, env(safe-area-inset-left, 0px), 5vw);
+  padding-right: max(20px, env(safe-area-inset-right, 0px), 5vw);
+}
+@media (min-width: 1240px) {
+  .page { padding-left: max(20px, env(safe-area-inset-left, 0px)); padding-right: max(20px, env(safe-area-inset-right, 0px)); }
+}
+
+/* Titles */
+h1, h2, h3 { font-family: var(--title); font-weight: 700; font-stretch: 94%; color: var(--ink); margin: 0; text-wrap: balance; }
+h1 { font-size: var(--size-h1); line-height: 1.07; letter-spacing: -0.02em; }
+h1 .accent { color: var(--accent); }
+h2 { font-size: var(--size-h2); line-height: 1.25; letter-spacing: -0.01em; }
+h3 { font-size: var(--size-large); line-height: 1.33; }
+
+/* Header */
+.hero { padding-block: 80px 40px; display: grid; gap: 24px; }
+.deck { font-size: var(--size-large); line-height: 1.5; margin: 0; }
+.meta { display: flex; flex-wrap: wrap; gap: 4px 24px; font-size: var(--size-small); color: var(--dim); margin: 0; }
+
+.contents { border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); display: flex; flex-wrap: wrap; gap: 0 4px; padding-block: 4px; }
+.contents a { font-size: var(--size-small); color: var(--body); text-decoration: none; padding: 12px; min-height: 44px; display: inline-flex; align-items: center; }
+.contents a:first-child { padding-left: 0; }
+.contents a:hover { color: var(--ink); text-decoration: underline; text-decoration-color: var(--accent); }
+
+/* Sections: separated by space only */
+section { padding-block: 48px; display: grid; grid-template-columns: minmax(0, 1fr); gap: 24px; scroll-margin-top: 16px; min-width: 0; }
+section > h2 { margin-bottom: 4px; }
+p, ul, ol { margin: 0; }
+ul, ol { padding-left: 24px; }
+li + li { margin-top: 8px; }
+li::marker { color: var(--dim); }
+.quiet { font-size: var(--size-small); color: var(--dim); }
+.success { color: var(--teal); }
+
+/* Steps: labeled rows with inner rules only */
+.rows { display: grid; border-top: 1px solid var(--line); }
+.row { display: grid; grid-template-columns: 96px minmax(0, 1fr); gap: 8px 24px; padding-block: 24px; border-bottom: 1px solid var(--line); }
+.row:last-child { border-bottom: 0; }
+.row > .step { font: 400 var(--size-small)/2 var(--mono); color: var(--accent); }
+.row > div { display: grid; gap: 4px; }
+.rows.plain .row { grid-template-columns: minmax(0, 1fr); }
+
+/* Parallel items */
+.grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 32px; }
+.grid.three { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.grid > div { display: grid; gap: 8px; align-content: start; }
+
+/* Code */
+code { font: 400 var(--size-small)/1.5 var(--mono); color: var(--code); background: var(--surface-2); padding: 2px 6px; overflow-wrap: anywhere; }
+pre { margin: 0; padding: 20px 24px; background: var(--surface); border: 1px solid var(--line); border-left: 2px solid var(--accent); overflow-x: auto; font: 400 var(--size-small)/1.75 var(--mono); color: var(--ink); }
+pre code { font: inherit; color: inherit; background: none; padding: 0; white-space: pre; overflow-wrap: normal; }
+.k { color: var(--accent); }
+.s { color: var(--teal); }
+.c { color: var(--faint); }
+
+/* Tables */
+.table-scroll { overflow-x: auto; border-top: 1px solid var(--line); }
+table { border-collapse: collapse; width: 100%; font-size: var(--size-small); line-height: 1.5; }
+th, td { text-align: left; vertical-align: top; padding: 12px 16px 12px 0; border-bottom: 1px solid var(--line); }
+tr:last-child td { border-bottom: 0; }
+th { font: 400 var(--size-small)/1.5 var(--mono); color: var(--dim); }
+td:first-child { color: var(--ink); }
+
+/* Diagrams */
+figure { margin: 0; display: grid; gap: 12px; min-width: 0; }
+.diagram { overflow-x: auto; background: var(--surface); border: 1px solid var(--line); padding: 24px; }
+.diagram svg { display: block; width: 100%; min-width: 760px; height: auto; }
+figcaption { font-size: var(--size-small); line-height: 1.5; color: var(--dim); }
+.d-box { fill: var(--surface-2); stroke: var(--line); stroke-width: 1.2; }
+.d-box.key { stroke: color-mix(in srgb, var(--accent) 70%, var(--line)); }
+.d-box.ok { stroke: color-mix(in srgb, var(--teal) 70%, var(--line)); }
+.d-title { fill: var(--ink); font: 700 16px var(--font); }
+.d-label { fill: var(--dim); font: 400 12px var(--mono); }
+.d-edge { stroke: var(--accent); stroke-width: 1.6; fill: none; }
+.d-edge.back { stroke: var(--teal); }
+.d-edge.dash { stroke: var(--faint); stroke-dasharray: 5 5; }
+.d-head { fill: var(--accent); }
+.d-head.back { fill: var(--teal); }
+.d-head.dash { fill: var(--dim); }
+
+/* Disclosures */
+details { display: grid; }
+summary { display: flex; align-items: center; gap: 12px; min-height: 44px; list-style: none; cursor: pointer; font-size: var(--size-small); font-weight: 700; color: var(--ink); }
+summary::-webkit-details-marker { display: none; }
+summary::before { content: "+"; width: 16px; text-align: center; color: var(--accent); font: 400 var(--size-large)/1 var(--font); }
+details[open] > summary::before { content: "−"; }
+.problem > summary { color: var(--dim); font-weight: 400; }
+.inset { margin-top: 8px; padding: 16px 20px; background: var(--surface); border-left: 2px solid var(--accent); display: grid; gap: 12px; }
+.evidence { padding-top: 8px; color: var(--body); display: grid; gap: 12px; }
+.source-index { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px 32px; padding-left: 24px; font-size: var(--size-small); }
+
+footer { padding-block: 8px 64px; font-size: var(--size-small); color: var(--faint); display: flex; flex-wrap: wrap; gap: 4px 20px; }
+footer a { color: var(--dim); }
+
+@media (max-width: 680px) {
+  :root { --size-h1: 40px; --size-h2: 28px; --size-stat: 32px; }
+  .hero { padding-block: 48px 32px; gap: 20px; }
+  .contents { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0; }
+  .contents a, .contents a:first-child { padding: 12px 0; }
+  section { padding-block: 32px; gap: 20px; }
+  section > h2 { margin-bottom: 0; }
+  .row { grid-template-columns: minmax(0, 1fr); gap: 4px; padding-block: 16px 20px; }
+  .row > .step { line-height: 1.5; }
+  .grid, .grid.three, .source-index { grid-template-columns: minmax(0, 1fr); gap: 24px; }
+  .diagram { padding: 16px; }
+  pre { padding: 16px; }
+}
+@media print {
+  :root { color-scheme: light; --bg: #fff; --surface: #f2f4f7; --surface-2: #e8ebf0; --line: #d0d5dc; --ink: #0a0b0d; --body: #1d2128; --dim: #4b525d; --faint: #6b717b; --accent: #1f5fa8; --teal: #1d6b5f; --code: #1d2128; }
+  .page { padding: 0; max-width: none; }
+  details::details-content { content-visibility: visible; }
+  details:not([open]) > :not(summary) { display: block; }
+  pre, pre code { white-space: pre-wrap; overflow-wrap: anywhere; }
+}
+
+.stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 32px; }
+.stats > div { display: grid; gap: 4px; align-content: start; }
+.stat { font: 700 var(--size-stat)/1.1 var(--title); font-stretch: 94%; color: var(--ink); }
+.stat.accent { color: var(--accent); }
+td.num, th.num { text-align: right; white-space: nowrap; padding-left: 16px; }
+td.num { font-family: var(--mono); color: var(--ink); }
+tr.total td { color: var(--ink); font-weight: 700; }
+table.wide { min-width: 880px; }
+table.mid { min-width: 640px; }
+.tag { font: 400 var(--size-small)/1.5 var(--mono); color: var(--dim); }
+.tag.ok { color: var(--teal); }
+@media (max-width: 680px) { .stats { grid-template-columns: minmax(0, 1fr); gap: 20px; } }
+
+/* How-to collapsibles under each strategy row */
+tr:has(+ tr.howto) > td { border-bottom: 0; padding-bottom: 4px; }
+tr.howto > td { padding-top: 0; }
+details.howto { display: block; }
+details.howto > summary { min-height: 32px; gap: 8px; color: var(--accent); font: 700 var(--size-small)/1.5 var(--font); }
+details.howto > summary::before { content: ""; width: 0; height: 0; border-style: solid; border-width: 6px 0 6px 8px; border-color: transparent transparent transparent var(--accent); transition: transform 160ms ease; }
+details.howto[open] > summary::before { content: ""; transform: rotate(90deg); }
+.howto-body { padding: 12px 0 16px 16px; border-left: 2px solid var(--line); margin: 4px 0 0 3px; color: var(--body); }
+.howto-where { margin: 0 0 12px; color: var(--dim); }
+.howto-where b { color: var(--ink); font-weight: 700; }
+.howto-body ol { margin: 0 0 16px; padding-left: 24px; display: grid; gap: 8px; }
+.howto-body b { color: var(--ink); font-weight: 700; }
+.howto-body figure { margin: 0 0 16px; }
+.howto-body img { display: block; width: 100%; max-width: 960px; height: auto; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); }
+.howto-body figcaption { margin-top: 8px; color: var(--dim); }
+@media (prefers-reduced-motion: reduce) { details.howto > summary::before { transition: none; } }
+
+/* Security priority labels */
+:root { --danger: #f0857a; --warn: #e8c170; }
+.prio { font: 700 var(--size-small)/1.5 var(--mono); white-space: nowrap; }
+.prio-critical { color: var(--danger); }
+.prio-high { color: var(--warn); }
+.prio-medium { color: var(--ink); }
+.prio-low { color: var(--dim); }
+.callout { border-left: 2px solid var(--danger); padding: 4px 0 4px 16px; margin: 0 0 24px; }
+</style>
+</head>
+<body>
+<main class="page">
+
+<header class="hero">
+  <h1>Production account: cost and security plan (with tutorial)</h1>
+  <p class="deck">This account runs TopFansLite production: 156 live CloudFront sites, the prod APIs and Lambdas, the prod search domain, prod builds and WAF. It billed <strong>$918 in November</strong>. About <strong>$270 a month</strong> is waste, mostly invalidation fees, and about <strong>$125 more</strong> can come from build sizing and a search reservation. The security scan found the prod backend bucket readable by anyone. Fix that first.</p>
+  <p class="meta"><span>Account &lt;PROD_ACCOUNT_ID&gt; (CLI profile <code>topfan-prod</code>)</span><span>Cost and security scans 10 Dec 2026</span><span>Billing data: Sep–Nov 2026, Cost Explorer</span><span>Nothing was changed</span><span>Account IDs, resource IDs, IPs, hostnames and bucket domains are masked as &lt;PLACEHOLDERS&gt;</span></p>
+</header>
+
+<nav class="contents" aria-label="Contents">
+  <a href="#security">Security first</a>
+  <a href="#spend">Spend</a>
+  <a href="#waste">Remove waste</a>
+  <a href="#rightsize">Right-size</a>
+  <a href="#improve">Improvements</a>
+  <a href="#order">Order of work</a>
+  <a href="#checks">Checks</a>
+  <a href="#unknowns">Unknowns</a>
+  <a href="#evidence">Evidence</a>
+</nav>
+
+<section id="security" aria-labelledby="security-h">
+  <h2 id="security-h">Security first</h2>
+  <p class="callout">One critical item is open right now: the prod backend bucket lets anyone read support tickets, voice messages, chat images and a backup export if they know or guess a file name. Check that the app only uses CloudFront URLs, then remove the public statement.</p>
+  <p>From a read-only scan on 10 Dec 2026 of IAM, S3 bucket policies, security groups, OpenSearch, Lambda, API Gateway, CloudFront, ACM, Secrets Manager, EBS, CloudTrail, GuardDuty, Security Hub and Config. Public access was confirmed with a header-only request, and no file contents were downloaded.</p>
+  <p class="quiet">Each row has a <strong>How to do it in the console</strong> section with console steps. Cost items include screenshots: orange boxes and numbers mark what to click, and account numbers, IDs, addresses and domains are masked. Security items have written steps only.</p>
+  <div class="table-scroll">
+    <table class="wide">
+      <thead><tr><th>Item</th><th>Evidence</th><th>Action</th><th class="num">Priority</th></tr></thead>
+      <tbody>
+        <tr><td>Public backend bucket</td><td>The prod backend bucket (<code>&lt;PROD_BACKEND_BUCKET&gt;</code>) lets anyone read any object. It already has a CloudFront-only statement, but a second statement grants <code>s3:GetObject</code> to <code>*</code>. It holds <code>backup/</code> (including a 5 MB CSV export), support tickets, voice messages, chat images and profile pictures. Many file names are only a timestamp, so they can be guessed. An anonymous request for the CSV returned 200.</td><td>Today: move <code>backup/</code> to a private bucket. Check that the app and emails only use CloudFront URLs, then remove the <code>"Principal":"*"</code> statement and turn on Block Public Access for the bucket. Serve private media, such as messages and tickets, through CloudFront signed URLs.</td><td class="num"><span class="prio prio-critical">Critical</span></td></tr>
+        <tr class="howto"><td colspan="4"><details class="howto"><summary>How to do it in the console</summary><div class="howto-body"><p class="howto-where">Where: <b>the production account (CLI profile <code>topfan-prod</code>)</b>, region <b>Global (S3) and US East (N. Virginia) us-east-1</b>.</p><ol><li>Search the backend and frontend code for direct S3 URLs to the bucket (<code>.s3.amazonaws.com</code>). Switch them to the CloudFront domain first.</li><li><b>S3</b> → the bucket → <code>backup/</code>: copy anything needed to a private bucket, then delete it here.</li><li><b>Permissions</b> → <b>Bucket policy</b> → <b>Edit</b>. Delete the statement with <code>"Principal":"*"</code>. Keep the <code>cloudfront.amazonaws.com</code> statement.</li><li><b>Block public access</b> → <b>Edit</b> → tick all four → <b>Save changes</b>.</li><li>Check: an unsigned <code>curl -I</code> on a file's S3 URL returns 403, and the same file still loads through CloudFront.</li><li>Later: serve <code>messages/</code>, <code>tickets/</code> and <code>chat/</code> through CloudFront signed URLs that the API issues per user.</li></ol></div></details></td></tr>
+        <tr><td>Long-lived app access keys</td><td>Two programmatic IAM users have active access keys about 700 days old, used daily. One can manage CloudFront and send email through SES. A third user has a 689-day-old key that has never been used.</td><td>Move the apps to IAM roles: Lambda and CodeBuild execution roles need no keys. Delete the unused key. If a key must stay, rotate it every 90 days and keep it in Secrets Manager.</td><td class="num"><span class="prio prio-high">High</span></td></tr>
+        <tr class="howto"><td colspan="4"><details class="howto"><summary>How to do it in the console</summary><div class="howto-body"><p class="howto-where">Where: <b>the production account (CLI profile <code>topfan-prod</code>)</b>, region <b>Global (IAM)</b>.</p><ol><li><b>IAM</b> → <b>Users</b> → each programmatic user → <b>Security credentials</b>. Note which service uses the key (<b>Last used service</b>).</li><li>Give that service an execution role with the same policies, and remove the key from its configuration.</li><li><b>Access keys</b> → <b>Actions</b> → <b>Deactivate</b>. Watch for errors for a week, then <b>Delete</b>.</li><li>Delete the never-used key straight away.</li></ol></div></details></td></tr>
+        <tr><td>Admin accounts and password policy</td><td>3 people have AdministratorAccess. One of them has not signed in for 262 days. The account has no password policy. Root has MFA and no access keys.</td><td>Remove the idle admin. Set a password policy with a minimum length of 14. Grant admin through IAM Identity Center groups instead of per-user policies.</td><td class="num"><span class="prio prio-high">High</span></td></tr>
+        <tr class="howto"><td colspan="4"><details class="howto"><summary>How to do it in the console</summary><div class="howto-body"><p class="howto-where">Where: <b>the production account (CLI profile <code>topfan-prod</code>)</b>, region <b>Global (IAM)</b>.</p><ol><li><b>IAM</b> → <b>Users</b> → the idle admin → <b>Manage console access</b> → <b>Disable</b>.</li><li><b>Account settings</b> → <b>Password policy</b> → <b>Edit</b> → <b>Custom</b>, minimum length <code>14</code>, require each character type.</li><li>Long term: <b>IAM Identity Center</b> → <b>Groups</b> → an admin group with the <code>AdministratorAccess</code> permission set.</li></ol></div></details></td></tr>
+        <tr><td>No threat detection</td><td>GuardDuty is off in every region. Security Hub (us-east-1 and us-east-2) and Config (us-east-1) are on, and the organisation CloudTrail covers this account.</td><td>Turn on GuardDuty, ideally organisation-wide from the payer account. At this account's size it costs a few dollars a month.</td><td class="num"><span class="prio prio-high">High</span></td></tr>
+        <tr class="howto"><td colspan="4"><details class="howto"><summary>How to do it in the console</summary><div class="howto-body"><p class="howto-where">Where: <b>the production account (CLI profile <code>topfan-prod</code>)</b>, region <b>every region in use</b>.</p><ol><li>In the payer account: <b>GuardDuty</b> → <b>Get started</b> → <b>Enable GuardDuty</b>, then <b>Settings</b> → <b>Accounts</b> → auto-enable for the organisation. Repeat in each region in use.</li><li><b>Security Hub</b> → <b>Go to Security Hub</b> → enable <b>AWS Foundational Security Best Practices</b>.</li><li><b>CloudTrail</b> → <b>Trails</b> → <code>serverless_trail</code> → <b>Delete</b>. The organisation trail already covers every region.</li></ol></div></details></td></tr>
+        <tr><td>Search domain on the internet</td><td><code>topfanlite-prod-es</code> has a public endpoint. Its access policy allows <code>*</code>, so only the fine-grained access control master user protects it.</td><td>Limit the access policy to the app's IAM roles now. Move the domain into a VPC during the OpenSearch 2.x upgrade.</td><td class="num"><span class="prio prio-medium">Medium</span></td></tr>
+        <tr class="howto"><td colspan="4"><details class="howto"><summary>How to do it in the console</summary><div class="howto-body"><p class="howto-where">Where: <b>the production account (CLI profile <code>topfan-prod</code>)</b>, region <b>US East (N. Virginia) us-east-1</b>.</p><ol><li><b>Amazon OpenSearch Service</b> → <b>Domains</b> → <code>topfanlite-prod-es</code> → <b>Security configuration</b> → <b>Edit</b>.</li><li>In the access policy, replace <code>"AWS":"*"</code> with the ARNs of the Lambda roles that query search. <b>Save changes</b>, then check the app's search pages.</li><li>At the 2.x upgrade, create the new domain with <b>VPC access</b> instead of a public endpoint.</li></ol></div></details></td></tr>
+        <tr><td>CloudFront and S3 website origins</td><td>152 of 156 enabled distributions have no WAF, and none sends security headers such as HSTS (HTTP Strict Transport Security). One distribution allows plain HTTP. The 89 white-label frontend buckets are public S3 websites, so their bucket URLs skip CloudFront and WAF.</td><td>Attach the main ACL to every distribution, with Bot Control limited to login and API paths to keep request fees down. Add the managed security-headers policy and HTTPS redirects. Move the frontends to private S3 origins with OAC.</td><td class="num"><span class="prio prio-medium">Medium</span></td></tr>
+        <tr class="howto"><td colspan="4"><details class="howto"><summary>How to do it in the console</summary><div class="howto-body"><p class="howto-where">Where: <b>the production account (CLI profile <code>topfan-prod</code>)</b>, region <b>Global (CloudFront)</b>.</p><ol><li><b>CloudFront</b> → a distribution → <b>Behaviors</b> → the default behaviour → <b>Edit</b>. Set <b>Viewer protocol policy</b> to <b>Redirect HTTP to HTTPS</b>, and <b>Response headers policy</b> to <code>Managed-SecurityHeadersPolicy</code>.</li><li><b>General</b> → <b>Settings</b> → <b>Edit</b> → <b>Web Application Firewall (WAF)</b> → the main ACL.</li><li>For the frontend buckets, change the build to create an S3 REST origin with <b>Origin access control</b>, and remove the bucket's public website policy. Test on one white-label first.</li></ol></div></details></td></tr>
+        <tr><td>API stages without WAF or logs</td><td>The three prod APIs each also have a default <code>Stage</code> stage deployed without WAF, next to the protected prod stage. The secondary child API's prod stage has no WAF. No stage keeps access logs.</td><td>Remove the unused <code>Stage</code> stages; in SAM, setting <code>OpenApiVersion: 3.0</code> stops creating them. Attach WAF to every public stage and turn on access logs.</td><td class="num"><span class="prio prio-medium">Medium</span></td></tr>
+        <tr class="howto"><td colspan="4"><details class="howto"><summary>How to do it in the console</summary><div class="howto-body"><p class="howto-where">Where: <b>the production account (CLI profile <code>topfan-prod</code>)</b>, region <b>US East (N. Virginia) us-east-1</b>.</p><ol><li>In each API's SAM template, set <code>OpenApiVersion: '3.0'</code> under <code>Globals.Api</code> and deploy. SAM then stops creating the default <code>Stage</code> stage.</li><li><b>API Gateway</b> → the API → <b>Stages</b> → <code>Stage</code> → <b>Delete stage</b>, if it is still there.</li><li><b>WAF &amp; Shield</b> → the ACL → <b>Associated AWS resources</b> → <b>Add</b> → the prod stages without WAF.</li><li><b>Stages</b> → a stage → <b>Logs and tracing</b> → <b>Edit</b> → <b>Custom access logging</b> on.</li></ol></div></details></td></tr>
+        <tr><td>Old Lambda runtimes</td><td>3 functions run on Node.js 18 or 20, both past end of support, and 2 on Python 3.10.</td><td>Upgrade them to Node.js 22+ and Python 3.12+, testing in QA first.</td><td class="num"><span class="prio prio-medium">Medium</span></td></tr>
+        <tr class="howto"><td colspan="4"><details class="howto"><summary>How to do it in the console</summary><div class="howto-body"><p class="howto-where">Where: <b>the production account (CLI profile <code>topfan-prod</code>)</b>, region <b>US East (N. Virginia) us-east-1</b>.</p><ol><li><b>Lambda</b> → <b>Functions</b>, sort by <b>Runtime</b>.</li><li>Update the runtime in the template (<code>Runtime: nodejs22.x</code> or <code>python3.12</code>), deploy to QA, test, then promote.</li></ol></div></details></td></tr>
+        <tr><td>Hygiene and logging</td><td>EBS default encryption is off, and the stopped frontend server's disk is unencrypted. No VPC has flow logs, and no bucket keeps access logs. No IAM Access Analyzer or security contact is set. ACM holds one expired certificate and many failed requests for unrelated domains, such as well-known public sites, which suggests the white-label custom-domain flow accepts any domain. A default VPC exists in every region.</td><td>Turn on EBS default encryption. Add flow logs for the prod VPC and S3 data events for the backend bucket. Create a free Access Analyzer and set the security contact. Check domain ownership before requesting a certificate. Delete the unused default VPCs.</td><td class="num"><span class="prio prio-low">Low</span></td></tr>
+        <tr class="howto"><td colspan="4"><details class="howto"><summary>How to do it in the console</summary><div class="howto-body"><p class="howto-where">Where: <b>the production account (CLI profile <code>topfan-prod</code>)</b>, region <b>US East (N. Virginia) us-east-1</b>.</p><ol><li><b>EC2</b> → <b>Settings</b> → <b>Data protection and security</b> → <b>EBS encryption</b> → <b>Enable</b>.</li><li><b>VPC</b> → the prod VPC → <b>Flow logs</b> → <b>Create flow log</b>.</li><li><b>CloudTrail</b> → the organisation trail → <b>Data events</b> → add S3 for the backend bucket.</li><li><b>IAM Access Analyzer</b> → <b>Create analyzer</b>. <b>Account</b> → <b>Alternate contacts</b> → <b>Security</b>.</li><li>In the white-label code, check that the requester controls a domain (a DNS TXT record) before calling ACM <code>RequestCertificate</code>.</li></ol></div></details></td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="grid">
+    <div><h3>Already in place</h3>
+      <ul>
+        <li>Root has MFA and no access keys.</li>
+        <li>The organisation CloudTrail covers this account, with log validation and encryption.</li>
+        <li>Security Hub runs five standards, and Config records us-east-1.</li>
+        <li>The app secret is in Secrets Manager, and the only EC2 instance requires IMDSv2.</li>
+        <li>No security group opens SSH, RDP or a database port to the internet.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+
+<section id="spend" aria-labelledby="spend-h">
+  <h2 id="spend-h">Where the money goes</h2>
+  <div class="stats">
+    <div><span class="stat">$918</span><span class="quiet">This account in November</span></div>
+    <div><span class="stat accent">~$270</span><span class="quiet">Waste per month, no product change</span></div>
+    <div><span class="stat accent">~$125</span><span class="quiet">Right-sizing and reservations per month</span></div>
+  </div>
+  <p>Production is small next to the payer account, which also runs QA, stage and the other teams' apps (in its own plan). More than a quarter of this bill is CloudFront invalidation fees, not traffic.</p>
+  <div class="table-scroll">
+    <table class="mid">
+      <thead><tr><th>Service</th><th class="num">Nov</th><th>Notes</th></tr></thead>
+      <tbody>
+        <tr><td>CloudFront</td><td class="num">$260</td><td>$254 is invalidations</td></tr>
+        <tr><td>OpenSearch</td><td class="num">$185</td><td>2 × c5.large on demand since 25 Sep</td></tr>
+        <tr><td>CodeBuild</td><td class="num">$155</td><td>$1,069 in Aug, when the white-label build ran ~13,000 XLARGE minutes</td></tr>
+        <tr><td>WAF</td><td class="num">$86</td><td>4 ACLs, Bot Control on 3</td></tr>
+        <tr><td>Security Hub</td><td class="num">$48</td><td>5 standards, including PCI DSS and NIST 800-53. Kept.</td></tr>
+        <tr><td>CloudWatch</td><td class="num">$47</td><td>10 dashboards ($27), vended logs</td></tr>
+        <tr><td>S3, Config, Backup</td><td class="num">$65</td><td>Weekly S3 backup kept 35 days. Kept.</td></tr>
+        <tr><td>Everything else</td><td class="num">$72</td><td>DynamoDB, X-Ray, Lambda (provisioned concurrency on 4 prod functions, kept), MediaConvert, API Gateway</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+
+<section id="waste" aria-labelledby="waste-h">
+  <h2 id="waste-h">1. Remove waste</h2>
+  <p>Nothing in this section serves users. Each item is idle, duplicated, or billed by mistake. Savings are monthly estimates from November billing, before tax.</p>
+  <div class="table-scroll">
+    <table class="wide">
+      <thead><tr><th>Item</th><th>Evidence</th><th>Action</th><th class="num">Saves / mo</th></tr></thead>
+      <tbody>
+        <tr><td>CloudFront invalidations</td><td>$254 in Nov for 51,897 paths. The largest source is the prod run of <code>buildspec-pregeneration.yml</code>, which lists every changed file, up to 3,000, before switching to <code>/*</code>. Its 27 runs sent about 42,300 paths. Lambdas add ~6,700 paths, and the white-label build sends one path per distribution. A wildcard counts as one path.</td><td>Use <code>/*</code> whenever a deploy changes more than ~10 paths. Give <code>wls-config.json</code>, <code>manifest.json</code> and <code>index.html</code> a short <code>Cache-Control</code> so the Lambda calls are not needed.</td><td class="num">~$235</td></tr>
+        <tr class="howto"><td colspan="4"><details class="howto"><summary>How to do it in the console</summary><div class="howto-body"><p class="howto-where">Where: <b>the production account (CLI profile <code>topfan-prod</code>)</b>, region <b>Global (CloudFront)</b>.</p><ol><li>This one is a code change, not a console change. In this repo, open <code>buildspec-pregeneration.yml</code> and change <code>if [ "$path_count" -gt 3000 ]</code> to <code>-gt 10</code>. Deploys that change more than 10 files then send one <code>/*</code> path instead of thousands.</li><li>In the backend repo, find where the Lambdas call <code>CreateInvalidation</code> for <code>wls-config.json</code>, <code>manifest.json</code> and the splash screen. Upload those files with <code>--cache-control "max-age=60"</code> instead, and remove the invalidation call. Browsers and CloudFront then pick up changes within a minute.</li><li>Release through the normal pipeline: QA, then stage, then prod.</li><li>Check: <b>CloudFront</b> → a distribution → <b>Invalidations</b> tab. New entries should show <code>/*</code> or a few paths, not long lists.</li><li>Check the cost a month later: <b>Billing and Cost Management</b> → <b>Cost Explorer</b> → filter <b>Usage type</b> = <code>Invalidations</code>. The target is under $30 a month.</li></ol><figure><img src="aws-cost-shots/cf-invalidations.webp" alt="The distribution the prod pregeneration build invalidates (over 100 invalidations). 1: the Invalidations tab to check after the change." width="1440" height="900" loading="lazy" decoding="async"><figcaption>The distribution the prod pregeneration build invalidates (over 100 invalidations). 1: the Invalidations tab to check after the change.</figcaption></figure></div></details></td></tr>
+        <tr><td>CloudWatch log retention</td><td>99 log groups never expire (60 GB), mostly <code>LambdaAuthorizer-prod</code>.</td><td>Set retention to 90 days. Export anything needed for audit to S3 first.</td><td class="num">~$2</td></tr>
+        <tr class="howto"><td colspan="4"><details class="howto"><summary>How to do it in the console</summary><div class="howto-body"><p class="howto-where">Where: <b>the production account (CLI profile <code>topfan-prod</code>)</b>, region <b>US East (N. Virginia) us-east-1</b>.</p><ol><li>Open <b>CloudWatch</b> → <b>Logs</b> → <b>Log groups</b>. The <b>Retention</b> column shows <b>Never expire</b> for most groups.</li><li>If anything must be kept for audits, export it first: select the group, <b>Actions</b> → <b>Export data to Amazon S3</b>.</li><li>Select a group, <b>Actions</b> → <b>Edit retention setting(s)</b>, choose <b>3 months (90 days)</b> for prod or <b>2 weeks (14 days)</b> for non-prod, <b>Save</b>.</li><li>For many groups at once, use the CLI: <code>aws logs put-retention-policy --log-group-name NAME --retention-in-days 90</code> in a loop.</li><li>Ask the TAMM team to lower the log level of <code>tamm-prod-socket</code>, which writes the most.</li></ol><figure><img src="aws-cost-shots/logs-groups.webp" alt="Log groups in us-west-2. 1: Actions, which holds Edit retention setting(s). Shown in the payer account; the console looks the same here." width="1440" height="900" loading="lazy" decoding="async"><figcaption>Log groups in us-west-2. 1: Actions, which holds Edit retention setting(s). Shown in the payer account; the console looks the same here.</figcaption></figure></div></details></td></tr>
+        <tr><td>Duplicate prod WAF ACLs</td><td>In the prod account, CloudFront created two extra ACLs, each protecting one distribution with rules the main <code>topfanslite-frontend</code> ACL already has. One of them pays for its own Bot Control.</td><td>Attach those two distributions to the main ACL, check that they still load, then delete the two extras.</td><td class="num">~$25</td></tr>
+        <tr class="howto"><td colspan="4"><details class="howto"><summary>How to do it in the console</summary><div class="howto-body"><p class="howto-where">Where: <b>the production account (CLI profile <code>topfan-prod</code>)</b>, region <b>Global (CloudFront)</b>.</p><ol><li>Open <b>WAF &amp; Shield</b> → <b>Web ACLs</b>, region <b>Global (CloudFront)</b>.</li><li>Open each <code>CreatedByCloudFront-…</code> ACL → <b>Associated AWS resources</b>, and note its distribution.</li><li>Open <b>CloudFront</b> → that distribution → <b>General</b> → <b>Settings</b> → <b>Edit</b>. Under <b>Web Application Firewall (WAF)</b>, choose the main <code>topfanslite-frontend</code> ACL, <b>Save changes</b>.</li><li>Load the site and check it works. The main ACL has a rate limit and bot rules the extra ACLs lack.</li><li>Back in <b>Web ACLs</b>, delete the two <code>CreatedByCloudFront-…</code> ACLs.</li></ol><figure><img src="aws-cost-shots/waf-prod.webp" alt="Global web ACLs in production. 1–2: the two duplicates CloudFront created." width="1440" height="900" loading="lazy" decoding="async"><figcaption>Global web ACLs in production. 1–2: the two duplicates CloudFront created.</figcaption></figure></div></details></td></tr>
+        <tr><td>Stopped prod frontend server</td><td><code>topfanlite-prod-frontend-ec2</code> (m6a.2xlarge) was stopped on 8 Oct 2026. Its 40 GB disk and Elastic IP are still billed, and 8 enabled distributions still point at it (see section 4).</td><td>Repoint or disable those distributions. Then snapshot the disk, terminate the instance and release the IP.</td><td class="num">~$7</td></tr>
+        <tr class="howto"><td colspan="4"><details class="howto"><summary>How to do it in the console</summary><div class="howto-body"><p class="howto-where">Where: <b>the production account (CLI profile <code>topfan-prod</code>)</b>, region <b>Global (CloudFront), and us-east-1 for EC2</b>.</p><ol><li>Open <b>CloudFront</b> → <b>Distributions</b>. Search for the three customer-domain aliases.</li><li>Open one → <b>Origins</b> tab. Its origin is the stopped server's <code>ec2-…compute-1.amazonaws.com</code> address.</li><li>Choose <b>Create origin</b>, pick the prod frontend S3 bucket (the same one the other 144 distributions use), with <b>Origin access control</b>.</li><li>Open <b>Behaviors</b>, edit the default behaviour, set <b>Origin</b> to the new S3 origin, <b>Save</b>. Then delete the old EC2 origin.</li><li>Load the customer site and check it renders. If the sites are retired instead, use <b>Disable</b> on the distribution.</li><li>Then <b>EC2</b> → <b>Volumes</b> → snapshot the 40 GB disk, terminate <code>topfanlite-prod-frontend-ec2</code>, and release its Elastic IP.</li></ol><figure><img src="aws-cost-shots/cf-origins.webp" alt="A customer distribution&#x27;s Origins tab. 1: the origin that still points at the stopped server." width="1440" height="900" loading="lazy" decoding="async"><figcaption>A customer distribution's Origins tab. 1: the origin that still points at the stopped server.</figcaption></figure></div></details></td></tr>
+        <tr class="total"><td>Total</td><td></td><td></td><td class="num">~$270</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+
+<section id="rightsize" aria-labelledby="rightsize-h">
+  <h2 id="rightsize-h">2. Right-size and reserve</h2>
+  <p>These need a test build or a purchase decision. Neither reduces quality.</p>
+  <div class="table-scroll">
+    <table class="wide">
+      <thead><tr><th>Item</th><th>Evidence</th><th>Action</th><th class="num">Saves / mo</th></tr></thead>
+      <tbody>
+        <tr><td>CodeBuild</td><td><code>topfanlite-seo-s3-wl-prod-build</code> is set to 2XLARGE and ran 609 minutes ($122) in Nov. It averaged 115 minutes a build in September and failed 18 of 71 runs in Sep–Oct. None of the 8 projects has a cache. The Angular build needs a ~10 GB heap.</td><td>Cache <code>node_modules</code> and <code>.angular/cache</code>. Move the white-label build from 2XLARGE to XLARGE and compare build times.</td><td class="num">~$70</td></tr>
+        <tr class="howto"><td colspan="4"><details class="howto"><summary>How to do it in the console</summary><div class="howto-body"><p class="howto-where">Where: <b>the production account (CLI profile <code>topfan-prod</code>)</b>, region <b>US East (N. Virginia) us-east-1</b>.</p><ol><li>In this repo, add a cache block to the buildspecs: <code>cache: paths: ['node_modules/**/*', '.angular/cache/**/*']</code>.</li><li>Open <b>CodeBuild</b> → <b>Build projects</b> → a project → <b>Edit</b>.</li><li>Under <b>Artifacts</b> → <b>Additional configuration</b>, set <b>Cache type</b> to <b>Amazon S3</b> (a cache bucket) or <b>Local</b> with <b>Custom cache</b>.</li><li>Under <b>Environment</b> → <b>Additional configuration</b> → <b>Compute</b>, pick <b>15 GB memory, 8 vCPUs</b> (LARGE) for the SEO builds, or <b>XLARGE</b> for the prod white-label build that is on 2XLARGE. <b>Update project</b>.</li><li>Run a build and compare its time with the last one on the project's <b>Build history</b> tab. If it is much slower, go back one size.</li></ol><figure><img src="aws-cost-shots/codebuild-project.webp" alt="A white-label build project. 1: Edit, where cache and machine size are set. Shown in the payer account; the console looks the same here." width="1440" height="900" loading="lazy" decoding="async"><figcaption>A white-label build project. 1: Edit, where cache and machine size are set. Shown in the payer account; the console looks the same here.</figcaption></figure></div></details></td></tr>
+        <tr><td>Prod search reservation ended</td><td>The 2 × <code>c5.large.search</code> nodes the first scan could not place are <code>topfanlite-prod-es</code> (Elasticsearch 7.10) in the prod account. An Archera reservation covered them until 25 Sep 2026. Since then they bill on demand at $6 a day. CPU averages 11% but peaks at 76%, and JVM memory pressure peaks at 76%, so a smaller size is not safe.</td><td>Buy a 1-year reservation for the two nodes, through Archera or directly. When the domain moves to OpenSearch 2.x, reserve the new size instead.</td><td class="num">~$55</td></tr>
+        <tr class="howto"><td colspan="4"><details class="howto"><summary>How to do it in the console</summary><div class="howto-body"><p class="howto-where">Where: <b>the production account (CLI profile <code>topfan-prod</code>)</b>, region <b>US East (N. Virginia) us-east-1</b>.</p><ol><li>Decide first whether to buy through Archera (who bought the last one) or directly. Ask whoever manages Archera.</li><li>To buy directly: open <b>Amazon OpenSearch Service</b> → <b>Reserved Instance leases</b> → <b>Order Reserved Instances</b>.</li><li>Choose instance type <code>c5.large.search</code>, quantity <code>2</code>, term <b>1 year</b>, payment <b>No upfront</b>. Check the price shown against the on-demand $180 a month.</li><li>After purchase, check <b>Billing and Cost Management</b> → <b>Reservations</b> → <b>Coverage</b> next month shows OpenSearch covered.</li></ol><figure><img src="aws-cost-shots/os-reserved.webp" alt="OpenSearch Reserved Instance leases in production, now empty. 1: Order Reserved Instances. 2: the menu entry." width="1440" height="900" loading="lazy" decoding="async"><figcaption>OpenSearch Reserved Instance leases in production, now empty. 1: Order Reserved Instances. 2: the menu entry.</figcaption></figure></div></details></td></tr>
+        <tr class="total"><td>Total</td><td></td><td></td><td class="num">~$125</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+
+<section id="improve" aria-labelledby="improve-h">
+  <h2 id="improve-h">3. Changes that also improve behaviour</h2>
+  <div class="grid">
+    <div><h3>Broken things found</h3>
+      <ul>
+        <li>Three live customer sites on <code>&lt;CUSTOMER_DOMAIN&gt;</code> subdomains go through distributions whose origin is the stopped prod frontend server. In November they returned server errors on 5–27% of requests. Five more enabled distributions point at the same server and get no traffic.</li>
+        <li>The white-label build failed 18 of 71 runs in Sep–Oct. It has not failed since November.</li>
+      </ul>
+    </div>
+    <div><h3>Speed</h3>
+      <ul>
+        <li>Cache headers instead of invalidation make deploys finish faster. Today the build waits for <code>invalidation-completed</code>.</li>
+        <li>Build caching shortens CodeBuild runs.</li>
+      </ul>
+    </div>
+    <div><h3>Inventory cleanup</h3>
+      <p>The account has 167 distributions, 11 of them disabled, and 89 public frontend buckets. Removing unused ones cuts invalidation volume and attack surface.</p>
+    </div>
+  </div>
+</section>
+
+
+<section id="order" aria-labelledby="order-h">
+  <h2 id="order-h">Order of work</h2>
+  <div class="rows">
+    <div class="row"><span class="step">Today</span><div><h3>Close the backend bucket</h3><p>Move <code>backup/</code> out, confirm the app uses CloudFront URLs, and remove the public read statement.</p></div></div>
+    <div class="row"><span class="step">Week 1</span><div><h3>Stop the bleeding</h3><p>Change the invalidation threshold in <code>buildspec-pregeneration.yml</code> and add cache headers. Repoint the three customer distributions off the stopped server. Renew the search reservation. Turn on GuardDuty. Delete the unused key and the idle admin. About $290 a month.</p></div></div>
+    <div class="row"><span class="step">Week 2</span><div><h3>Cleanup and access</h3><p>Merge the duplicate WAF ACLs, remove the stopped server and set log retention. Move the two app users to roles. Restrict the search domain's access policy. About $35 a month.</p></div></div>
+    <div class="row"><span class="step">Weeks 3–4</span><div><h3>Builds and hardening</h3><p>Add CodeBuild caching and move the white-label build to XLARGE. Add security headers, HTTPS redirects and WAF to every distribution. Remove the default API stages and upgrade the old Lambda runtimes. About $70 a month.</p></div></div>
+  </div>
+</section>
+
+
+<section id="checks" aria-labelledby="checks-h">
+  <h2 id="checks-h">Completion checks</h2>
+  <ul>
+    <li>An unsigned request for any file in the backend bucket returns 403, and the same file loads through CloudFront.</li>
+    <li>GuardDuty is on, with no open high-severity findings.</li>
+    <li>No active access key is older than 90 days, and no human user holds AdministratorAccess directly.</li>
+    <li>CloudFront invalidation charge is under $20 a month.</li>
+    <li>No enabled distribution points at a stopped server.</li>
+    <li>This account's monthly cost, excluding tax, is under $560 for two consecutive months.</li>
+  </ul>
+</section>
+
+
+<section id="unknowns" aria-labelledby="unknowns-h">
+  <h2 id="unknowns-h">Unknowns and assumptions</h2>
+  <ul>
+    <li><strong>Direct S3 links.</strong> The app, push notifications or old emails may link straight to the backend bucket's S3 URLs. Search the code and check a week of S3 data events before removing public reads.</li>
+    <li><strong>Invalidation count.</strong> CloudTrail omits the path lists of the large pregeneration calls, so their ~42,300 paths are the billed total minus the calls it does list.</li>
+    <li><strong>Reservation price.</strong> The ~$55 for the search domain assumes a 1-year no-upfront reservation at about 30% off. Check the current price before buying.</li>
+    <li>Prices are November list prices from the bill. Estimates exclude tax.</li>
+  </ul>
+</section>
+
+
+<section id="evidence" aria-labelledby="evidence-h">
+  <h2 id="evidence-h">Evidence</h2>
+  <details>
+    <summary>Invalidation callers (CloudTrail, November)</summary>
+    <div class="evidence">
+      <div class="table-scroll">
+        <table class="mid">
+          <thead><tr><th>Invalidation caller</th><th class="num">Paths</th><th class="num">Calls</th></tr></thead>
+          <tbody>
+            <tr><td>codebuild-topfanlite-prod-s3-pregeneration</td><td class="num">~42,300</td><td class="num">27</td></tr>
+            <tr><td>topfanlite-prod-secondary-child Lambda role</td><td class="num">6,743</td><td class="num">1,729</td></tr>
+            <tr><td>codebuild-topfanlite-seo-s3-wl-prod-build</td><td class="num">1,622</td><td class="num">1,622</td></tr>
+            <tr><td>topfanlite-prod-parent-stack Lambda role</td><td class="num">1,204</td><td class="num">204</td></tr>
+            <tr><td>Other builds and one IAM user</td><td class="num">34</td><td class="num">33</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="quiet">116 distributions were invalidated in November. The organisation's free 1,000 paths were applied to this account.</p>
+    </div>
+  </details>
+  <details>
+    <summary>How this was gathered</summary>
+    <div class="evidence">
+      <p class="quiet">Both scans ran read-only through the AWS CLI as <code>&lt;READONLY_IAM_USER_2&gt;</code> on 10 Dec 2026, using only describe, list and get calls, plus an unsigned header request to confirm public access. The cost scan covered Cost Explorer, CloudFront and CloudTrail invalidation events, OpenSearch, CodeBuild, WAF, CloudWatch, EC2 and Lambda. The security scan covered IAM, S3, security groups, OpenSearch, Lambda, API Gateway, CloudFront, ACM, Secrets Manager, EBS, CloudTrail, GuardDuty, Security Hub and Config. The account uses only us-east-1; us-east-2, us-west-1, us-west-2 and ap-south-1 were checked and have no workloads.</p>
+    </div>
+  </details>
+</section>
+
+
+<footer><span>Cost and security scans 10 Dec 2026</span><span>Read-only. No AWS resources were changed.</span></footer>
+</main>
+</body>
+</html>

@@ -1,0 +1,511 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>QA-stage AWS plan</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@94,700&family=Geist:wght@400;700&family=Geist+Mono:wght@400&display=swap">
+<style>
+/* Cool near-black reading style.
+   Type: sizes divisible by 4 (12 diagrams / 16 / 20 / 24 / 28 / 32 / 40 / 60), weights 400 and 700 only.
+   Layout: content full width up to 1080px; space, not rules, between sections. */
+:root {
+  color-scheme: dark;
+  --bg: #0a0b0d;
+  --surface: #121418;
+  --surface-2: #181b21;
+  --line: #22262d;
+  --ink: #e6e9ee;
+  --body: #b9bec7;
+  --dim: #8b919b;
+  --faint: #767c87;
+  --button-line: #4b525d;
+  --accent: #7ab1ec;
+  --teal: #8fd0c4;
+  --code: #b3c8de;
+  --title: "Archivo", "Geist", ui-sans-serif, system-ui, sans-serif;
+  --font: "Geist", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --mono: "Geist Mono", ui-monospace, "SFMono-Regular", Consolas, monospace;
+  --size-small: 16px;
+  --size-body: 20px;
+  --size-large: 24px;
+  --size-h2: 32px;
+  --size-stat: 40px;
+  --size-h1: 60px;
+}
+* { box-sizing: border-box; }
+html { background: var(--bg); scroll-behavior: smooth; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+body {
+  margin: 0;
+  padding-top: env(safe-area-inset-top, 0px);
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+  background: var(--bg);
+  color: var(--body);
+  font: 400 var(--size-body)/1.6 var(--font);
+  -webkit-font-smoothing: antialiased;
+  overflow-wrap: break-word;
+}
+::selection { background: color-mix(in srgb, var(--accent) 35%, transparent); color: var(--ink); }
+a { color: var(--ink); text-decoration-color: var(--button-line); text-underline-offset: 4px; text-decoration-thickness: 1px; }
+a:hover { color: var(--accent); text-decoration-color: currentColor; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
+strong { color: var(--ink); font-weight: 700; }
+em { font-style: normal; color: var(--ink); }
+
+/* Page column */
+.page {
+  max-width: 1080px;
+  margin: 0 auto;
+  padding-left: max(20px, env(safe-area-inset-left, 0px), 5vw);
+  padding-right: max(20px, env(safe-area-inset-right, 0px), 5vw);
+}
+@media (min-width: 1240px) {
+  .page { padding-left: max(20px, env(safe-area-inset-left, 0px)); padding-right: max(20px, env(safe-area-inset-right, 0px)); }
+}
+
+/* Titles */
+h1, h2, h3 { font-family: var(--title); font-weight: 700; font-stretch: 94%; color: var(--ink); margin: 0; text-wrap: balance; }
+h1 { font-size: var(--size-h1); line-height: 1.07; letter-spacing: -0.02em; }
+h1 .accent { color: var(--accent); }
+h2 { font-size: var(--size-h2); line-height: 1.25; letter-spacing: -0.01em; }
+h3 { font-size: var(--size-large); line-height: 1.33; }
+
+/* Header */
+.hero { padding-block: 80px 40px; display: grid; gap: 24px; }
+.deck { font-size: var(--size-large); line-height: 1.5; margin: 0; }
+.meta { display: flex; flex-wrap: wrap; gap: 4px 24px; font-size: var(--size-small); color: var(--dim); margin: 0; }
+
+.contents { border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); display: flex; flex-wrap: wrap; gap: 0 4px; padding-block: 4px; }
+.contents a { font-size: var(--size-small); color: var(--body); text-decoration: none; padding: 12px; min-height: 44px; display: inline-flex; align-items: center; }
+.contents a:first-child { padding-left: 0; }
+.contents a:hover { color: var(--ink); text-decoration: underline; text-decoration-color: var(--accent); }
+
+/* Sections: separated by space only */
+section { padding-block: 48px; display: grid; grid-template-columns: minmax(0, 1fr); gap: 24px; scroll-margin-top: 16px; min-width: 0; }
+section > h2 { margin-bottom: 4px; }
+p, ul, ol { margin: 0; }
+ul, ol { padding-left: 24px; }
+li + li { margin-top: 8px; }
+li::marker { color: var(--dim); }
+.quiet { font-size: var(--size-small); color: var(--dim); }
+.success { color: var(--teal); }
+
+/* Steps: labeled rows with inner rules only */
+.rows { display: grid; border-top: 1px solid var(--line); }
+.row { display: grid; grid-template-columns: 96px minmax(0, 1fr); gap: 8px 24px; padding-block: 24px; border-bottom: 1px solid var(--line); }
+.row:last-child { border-bottom: 0; }
+.row > .step { font: 400 var(--size-small)/2 var(--mono); color: var(--accent); }
+.row > div { display: grid; gap: 4px; }
+.rows.plain .row { grid-template-columns: minmax(0, 1fr); }
+
+/* Parallel items */
+.grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 32px; }
+.grid.three { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.grid > div { display: grid; gap: 8px; align-content: start; }
+
+/* Code */
+code { font: 400 var(--size-small)/1.5 var(--mono); color: var(--code); background: var(--surface-2); padding: 2px 6px; overflow-wrap: anywhere; }
+pre { margin: 0; padding: 20px 24px; background: var(--surface); border: 1px solid var(--line); border-left: 2px solid var(--accent); overflow-x: auto; font: 400 var(--size-small)/1.75 var(--mono); color: var(--ink); }
+pre code { font: inherit; color: inherit; background: none; padding: 0; white-space: pre; overflow-wrap: normal; }
+.k { color: var(--accent); }
+.s { color: var(--teal); }
+.c { color: var(--faint); }
+
+/* Tables */
+.table-scroll { overflow-x: auto; border-top: 1px solid var(--line); }
+table { border-collapse: collapse; width: 100%; font-size: var(--size-small); line-height: 1.5; }
+th, td { text-align: left; vertical-align: top; padding: 12px 16px 12px 0; border-bottom: 1px solid var(--line); }
+tr:last-child td { border-bottom: 0; }
+th { font: 400 var(--size-small)/1.5 var(--mono); color: var(--dim); }
+td:first-child { color: var(--ink); }
+
+/* Diagrams */
+figure { margin: 0; display: grid; gap: 12px; min-width: 0; }
+.diagram { overflow-x: auto; background: var(--surface); border: 1px solid var(--line); padding: 24px; }
+.diagram svg { display: block; width: 100%; min-width: 760px; height: auto; }
+figcaption { font-size: var(--size-small); line-height: 1.5; color: var(--dim); }
+.d-box { fill: var(--surface-2); stroke: var(--line); stroke-width: 1.2; }
+.d-box.key { stroke: color-mix(in srgb, var(--accent) 70%, var(--line)); }
+.d-box.ok { stroke: color-mix(in srgb, var(--teal) 70%, var(--line)); }
+.d-title { fill: var(--ink); font: 700 16px var(--font); }
+.d-label { fill: var(--dim); font: 400 12px var(--mono); }
+.d-edge { stroke: var(--accent); stroke-width: 1.6; fill: none; }
+.d-edge.back { stroke: var(--teal); }
+.d-edge.dash { stroke: var(--faint); stroke-dasharray: 5 5; }
+.d-head { fill: var(--accent); }
+.d-head.back { fill: var(--teal); }
+.d-head.dash { fill: var(--dim); }
+
+/* Disclosures */
+details { display: grid; }
+summary { display: flex; align-items: center; gap: 12px; min-height: 44px; list-style: none; cursor: pointer; font-size: var(--size-small); font-weight: 700; color: var(--ink); }
+summary::-webkit-details-marker { display: none; }
+summary::before { content: "+"; width: 16px; text-align: center; color: var(--accent); font: 400 var(--size-large)/1 var(--font); }
+details[open] > summary::before { content: "−"; }
+.problem > summary { color: var(--dim); font-weight: 400; }
+.inset { margin-top: 8px; padding: 16px 20px; background: var(--surface); border-left: 2px solid var(--accent); display: grid; gap: 12px; }
+.evidence { padding-top: 8px; color: var(--body); display: grid; gap: 12px; }
+.source-index { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px 32px; padding-left: 24px; font-size: var(--size-small); }
+
+footer { padding-block: 8px 64px; font-size: var(--size-small); color: var(--faint); display: flex; flex-wrap: wrap; gap: 4px 20px; }
+footer a { color: var(--dim); }
+
+@media (max-width: 680px) {
+  :root { --size-h1: 40px; --size-h2: 28px; --size-stat: 32px; }
+  .hero { padding-block: 48px 32px; gap: 20px; }
+  .contents { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0; }
+  .contents a, .contents a:first-child { padding: 12px 0; }
+  section { padding-block: 32px; gap: 20px; }
+  section > h2 { margin-bottom: 0; }
+  .row { grid-template-columns: minmax(0, 1fr); gap: 4px; padding-block: 16px 20px; }
+  .row > .step { line-height: 1.5; }
+  .grid, .grid.three, .source-index { grid-template-columns: minmax(0, 1fr); gap: 24px; }
+  .diagram { padding: 16px; }
+  pre { padding: 16px; }
+}
+@media print {
+  :root { color-scheme: light; --bg: #fff; --surface: #f2f4f7; --surface-2: #e8ebf0; --line: #d0d5dc; --ink: #0a0b0d; --body: #1d2128; --dim: #4b525d; --faint: #6b717b; --accent: #1f5fa8; --teal: #1d6b5f; --code: #1d2128; }
+  .page { padding: 0; max-width: none; }
+  details::details-content { content-visibility: visible; }
+  details:not([open]) > :not(summary) { display: block; }
+  pre, pre code { white-space: pre-wrap; overflow-wrap: anywhere; }
+}
+
+.stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 32px; }
+.stats > div { display: grid; gap: 4px; align-content: start; }
+.stat { font: 700 var(--size-stat)/1.1 var(--title); font-stretch: 94%; color: var(--ink); }
+.stat.accent { color: var(--accent); }
+td.num, th.num { text-align: right; white-space: nowrap; padding-left: 16px; }
+td.num { font-family: var(--mono); color: var(--ink); }
+tr.total td { color: var(--ink); font-weight: 700; }
+table.wide { min-width: 880px; }
+table.mid { min-width: 640px; }
+.tag { font: 400 var(--size-small)/1.5 var(--mono); color: var(--dim); }
+.tag.ok { color: var(--teal); }
+@media (max-width: 680px) { .stats { grid-template-columns: minmax(0, 1fr); gap: 20px; } }
+
+/* How-to collapsibles under each strategy row */
+tr:has(+ tr.howto) > td { border-bottom: 0; padding-bottom: 4px; }
+tr.howto > td { padding-top: 0; }
+details.howto { display: block; }
+details.howto > summary { min-height: 32px; gap: 8px; color: var(--accent); font: 700 var(--size-small)/1.5 var(--font); }
+details.howto > summary::before { content: ""; width: 0; height: 0; border-style: solid; border-width: 6px 0 6px 8px; border-color: transparent transparent transparent var(--accent); transition: transform 160ms ease; }
+details.howto[open] > summary::before { content: ""; transform: rotate(90deg); }
+.howto-body { padding: 12px 0 16px 16px; border-left: 2px solid var(--line); margin: 4px 0 0 3px; color: var(--body); }
+.howto-where { margin: 0 0 12px; color: var(--dim); }
+.howto-where b { color: var(--ink); font-weight: 700; }
+.howto-body ol { margin: 0 0 16px; padding-left: 24px; display: grid; gap: 8px; }
+.howto-body b { color: var(--ink); font-weight: 700; }
+.howto-body figure { margin: 0 0 16px; }
+.howto-body img { display: block; width: 100%; max-width: 960px; height: auto; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); }
+.howto-body figcaption { margin-top: 8px; color: var(--dim); }
+@media (prefers-reduced-motion: reduce) { details.howto > summary::before { transition: none; } }
+
+/* Security priority labels */
+:root { --danger: #f0857a; --warn: #e8c170; }
+.prio { font: 700 var(--size-small)/1.5 var(--mono); white-space: nowrap; }
+.prio-critical { color: var(--danger); }
+.prio-high { color: var(--warn); }
+.prio-medium { color: var(--ink); }
+.prio-low { color: var(--dim); }
+.callout { border-left: 2px solid var(--danger); padding: 4px 0 4px 16px; margin: 0 0 24px; }
+</style>
+</head>
+<body>
+<main class="page">
+
+<header class="hero">
+  <h1>QA and stage account: cost and security plan</h1>
+  <p class="deck">This is the organisation's payer account. It runs TopFansLite QA, stage and builds, and also TAMM, the TopFan backend, TASS and WordPress, including their production. It billed <strong>$6,116 in November</strong>. About <strong>$1.3k a month</strong> is waste that can go with no product change, and about <strong>$1.0k more</strong> can come from right-sizing and engine upgrades. The security scan found public database backups and buckets anyone can write to. Fix those first.</p>
+  <p class="meta"><span>Account &lt;PAYER_ACCOUNT_ID&gt; (CLI profile <code>topfan-qa</code>)</span><span>Cost scan 1 Dec 2026, security scan 10 Dec 2026</span><span>Billing data: Sep–Nov 2026, Cost Explorer</span><span>Nothing was changed</span><span>Account IDs, resource IDs, IPs, hostnames and bucket domains are masked as &lt;PLACEHOLDERS&gt;</span></p>
+</header>
+
+<nav class="contents" aria-label="Contents">
+  <a href="#security">Security first</a>
+  <a href="#spend">Spend</a>
+  <a href="#waste">Remove waste</a>
+  <a href="#rightsize">Right-size</a>
+  <a href="#commitments">Commitments</a>
+  <a href="#improve">Improvements</a>
+  <a href="#order">Order of work</a>
+  <a href="#checks">Checks</a>
+  <a href="#unknowns">Unknowns</a>
+  <a href="#evidence">Evidence</a>
+</nav>
+
+<section id="security" aria-labelledby="security-h">
+  <h2 id="security-h">Security first</h2>
+  <p class="callout">Five critical items are open right now. Two of them, the public backups and the buckets anyone can write to, are worth fixing today. Each fix closes access the apps should never have had. Check that the apps use CloudFront or presigned URLs before removing public access from a bucket they serve.</p>
+  <p>From a read-only scan on 10 Dec 2026 of IAM, S3 bucket policies and ACLs, security groups, RDS, ElastiCache, OpenSearch, Lambda, load balancers, API Gateway, CloudFront, ACM, Secrets Manager, ECR, EBS, CloudTrail, GuardDuty, Security Hub and Config. Public access was confirmed with header-only requests, and no file contents were downloaded. Most of the 120 public buckets are asset and frontend buckets that are meant to be readable; only the ones below hold data that should not be.</p>
+  <div class="table-scroll">
+    <table class="wide">
+      <thead><tr><th>Item</th><th>Evidence</th><th>Action</th><th class="num">Priority</th></tr></thead>
+      <tbody>
+        <tr><td>Public database dump and CSVs</td><td>A legacy TopFan bucket (<code>&lt;LEGACY_PROD_BUCKET&gt;</code>) lets anyone read any object. It holds a 447 MB database dump from 2016 in <code>db_backup/</code>, deal-code CSVs in <code>csvs/</code>, and user uploads. An anonymous request for the dump returned 200. Listing is blocked, but the dump's name is easy to guess.</td><td>Today: move <code>db_backup/</code> and <code>csvs/</code> to a private bucket, or delete them if nobody needs them. Then replace the bucket's <code>"AWS":"*"</code> statement with CloudFront-only access, and turn on Block Public Access for the bucket.</td><td class="num"><span class="prio prio-critical">Critical</span></td></tr>
+        <tr><td>Buckets anyone can write to</td><td>Four bucket policies give <code>s3:*</code> or <code>*</code> to everyone: the dev and preprod pipeline buckets, the TAMM QA bucket and the preprod backend bucket. The dev pipeline bucket's ACL also lets anyone list it. Anyone can upload, overwrite or delete files in these buckets, including the build artifacts the pipelines deploy.</td><td>Today: remove the public statements and public ACL grants. A pipeline bucket only needs the pipeline and build roles. Then check recent objects for anything unexpected and redeploy from source.</td><td class="num"><span class="prio prio-critical">Critical</span></td></tr>
+        <tr><td>Anonymous uploads to backend buckets</td><td>The dev, dev2, QA, stage and loadtest backend buckets, and the inventory destination bucket, allow anonymous <code>PutObject</code> and <code>PutObjectAcl</code> as well as reads. The QA backend bucket already contains <code>pentest/</code> and <code>.capability-probe/</code> folders. Anyone can host files there at this account's expense.</td><td>Upload through presigned URLs that the API issues, and remove the public write statements. Serve reads through CloudFront with origin access control (OAC), which these buckets already have statements for.</td><td class="num"><span class="prio prio-critical">Critical</span></td></tr>
+        <tr><td>Root access key</td><td>The account summary reports an active root access key. Root has MFA (multi-factor authentication) on.</td><td>Check the key's last use in the IAM credential report, then delete it. Nothing should need root keys.</td><td class="num"><span class="prio prio-critical">Critical</span></td></tr>
+        <tr><td>Databases and hosts open to the internet</td><td>The staging Postgres databases <code>tamm-staging-prod</code> and <code>topfan-cms-staging-prod</code> are publicly accessible, and their security group allows port 5432 from anywhere. <code>Topfanslite-mongo-dqs</code> is running with a public IP, and its security group allows every port from anywhere.</td><td>Turn off public access on both databases and allow 5432 only from the app's security groups. If DQS is retired, as its idle NAT suggests, stop the Mongo host. Otherwise allow only the app subnets.</td><td class="num"><span class="prio prio-critical">Critical</span></td></tr>
+        <tr><td>IAM users and keys</td><td>41 IAM users but only 9 MFA devices. 5 console users have AdministratorAccess and no MFA, and 3 of them have not signed in for 270–880 days. About 25 active access keys are 2–5 years old. Several have not been used for years, and two belong to admin users. The password policy allows 6-character passwords.</td><td>Disable the idle users and delete unused keys. Require MFA for every console user. Move apps from access keys to IAM roles. Raise the minimum password length to 14. Long term, sign in through IAM Identity Center with groups instead of IAM users.</td><td class="num"><span class="prio prio-high">High</span></td></tr>
+        <tr><td>Open SSH, RDP and app ports</td><td>SSH (22) is open to the world on three running us-west-2 hosts (the load injector, <code>Topfan-yt-url-ex</code> and <code>Topfan-chromecast</code>), along with app ports 5000 and 8441. SSH is also open on the us-west-1 r6a host, and RDP (3389) on the stopped TAMM Windows host. Two default security groups in us-east-1 allow every port and are in use. 6 running public hosts still allow IMDSv1, the older instance metadata service.</td><td>Use SSM (AWS Systems Manager) Session Manager instead of SSH and RDP, and remove the <code>0.0.0.0/0</code> rules. Put app ports behind a load balancer. Require IMDSv2 on every instance.</td><td class="num"><span class="prio prio-high">High</span></td></tr>
+        <tr><td>No threat detection</td><td>GuardDuty is off in every region. Security Hub and AWS Config are off in this account, which runs production for TAMM, TopFan and WordPress. The organisation CloudTrail is on, with log validation and encryption. A second trail, <code>serverless_trail</code>, is off.</td><td>Turn on GuardDuty for the whole organisation, with this account as administrator. That costs about $1–4 per account per month at this size. Turn on the Security Hub foundational standard. Delete the unused trail.</td><td class="num"><span class="prio prio-high">High</span></td></tr>
+        <tr><td>Caches and search without protection</td><td>The two staging Redis clusters have no encryption and no AUTH password, and their security groups allow 6379 from anywhere. Staging Memcached allows every port. The QA and stage search domains have public endpoints with open access policies and rely only on fine-grained access control. The VPC search domains allow <code>*</code> with no fine-grained control. <code>topfan-prod</code> (Elasticsearch 5.1) is not encrypted at rest.</td><td>During the Valkey move, turn on in-transit encryption and AUTH. Limit the security groups to the app. Scope the search access policies to the app's roles. Turn on encryption at rest during the OpenSearch upgrade.</td><td class="num"><span class="prio prio-medium">Medium</span></td></tr>
+        <tr><td>Lambda exposure and old runtimes</td><td>The <code>Authorizers</code> function has a public function URL with no authentication. 17 functions run on retired runtimes (Node.js 12, 14 and 16, Python 3.7 and 3.9), and 9 more are on Node.js 18 or 20 or Python 3.10. A dev function keeps a deploy token in plain environment variables.</td><td>Set the function URL's auth to <code>AWS_IAM</code>, or remove it. Upgrade the runtimes to Node.js 22+ and Python 3.12+. Move the token to Secrets Manager.</td><td class="num"><span class="prio prio-medium">Medium</span></td></tr>
+        <tr><td>Load balancers, APIs and certificates</td><td>The prod and DQS load balancers use the 2016 TLS policy, which still allows TLS 1.0 and 1.1. The DQS one also serves plain HTTP. None drops invalid headers or keeps access logs. None of the 27 API Gateway stages has WAF (web application firewall). Several expired certificates are still attached to distributions or load balancers. Any live site using one shows a browser error.</td><td>Switch to <code>ELBSecurityPolicy-TLS13-1-2-2021-06</code>, redirect HTTP to HTTPS and turn on invalid-header dropping. Attach a WAF ACL to the public APIs. Renew or remove the expired custom domains.</td><td class="num"><span class="prio prio-medium">Medium</span></td></tr>
+        <tr><td>Encryption, rotation and logging gaps</td><td>EBS default encryption is off in every region, with 12 unencrypted volumes and 17 unencrypted snapshots. None of the 16 ECR repositories scans images on push, and all allow tags to be overwritten. None of the 14 app secrets rotates, and the oldest has not changed in 5 years. No VPC has flow logs. No IAM Access Analyzer or security contact is set. 174 of 176 enabled CloudFront distributions have no WAF, 5 allow plain HTTP, and none sends security headers.</td><td>Turn on EBS default encryption. Turn on scan-on-push and immutable tags. Rotate secrets, starting with the oldest. Add flow logs for the prod VPCs. Create a free Access Analyzer and set the security contact. Add the managed security-headers policy and HTTPS redirects to CloudFront.</td><td class="num"><span class="prio prio-low">Low</span></td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="grid">
+    <div><h3>Already in place</h3>
+      <ul>
+        <li>An organisation CloudTrail logs every region, with log validation and KMS encryption.</li>
+        <li>Root has MFA.</li>
+        <li><code>tamm-prod</code> and <code>topfan-prod</code> are private and encrypted. The WordPress database is public but allows only three addresses.</li>
+        <li>One service control policy is attached in the organisation.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+
+<section id="spend" aria-labelledby="spend-h">
+  <h2 id="spend-h">Where the money goes</h2>
+  <div class="stats">
+    <div><span class="stat">$6,116</span><span class="quiet">This account in November, before Archera's charges</span></div>
+    <div><span class="stat accent">~$1.3k</span><span class="quiet">Waste per month, no product change</span></div>
+    <div><span class="stat accent">~$1.0k</span><span class="quiet">Right-sizing and upgrades per month, tested changes</span></div>
+  </div>
+  <p>The organisation's bill was $9,811 in November. Besides this account, it covers TopFansLite production ($918, in its own plan) and Archera's reservation accounts ($2,777). Archera's Savings Plan and RDS reservations mostly pay for workloads in this account. The table below is for the whole organisation, by service, since that is how Cost Explorer reports it.</p>
+  <div class="table-scroll">
+    <table class="mid">
+      <thead><tr><th>Service</th><th class="num">Nov</th><th>Main driver found</th></tr></thead>
+      <tbody>
+        <tr><td>Savings Plan (Fargate, Lambda)</td><td class="num">$1,572</td><td>3-year Compute SP held in an Archera account, 96% used. Covers all ECS Fargate.</td></tr>
+        <tr><td>RDS</td><td class="num">$1,511</td><td>Reserved via Archera, MySQL 8.0 extended support, backups, gp2</td></tr>
+        <tr><td>S3</td><td class="num">$1,020</td><td>40 TB, all Standard, no lifecycle rules anywhere</td></tr>
+        <tr><td>EC2 – Other</td><td class="num">$796</td><td>NAT gateways (one moves 7 TB/month), a stopped 1.5 TB volume</td></tr>
+        <tr><td>Archera</td><td class="num">$773</td><td>Reserved-instance commitment bought through Archera</td></tr>
+        <tr><td>CodeBuild</td><td class="num">$701</td><td>XLARGE SEO builds in the payer account, the 2XLARGE prod white-label build, no caching</td></tr>
+        <tr><td>OpenSearch</td><td class="num">$512</td><td>6 payer-account domains on legacy engines. The prod domain's reservation ended in September.</td></tr>
+        <tr><td>CloudWatch</td><td class="num">$461</td><td>Container Insights metrics, 2.9 TB of logs that never expire, 20 dashboards</td></tr>
+        <tr><td>CloudFront</td><td class="num">$369</td><td>98% is invalidation fees, not traffic: $254 in prod, $108 in QA and stage</td></tr>
+        <tr><td>ElastiCache</td><td class="num">$336</td><td>Prod nodes at under 25% memory, no reservations</td></tr>
+        <tr><td>VPC</td><td class="num">$293</td><td>Public IPv4 on 44 Fargate tasks, 8 idle Elastic IPs</td></tr>
+        <tr><td>DynamoDB</td><td class="num">$274</td><td>91% of reads come from two QA tables</td></tr>
+        <tr><td>ECR</td><td class="num">$202</td><td>1.9 TB of images, about 1 GB each, 100 kept per repo</td></tr>
+        <tr><td>Everything else</td><td class="num">$1,102</td><td>Tax, WAF, Lightsail, Security Hub, Config, API Gateway, and others</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+
+<section id="waste" aria-labelledby="waste-h">
+  <h2 id="waste-h">1. Remove waste</h2>
+  <p>Nothing in this section serves users. Each item is idle, broken, duplicated, or billed by mistake. Savings are monthly estimates from November billing, before tax.</p>
+  <div class="table-scroll">
+    <table class="wide">
+      <thead><tr><th>Item</th><th>Evidence</th><th>Action</th><th class="num">Saves / mo</th></tr></thead>
+      <tbody>
+        <tr><td>Staging crash loop</td><td><code>topfan-backend-puma-web-service</code> and <code>topfan-cms-staging-queues</code> (us-east-2) restart every 1–5 min: 72 stopped tasks in an hour. Each start pulls a ~1 GB image through NAT <code>&lt;STAGING_NAT_ID&gt;</code>: 7.2 TB in Nov, about 240 GB a day.</td><td>Fix the crash, or set desired count to 0. Add an S3 gateway endpoint to the staging VPC (free; ECR image layers come from S3). Add ECR interface endpoints if staging pulls often.</td><td class="num">~$290</td></tr>
+        <tr><td>CloudFront invalidations</td><td>$108 in Nov for QA and stage (21,513 paths). Most come from the QA and stage Lambdas: <code>Topfan-lite-qa-secondary-chil</code> alone sent 9,622 paths in 2,406 calls. The SEO white-label builds send one path per distribution. A wildcard counts as one path.</td><td>Batch the QA and stage Lambda calls into one <code>/*</code> per distribution, and give <code>wls-config.json</code>, <code>manifest.json</code> and <code>index.html</code> a short <code>Cache-Control</code> so most calls are not needed.</td><td class="num">~$85</td></tr>
+        <tr><td>Idle NAT gateways</td><td>5 NATs in us-east-1 (VPCs <code>topfan-dqs</code>, <code>topfan-preprod</code>, <code>project-vpc</code>) and 1 in us-east-2 moved 0 bytes in Nov. They cost $32.85 each.</td><td>Delete them and release their Elastic IPs. If a VPC is later needed, recreate a single NAT.</td><td class="num">~$195</td></tr>
+        <tr><td>DynamoDB QA reads</td><td>1.44 billion read units in Nov. <code>TopFansDb-qa</code> uses 55% and <code>Payment-qa</code> 36%, on tables of a few MB. That pattern points to a scan in a loop or a polling job.</td><td>Find the caller (CloudTrail data events or table metrics by hour). Replace the scans with a key query or index, or stop the job in QA.</td><td class="num">~$165</td></tr>
+        <tr><td>ECR images</td><td>1.9 TB in us-west-2. Prod repos keep 100 images of ~1 GB each. 7 repos have no lifecycle policy.</td><td>Keep the last 20 tagged images per repo and expire untagged images after 7 days. Apply the same policy to every repo.</td><td class="num">~$150</td></tr>
+        <tr><td>Stopped r6a.metal volume</td><td><code>&lt;R6A_INSTANCE_ID&gt;</code> (us-west-1) is stopped, with a 1,500 GB gp3 volume still billed.</td><td>Take a snapshot and move it to the archive tier (~$19/mo), then delete the volume and terminate the instance.</td><td class="num">~$125</td></tr>
+        <tr><td>CloudWatch log retention</td><td>2.9 TB stored. 722 of 750 log groups never expire. Largest: <code>/ecs/tamm-prod-socket</code> 782 GB, <code>/ecs/tamm-prod-web</code> 597 GB, <code>/ecs/tamm-prod-api</code> 491 GB.</td><td>Set retention to 90 days for prod and 14 days for non-prod. Before that, export anything needed for audit to S3. Lower the socket service's log level.</td><td class="num">~$68</td></tr>
+        <tr><td>Pipeline artifact buckets</td><td>About 3.2 TB in <code>codepipeline-*</code> and <code>topfan-lite-*-pipeline</code> buckets. The QA and stage buckets expire files after 30 days but keep every old version. The dev bucket and the <code>codepipeline-us-east-1</code> bucket, 2.2 TB together, have no rule at all.</td><td>Expire artifacts after 30 days on the two buckets without a rule, and delete old versions after 1 day on all four.</td><td class="num">~$65</td></tr>
+        <tr><td>Non-prod Lightsail</td><td>4 Shopify instances in ap-south-1, including <code>shopify-preprod</code> and <code>topfanlite-dqs-shopify</code>.</td><td>Confirm with the owner, then snapshot and delete the non-prod ones.</td><td class="num">~$45</td></tr>
+        <tr><td>CloudWatch dashboards</td><td>20 dashboards, billed $72 in Nov.</td><td>Delete the dashboards nobody opens. Keep 3 or fewer per team.</td><td class="num">~$40</td></tr>
+        <tr><td>Idle Elastic IPs</td><td>8 unattached: 4 in us-east-1, 3 in us-east-2 and 1 in us-west-2. 2 more sit on stopped SEO hosts.</td><td>Release them after confirming none is allow-listed by a partner.</td><td class="num">~$36</td></tr>
+        <tr><td>Unattached WAF</td><td>Regional ACL <code>First_TopFans_ACL</code> runs Bot Control but is attached to 0 resources.</td><td>Delete it.</td><td class="num">~$25</td></tr>
+        <tr><td>Small non-prod extras</td><td>Provisioned concurrency on 4 QA Lambdas ($11). A 0.5 GB API cache on the stage child API ($14). Old stopped EC2 hosts from 2021–2023 with gp2 volumes (~$12).</td><td>Remove the QA provisioned concurrency and the stage cache. Create AMIs, then terminate the old hosts.</td><td class="num">~$37</td></tr>
+        <tr class="total"><td>Total</td><td></td><td></td><td class="num">~$1,330</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+
+<section id="rightsize" aria-labelledby="rightsize-h">
+  <h2 id="rightsize-h">2. Right-size and upgrade</h2>
+  <p>These need a test in staging or a maintenance window. None of them should reduce quality. Most remove legacy-engine fees or replace slow storage.</p>
+  <div class="table-scroll">
+    <table class="wide">
+      <thead><tr><th>Item</th><th>Evidence</th><th>Action</th><th class="num">Saves / mo</th></tr></thead>
+      <tbody>
+        <tr><td>S3 storage classes</td><td>40 TB, all Standard. Prod media: <code>audio-assets.&lt;DOMAIN_A&gt;</code> 7.7 TB, <code>audio-assets.&lt;DOMAIN_B&gt;</code> 5.6 TB, <code>tamm-assets*</code> 3 TB. Staging copies total about 16 TB, including two staging audio buckets (6.5 TB and 3.5 TB). 9 large buckets have versioning on, with no rule to expire old versions.</td><td>Use Intelligent-Tiering on prod media. It has no retrieval fee and the same latency, so playback does not change. Expire or tier staging media, and check whether the two staging audio buckets duplicate each other. Expire noncurrent versions after 30 days and clean up incomplete multipart uploads.</td><td class="num">$250–400</td></tr>
+        <tr><td>CodeBuild</td><td>4,990 XLARGE minutes ($398) and 310 2XLARGE minutes ($62) in Nov. 39 of 40 projects have no cache. The Angular build needs a ~10 GB heap, which fits LARGE (15 GB).</td><td>Cache <code>node_modules</code> and <code>.angular/cache</code> (local or S3). Move the SEO builds from XLARGE to LARGE and compare build times.</td><td class="num">~$280</td></tr>
+        <tr><td>MySQL 8.0 extended support</td><td><code>topfans-prod-wordpress</code> (db.t3.small) is billed $144 a month in extended-support fees, more than the instance itself.</td><td>Upgrade to MySQL 8.4 with a blue/green deployment. The newer engine is also faster.</td><td class="num">~$150</td></tr>
+        <tr><td>ElastiCache</td><td>Peak memory: <code>tamm-prod-web-redis</code> 4.8% of m6g.large, <code>topfan-prod-redis</code> 0.6% of t3.medium. <code>tamm-prod-redis</code> 25%. No reserved nodes. Engine Redis 6.0.5.</td><td>Move to Valkey (same protocol, about 20% cheaper). Downsize the two near-empty clusters to t4g.small or t4g.micro.</td><td class="num">~$140</td></tr>
+        <tr><td>RDS backups and storage</td><td>Backup storage costs $165 a month, with 30-day retention on staging as well. 21 manual snapshots hold ~1.9 TB. All 6 databases use gp2, where a 100 GB volume gets only 300 IOPS.</td><td>Use 7-day retention on staging and delete old manual snapshots. Move all volumes to gp3: 20% cheaper with a 3,000 IOPS baseline. Fix <code>topfan-cms-staging-prod</code>, which is in <code>storage-full</code> state.</td><td class="num">~$100</td></tr>
+        <tr><td>Legacy OpenSearch engines</td><td><code>topfan-prod</code> and <code>topfan-cms-staging</code> run Elasticsearch 5.1 on t2. <code>tamm-*</code> runs 6.8. Extended-support fees are $60 a month.</td><td>Upgrade to OpenSearch 2.x on t3 or Graviton. This removes the fees and adds security patches.</td><td class="num">~$60</td></tr>
+        <tr class="total"><td>Total</td><td></td><td></td><td class="num">~$980–1,130</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+
+<section id="commitments" aria-labelledby="commit-h">
+  <h2 id="commit-h">3. Savings held by commitments</h2>
+  <p>Production is clearly over-sized, but the compute is prepaid. Right-sizing now leaves commitment unused, so the cash saving starts only when the term ends or Archera resells. Right-size anyway: it frees room for growth at no new cost, and it lets the renewal be smaller.</p>
+  <div class="table-scroll">
+    <table class="wide">
+      <thead><tr><th>Item</th><th>Evidence</th><th>Action</th><th class="num">On-demand value</th></tr></thead>
+      <tbody>
+        <tr><td>Fargate prod sizing</td><td><code>tamm-api</code> and <code>tamm-web</code> run 8 tasks each at 1 vCPU / 8 GB. Their busiest hour reached 9% and 25% CPU, with memory at 20–32%. <code>topfan-api</code> (4 vCPU / 16 GB) peaked at 6% CPU, and <code>tamm-queues-critical</code> (4 vCPU / 12 GB) at 5%. All tasks run on x86.</td><td>Drop <code>tamm-api</code> and <code>tamm-web</code> to 4 GB, and <code>topfan-api</code> and <code>tamm-queues-critical</code> to 1–2 vCPU. Build arm64 images; Graviton Fargate is about 20% cheaper. Keep autoscaling at a minimum of 8 until load tests confirm a lower one.</td><td class="num">~$450</td></tr>
+        <tr><td><code>tamm-prod</code> database</td><td>db.m6g.4xlarge (16 vCPU, 64 GB). CPU averaged 5%, with a busiest hour of 19%. About 28 GB is in use. Reserved through Archera as m6g units.</td><td>Move to a memory-optimised 8 vCPU / 64 GB class (r7g.2xlarge), which keeps the cache size. Do this when Archera's terms allow the size or family change.</td><td class="num">~$300</td></tr>
+        <tr><td>Savings Plan fit</td><td>6 Compute Savings Plans totalling $2.18 an hour. Three small ones are only 44–61% used. They are held in an Archera account (<code>&lt;ARCHERA_ACCOUNT_ID&gt;</code>), so the term dates are visible only in Archera's console.</td><td>When the plans renew, size the new commitment to the right-sized usage.</td><td class="num">—</td></tr>
+        <tr><td>ElastiCache and OpenSearch reservations</td><td>0% coverage today for this account's caches and search domains.</td><td>After the downsizing and engine upgrades above, buy 1-year no-upfront reservations for prod nodes only.</td><td class="num">~$60–100</td></tr>
+        <tr><td>PostgreSQL 14 deadline</td><td><code>topfan-prod</code> runs 14.22 and <code>topfan-cms-staging-prod</code> runs 14.17. Standard support ends Feb 2027, after which extended-support fees apply, like the MySQL fee above.</td><td>Upgrade both to PostgreSQL 16 or 17 before March 2027.</td><td class="num">avoids ~$290</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+
+<section id="improve" aria-labelledby="improve-h">
+  <h2 id="improve-h">4. Changes that also improve behaviour</h2>
+  <div class="grid">
+    <div><h3>Broken things found</h3>
+      <ul>
+        <li>Two staging services crash-loop and never run.</li>
+        <li>The <code>topfan-cms-staging-prod</code> database is <code>storage-full</code>.</li>
+        <li>About 30 CloudFront distributions point at SEO EC2 hosts that have been stopped since 6 Oct 2026, so they return errors.</li>
+        <li>Some distributions point at origins on hosts that no longer exist (<code>&lt;OLD_HOST_1&gt;</code>, <code>&lt;OLD_HOST_2&gt;</code>).</li>
+        <li>Several expired certificates are still attached to customer-domain sites.</li>
+      </ul>
+    </div>
+    <div><h3>Speed and safety</h3>
+      <ul>
+        <li>gp3 storage gives every database at least 3,000 IOPS, up from 300–790 on gp2.</li>
+        <li>Build caching shortens CodeBuild runs.</li>
+        <li>Newer engines (MySQL 8.4, PostgreSQL 16+, OpenSearch 2.x, Valkey) bring security patches and better performance.</li>
+      </ul>
+    </div>
+    <div><h3>Prod networking (measure first)</h3>
+      <p>All 36 TAMM and TopFan prod Fargate tasks run in public subnets with public IPs ($131/mo). The two prod NAT gateways ($65/mo) carried 0.4 GB in November. Moving the tasks to private subnets with VPC endpoints would remove their public IPs, which is a security gain, but adds NAT data charges. Measure the tasks' outbound traffic before deciding.</p>
+    </div>
+    <div><h3>Inventory cleanup</h3>
+      <p>This account has 186 CloudFront distributions, mostly one-off dev white-labels on <code>&lt;DEV_DOMAIN_1&gt;</code> and <code>&lt;DEV_DOMAIN_2&gt;</code>, and 253 buckets. Removing unused ones cuts invalidation volume and attack surface. It saves little directly, because they serve almost no traffic.</p>
+    </div>
+  </div>
+</section>
+
+
+<section id="order" aria-labelledby="order-h">
+  <h2 id="order-h">Order of work</h2>
+  <div class="rows">
+    <div class="row"><span class="step">Today</span><div><h3>Close public data and writes</h3><p>Move the database dump and CSVs out of the public legacy bucket. Remove public write access from the pipeline, TAMM QA and backend buckets. Delete the root access key. Close the staging databases and the Mongo host to the internet.</p></div></div>
+    <div class="row"><span class="step">Week 1</span><div><h3>Stop the bleeding</h3><p>Fix or scale down the crashing staging services and add the S3 gateway endpoint. Batch the QA and stage invalidations. Delete the six idle NATs, the eight free Elastic IPs and the unattached WAF ACL. Turn on GuardDuty and Security Hub. Disable idle admin users and unused keys. About $655 a month, low risk.</p></div></div>
+    <div class="row"><span class="step">Week 2</span><div><h3>Retention, lifecycle and access</h3><p>Add ECR lifecycle policies, CloudWatch log retention, artifact-bucket expiry and noncurrent-version expiry. Snapshot and remove the us-west-1 volume. Find and fix the QA DynamoDB scan. Clear out the non-prod Lightsail instances, unused dashboards and QA extras. Replace SSH and RDP with Session Manager and require IMDSv2. About $675 a month.</p></div></div>
+    <div class="row"><span class="step">Weeks 3–4</span><div><h3>Storage classes, builds and hardening</h3><p>Turn on S3 Intelligent-Tiering for prod media and decide what happens to staging media. Add CodeBuild caching and test the LARGE size. Move RDS to gp3 and tighten backup retention. Update load balancer TLS policies, Lambda runtimes and the function URL. About $630–780 a month.</p></div></div>
+    <div class="row"><span class="step">Month 2</span><div><h3>Engine upgrades</h3><p>Upgrade MySQL to 8.4. Move ElastiCache to Valkey with AUTH and TLS, and downsize it. Upgrade OpenSearch to 2.x with encryption at rest. Upgrade PostgreSQL 14 to 16+ ahead of the Feb 2027 deadline. Each upgrade gets a staging rehearsal and a blue/green or snapshot rollback. About $350 a month, plus about $290 a month in avoided fees.</p></div></div>
+    <div class="row"><span class="step">Before renewal</span><div><h3>Right-size prod against commitments</h3><p>Shrink the Fargate tasks and build arm64 images. Plan the <code>tamm-prod</code> class change with Archera. Size the next Savings Plan to the new usage.</p></div></div>
+  </div>
+</section>
+
+
+<section id="checks" aria-labelledby="checks-h">
+  <h2 id="checks-h">Completion checks</h2>
+  <ul>
+    <li>An unsigned request for any file in a backup, pipeline or backend bucket returns 403, and no bucket policy grants write access to <code>*</code>.</li>
+    <li>No security group allows SSH, RDP or a database port from <code>0.0.0.0/0</code>, and no database is publicly accessible except the allow-listed WordPress one.</li>
+    <li>No root access key, MFA on every console user, and no active access key unused for 90 days.</li>
+    <li>GuardDuty and Security Hub are on, with no open critical findings.</li>
+    <li>This account's monthly cost, excluding tax, is at least $2,000 below November for two consecutive months.</li>
+    <li>NAT bytes in us-east-2 are under 50 GB a month, and only two NAT gateways remain (prod).</li>
+    <li>DynamoDB read units are under 200 million a month, with no QA table in the top three.</li>
+    <li>Every ECR repo and every log group has a retention policy, and every bucket over 100 GB has a lifecycle rule.</li>
+    <li>No Extended Support lines on the bill for RDS or OpenSearch.</li>
+    <li>Prod p95 latency, error rate and queue depth are unchanged or better for two weeks after each prod change.</li>
+  </ul>
+</section>
+
+
+<section id="unknowns" aria-labelledby="unknowns-h">
+  <h2 id="unknowns-h">Unknowns and assumptions</h2>
+  <ul>
+    <li><strong>Savings Plan and Archera terms.</strong> The plans and RDS reservations sit in Archera's accounts inside the organisation, so their end dates need Archera's console. They decide when section 3 starts saving money.</li>
+    <li><strong>S3 access patterns.</strong> The Intelligent-Tiering range assumes half of prod media is untouched for 30+ days. S3 Storage Lens or an inventory report would confirm it.</li>
+    <li><strong>Idle NAT VPCs.</strong> Zero bytes for a month is strong evidence, but confirm nothing in <code>topfan-dqs</code> or <code>topfan-preprod</code> runs only rarely, such as a quarterly job.</li>
+    <li><strong>Elastic IPs.</strong> Names such as <code>topfan-preprod-db</code> suggest some may be on partner allow-lists.</li>
+    <li><strong>Who uses the public buckets.</strong> Apps or old emails may link straight to S3 URLs. Check access logs or CloudTrail data events for a week, or switch the links to CloudFront first, before removing public reads.</li>
+    <li><strong>The pentest folders.</strong> <code>pentest/</code> and <code>.capability-probe/</code> in the QA backend bucket may come from an authorised test. Confirm with the team before treating them as an intrusion.</li>
+    <li>Prices are November list prices from the bill. Estimates exclude tax, which falls in proportion (~3.8%).</li>
+  </ul>
+</section>
+
+
+<section id="evidence" aria-labelledby="evidence-h">
+  <h2 id="evidence-h">Evidence</h2>
+  <details>
+    <summary>Commitment utilisation (November)</summary>
+    <div class="evidence">
+      <p>Compute Savings Plans: $1,519 committed, 96.2% used, $1,067 net savings. Coverage is 90.4%. ECS Fargate is 100% covered ($2,338 on-demand equivalent), and Lambda is 91% covered. DynamoDB has $262 on-demand with no commitment.</p>
+      <p>RDS reserved coverage: m6g.4xlarge, t3.small and t3.medium 100%. t3.2xlarge 94%, t3.large 75%. ElastiCache and OpenSearch 0%.</p>
+    </div>
+  </details>
+  <details>
+    <summary>Prod utilisation (November, CloudWatch)</summary>
+    <div class="evidence">
+      <div class="table-scroll">
+        <table class="mid">
+          <thead><tr><th>Resource</th><th>Size</th><th class="num">CPU avg</th><th class="num">Peak hour CPU</th><th class="num">Peak hour mem</th></tr></thead>
+          <tbody>
+            <tr><td>tamm-api ×8</td><td>1 vCPU / 8 GB</td><td class="num">1.3%</td><td class="num">8.8%</td><td class="num">20.3%</td></tr>
+            <tr><td>tamm-web ×8</td><td>1 vCPU / 8 GB</td><td class="num">5.5%</td><td class="num">25.2%</td><td class="num">22.2%</td></tr>
+            <tr><td>topfan-api</td><td>4 vCPU / 16 GB</td><td class="num">1.6%</td><td class="num">5.6%</td><td class="num">30.5%</td></tr>
+            <tr><td>tamm-queues-critical</td><td>4 vCPU / 12 GB</td><td class="num">0.9%</td><td class="num">5.4%</td><td class="num">26.6%</td></tr>
+            <tr><td>tamm-queues-searchkick</td><td>4 vCPU / 8 GB</td><td class="num">0.7%</td><td class="num">5.3%</td><td class="num">73.1%</td></tr>
+            <tr><td>tamm-prod (RDS)</td><td>m6g.4xlarge</td><td class="num">5.2%</td><td class="num">18.9%</td><td class="num">~28 of 64 GB</td></tr>
+            <tr><td>tamm-prod-reader (RDS)</td><td>t3.2xlarge</td><td class="num">8.1%</td><td class="num">46.7%</td><td class="num">—</td></tr>
+            <tr><td>tamm-prod-web-redis</td><td>m6g.large</td><td class="num">0.7%</td><td class="num">—</td><td class="num">4.8% max</td></tr>
+            <tr><td>topfan-prod-redis</td><td>t3.medium</td><td class="num">0.4%</td><td class="num">—</td><td class="num">0.6% max</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="quiet">The reader replica reaches 99.7% CPU in single minutes, so it is left as is.</p>
+    </div>
+  </details>
+  <details>
+    <summary>Largest S3 buckets (Standard storage)</summary>
+    <div class="evidence">
+      <p class="quiet">audio-assets.&lt;DOMAIN_A&gt; 7.7 TB · staging-audio-assets.&lt;DOMAIN_B&gt; 6.5 TB · audio-assets.&lt;DOMAIN_B&gt; 5.6 TB · &lt;STAGING_AUDIO_BUCKET_2&gt; 3.5 TB · tamm-assets.&lt;DOMAIN_B&gt; 2.2 TB · assets.staging-tamm.&lt;DOMAIN_B&gt; 1.7 TB · tamm-staging-assets.&lt;DOMAIN_B&gt; 1.7 TB · codepipeline-us-east-1-&lt;SUFFIX&gt; 1.1 TB · app-assets.&lt;DOMAIN_A&gt; 1.1 TB · &lt;DEV_PIPELINE_BUCKET&gt; 1.1 TB · app-assets.&lt;DOMAIN_B&gt; 0.9 TB · &lt;LIVE_STREAMS_BUCKET&gt; 0.8 TB · assets.staging-cms.&lt;DOMAIN_B&gt; 0.8 TB · cms-staging-assets.&lt;DOMAIN_B&gt; 0.8 TB · tamm-assets.&lt;DOMAIN_A&gt; 0.8 TB. None of these has a lifecycle rule.</p>
+    </div>
+  </details>
+  <details>
+    <summary>CloudFront invalidation sources (CloudTrail, November)</summary>
+    <div class="evidence">
+      <div class="table-scroll">
+        <table class="mid">
+          <thead><tr><th>Caller</th><th class="num">Paths</th><th class="num">Calls</th><th class="num">Distributions</th></tr></thead>
+          <tbody>
+            <tr><td>Topfan-lite-qa-secondary-chil Lambda role</td><td class="num">9,622</td><td class="num">2,406</td><td class="num">20</td></tr>
+            <tr><td>Topfan-lite-qa-stack Lambda role</td><td class="num">6,191</td><td class="num">50</td><td class="num">1</td></tr>
+            <tr><td>codebuild-topfanlite-seo-s3-wl-qa-build</td><td class="num">2,363</td><td class="num">2,363</td><td class="num">20</td></tr>
+            <tr><td>Topfans-lite-stage-secondary Lambda role</td><td class="num">1,917</td><td class="num">480</td><td class="num">8</td></tr>
+            <tr><td>Topfans-lite-stage-stack schedule role</td><td class="num">807</td><td class="num">2</td><td class="num">1</td></tr>
+            <tr><td>codebuild-topfanlite-seo-s3-wl-stage-build</td><td class="num">477</td><td class="num">477</td><td class="num">7</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="quiet">The first 1,000 paths each month are free. After that, each path costs $0.005, and <code>/*</code> counts as one path.</p>
+    </div>
+  </details>
+  <details>
+    <summary>How this was gathered</summary>
+    <div class="evidence">
+      <p class="quiet">The cost scan ran read-only through the AWS CLI as <code>&lt;READONLY_IAM_USER&gt;</code> on 1 Dec 2026. Sources: Cost Explorer by service, usage type and region; Savings Plan and reservation coverage; EC2, EBS, EIP, NAT, VPC endpoints; ECS services and task definitions; ECR images; RDS, ElastiCache, OpenSearch, DynamoDB; S3 bucket sizes, versioning and lifecycle; CloudWatch logs, metrics and dashboards; CloudFront distributions and CloudTrail invalidation events; CodeBuild projects and builds; WAF, Lightsail and Lambda provisioned concurrency. The security scan on 10 Dec 2026 used only describe, list and get calls, plus unsigned header requests to confirm public access. Regions checked: us-east-1, us-east-2, us-west-1, us-west-2, ap-south-1.</p>
+    </div>
+  </details>
+</section>
+
+
+<footer><span>Cost scan 1 Dec 2026, security scan 10 Dec 2026</span><span>Read-only. No AWS resources were changed.</span></footer>
+</main>
+</body>
+</html>
