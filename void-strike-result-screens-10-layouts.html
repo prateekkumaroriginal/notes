@@ -262,6 +262,9 @@ body{margin:0 auto;max-width:1160px;padding:clamp(16px,3vw,40px);font-family:var
 .v10-tile{display:flex;flex-direction:column;gap:10px;padding:18px 24px;transform-origin:top;animation:v10flip .4s var(--sweep) var(--d) both}
 @keyframes v10flip{from{opacity:0;transform:rotateX(-90deg)}}
 .v10-tile .cnt{font-size:42px;line-height:1}
+/* ---------- 11 ticker + hero ---------- */
+.v11{position:absolute;inset:250px 0 0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:34px}
+.stage[data-v="11"] .ship{left:13%;top:64%}
 </style>
 
 </head>
@@ -340,7 +343,12 @@ const V=[
 ['Blinds',D=>{const o=slow(D,700);return '<div class="v10-blinds">'+Array.from({length:10},(_,i)=>'<i style="--i:'+i+'"></i>').join('')+'</div><div class="v10">'
  +'<h1 class="ttl v10-t"><span class="out" style="--d:'+(800+o)+'ms">'+D.w[0]+'</span><span style="--d:'+(800+o)+'ms">'+D.w[1]+'</span></h1><div class="bar" style="--d:'+(1100+o)+'ms"></div><div class="v10-grid">'
  +D.stats.map((s,i)=>{const d=1150+o+i*(D.tally?200:110);return '<div class="v10-tile game-panel" style="--d:'+d+'ms"><span class="lbl">'+s[0]+'</span>'+val(D,s,d+200)+'</div>'}).join('')
- +'</div><div class="row">'+btns(D,(D.tally?2100:1700)+o)+'</div></div>'}]
+ +'</div><div class="row">'+btns(D,(D.tally?2100:1700)+o)+'</div></div>'}],
+['Ticker hero',D0=>{const D=Object.assign({},D0,{tally:true});const o=slow(D,500);const h=D.stats[D.hero];const rest=D.stats.filter((_,i)=>i!==D.hero);const unit=('<span>'+D.title+'</span>'+ic(D,'')).repeat(5);const d0=750+o;
+ return '<div class="scrim a-fade" style="--d:300ms"></div><div class="v8-band"><div class="v8-track">'+unit+unit+'</div></div><div class="v11">'
+ +'<div class="v5-hero a-rise" style="--d:'+d0+'ms">'+val(D,h,d0+100)+'<span class="lbl">'+h[0]+'</span></div>'
+ +'<div class="v5-side">'+rest.map((s,i)=>{const d=d0+300+i*180;return '<div class="v5-s a-rise" style="--d:'+d+'ms">'+val(D,s,d+100)+'<span class="lbl">'+s[0]+'</span></div>'}).join('')+'</div>'
+ +'<div class="row">'+btns(D,d0+1100)+'</div></div>'}]
 ];
 
 const root=document.getElementById('root');
