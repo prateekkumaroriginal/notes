@@ -266,12 +266,6 @@ td code { white-space: nowrap; overflow-wrap: normal; }
     <div class="row"><span class="step">Step 3</span><div><h3>Resolve conflicts locally</h3><p>Fix each conflicted file, stage it, and commit the merge.</p></div></div>
     <div class="row"><span class="step">Step 4</span><div><h3>Push or open a new PR</h3><p>Push the branch to update the open PR, or open a new PR if there is none.</p></div></div>
   </div>
-  <pre><code>git switch hotfix/release-0.0.28/icon-fix
-git pull --no-rebase origin release-0.0.28
-<span class="c"># fix the conflicted files, then</span>
-git add &lt;files&gt;
-git commit
-git push</code></pre>
   <p><strong>Only use <code>--no-rebase</code>.</strong> Never rebase: no <code>git pull --rebase</code> and no <code>git rebase</code>. Rebasing rewrites commits other people may already have, and needs a force push.</p>
 </section>
 
