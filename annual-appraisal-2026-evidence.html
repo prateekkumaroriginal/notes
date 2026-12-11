@@ -1,0 +1,418 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Annual appraisal 2026: work evidence</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@94,700&family=Geist:wght@400;700&family=Geist+Mono:wght@400&display=swap">
+<style>
+/* Cool near-black reading style.
+   Type: sizes divisible by 4 (12 diagrams / 16 / 20 / 24 / 28 / 32 / 40 / 60), weights 400 and 700 only.
+   Layout: content full width up to 1080px; space, not rules, between sections. */
+:root {
+  color-scheme: dark;
+  --bg: #0a0b0d;
+  --surface: #121418;
+  --surface-2: #181b21;
+  --line: #22262d;
+  --ink: #e6e9ee;
+  --body: #b9bec7;
+  --dim: #8b919b;
+  --faint: #767c87;
+  --button-line: #4b525d;
+  --accent: #7ab1ec;
+  --teal: #8fd0c4;
+  --code: #b3c8de;
+  --title: "Archivo", "Geist", ui-sans-serif, system-ui, sans-serif;
+  --font: "Geist", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --mono: "Geist Mono", ui-monospace, "SFMono-Regular", Consolas, monospace;
+  --size-small: 16px;
+  --size-body: 20px;
+  --size-large: 24px;
+  --size-h2: 32px;
+  --size-stat: 40px;
+  --size-h1: 60px;
+}
+* { box-sizing: border-box; }
+html { background: var(--bg); scroll-behavior: smooth; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+body {
+  margin: 0;
+  padding-top: env(safe-area-inset-top, 0px);
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+  background: var(--bg);
+  color: var(--body);
+  font: 400 var(--size-body)/1.6 var(--font);
+  -webkit-font-smoothing: antialiased;
+  overflow-wrap: break-word;
+}
+::selection { background: color-mix(in srgb, var(--accent) 35%, transparent); color: var(--ink); }
+a { color: var(--ink); text-decoration-color: var(--button-line); text-underline-offset: 4px; text-decoration-thickness: 1px; }
+a:hover { color: var(--accent); text-decoration-color: currentColor; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
+strong { color: var(--ink); font-weight: 700; }
+em { font-style: normal; color: var(--ink); }
+
+/* Page column */
+.page {
+  max-width: 1080px;
+  margin: 0 auto;
+  padding-left: max(20px, env(safe-area-inset-left, 0px), 5vw);
+  padding-right: max(20px, env(safe-area-inset-right, 0px), 5vw);
+}
+@media (min-width: 1240px) {
+  .page { padding-left: max(20px, env(safe-area-inset-left, 0px)); padding-right: max(20px, env(safe-area-inset-right, 0px)); }
+}
+
+/* Titles */
+h1, h2, h3 { font-family: var(--title); font-weight: 700; font-stretch: 94%; color: var(--ink); margin: 0; text-wrap: balance; }
+h1 { font-size: var(--size-h1); line-height: 1.07; letter-spacing: -0.02em; }
+h1 .accent { color: var(--accent); }
+h2 { font-size: var(--size-h2); line-height: 1.25; letter-spacing: -0.01em; }
+h3 { font-size: var(--size-large); line-height: 1.33; }
+
+/* Header */
+.hero { padding-block: 80px 40px; display: grid; gap: 24px; }
+.deck { font-size: var(--size-large); line-height: 1.5; margin: 0; }
+.meta { display: flex; flex-wrap: wrap; gap: 4px 24px; font-size: var(--size-small); color: var(--dim); margin: 0; }
+
+.contents { border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); display: flex; flex-wrap: wrap; gap: 0 4px; padding-block: 4px; }
+.contents a { font-size: var(--size-small); color: var(--body); text-decoration: none; padding: 12px; min-height: 44px; display: inline-flex; align-items: center; }
+.contents a:first-child { padding-left: 0; }
+.contents a:hover { color: var(--ink); text-decoration: underline; text-decoration-color: var(--accent); }
+
+/* Sections: separated by space only */
+section { padding-block: 48px; display: grid; grid-template-columns: minmax(0, 1fr); gap: 24px; scroll-margin-top: 16px; min-width: 0; }
+section > h2 { margin-bottom: 4px; }
+p, ul, ol { margin: 0; }
+ul, ol { padding-left: 24px; }
+li + li { margin-top: 8px; }
+li::marker { color: var(--dim); }
+.quiet { font-size: var(--size-small); color: var(--dim); }
+.success { color: var(--teal); }
+
+/* Steps: labeled rows with inner rules only */
+.rows { display: grid; border-top: 1px solid var(--line); }
+.row { display: grid; grid-template-columns: 96px minmax(0, 1fr); gap: 8px 24px; padding-block: 24px; border-bottom: 1px solid var(--line); }
+.row:last-child { border-bottom: 0; }
+.row > .step { font: 400 var(--size-small)/2 var(--mono); color: var(--accent); }
+.row > div { display: grid; gap: 4px; }
+.rows.plain .row { grid-template-columns: minmax(0, 1fr); }
+
+/* Parallel items */
+.grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 32px; }
+.grid.three { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.grid > div { display: grid; gap: 8px; align-content: start; }
+
+/* Code */
+code { font: 400 var(--size-small)/1.5 var(--mono); color: var(--code); background: var(--surface-2); padding: 2px 6px; overflow-wrap: anywhere; }
+pre { margin: 0; padding: 20px 24px; background: var(--surface); border: 1px solid var(--line); border-left: 2px solid var(--accent); overflow-x: auto; font: 400 var(--size-small)/1.75 var(--mono); color: var(--ink); }
+pre code { font: inherit; color: inherit; background: none; padding: 0; white-space: pre; overflow-wrap: normal; }
+.k { color: var(--accent); }
+.s { color: var(--teal); }
+.c { color: var(--faint); }
+
+/* Tables */
+.table-scroll { overflow-x: auto; border-top: 1px solid var(--line); }
+table { border-collapse: collapse; width: 100%; font-size: var(--size-small); line-height: 1.5; }
+th, td { text-align: left; vertical-align: top; padding: 12px 16px 12px 0; border-bottom: 1px solid var(--line); }
+tr:last-child td { border-bottom: 0; }
+th { font: 400 var(--size-small)/1.5 var(--mono); color: var(--dim); }
+td:first-child { color: var(--ink); }
+
+/* Diagrams */
+figure { margin: 0; display: grid; gap: 12px; min-width: 0; }
+.diagram { overflow-x: auto; background: var(--surface); border: 1px solid var(--line); padding: 24px; }
+.diagram svg { display: block; width: 100%; min-width: 760px; height: auto; }
+figcaption { font-size: var(--size-small); line-height: 1.5; color: var(--dim); }
+.d-box { fill: var(--surface-2); stroke: var(--line); stroke-width: 1.2; }
+.d-box.key { stroke: color-mix(in srgb, var(--accent) 70%, var(--line)); }
+.d-box.ok { stroke: color-mix(in srgb, var(--teal) 70%, var(--line)); }
+.d-title { fill: var(--ink); font: 700 16px var(--font); }
+.d-label { fill: var(--dim); font: 400 12px var(--mono); }
+.d-edge { stroke: var(--accent); stroke-width: 1.6; fill: none; }
+.d-edge.back { stroke: var(--teal); }
+.d-edge.dash { stroke: var(--faint); stroke-dasharray: 5 5; }
+.d-head { fill: var(--accent); }
+.d-head.back { fill: var(--teal); }
+.d-head.dash { fill: var(--dim); }
+
+/* Disclosures */
+details { display: grid; }
+summary { display: flex; align-items: center; gap: 12px; min-height: 44px; list-style: none; cursor: pointer; font-size: var(--size-small); font-weight: 700; color: var(--ink); }
+summary::-webkit-details-marker { display: none; }
+summary::before { content: "+"; width: 16px; text-align: center; color: var(--accent); font: 400 var(--size-large)/1 var(--font); }
+details[open] > summary::before { content: "−"; }
+.problem > summary { color: var(--dim); font-weight: 400; }
+.inset { margin-top: 8px; padding: 16px 20px; background: var(--surface); border-left: 2px solid var(--accent); display: grid; gap: 12px; }
+.evidence { padding-top: 8px; color: var(--body); display: grid; gap: 12px; }
+.source-index { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px 32px; padding-left: 24px; font-size: var(--size-small); }
+
+footer { padding-block: 8px 64px; font-size: var(--size-small); color: var(--faint); display: flex; flex-wrap: wrap; gap: 4px 20px; }
+footer a { color: var(--dim); }
+
+@media (max-width: 680px) {
+  :root { --size-h1: 40px; --size-h2: 28px; --size-stat: 32px; }
+  .hero { padding-block: 48px 32px; gap: 20px; }
+  .contents { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0; }
+  .contents a, .contents a:first-child { padding: 12px 0; }
+  section { padding-block: 32px; gap: 20px; }
+  section > h2 { margin-bottom: 0; }
+  .row { grid-template-columns: minmax(0, 1fr); gap: 4px; padding-block: 16px 20px; }
+  .row > .step { line-height: 1.5; }
+  .grid, .grid.three, .source-index { grid-template-columns: minmax(0, 1fr); gap: 24px; }
+  .diagram { padding: 16px; }
+  pre { padding: 16px; }
+}
+@media print {
+  :root { color-scheme: light; --bg: #fff; --surface: #f2f4f7; --surface-2: #e8ebf0; --line: #d0d5dc; --ink: #0a0b0d; --body: #1d2128; --dim: #4b525d; --faint: #6b717b; --accent: #1f5fa8; --teal: #1d6b5f; --code: #1d2128; }
+  .page { padding: 0; max-width: none; }
+  details::details-content { content-visibility: visible; }
+  details:not([open]) > :not(summary) { display: block; }
+  pre, pre code { white-space: pre-wrap; overflow-wrap: anywhere; }
+}
+
+.stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 32px; }
+.stats > div { display: grid; gap: 4px; align-content: start; }
+.stat { font: 700 var(--size-stat)/1.2 var(--title); font-stretch: 94%; color: var(--ink); }
+.stats p { font-size: var(--size-small); line-height: 1.5; color: var(--dim); }
+.row > .step { overflow-wrap: anywhere; }
+@media (max-width: 680px) { .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; } }
+</style>
+</head>
+<body>
+<div class="page">
+
+<header class="hero">
+  <h1>Annual appraisal 2026: <span class="accent">work evidence</span></h1>
+  <p class="deck">What you shipped between 1 December 2025 and 8 December 2026, taken from 30 local repositories and both GitHub accounts, plus the checks to make before it goes into the form.</p>
+  <p class="meta"><span>Prateek Kumar</span><span>Compiled 8 December 2026</span><span>Sources: git history, GitHub pull requests</span></p>
+</header>
+
+<nav class="contents" aria-label="Contents">
+  <a href="#numbers">Numbers</a>
+  <a href="#topfan">TopFan</a>
+  <a href="#features">Features</a>
+  <a href="#psmri">PSMRI</a>
+  <a href="#personal">Personal</a>
+  <a href="#timeline">Timeline</a>
+  <a href="#submit">Before submitting</a>
+</nav>
+
+<section id="numbers">
+  <h2>The year in numbers</h2>
+  <div class="stats">
+    <div><span class="stat">606</span><p>pull requests merged on the work account, out of 657 opened</p></div>
+    <div><span class="stat">95</span><p>teammates' pull requests reviewed</p></div>
+    <div><span class="stat">1,312</span><p>commits in the TopFan web frontend, across all branches</p></div>
+    <div><span class="stat">114</span><p>pull requests merged on personal projects</p></div>
+  </div>
+  <p class="quiet">Counts come from the GitHub search API and <code>git log --no-merges</code>. The commit figure counts every branch, so cherry-picked commits appear more than once.</p>
+</section>
+
+<section id="topfan">
+  <h2>TopFan web frontend</h2>
+  <p>Six pieces of work stand out. Each one is larger than a feature ticket and has a number or a pull request behind it.</p>
+  <div class="rows">
+    <div class="row">
+      <span class="step">Sep–Oct</span>
+      <div>
+        <h3>Angular 21 modernisation</h3>
+        <ul>
+          <li>Moved the whole app to standalone components and deleted <code>SharedModule</code> and <code>AppModule</code> (#10840, #10871, #10862, 778 files).</li>
+          <li>Migrated 550 templates to built-in control flow (#10867).</li>
+          <li>Migrated 1,108 inputs, 383 outputs and 562 queries to the signal APIs (#10872).</li>
+          <li>Enabled hydration with event replay and switched routing to <code>provideRouter</code> (#10824).</li>
+          <li>Each step shipped with a written plan and a verification checklist.</li>
+        </ul>
+      </div>
+    </div>
+    <div class="row">
+      <span class="step">Nov–Dec</span>
+      <div>
+        <h3>Deploy pipeline speed</h3>
+        <ul>
+          <li>White-label sites compile once per deploy instead of once per tenant. A QA tenant prerender went from about 201 s to about 77 s.</li>
+          <li>Patched <code>@angular/ssr</code> and <code>@angular/build</code> so critical-CSS inlining runs about 5× faster.</li>
+          <li>Moved the repository from npm to pnpm 11 and from Node 20 to Node 24.</li>
+          <li>Uploads run 16 transfers instead of 2.</li>
+        </ul>
+        <p class="quiet">The umbrella pull request (#11306) is still open. Compile-once has already run on QA and staging.</p>
+      </div>
+    </div>
+    <div class="row">
+      <span class="step">Oct–Dec</span>
+      <div>
+        <h3>Page-load performance</h3>
+        <ul>
+          <li>Homepage data starts loading before Angular boots. The profile card appears about 150–240 ms after the API returns (#11122, #11143).</li>
+          <li>Icon fonts went from about 265 KB to about 93 KB on a first visit, a 65% cut (#11014).</li>
+          <li>Removed unused third-party scripts from first paint (#10973).</li>
+          <li>Fixed S3 cache headers and image priorities (#11000) and added chunk preloading (#11183).</li>
+          <li>Dropped redundant owner-profile requests on white-label pages (#11088, #11277).</li>
+          <li>Found and fixed tenant sites serving a stale fallback shell since 4 November (#11340).</li>
+        </ul>
+      </div>
+    </div>
+    <div class="row">
+      <span class="step">Mar–Jun</span>
+      <div>
+        <h3>Skeleton loaders across the app</h3>
+        <ul>
+          <li>Replaced spinners with skeletons on profile, store, wallet, insights, forum, events and chat room, in about 40 pull requests.</li>
+          <li>Removed <code>ngx-spinner</code> entirely.</li>
+          <li>Fixed the hydration flashes and layout shifts that prerendering exposed.</li>
+        </ul>
+      </div>
+    </div>
+    <div class="row">
+      <span class="step">Oct–Nov</span>
+      <div>
+        <h3>Messages revamp</h3>
+        <ul>
+          <li>Cursor-paged inbox, live websocket updates and unread counts (#10900).</li>
+          <li>Read receipts, scheduled message previews and per-file upload progress.</li>
+          <li>A long run of paid-message, tip and checkout fixes.</li>
+        </ul>
+      </div>
+    </div>
+    <div class="row">
+      <span class="step">Oct</span>
+      <div>
+        <h3>Team enablement</h3>
+        <p>Set up the AI-agent workflow for the repository: <code>AGENTS.md</code>, a skills-first pipeline, a <code>knowledge/</code> folder, decision records and a <code>/debug-trace</code> skill (#10914, #10959).</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="features">
+  <h2>Features shipped</h2>
+  <div class="grid three">
+    <div>
+      <h3>Fan engagement</h3>
+      <ul>
+        <li>Loyalty points</li>
+        <li>Fan badges</li>
+        <li>Complementary subscriptions</li>
+        <li>Targeted push notifications</li>
+        <li>Group selection for events, offers, merchandise and courses</li>
+      </ul>
+    </div>
+    <div>
+      <h3>Creator tools</h3>
+      <ul>
+        <li>Portfolio insights</li>
+        <li>User segmentation filters</li>
+        <li>Outbound emails</li>
+        <li>SMS and email opt-out page</li>
+        <li>White-label verification page</li>
+      </ul>
+    </div>
+    <div>
+      <h3>Payments and admin</h3>
+      <ul>
+        <li>Stripe 3DS and Apple Pay recurring checkout</li>
+        <li>Transaction history with CSV export</li>
+        <li>Currencies configuration</li>
+        <li>Creator revenue sheet download</li>
+        <li>Imported-fan management</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section id="psmri">
+  <h2>PSMRI AMRIT</h2>
+  <p>A second client, started in late November.</p>
+  <ul>
+    <li>Radiographer workspace for Stop TB camps: worklist and X-ray upload for remote review (MMU-UI #551, 2,066 lines added).</li>
+    <li>Clinical specialist user type and camp mapping in the admin panel (ADMIN-UI #191).</li>
+    <li>Production base path fix for the clinician app (TBMJA-Clinician-UI #5).</li>
+  </ul>
+  <p class="quiet">Revert pull requests are open against the release branch for #551 and #191. Check their status before citing either one.</p>
+</section>
+
+<section id="personal">
+  <h2>Personal projects</h2>
+  <p>Useful for a learning or initiative section.</p>
+  <div class="table-scroll">
+    <table>
+      <thead><tr><th>Project</th><th>What it is</th><th>Evidence</th></tr></thead>
+      <tbody>
+        <tr><td>Overidify</td><td>Chrome extension for header and network overrides, with an MCP server so AI agents can manage rules</td><td>195 commits, released to v0.5.1</td></tr>
+        <tr><td>Slime</td><td>Form-fill Chrome extension with collections, post-actions and import/export</td><td>62 commits</td></tr>
+        <tr><td>Clipboard Deck, Koi Pond</td><td>GNOME Shell extensions</td><td>41 commits</td></tr>
+        <tr><td>Skills</td><td>Agent skills, including a video render kit</td><td>Renders 2.4–3.2× faster, with benchmarks</td></tr>
+        <tr><td>Bullet-hell game</td><td>Browser game with enemies, skills and screens</td><td>100 commits</td></tr>
+        <tr><td>GenAI learning</td><td>Chatbot, AI dashboard and writer agent</td><td>July–August</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section id="timeline">
+  <h2>Timeline</h2>
+  <div class="table-scroll">
+    <table>
+      <thead><tr><th>Period</th><th>Main work</th><th>Frontend commits</th></tr></thead>
+      <tbody>
+        <tr><td>Dec–Feb</td><td>Segmentation, opt-out, new cache policy, outbound emails, push notifications, portfolio insights</td><td>411</td></tr>
+        <tr><td>Mar–Jun</td><td>Badges, loyalty points, skeleton loaders, group selection</td><td>414</td></tr>
+        <tr><td>Jul–Aug</td><td>No TopFan commits. GenAI learning projects</td><td>0</td></tr>
+        <tr><td>Sep–Oct</td><td>Angular 21 migration, messages revamp, first-paint work</td><td>225</td></tr>
+        <tr><td>Nov–Dec</td><td>Deploy pipeline, white-label load speed, translation fixes, PSMRI</td><td>261</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section id="submit">
+  <h2>Before submitting</h2>
+  <div class="rows">
+    <div class="row">
+      <span class="step">Step 1</span>
+      <div>
+        <h3>Fill the July–August gap</h3>
+        <p>The TopFan repository has no commits from you in those two months. Add what you worked on. It is not visible in the repositories on this machine.</p>
+      </div>
+    </div>
+    <div class="row">
+      <span class="step">Step 2</span>
+      <div>
+        <h3>Label the measurements</h3>
+        <p>Every timing and size figure comes from your pull request descriptions. They are lab or local runs, not production metrics. Say so in the form, or swap in production numbers if you have them.</p>
+      </div>
+    </div>
+    <div class="row">
+      <span class="step">Step 3</span>
+      <div>
+        <h3>Confirm open items</h3>
+        <p>Check where #11306 and the two PSMRI reverts stand on the day you submit. Describe them as in progress if they have not merged.</p>
+      </div>
+    </div>
+    <div class="row">
+      <span class="step">Step 4</span>
+      <div>
+        <h3>Credit shared work accurately</h3>
+        <p>The core translation system was a teammate's. Your part was the translation modal and the fixes for the language-switch flash.</p>
+      </div>
+    </div>
+    <div class="row">
+      <span class="step">Step 5</span>
+      <div>
+        <h3>Map evidence to the form's questions</h3>
+        <p>The form's sections were not available when this was compiled. Paste the questions and each item here can be placed under the right one.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <span>Period covered: 1 December 2025 to 8 December 2026</span>
+  <span>Pull request numbers refer to topfan/TopFansLite-WebFrontend unless a repository is named</span>
+</footer>
+
+</div>
+</body>
+</html>
