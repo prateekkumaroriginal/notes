@@ -51,7 +51,6 @@ if(t<620){
 k.save();k.globalCompositeOperation='lighter'
 if(id===0){
 for(let i=0;i<D.AFTERIMAGE_COUNT;i++){let age=t-i*D.AFTERIMAGE_INTERVAL_MS;if(age<0)continue;let q=i*D.AFTERIMAGE_INTERVAL_MS/D.DURATION_MS,b=cl(1-age/320);let u=L*q;glow(u,0,39,23,pal[1],b*.42);ship(u,0,b*.85,ghosts[view.color][i]);for(let j of [-1,1])path([[u-26,j*14],[u+1,j*14]],pal[4],.6,b*.6)}
-hoop(0,0,5+t*.034,14+t*.11,pal[3],1-t/265,1.2)
 glow(x,0,34,30,pal[4],.35*power)
 }
 if(id===1){
@@ -90,8 +89,6 @@ glow(x,0,43,43,bright,power*.67)
 }
 k.restore()}
 if(id===2&&t<215){ship(0,0,cl(1-t/60));ship(L,0,cl((t-88)/62));ship(x,0,.17)}else ship(x,0)
-if(t<D.INVULNERABILITY_MS){let a=cl((D.INVULNERABILITY_MS-t)/85),c=pal[4]
-k.globalCompositeOperation='lighter';hoop(x,0,29,29,c,a*.85,1.2,-pi*.45,pi*.45);glow(x+23,0,10,22,c,a*.28);k.globalCompositeOperation='source-over'}
 }
 async function init(){
 let img=document.getElementById('art');await img.decode();sc.imageSmoothingQuality='high';sc.translate(64,64);sc.rotate(C.PLAYER_SPRITE_FORWARD_ROTATION_OFFSET_RADIANS);sc.drawImage(img,-64,-64,128,128)
