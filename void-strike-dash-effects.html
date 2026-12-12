@@ -50,7 +50,7 @@ glow(x-19,0,17,7,"#2a6bff",.58);glow(x-20,0,10,3,"#7dffe9",.7)
 if(t<620){
 k.save();k.globalCompositeOperation='lighter'
 if(id===0){
-for(let i=0;i<D.AFTERIMAGE_COUNT;i++){let age=t-i*D.AFTERIMAGE_INTERVAL_MS;if(age<0)continue;let q=i*D.AFTERIMAGE_INTERVAL_MS/D.DURATION_MS,b=cl(1-age/320);let u=L*q;glow(u,0,39,23,pal[1],b*.42);ship(u,0,b*.85,ghosts[view.color][i]);for(let j of [-1,1])path([[u-26,j*14],[u+1,j*14]],pal[4],.6,b*.6)}
+for(let i=0;i<D.AFTERIMAGE_COUNT;i++){let age=t-i*D.AFTERIMAGE_INTERVAL_MS;if(age<0)continue;let q=i*D.AFTERIMAGE_INTERVAL_MS/D.DURATION_MS,b=cl(1-age/320);let u=L*q;glow(u,0,39,23,pal[1],b*.42);ship(u,0,b*.85,ghosts[view.color][i])}
 glow(x,0,34,30,pal[4],.35*power)
 }
 if(id===1){
