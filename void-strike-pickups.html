@@ -1,0 +1,466 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Pickups · Void Strike</title>
+<style>/* Cool near-black reading style.
+   Type: sizes divisible by 4 (12 diagrams / 16 / 20 / 24 / 28 / 32 / 40 / 60), weights 400 and 700 only.
+   Layout: content full width up to 1080px; space, not rules, between sections. */
+:root {
+  color-scheme: dark;
+  --bg: #0a0b0d;
+  --surface: #121418;
+  --surface-2: #181b21;
+  --line: #22262d;
+  --ink: #e6e9ee;
+  --body: #b9bec7;
+  --dim: #8b919b;
+  --faint: #767c87;
+  --button-line: #4b525d;
+  --accent: #7ab1ec;
+  --teal: #8fd0c4;
+  --code: #b3c8de;
+  --title: "Archivo", "Geist", ui-sans-serif, system-ui, sans-serif;
+  --font: "Geist", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --mono: "Geist Mono", ui-monospace, "SFMono-Regular", Consolas, monospace;
+  --size-small: 16px;
+  --size-body: 20px;
+  --size-large: 24px;
+  --size-h2: 32px;
+  --size-stat: 40px;
+  --size-h1: 60px;
+}
+:root{--font-sans:var(--font);--font-mono:var(--mono);--foreground:var(--ink);--muted-foreground:var(--dim);--secondary:var(--surface-2);--ring:var(--accent);--radius:10px}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--font)}
+main{max-width:830px;margin:auto;padding:clamp(16px,4vw,48px);display:flex;flex-direction:column;gap:14px}
+a{color:#aab6ca;text-decoration:none;font-size:14px;align-self:flex-start}a:hover{text-decoration:underline}
+h1{font:700 clamp(28px,5vw,44px) var(--title);margin:0;letter-spacing:-.035em}
+
+#list{display:grid;gap:16px}
+.pair header,.pair button,.tag,.pair header div{display:flex;align-items:center;gap:7px}
+.pair header{justify-content:space-between;height:37px;font:600 16px var(--font-sans)}
+.pair header div{gap:12px}
+.pair header span{color:var(--muted-foreground);font:500 14px var(--font-mono)}
+.pair button{border:none;background:transparent;font:500 13px var(--font-sans);color:var(--foreground);cursor:pointer;padding:7px;border-radius:var(--radius);transition:background .18s,color .18s}
+.pair header button:hover{background:var(--secondary)}
+.pair button:focus-visible{outline:2px solid var(--ring);outline-offset:-3px}
+.field{position:relative;display:flex;border-radius:var(--radius);overflow:hidden;background:#05070b}
+.field canvas{position:absolute;inset:0;width:100%;height:100%}
+.field button{position:relative;width:50%;height:145px;align-items:flex-end;justify-content:center;color:#cad3e0;padding-bottom:12px}
+.field button:hover,.field button:focus-visible{background:#889cce0b;color:white}
+.tag{transition:transform .2s}
+.field button:hover .tag{transform:translateY(-2px)}
+.field button.playing{color:#fff}
+.field button.playing svg{filter:drop-shadow(0 0 4px #a4ebff)}
+.field:after{content:'';position:absolute;left:50%;top:14%;height:72%;width:1px;background:linear-gradient(transparent,#304056,transparent)}
+</style></head><body><main><a href="/#void-strike">← Void Strike</a><h1>Pickups</h1><div id="list"></div></main><script>
+const AUDIO_RENDER={"SFX_PEAK":0.9,"MUSIC_PEAK":0.85,"ENVELOPE_FLOOR":0.0001,"SFX_END_FADE_S":0.004,"NOISE_BUFFER_S":1,"MUSIC_TAIL_S":1.5}, replayIcon="<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"15\" height=\"15\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" class=\"lucide lucide-rotate-ccw\" aria-hidden=\"true\"><path d=\"M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8\"></path><path d=\"M3 3v5h5\"></path></svg>", volumeIcon="<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"15\" height=\"15\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" class=\"lucide lucide-volume2 lucide-volume-2\" aria-hidden=\"true\"><path d=\"M11 4.702a.705.705 0 0 0-1.203-.498L6.413 7.587A1.4 1.4 0 0 1 5.416 8H3a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2.416a1.4 1.4 0 0 1 .997.413l3.383 3.384A.705.705 0 0 0 11 19.298z\"></path><path d=\"M16 9a5 5 0 0 1 0 6\"></path><path d=\"M19.364 18.364a9 9 0 0 0 0-12.728\"></path></svg>", paths=["M2 9.5a5.5 5.5 0 0 1 9.591-3.676.56.56 0 0 0 .818 0A5.49 5.49 0 0 1 22 9.5c0 2.29-1.5 4-3 5.5l-5.492 5.313a2 2 0 0 1-3 .019L5 15c-1.5-1.5-3-3.2-3-5.5","M11.525 2.295a.53.53 0 0 1 .95 0l2.31 4.679a2.123 2.123 0 0 0 1.595 1.16l5.166.756a.53.53 0 0 1 .294.904l-3.736 3.638a2.123 2.123 0 0 0-.611 1.878l.882 5.14a.53.53 0 0 1-.771.56l-4.618-2.428a2.122 2.122 0 0 0-1.973 0L6.396 21.01a.53.53 0 0 1-.77-.56l.881-5.139a2.122 2.122 0 0 0-.611-1.879L2.16 9.795a.53.53 0 0 1 .294-.906l5.165-.755a2.122 2.122 0 0 0 1.597-1.16z","M22 12h-2.48a2 2 0 0 0-1.93 1.46l-2.35 8.36a.25.25 0 0 1-.48 0L9.24 2.18a.25.25 0 0 0-.48 0l-2.35 8.36A2 2 0 0 1 4.49 12H2","M17 11L12 6L7 11 M17 18L12 13L7 18"];
+
+/**
+ * Web Audio concept: an OfflineAudioContext is an audio graph that renders to
+ * memory as fast as the machine allows instead of playing through speakers.
+ * We build each sound out of oscillators and filtered noise, render it once
+ * into an AudioBuffer (raw samples), and from then on playing it is as cheap
+ * as playing a loaded file. The rendering runs on the browser's audio thread,
+ * so it does not block the game.
+ */
+/** White noise shared by every render. AudioBuffers are not tied to a context. */
+const createNoiseBuffer = (sampleRate) => {
+    const buffer = new AudioBuffer({
+        length: Math.ceil(AUDIO_RENDER.NOISE_BUFFER_S * sampleRate),
+        numberOfChannels: 1,
+        sampleRate
+    });
+    const samples = buffer.getChannelData(0);
+    for (let sampleIndex = 0; sampleIndex < samples.length; sampleIndex += 1) {
+        samples[sampleIndex] = Math.random() * 2 - 1;
+    }
+    return buffer;
+};
+/** A looping noise source starting at a random point, so hits do not sound identical. */
+const createNoiseSource = (context, noise) => {
+    const source = context.createBufferSource();
+    source.buffer = noise;
+    source.loop = true;
+    source.loopStart = 0;
+    source.loopEnd = noise.duration;
+    return source;
+};
+/**
+ * Quick rise to `peak`, then a smooth decay to silence at `endS`. This one
+ * shape covers blips, plucks and explosions.
+ */
+const applyPluckEnvelope = (gain, startS, attackS, endS, peak) => {
+    gain.setValueAtTime(AUDIO_RENDER.ENVELOPE_FLOOR, startS);
+    gain.linearRampToValueAtTime(peak, startS + attackS);
+    gain.exponentialRampToValueAtTime(AUDIO_RENDER.ENVELOPE_FLOOR, endS);
+};
+/** Scale the whole buffer so its loudest sample sits exactly at `targetPeak`. */
+const normalizePeak = (buffer, targetPeak) => {
+    let peak = 0;
+    for (let channelIndex = 0; channelIndex < buffer.numberOfChannels; channelIndex += 1) {
+        const samples = buffer.getChannelData(channelIndex);
+        for (let sampleIndex = 0; sampleIndex < samples.length; sampleIndex += 1) {
+            peak = Math.max(peak, Math.abs(samples[sampleIndex]));
+        }
+    }
+    if (peak <= AUDIO_RENDER.ENVELOPE_FLOOR) {
+        return;
+    }
+    const scale = targetPeak / peak;
+    for (let channelIndex = 0; channelIndex < buffer.numberOfChannels; channelIndex += 1) {
+        const samples = buffer.getChannelData(channelIndex);
+        for (let sampleIndex = 0; sampleIndex < samples.length; sampleIndex += 1) {
+            samples[sampleIndex] *= scale;
+        }
+    }
+};
+const scheduleLayer = (context, layer, noise) => {
+    const endS = layer.startS + layer.durationS;
+    const envelope = context.createGain();
+    applyPluckEnvelope(envelope.gain, layer.startS, layer.attackS, endS, layer.gain);
+    envelope.connect(context.destination);
+    if (layer.kind === "tone") {
+        const oscillator = context.createOscillator();
+        oscillator.type = layer.wave;
+        oscillator.frequency.setValueAtTime(layer.startHz, layer.startS);
+        oscillator.frequency.exponentialRampToValueAtTime(layer.endHz, endS);
+        oscillator.connect(envelope);
+        oscillator.start(layer.startS);
+        oscillator.stop(endS);
+        return;
+    }
+    const source = createNoiseSource(context, noise);
+    const filter = context.createBiquadFilter();
+    filter.type = layer.filter;
+    filter.Q.value = layer.q;
+    filter.frequency.setValueAtTime(layer.startHz, layer.startS);
+    filter.frequency.exponentialRampToValueAtTime(layer.endHz, endS);
+    source.connect(filter);
+    filter.connect(envelope);
+    source.start(layer.startS, Math.random() * noise.duration);
+    source.stop(endS);
+};
+/** Guarantees the last sample is silent even if a layer runs past the end. */
+const fadeOutEnd = (buffer) => {
+    const samples = buffer.getChannelData(0);
+    const fadeLength = Math.min(samples.length, Math.ceil(AUDIO_RENDER.SFX_END_FADE_S * buffer.sampleRate));
+    const fadeStart = samples.length - fadeLength;
+    for (let fadeIndex = 0; fadeIndex < fadeLength; fadeIndex += 1) {
+        samples[fadeStart + fadeIndex] *= 1 - (fadeIndex + 1) / fadeLength;
+    }
+};
+const renderSfx = async (definition, sampleRate, noise) => {
+    const context = new OfflineAudioContext(1, Math.ceil(definition.durationS * sampleRate), sampleRate);
+    for (const layer of definition.layers) {
+        scheduleLayer(context, layer, noise);
+    }
+    const buffer = await context.startRendering();
+    normalizePeak(buffer, AUDIO_RENDER.SFX_PEAK);
+    fadeOutEnd(buffer);
+    return buffer;
+};
+const ARENA_BORDER_COLOR = 0x8a96a6;
+const ARENA_BORDER_ALPHA = 0.28;
+const ARENA_BORDER_WIDTH = 2;
+const STAR_TILE_SIZE = 512;
+/** Stars are a cool off-white so the only saturated colors on screen are gameplay objects. */
+const STAR_COLOR = "#cfd8e6";
+const STAR_LAYERS = {
+    FAR: {
+        textureKey: "fx-stars-far",
+        starCount: 120,
+        minRadius: 0.4,
+        maxRadius: 0.9,
+        minAlpha: 0.15,
+        maxAlpha: 0.45,
+        driftX: 0,
+        driftY: 6,
+        parallax: 0.015
+    },
+    MID: {
+        textureKey: "fx-stars-mid",
+        starCount: 40,
+        minRadius: 0.8,
+        maxRadius: 1.4,
+        minAlpha: 0.3,
+        maxAlpha: 0.6,
+        driftX: 0,
+        driftY: 14,
+        parallax: 0.04
+    },
+    NEAR: {
+        textureKey: "fx-stars-near",
+        starCount: 10,
+        minRadius: 1.3,
+        maxRadius: 1.7,
+        minAlpha: 0.5,
+        maxAlpha: 0.8,
+        driftX: 0,
+        driftY: 28,
+        parallax: 0.08
+    }
+};
+/** Upper bound on frame delta used by ambient motion, so a hitch never teleports stars. */
+const BACKDROP_MAX_DELTA_MS = 50;
+/** How quickly the parallax focus catches up to its target (exponential smoothing rate, 1/s). */
+const BACKDROP_FOCUS_FOLLOW_RATE = 4;
+/**
+ * Repair pickups: enemies sometimes drop one when destroyed, and flying over
+ * it restores some hull. The drop chance itself is per enemy, in
+ * `enemy-config.ts`.
+ */
+const HEALTH_PICKUP_POOL_SIZE = 12;
+const HEALTH_PICKUP_HEAL_AMOUNT = 15;
+const HEALTH_PICKUP_COLLECT_RADIUS = 28;
+const HEALTH_PICKUP_ATTRACT_RADIUS = 80;
+const HEALTH_PICKUP_ATTRACT_SPEED = 380;
+/** A pickup left alone disappears, so the arena never fills up with them. */
+const HEALTH_PICKUP_LIFETIME_MS = 12000;
+/** For this long before it disappears, the pickup blinks as a warning. */
+const HEALTH_PICKUP_EXPIRY_WARNING_MS = 3000;
+const HEALTH_PICKUP_VISUAL = {
+    COLOR: 0x7dff4a,
+    GLOW_COLOR: 0x2dff6a,
+    DISPLAY_SIZE: 26,
+    GLOW_SCALE: 0.42,
+    GLOW_ALPHA: 0.4,
+    /** The pickup breathes in and out so it reads as alive, not as debris. */
+    PULSE_SPEED_RADIANS_PER_MS: 0.006,
+    PULSE_SCALE_AMOUNT: 0.12,
+    EXPIRY_BLINK_INTERVAL_MS: 160,
+    EXPIRY_BLINK_ALPHA: 0.3,
+    COLLECT_PARTICLE_COUNT: 14,
+    /** Cross arm thickness as a fraction of the texture size. */
+    CROSS_ARM_RATIO: 0.3,
+    CROSS_LENGTH_RATIO: 0.78,
+    CROSS_CORNER_RADIUS: 4
+};
+"use strict";
+const FULL_CIRCLE_RADIANS = Math.PI * 2;
+const HALF = 0.5;
+const GRADIENT_START = 0;
+const GRADIENT_END = 1;
+const SPARK_CORE_STOP = 0.18;
+const SPARK_HALO_STOP = 0.45;
+const SPARK_HALO_ALPHA = 0.35;
+const GLOW_MID_STOP = 0.4;
+const GLOW_MID_ALPHA = 0.28;
+const STAR_WHITE = "#ffffff";
+const GEM_WIDTH_RATIO = 0.62;
+const GEM_OUTLINE_WIDTH = 2;
+const GEM_MID_COLOR = "#c4c4c4";
+const GEM_SHADE_COLOR = "#8a8a8a";
+const COLOR_BYTE_MAX = 255;
+const HEX_RADIX = 16;
+const HEX_BYTE_LENGTH = 2;
+function drawCross(context, size) {
+    const armThickness = size * HEALTH_PICKUP_VISUAL.CROSS_ARM_RATIO;
+    const armLength = size * HEALTH_PICKUP_VISUAL.CROSS_LENGTH_RATIO;
+    const armStart = (size - armLength) * HALF;
+    const armOffset = (size - armThickness) * HALF;
+    context.fillStyle = STAR_WHITE;
+    context.beginPath();
+    context.roundRect(armStart, armOffset, armLength, armThickness, HEALTH_PICKUP_VISUAL.CROSS_CORNER_RADIUS);
+    context.roundRect(armOffset, armStart, armThickness, armLength, HEALTH_PICKUP_VISUAL.CROSS_CORNER_RADIUS);
+    context.fill();
+}
+function drawGem(context, size) {
+    const center = size * HALF;
+    const halfWidth = center * GEM_WIDTH_RATIO;
+    const halfHeight = center - GEM_OUTLINE_WIDTH;
+    const tracePath = () => {
+        context.beginPath();
+        context.moveTo(center, center - halfHeight);
+        context.lineTo(center + halfWidth, center);
+        context.lineTo(center, center + halfHeight);
+        context.lineTo(center - halfWidth, center);
+        context.closePath();
+    };
+    tracePath();
+    context.fillStyle = GEM_SHADE_COLOR;
+    context.fill();
+    // Lit upper-left facet.
+    context.beginPath();
+    context.moveTo(center, center - halfHeight);
+    context.lineTo(center, center);
+    context.lineTo(center - halfWidth, center);
+    context.closePath();
+    context.fillStyle = STAR_WHITE;
+    context.fill();
+    // Mid-tone upper-right facet.
+    context.beginPath();
+    context.moveTo(center, center - halfHeight);
+    context.lineTo(center + halfWidth, center);
+    context.lineTo(center, center);
+    context.closePath();
+    context.fillStyle = GEM_MID_COLOR;
+    context.fill();
+    tracePath();
+    context.lineWidth = GEM_OUTLINE_WIDTH;
+    context.lineJoin = "miter";
+    context.strokeStyle = STAR_WHITE;
+    context.stroke();
+}
+const {sin,cos,PI,abs,max,min}=Math, tau=2*PI
+const designs=['Dockside','Prism','Arcade','Binary','Telemetry']
+const tone=(startHz,endHz,startS,durationS,gain=1,wave='sine',attackS=.003)=>({kind:'tone',wave,startHz,endHz,startS,durationS,gain,attackS})
+const ping=(hz,t,d,g=1,w='sine')=>tone(hz,hz,t,d,g,w)
+const air=(startHz,endHz,startS,durationS,gain,q=2)=>({...tone(startHz,endHz,startS,durationS,gain),kind:'noise',filter:'bandpass',q})
+const recipes=[
+ [air(3300,480,0,.087,1.2),tone(148,68,0,.125,.88),tone(220,440,.035,.24,.6,'triangle'),ping(554,.107,.28,.57),ping(830,.11,.19,.21)],
+ [air(5600,1300,0,.046,.84),tone(490,245,0,.055,.7),tone(980,1468,.019,.13,.8,'triangle')],
+ [ping(523.25,0,.52),ping(1319,0,.24,.25),ping(784,.055,.47,.75),ping(1046.5,.121,.51,.45),ping(1050,.12,.46,.28)],
+ [ping(1568,0,.215),ping(3928,0,.079,.14),ping(2093,.032,.19,.56),ping(3136,.032,.145,.18)],
+ [ping(330,0,.09,.45,'square'),ping(415,.063,.095,.45,'square'),ping(494,.126,.1,.4,'square'),ping(660,.19,.23,.42,'square'),ping(165,.19,.22,.38,'triangle')],
+ [ping(988,0,.056,.43,'square'),ping(1319,.038,.123,.4,'square'),ping(659,.04,.09,.23,'triangle')],
+ [tone(114,310,0,.25,.75,'sine',.028),tone(294,587,.038,.52,.64,'sine',.054),tone(440,880,.064,.53,.5,'sine',.05),air(350,1450,0,.29,.57,4)],
+ [tone(540,2180,0,.137,.87,'sine',.01),tone(810,3270,.008,.14,.33,'sine',.009),air(1850,4600,0,.096,.37)],
+ [tone(180,62,0,.15,.69),ping(392,0,.107,.56),tone(210,80,.101,.117,.55),ping(784,.108,.26,.59),ping(1175,.11,.11,.17)],
+ [tone(1740,1100,0,.047,.8),ping(1479.98,.047,.12,.78),air(6300,2500,.04,.06,.64)]
+]
+const noise=createNoiseBuffer(48000)
+const sounds=recipes.map(layers=>renderSfx({layers,durationS:max(...layers.map(l=>l.startS+l.durationS))+.012},48000,noise))
+let ctx
+async function sound(n){
+ ctx??=new AudioContext()
+ await ctx.resume()
+ const s=ctx.createBufferSource(),g=ctx.createGain()
+ s.buffer=await sounds[n];g.gain.value=[.34,.19,.28,.15,.14,.103,.32,.17,.29,.17][n]
+ s.connect(g).connect(ctx.destination);s.start()
+}
+const glyphs=paths.map(p=>new Path2D(p))
+let k
+function box(x,y,w,h,r,c){k.fillStyle=c;k.beginPath();k.roundRect(x,y,w,h,r);k.fill()}
+function line(points,c,w=1,fill=false){k.beginPath();for(const [x,y] of points)k.lineTo(x,y);if(fill){k.fillStyle=c;k.fill()}else{k.strokeStyle=c;k.lineWidth=w;k.stroke()}}
+function grad(x,y,u,v,...colors){let g=k.createLinearGradient(x,y,u,v);colors.forEach((c,i)=>g.addColorStop(i/(colors.length-1),c));return g}
+function glow(x,y,r,c,a=1){k.save();k.globalAlpha*=a;k.globalCompositeOperation='lighter';let g=k.createRadialGradient(x,y,0,x,y,r);g.addColorStop(0,c);g.addColorStop(.42,c+'50');g.addColorStop(1,c+'00');k.fillStyle=g;k.fillRect(x-r,y-r,r*2,r*2);k.restore()}
+function flare(x,y,r,c){glow(x,y,r*2,c,.5);line([[x-r,y],[x-.9,y-1],[x,y-r*1.5],[x+.9,y-1],[x+r,y],[x+.9,y+1],[x,y+r*1.5],[x-.9,y+1]],'#fff',1,true)}
+function glyph(n,s,c,w=0){k.save();k.scale(s,s);k.translate(-12,-12);k.fillStyle=k.strokeStyle=c;k.lineWidth=w;k.lineCap=k.lineJoin='round';if(w)k.stroke(glyphs[n]);else k.fill(glyphs[n]);k.restore()}
+const assets=[drawCross,drawGem].map((fn,i)=>{const el=document.createElement('canvas');el.width=el.height=i?32:48;fn(el.getContext('2d'),el.width);return el})
+function mark(i,s){k.drawImage(assets[i],-s/2,-s/2,s,s)}
+const colors=[['#81ff83','#42dfff'],['#34ffc0','#809aff'],['#ff4178','#ffbd34'],['#50ff9e','#40cfff'],['#89ff57','#2ef4ff']]
+function dock(i,t,c){
+ k.rotate((i?.21:-.21)+.08*sin(t*1.8))
+ const metal=grad(-26,0,26,0,'#56657a','#eaf6ff','#889ab2','#40516a','#18283e','#b2cee3')
+ box(-26,-28,52,58,9,'#111d32');box(-26,-30,52,57,8,metal)
+ box(-23,-26,46,50,6,'#121925');box(-21,-21,42,42,5,'#334457')
+ box(-19,-19,38,38,4,grad(-17,-18,16,18,'#0b1724','#142639','#040810'))
+ for(let j of [-1,1]){
+  box(-15,j*26-4,30,5,1,'#1a2636')
+  for(let b=-1;b<=1;b++)box(b*9-3,j*26-3,6,2,.7,abs(b)<1+sin(t*4)?c:'#576675')
+  box(j*25-2,-12,4,22,1,'#182535');box(j*25-1,-8,2,14,1,c)
+ }
+ glow(0,0,24,c,.65);k.shadowColor=c;k.shadowBlur=10
+ if(i){k.scale(.88+.12*cos(t*4),1);mark(i,33)}else mark(i,34)
+ k.shadowBlur=0
+}
+function prism(i,t,c){
+ const a=.48*sin(t*1.9), u=cos(a),v=sin(a)
+ const points=i?[[0,-35],[21,-6],[17,11],[0,34],[-17,11],[-21,-6]]:[[-9,-28],[9,-28],[9,-10],[28,-10],[28,10],[9,10],[9,28],[-9,28],[-9,10],[-28,10],[-28,-10],[-9,-10]]
+ const rim=points.map(([x,y])=>[x*u,y]),face=points.map(([x,y])=>[x*u*.68+v*13,y*.69-2])
+ const hue=i?235:159
+ for(let j=0;j<rim.length;j++){
+  let n=(j+1)%rim.length,b=sin(j*3.7+t*2)
+  line([rim[j],rim[n],face[n],face[j]],'hsl('+(hue+16*b)+' 97% '+(57+b*28)+'%)',1,true)
+  line([rim[j],face[n],face[j]],'#ffffff44',1,true)
+  line([rim[j],rim[n]],'#dbffffaa',1)
+ }
+ line(face,grad(-10,-20,15,24,'#fff',c,i?'#4223e5':'#007658',c),1,true)
+ if(i)for(let j=0;j<6;j++)line([face[j],face[(j+1)%6],[6*v,-5]],j%2?'#ffffff3b':'#10208352',1,true)
+ line([...face,face[0]],'#ffffffaa',.8)
+ flare(...rim[i?5:0],4+3*sin(t*4),c)
+}
+const pixels=[0,1].map(i=>{
+ const temp=document.createElement('canvas').getContext('2d')
+ temp.fill(glyphs[i]);temp.stroke(glyphs[i])
+ const data=temp.getImageData(0,0,24,24).data
+ return (x,y)=>data[(y*24+x)*4+3]>125
+})
+function arcade(i,t,c){
+ const on=pixels[i],beat=max(0,sin(t*5))**6
+ k.scale(i?.72+.28*abs(cos(t*2)):1+beat*.1,i?1:1+beat*.1)
+ k.scale(3,3);k.translate(-12,-12)
+ for(let y=0;y<24;y++)for(let x=0;x<24;x++)if(on(x,y)){
+  k.fillStyle=!on(x,y+1)||!on(x+1,y)?(i?'#a4530a':'#94184c'):!on(x,y-1)||!on(x-1,y)?(i?'#fff5a2':'#ffbad6'):x+y===Math.floor(t*24)%46||x<10&&x>5&&y===7?'#fff':y>13?(i?'#ff9317':'#ed174c'):c
+  k.fillRect(x,y,1.24,1.24)
+ }
+}
+function binary(i,t,c){
+ k.rotate(i?-.58:.42)
+ for(let p=0;p<2;p++){
+  if(p){glow(0,0,32,c,.8);k.save();k.rotate(i?.58:-.42);k.shadowColor=c;k.shadowBlur=14;mark(i,i?41:36);k.restore()}
+  for(let j=0;j<2;j++){
+   k.save();k.rotate(j*1.32)
+   const a=t*(i?2.4:1.8)+j*PI
+   for(let n=0;n<64;n++){
+    let b=a-n*.048
+    if((sin(b)>0)!==Boolean(p))continue
+    let x=34*cos(b),y=12*sin(b)
+    k.globalAlpha=(1-n/64)*.95
+    line([[x,y],[34*cos(b-.055),12*sin(b-.055)]],c,2.2-n*.028)
+    if(!n){glow(x,y,13,c);box(x-2.6,y-2.6,5.2,5.2,3,'#fff')}
+   }
+   k.restore()
+  }
+ }
+}
+function telemetry(i,t,c){
+ const hex=Array.from({length:6},(_,n)=>[31*sin(tau*n/6),31*cos(tau*n/6)])
+ line(hex,c+'19',1,true)
+ k.shadowColor=c;k.shadowBlur=7
+ for(let j=0;j<6;j++){
+  const [x,y]=hex[j],[a,b]=hex[(j+1)%6]
+  line([[x,y],[a,b]],c+'90',1.3)
+  const q=.3+.2*sin(j+t*3)
+  line([[x,y],[x+(a-x)*q,y+(b-y)*q]],c,3)
+ }
+ k.save();k.beginPath();hex.forEach(([x,y])=>k.lineTo(x,y));k.clip()
+ for(let j=-30;j<31;j+=4)box(-32,j,64,1,0,c+'18')
+ const y=(t*38)%68-34
+ box(-32,y,64,9,0,grad(0,y,0,y+9,c+'00',c+'38'))
+ k.restore()
+ if(i){k.translate(0,-3*sin(t*4));glyph(3,2.4,'#e3ffff',2.3)}
+ else{const s=1.5+.27*max(0,sin(t*5))**8;glyph(2,s,'#f1ffdb',2.4)}
+ k.shadowBlur=0
+}
+const renderers=[dock,prism,arcade,binary,telemetry]
+const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches
+const panels=designs.map((name,id)=>{
+ const row=document.createElement('section');row.className='pair'
+ row.innerHTML='<header><div><span>'+(id+1)+'</span>'+name+'</div><button>'+replayIcon+' Replay</button></header><div class="field"><canvas></canvas>'+['Repair','XP'].map(label=>'<button aria-label="Play '+name+' '+label+'"><span class="tag">'+volumeIcon+label+'</span></button>').join('')+'</div>'
+ document.querySelector('#list').append(row)
+ const canvas=row.querySelector('canvas'),[replay,...buttons]=row.querySelectorAll('button')
+ const hits=[-Infinity,-Infinity],focus=[0,0]
+ let timer,origin=performance.now(),visible=true
+ const collect=i=>{
+  hits[i]=performance.now();sound(2*id+i)
+  buttons[i].classList.add('playing')
+  setTimeout(()=>buttons[i].classList.remove('playing'),420)
+ }
+ replay.onclick=()=>{clearTimeout(timer);origin=performance.now();collect(0);timer=setTimeout(()=>collect(1),720)}
+ buttons.forEach((button,i)=>button.onclick=()=>{clearTimeout(timer);collect(i)})
+ const stars=Object.values(STAR_LAYERS).flatMap(l=>Array.from({length:l.starCount},()=>[Math.random()*512,Math.random()*512,l.minRadius+Math.random()*(l.maxRadius-l.minRadius),l.minAlpha+Math.random()*(l.maxAlpha-l.minAlpha),l.driftY]))
+ new IntersectionObserver(([e])=>visible=e.isIntersecting).observe(row)
+ return now=>{
+  if(!visible)return
+  const w=canvas.clientWidth,h=canvas.clientHeight,d=min(2,devicePixelRatio||1)
+  if(canvas.width!==Math.round(w*d)||canvas.height!==Math.round(h*d)){canvas.width=Math.round(w*d);canvas.height=Math.round(h*d)}
+  k=canvas.getContext('2d');k.setTransform(d,0,0,d,0,0);k.clearRect(0,0,w,h)
+  const t=reduced?0:(now-origin)*.001
+  k.fillStyle=STAR_COLOR
+  for(let [x,y,r,a,speed] of stars){y=(y+t*speed)%512;if(y>h)continue;k.globalAlpha=a
+   for(;x<w;x+=512){k.beginPath();k.arc(x,y,r,0,tau);k.fill()}}
+  k.globalAlpha=1
+  for(const i of [0,1]){
+   const age=(now-hits[i])/1000,c=colors[id][i],pulse=max(0,1-age/.45)
+   focus[i]+=(Number(buttons[i].matches(':hover,:focus-visible'))-focus[i])*.18
+   k.save();k.translate(w*(i?.75:.25),58+sin(t*2.3+i*.6)*3)
+   glow(0,0,63,c,.23+focus[i]*.1+pulse*.52)
+   if(!reduced&&pulse>0){
+    for(let j=0;j<22;j++){const a=j*2.4,r=12+(1-pulse**3)*(22+j*1.36);k.save();k.rotate(a);k.globalAlpha=pulse;box(r,0,1+8*pulse,1.9,1,j%2?c:'#fff');k.restore()}
+   }
+   const scale=reduced?1:(1+.08*focus[i])*(age<.11?1-age*8:age<.38?.12+.88*(1-(1-(age-.11)/.27)**3):1)
+   k.scale(scale,scale);renderers[id](i,t,c);k.restore()
+  }
+ }
+})
+function loop(now){panels.forEach(p=>p(now));requestAnimationFrame(loop)}
+loop(performance.now())
+</script></body></html>
