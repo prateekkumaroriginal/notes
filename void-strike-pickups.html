@@ -32,7 +32,7 @@ main{max-width:830px;margin:auto;padding:clamp(16px,4vw,48px);display:flex;flex-
 a{color:#aab6ca;text-decoration:none;font-size:14px;align-self:flex-start}a:hover{text-decoration:underline}
 h1{font:700 clamp(28px,5vw,44px) var(--title);margin:0;letter-spacing:-.035em}
 
-#list{display:grid;gap:16px}
+#list,#second{display:grid;gap:16px}
 .pair header,.pair button,.tag,.pair header div{display:flex;align-items:center;gap:7px}
 .pair header{justify-content:space-between;height:37px;font:600 16px var(--font-sans)}
 .pair header div{gap:12px}
@@ -49,7 +49,7 @@ h1{font:700 clamp(28px,5vw,44px) var(--title);margin:0;letter-spacing:-.035em}
 .field button.playing{color:#fff}
 .field button.playing svg{filter:drop-shadow(0 0 4px #a4ebff)}
 .field:after{content:'';position:absolute;left:50%;top:14%;height:72%;width:1px;background:linear-gradient(transparent,#304056,transparent)}
-</style></head><body><main><a href="/#void-strike">← Void Strike</a><h1>Pickups</h1><div id="list"></div></main><script>
+h2{font:700 20px var(--title);margin:0;padding-top:16px;scroll-margin-top:12px}</style></head><body><main><a href="/#void-strike">← Void Strike</a><h1>Pickups</h1><nav><a href="#round-1">1–5 · Originals</a> &nbsp; <a href="#round-2">6–10 · Binary</a></nav><h2 id="round-1">Round 1</h2><div id="list"></div><h2 id="round-2">Round 2 · Binary</h2><div id="second"></div></main><script>
 const AUDIO_RENDER={"SFX_PEAK":0.9,"MUSIC_PEAK":0.85,"ENVELOPE_FLOOR":0.0001,"SFX_END_FADE_S":0.004,"NOISE_BUFFER_S":1,"MUSIC_TAIL_S":1.5}, replayIcon="<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"15\" height=\"15\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" class=\"lucide lucide-rotate-ccw\" aria-hidden=\"true\"><path d=\"M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8\"></path><path d=\"M3 3v5h5\"></path></svg>", volumeIcon="<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"15\" height=\"15\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" class=\"lucide lucide-volume2 lucide-volume-2\" aria-hidden=\"true\"><path d=\"M11 4.702a.705.705 0 0 0-1.203-.498L6.413 7.587A1.4 1.4 0 0 1 5.416 8H3a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2.416a1.4 1.4 0 0 1 .997.413l3.383 3.384A.705.705 0 0 0 11 19.298z\"></path><path d=\"M16 9a5 5 0 0 1 0 6\"></path><path d=\"M19.364 18.364a9 9 0 0 0 0-12.728\"></path></svg>", paths=["M2 9.5a5.5 5.5 0 0 1 9.591-3.676.56.56 0 0 0 .818 0A5.49 5.49 0 0 1 22 9.5c0 2.29-1.5 4-3 5.5l-5.492 5.313a2 2 0 0 1-3 .019L5 15c-1.5-1.5-3-3.2-3-5.5","M11.525 2.295a.53.53 0 0 1 .95 0l2.31 4.679a2.123 2.123 0 0 0 1.595 1.16l5.166.756a.53.53 0 0 1 .294.904l-3.736 3.638a2.123 2.123 0 0 0-.611 1.878l.882 5.14a.53.53 0 0 1-.771.56l-4.618-2.428a2.122 2.122 0 0 0-1.973 0L6.396 21.01a.53.53 0 0 1-.77-.56l.881-5.139a2.122 2.122 0 0 0-.611-1.879L2.16 9.795a.53.53 0 0 1 .294-.906l5.165-.755a2.122 2.122 0 0 0 1.597-1.16z","M22 12h-2.48a2 2 0 0 0-1.93 1.46l-2.35 8.36a.25.25 0 0 1-.48 0L9.24 2.18a.25.25 0 0 0-.48 0l-2.35 8.36A2 2 0 0 1 4.49 12H2","M17 11L12 6L7 11 M17 18L12 13L7 18"];
 
 /**
@@ -299,7 +299,7 @@ function drawGem(context, size) {
     context.stroke();
 }
 const {sin,cos,PI,abs,max,min}=Math, tau=2*PI
-const designs=['Dockside','Prism','Arcade','Binary','Telemetry']
+const designs=['Dockside','Prism','Arcade','Binary','Telemetry','Twin Comets','Mint','Helix','Equinox','Bloom']
 const tone=(startHz,endHz,startS,durationS,gain=1,wave='sine',attackS=.003)=>({kind:'tone',wave,startHz,endHz,startS,durationS,gain,attackS})
 const ping=(hz,t,d,g=1,w='sine')=>tone(hz,hz,t,d,g,w)
 const air=(startHz,endHz,startS,durationS,gain,q=2)=>({...tone(startHz,endHz,startS,durationS,gain),kind:'noise',filter:'bandpass',q})
@@ -315,14 +315,24 @@ const recipes=[
  [tone(180,62,0,.15,.69),ping(392,0,.107,.56),tone(210,80,.101,.117,.55),ping(784,.108,.26,.59),ping(1175,.11,.11,.17)],
  [tone(1740,1100,0,.047,.8),ping(1479.98,.047,.12,.78),air(6300,2500,.04,.06,.64)]
 ]
+// The same Arcade repair arpeggio accompanies each of the new XP cues.
+const coinCues=[
+ [ping(987.77,0,.071,.42,'square'),ping(1318.51,.057,.227,.45,'square'),ping(2637,.057,.112,.26)],
+ [air(6500,2800,0,.03,.84),ping(1420,0,.083,.8),ping(2220,.026,.252),ping(3540,.026,.13,.33),ping(4515,.029,.07,.14)],
+ [ping(783.99,0,.051,.58,'triangle'),ping(1174.66,.035,.074,.64,'square'),ping(1567.98,.078,.18,.83,'triangle'),ping(3136,.078,.077,.32)],
+ [ping(1174.66,0,.074,.68),ping(1760,.045,.28,.65),ping(1766,.045,.21,.39),ping(3520,.046,.097,.23),air(4600,2200,0,.022,.58)],
+ [ping(1046.5,0,.046,.39,'square'),ping(1568,.032,.097,.52,'triangle'),ping(1046.5,.094,.05,.29,'square'),ping(2093,.128,.166,.53,'triangle'),ping(4186,.128,.071,.12)]
+]
+for(const cue of coinCues)recipes.push(recipes[4],cue)
 const noise=createNoiseBuffer(48000)
-const sounds=recipes.map(layers=>renderSfx({layers,durationS:max(...layers.map(l=>l.startS+l.durationS))+.012},48000,noise))
+const sounds=[]
+recipes.forEach((layers,n)=>sounds.push(n>=10&&n%2===0?sounds[4]:renderSfx({layers,durationS:max(...layers.map(l=>l.startS+l.durationS))+.012},48000,noise)))
 let ctx
 async function sound(n){
  ctx??=new AudioContext()
  await ctx.resume()
  const s=ctx.createBufferSource(),g=ctx.createGain()
- s.buffer=await sounds[n];g.gain.value=[.34,.19,.28,.15,.14,.103,.32,.17,.29,.17][n]
+ s.buffer=await sounds[n];g.gain.value=[.34,.19,.28,.15,.14,.103,.32,.17,.29,.17,.14,.103,.14,.17,.14,.123,.14,.16,.14,.13][n]
  s.connect(g).connect(ctx.destination);s.start()
 }
 const glyphs=paths.map(p=>new Path2D(p))
@@ -335,7 +345,7 @@ function flare(x,y,r,c){glow(x,y,r*2,c,.5);line([[x-r,y],[x-.9,y-1],[x,y-r*1.5],
 function glyph(n,s,c,w=0){k.save();k.scale(s,s);k.translate(-12,-12);k.fillStyle=k.strokeStyle=c;k.lineWidth=w;k.lineCap=k.lineJoin='round';if(w)k.stroke(glyphs[n]);else k.fill(glyphs[n]);k.restore()}
 const assets=[drawCross,drawGem].map((fn,i)=>{const el=document.createElement('canvas');el.width=el.height=i?32:48;fn(el.getContext('2d'),el.width);return el})
 function mark(i,s){k.drawImage(assets[i],-s/2,-s/2,s,s)}
-const colors=[['#81ff83','#42dfff'],['#34ffc0','#809aff'],['#ff4178','#ffbd34'],['#50ff9e','#40cfff'],['#89ff57','#2ef4ff']]
+const colors=[['#81ff83','#42dfff'],['#34ffc0','#809aff'],['#ff4178','#ffbd34'],['#50ff9e','#40cfff'],['#89ff57','#2ef4ff'],['#52ffae','#43d5ff'],['#69ffbd','#ffcb47'],['#58fba2','#9f91ff'],['#65ffb1','#58baff'],['#aaff56','#53ffef']]
 function dock(i,t,c){
  k.rotate((i?.21:-.21)+.08*sin(t*1.8))
  const metal=grad(-26,0,26,0,'#56657a','#eaf6ff','#889ab2','#40516a','#18283e','#b2cee3')
@@ -420,12 +430,119 @@ function telemetry(i,t,c){
  else{const s=1.5+.27*max(0,sin(t*5))**8;glyph(2,s,'#f1ffdb',2.4)}
  k.shadowBlur=0
 }
-const renderers=[dock,prism,arcade,binary,telemetry]
+function core(i,t,c,size=1){
+ k.save()
+ const s=(i?40:35)*size*(1+.035*sin(t*4))
+ glow(0,0,s*.9,c,.76)
+ k.shadowColor=c;k.shadowBlur=12
+ mark(i,s)
+ k.restore()
+}
+function spark(x,y,r,c){
+ glow(x,y,r*4.5,c,.92)
+ box(x-r,y-r,r*2,r*2,r,'#fff')
+}
+// Trace each moving light in depth order on either side of the pickup.
+function trails(i,t,c,count,point,center,length=3.5){
+ const steps=76
+ for(let front=0;front<2;front++){
+  if(front)center()
+  k.save();k.lineCap='round'
+  for(let j=0;j<count;j++){
+   const a=t*(i?2.35:1.88)+j*tau/count+.38
+   let [x,y,z]=point(a,j)
+   for(let n=1;n<=steps;n++){
+    const [u,v,w]=point(a-length*n/steps,j)
+    if((z>=0)===Boolean(front)){
+     const f=1-n/steps
+     k.globalAlpha=f*(front?.9:.6)
+     line([[x,y],[u,v]],c,.35+f*2.1)
+     if(n===1){k.globalAlpha=1;spark(x,y,2.75+z*.55,c)}
+    }
+    x=u;y=v;z=w
+   }
+  }
+  k.restore()
+ }
+}
+function twin(i,t,c){
+ const tilt=.76+.19*sin(t*.9),h=cos(tilt),v=sin(tilt)
+ trails(i,t,c,2,(a,j)=>{
+  const x=36*cos(a),y=15*sin(a),r=j?1:-1
+  return [x*h-y*v*r,y*h+x*v*r,sin(a)]
+ },()=>core(i,t,c),4.45)
+}
+function mint(i,t,c){
+ const gold=i?'#ffae28':'#16d889',shade=i?'#703812':'#005642'
+ trails(i,t,c,2,(a,j)=>[38*cos(a),11*sin(a)-10*cos(a),sin(a)],()=>{
+  k.save()
+  const q=cos(t*2),wide=.24+.76*abs(q)
+  k.scale(wide,1)
+  for(let l=5;l>=0;l--){
+   k.beginPath();k.ellipse(l*sin(t*2),0,23,23,0,0,tau)
+   k.fillStyle=l?(l%2?shade:gold):grad(-14,-22,14,22,'#fff',gold,shade,c,'#ffffee',gold);k.fill()
+  }
+  k.beginPath();k.arc(0,0,19,0,tau);k.fillStyle=grad(0,-20,0,20,shade,'#101425',shade);k.fill()
+  k.strokeStyle=c;k.lineWidth=1;k.stroke()
+  core(i,t,c,.73)
+  k.restore()
+  if(wide>.82)flare(-14*wide,-17,(wide-.82)*29,c)
+ },2.65)
+}
+function helix(i,t,c){
+ const phase=t*(i?3:2.2)
+ for(let front=0;front<2;front++){
+  if(front)core(i,t,c)
+  for(let side=0;side<2;side++)for(let j=0;j<=36;j++){
+   const u=j/36,a=phase+u*tau+side*PI,z=sin(a)
+   if((z>0)!==!!front)continue
+   const f=sin(u*PI)**.45,x=(21+9*f)*cos(a),y=72*u-36
+   const r=(.55+1.35*f)*(.78+.24*z)
+   k.globalAlpha=(.3+.68*f)*(front?1:.62)
+   box(x-r,y-r,r*2,r*2,r,j%4===0?'#fff':c)
+   if(j%9===0)glow(x,y,8,c,.78)
+   k.globalAlpha=1
+  }
+ }
+}
+function equinox(i,t,c){
+ const angle=-.39+.12*sin(t*1.4),h=cos(angle),v=sin(angle)
+ for(let front=0;front<2;front++){
+  if(front){
+   const g=k.createRadialGradient(-5,-8,3,0,0,24)
+   g.addColorStop(0,c+'55');g.addColorStop(.82,'#091324');g.addColorStop(1,c+'ab')
+   k.beginPath();k.arc(0,0,24,0,tau);k.fillStyle=g;k.fill()
+   core(i,t,c,.87)
+  }
+  k.save();k.rotate(angle)
+  for(let n=0;n<5;n++){
+   const a=front?0:PI
+   k.beginPath();k.ellipse(0,0,33+n*2,12+n*.95,0,a,a+PI)
+   k.globalAlpha=[.5,.18,.7,.35,.13][n];k.strokeStyle=c;k.lineWidth=n===2?2:1;k.stroke()
+  }
+  k.globalAlpha=1
+  for(let j=0;j<3;j++){
+   const a=t*(1.9+j*.26)+j*2.1
+   if((sin(a)>0)===!!front)spark((35+j*3)*cos(a),(13+j)*sin(a),3-j*.68,c)
+  }
+  k.restore()
+ }
+ flare(-17,-16,3.5+sin(t*3),c)
+}
+function bloom(i,t,c){
+ const turn=t*.45
+ trails(i,t,c,4,(a,j)=>{
+  const b=a-j*PI/2,theta=j*PI/2+turn
+  const x=24+13*cos(b),y=10*sin(b)
+  return [x*cos(theta)-y*sin(theta),x*sin(theta)+y*cos(theta),-cos(b)]
+ },()=>core(i,t,c,.96),5.5)
+}
+const renderers=[dock,prism,arcade,binary,telemetry,twin,mint,helix,equinox,bloom]
 const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches
 const panels=designs.map((name,id)=>{
  const row=document.createElement('section');row.className='pair'
  row.innerHTML='<header><div><span>'+(id+1)+'</span>'+name+'</div><button>'+replayIcon+' Replay</button></header><div class="field"><canvas></canvas>'+['Repair','XP'].map(label=>'<button aria-label="Play '+name+' '+label+'"><span class="tag">'+volumeIcon+label+'</span></button>').join('')+'</div>'
- document.querySelector('#list').append(row)
+ document.querySelector(id<5?'#list':'#second').append(row)
  const canvas=row.querySelector('canvas'),[replay,...buttons]=row.querySelectorAll('button')
  const hits=[-Infinity,-Infinity],focus=[0,0]
  let timer,origin=performance.now(),visible=true
