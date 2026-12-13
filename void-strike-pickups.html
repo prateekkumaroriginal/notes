@@ -134,7 +134,31 @@ h2{font:700 20px var(--title);margin:0;padding-top:16px;scroll-margin-top:12px}@
 .shadeshead button.heard{background:var(--secondary);color:var(--foreground)}
 .shadesgrid .shadeshead{height:39px}
 @media(max-width:430px){.shadeshead aside button{padding:6px 3px}.shadeshead aside button svg{width:13px}.shadeshead aside{gap:3px}}
-</style></head><body><main><a href="/#void-strike">← Void Strike</a><h1>Pickups</h1><nav><a href="#round-1">1–5 · Originals</a> &nbsp; <a href="#round-2">6–10 · Binary</a> &nbsp; <a href="#round-3">11–15 · XP</a> &nbsp; <a href="#round-4">16–20 · Orbs</a> &nbsp; <a href="#round-5">21–40 · Leveling up</a> &nbsp; <a href="#round-6">41–60 · Drops</a> &nbsp; <a href="#round-7">61–65 · Plasma</a> &nbsp; <a href="#round-8">66–70 · Blue</a></nav><h2 id="round-1">Round 1</h2><div id="list"></div><h2 id="round-2">Round 2 · Binary</h2><div id="second"></div><h2 id="round-3">Round 3 · XP</h2><div id="third"></div><h2 id="round-4">Round 4 · Orbs</h2><div id="fourth"></div><h2 id="round-5">Round 5 · Leveling up</h2><div class="xptools"><div><button aria-pressed="true">Enlarged</button><button aria-pressed="false">Game size</button></div><div><button id="xppause">Pause</button><button id="xpreplay">Replay all</button></div></div>
+</style><style>#soundlab{font-family:var(--font-sans);color:var(--foreground);display:grid;gap:12px}
+#soundlab button{font:500 13px var(--font-sans);color:inherit;border:none;background:none;display:flex;gap:6px;align-items:center;justify-content:center;cursor:pointer;min-height:34px;padding:6px 8px;border-radius:7px;transition:background .15s,color .15s}
+#soundlab button:hover,#soundlab button[aria-pressed=true]{background:var(--secondary)}
+#soundlab button:focus-visible{outline:2px solid var(--ring);outline-offset:-2px}
+#soundlab button:disabled{opacity:.5;cursor:default}
+#soundlab .controls{display:flex;gap:4px;align-items:center;flex-wrap:wrap;position:sticky;top:0;z-index:1;background:var(--background,#0a0b0d);padding-block:6px}
+#soundlab input{margin-left:auto;width:min(90px,22vw);accent-color:#35e0ff}
+#soundlab .bank{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+#soundlab .cue{background:#070d16;border:1px solid #202b3b;border-radius:10px;display:flex;align-items:center;color:#edf6ff;padding:5px 6px;gap:3px}
+#soundlab .cue.selected{border-color:#38ceff;background:#0c2032}
+#soundlab .cue[hidden]{display:none}
+#soundlab .cue button:hover{background:#1b3045}
+#soundlab .maincue{flex:1;min-width:0;justify-content:start;gap:10px}
+#soundlab .maincue>svg{color:#4bd6ff;flex-shrink:0}
+#soundlab .shape{display:flex;flex-direction:column;align-items:start;gap:6px;flex:1;min-width:0;font-size:14px;font-weight:600}
+#soundlab .shape b{font:12px var(--font-mono);color:#96aabd;padding-right:7px}
+#soundlab .shape canvas{width:100%;height:25px}
+#soundlab .star{color:#8292a9}
+#soundlab .star[aria-pressed=true]{color:#ffd469;background:#261e10}
+#soundlab .star[aria-pressed=true] svg{fill:currentColor}
+#soundlab .times{display:grid;gap:2px;justify-items:center}
+#soundlab .times small{font:11px var(--font-mono);color:#98adc6}
+#soundlab .times button{background:#162233;min-height:28px;padding:3px 8px;font-weight:600}
+@media(max-width:600px){#soundlab .bank{grid-template-columns:minmax(0,1fr);gap:6px}#soundlab .controls button{font-size:12px;padding:5px}#soundlab .shape canvas{height:19px}#soundlab input{width:60px}}
+</style></head><body><main><a href="/#void-strike">← Void Strike</a><h1>Pickups</h1><nav><a href="#round-1">1–5 · Originals</a> &nbsp; <a href="#round-2">6–10 · Binary</a> &nbsp; <a href="#round-3">11–15 · XP</a> &nbsp; <a href="#round-4">16–20 · Orbs</a> &nbsp; <a href="#round-5">21–40 · Leveling up</a> &nbsp; <a href="#round-6">41–60 · Drops</a> &nbsp; <a href="#round-7">61–65 · Plasma</a> &nbsp; <a href="#round-8">66–70 · Blue</a> &nbsp; <a href="#round-9">71–90 · Sounds</a></nav><h2 id="round-1">Round 1</h2><div id="list"></div><h2 id="round-2">Round 2 · Binary</h2><div id="second"></div><h2 id="round-3">Round 3 · XP</h2><div id="third"></div><h2 id="round-4">Round 4 · Orbs</h2><div id="fourth"></div><h2 id="round-5">Round 5 · Leveling up</h2><div class="xptools"><div><button aria-pressed="true">Enlarged</button><button aria-pressed="false">Game size</button></div><div><button id="xppause">Pause</button><button id="xpreplay">Replay all</button></div></div>
 <div class="xpgrid"></div>
 <script>
 ;(()=>{
@@ -1191,6 +1215,163 @@ function run(now){const dt=paused?0:min(50,max(0,now-prev));clock+=dt;prev=now;c
 run(performance.now())
 
 })()
+})()
+</script><h2 id="round-9">Round 9 · Blue Plasma sounds</h2><div id="soundlab"><div class="controls"><button class="all">Play all</button><button class="stop">Stop</button><button class="filter" aria-pressed="false">★ Shortlist</button><input aria-label="Volume" type="range" min="0" max="1" step=".01" value=".48"></div><div class="bank"></div></div>
+<script>
+;(()=>{
+const playIcon="<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"15\" height=\"15\" viewBox=\"0 0 24 24\" fill=\"currentColor\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" class=\"lucide lucide-play\" aria-hidden=\"true\"><path d=\"M5 5a2 2 0 0 1 3.008-1.728l11.997 6.998a2 2 0 0 1 .003 3.458l-12 7A2 2 0 0 1 5 19z\"></path></svg>",starIcon="<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"16\" height=\"16\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" class=\"lucide lucide-star\" aria-hidden=\"true\"><path d=\"M11.525 2.295a.53.53 0 0 1 .95 0l2.31 4.679a2.123 2.123 0 0 0 1.595 1.16l5.166.756a.53.53 0 0 1 .294.904l-3.736 3.638a2.123 2.123 0 0 0-.611 1.878l.882 5.14a.53.53 0 0 1-.771.56l-4.618-2.428a2.122 2.122 0 0 0-1.973 0L6.396 21.01a.53.53 0 0 1-.77-.56l.881-5.139a2.122 2.122 0 0 0-.611-1.879L2.16 9.795a.53.53 0 0 1 .294-.906l5.165-.755a2.122 2.122 0 0 0 1.597-1.16z\"></path></svg>";
+const sr=48000, tau=2*Math.PI
+// Pitch and amplitude breakpoints in milliseconds. Additional voices can begin later.
+const voice=(pitch,env,partials=[[1,1]],vib=0,rate=0,fm=0)=>({pitch,env,partials,vib,rate,fm})
+const glass=[[1,1],[2.005,.14],[3.012,.045]]
+const flute=[[1,1],[2,.058],[3,.081]]
+const tri=[[1,1],[3,.111],[5,.04],[7,.02]]
+const chip=[[1,1],[3,.29],[5,.145],[7,.06]]
+const bell=[[1,1],[2.41,.26],[3.73,.105],[5.12,.039]]
+const pluck=(ms,hz,len,gain=1,harm=glass)=>voice([[ms,hz],[ms+len,hz]],[[ms,0],[ms+2,gain],[ms+len*.35,gain*.18],[ms+len,0]],harm)
+const rise=(lo,hi,ms,len,harm=glass,tail=.33)=>voice([[0,lo],[ms,hi],[len,hi*.994]],[[0,0],[4,1],[ms,.81],[len*.62,tail],[len,0]],harm)
+const sounds=[
+ ['Clear Rise',rise(630,1570,51,346,flute)],
+ ['Bluebird',voice([[0,1000],[18,845],[82,1850],[170,1750],[380,1680]],[[0,0],[6,.9],[75,1],[170,.42],[380,0]],glass,14,8)],
+ ['Quick Zip',rise(540,1880,32,146,tri,.19)],
+ ['Long Glide',voice([[0,510],[65,1130],[158,1500],[520,1530]],[[0,0],[15,.9],[120,.76],[298,.42],[525,0]],flute,8,5)],
+ ['Dewdrop',rise(330,1030,44,215,[[1,1],[2,.22]]),pluck(37,1545,172,.42)],
+ ['Coin Lift',pluck(0,988,82,.75,tri),voice([[36,1230],[60,1480],[300,1480]],[[36,0],[42,1],[135,.33],[300,0]],glass),pluck(42,2959,89,.22)],
+ ['Silver Rim',rise(960,1661,39,248,bell,.16),pluck(36,1652,272,.55,[[1,1]])],
+ ['Arcade Step',pluck(0,740,65,.62,chip),pluck(40,1109,72,.74,chip),pluck(81,1480,171,1,tri)],
+ ['Soft Chime',rise(465,932,53,358,flute),pluck(74,1397,351,.6),pluck(83,1865,260,.15)],
+ ['Lucky Pair',rise(830,1245,28,106,tri),voice([[82,1245],[112,1865],[288,1865]],[[82,0],[87,.85],[164,.32],[288,0]],glass)],
+ ['Laser Silk',voice([[0,390],[22,830],[43,1640],[150,1560],[251,1470]],[[0,0],[3,1],[48,.88],[165,.2],[251,0]],[[1,1]],0,0,1.14)],
+ ['Ripple',voice([[0,660],[57,1360],[395,1330]],[[0,0],[8,1],[67,.7],[112,.24],[146,.57],[216,.1],[250,.26],[395,0]],flute,17,10)],
+ ['Crystal Air',rise(950,2010,68,371,[[1,1],[1.006,.52],[2.51,.11]]),pluck(55,3015,127,.24)],
+ ['Orbit',voice([[0,610],[82,1730],[143,1230],[240,1520],[390,1500]],[[0,0],[4,1],[87,.73],[157,.34],[233,.48],[390,0]],tri)],
+ ['Warm Sweep',rise(275,825,72,330,[[1,1],[2,.34],[3,.08]]),rise(412,1237,83,310,flute,.18)],
+ ['Chirp',rise(1090,1640,23,71,flute),voice([[70,820],[117,1570],[278,1590]],[[70,0],[76,.88],[130,.72],[278,0]],flute,12,9)],
+ ['Spark Trail',rise(660,1320,44,211,glass),pluck(80,1976,136,.29),pluck(139,2637,169,.19),pluck(204,3322,133,.105)],
+ ['Neon Bend',voice([[0,460],[26,690],[58,1440],[87,1370],[310,1370]],[[0,0],[4,1],[60,.75],[185,.3],[310,0]],[[1,1],[2,.12],[3,.15]],9,6,.54)],
+ ['Echo Drop',rise(590,1180,45,204,tri),...[1,2].map(j=>voice([[105*j,590],[105*j+45,1180]],[[105*j,0],[105*j+5,.38**j],[105*j+78,.38**j*.6],[105*j+204,0]],tri))],
+ ['Level Spark',rise(523,1046,37,165,flute),pluck(39,1318.5,157,.69,glass),voice([[84,1396],[115,1568],[358,1568]],[[84,0],[91,.76],[170,.36],[358,0]],glass),pluck(115,3136,138,.11)]
+]
+function curve(points,ms,pitch){
+ for(let j=1;j<points.length;j++){
+  const [end,y]=points[j], [start,x]=points[j-1]
+  if(ms>end)continue
+  const u=Math.max(0,(ms-start)/(end-start))
+  if(pitch)return x*(y/x)**u
+  return y===0?x*(1-u)**2:x+(y-x)*u
+ }
+ return points.at(-1)[1]
+}
+function render([name,...voices]){
+ const length=Math.ceil(sr*Math.max(...voices.map(v=>v.env.at(-1)[0]))/1000)
+ const data=new Float32Array(length)
+ for(const v of voices){
+  let phase=0
+  for(let j=Math.ceil(v.env[0][0]*sr/1000);j<Math.min(length,v.env.at(-1)[0]*sr/1000);j++){
+   const ms=j*1000/sr,amp=curve(v.env,ms,false)
+   phase+=tau*(curve(v.pitch,ms,true)+v.vib*Math.sin(tau*v.rate*j/sr))/sr
+   const shaped=phase+Math.sin(phase*2)*v.fm*Math.exp(-ms/38)
+   for(const [ratio,gain] of v.partials)data[j]+=Math.sin(shaped*ratio)*gain*amp
+  }
+ }
+ let peak=0,energy=0
+ for(const sample of data){peak=Math.max(peak,Math.abs(sample));energy+=sample*sample}
+ const scale=Math.min(.44/peak,.145/Math.sqrt(energy/length))
+ return data.map(v=>v*scale)
+}
+const samples=sounds.map(render)
+const lab=document.getElementById('soundlab'),q=s=>lab.querySelector(s)
+let context,volume,buffers,timer,active=-1,shortlist=false,serial=0,sequence=false
+const nodes=new Set(),stars=new Set()
+const shapeData=samples.map(data=>Array.from({length:100},(_,b)=>{
+ const n=Math.floor(data.length/100)
+ let level=0;for(let j=b*n;j<(b+1)*n;j++)level+=data[j]**2
+ return Math.sqrt(level/n)
+}))
+function paint(i,f=0){
+ const c=rows[i].querySelector('canvas'),g=c.getContext('2d')
+ g.clearRect(0,0,400,64)
+ shapeData[i].forEach((h,j)=>{
+  const v=Math.max(1,Math.min(31,h*102))
+  g.fillStyle=j<100*f?'#66eeff':(i===active?'#4587a8':'#4a6885')
+  g.fillRect(j*4,32-v,2.6,v*2)
+ })
+}
+function halt(){
+ serial++;clearTimeout(timer)
+ if(context){
+  const now=context.currentTime
+  for(const [source,gain] of nodes){
+   gain.gain.cancelScheduledValues(now)
+   gain.gain.setTargetAtTime(0,now,.004)
+   source.stop(now+.02)
+  }
+ }
+ nodes.clear()
+ if(active>=0){const i=active;active=-1;rows[i].classList.remove('selected');paint(i)}
+ sequence=false;q('.all').textContent=shortlist?'Play picks':'Play all'
+}
+async function play(i,count=1,queue=[]){
+ halt()
+ const key=serial
+ if(!context){
+  context=new AudioContext();volume=context.createGain()
+  volume.gain.value=Number(q('input').value);volume.connect(context.destination)
+  buffers=samples.map(data=>{const b=context.createBuffer(1,data.length,sr);b.copyToChannel(data,0);return b})
+ }
+ await context.resume()
+ if(key!==serial)return
+ active=i;rows[i].classList.add('selected')
+ if(queue.length)q('.all').textContent='Playing…'
+ const start=context.currentTime+.009,spacing=.151
+ for(let j=0;j<count;j++){
+  const src=context.createBufferSource(),gain=context.createGain()
+  src.buffer=buffers[i];src.playbackRate.value=2**(j/24)
+  src.connect(gain).connect(volume)
+  const pair=[src,gain];nodes.add(pair);src.onended=()=>nodes.delete(pair)
+  src.start(start+spacing*j)
+ }
+ const length=buffers[i].duration
+ function progress(){
+  if(key!==serial)return
+  const age=Math.max(0,context.currentTime-start)
+  const n=Math.min(count-1,Math.floor(age/spacing))
+  paint(i,Math.min(1,(age-n*spacing)*2**(n/24)/length))
+  if(age<(count-1)*spacing+length)requestAnimationFrame(progress)
+ }
+ progress()
+ timer=setTimeout(()=>{
+  if(key!==serial)return
+  if(!queue.length){halt();return}
+  const next=queue.shift()
+  const r=rows[next].getBoundingClientRect()
+  if(r.bottom>innerHeight||r.top<50)rows[next].scrollIntoView({block:'center',behavior:'smooth'})
+  play(next,1,queue)
+ },1000*((count-1)*spacing+length)+335)
+}
+function sync(){
+ if(!stars.size)shortlist=false
+ q('.filter').disabled=!stars.size
+ q('.filter').setAttribute('aria-pressed',String(shortlist))
+ q('.filter').textContent='★ Shortlist'+(stars.size?' ('+stars.size+')':'')
+ q('.all').textContent=shortlist?'Play picks':'Play all'
+ rows.forEach((r,i)=>{r.hidden=shortlist&&!stars.has(i);r.querySelector('.star').setAttribute('aria-pressed',String(stars.has(i)))})
+}
+const rows=sounds.map(([name],i)=>{
+ const el=document.createElement('div');el.className='cue'
+ el.innerHTML='<button class="maincue" aria-label="Play '+(71+i)+' '+name+'">'+playIcon+'<span class="shape"><span><b>'+(71+i)+'</b>'+name+'</span><canvas width="400" height="64"></canvas></span></button><div class="times"><button aria-label="Play '+name+' five times">×5</button><small>'+Math.round(samples[i].length/48)+' ms</small></div><button class="star" aria-label="Shortlist '+name+'">'+starIcon+'</button>'
+ const [one,five,star]=el.querySelectorAll('button')
+ one.onclick=()=>play(i);five.onclick=()=>play(i,5)
+ star.onclick=()=>{if(stars.has(i))stars.delete(i);else stars.add(i);if(shortlist)halt();sync()}
+ q('.bank').append(el);return el
+})
+rows.forEach((_,i)=>paint(i));sync()
+q('.filter').onclick=()=>{halt();shortlist=!shortlist;sync()}
+q('input').oninput=e=>{if(volume)volume.gain.setTargetAtTime(+e.target.value,context.currentTime,.01)}
+q('.stop').onclick=halt
+q('.all').onclick=()=>{const ids=rows.map((r,i)=>i).filter(i=>!rows[i].hidden);play(ids.shift(),1,ids)}
+document.addEventListener('visibilitychange',()=>{if(document.hidden)halt()})
+
 })()
 </script></main><script>
 const AUDIO_RENDER={"SFX_PEAK":0.9,"MUSIC_PEAK":0.85,"ENVELOPE_FLOOR":0.0001,"SFX_END_FADE_S":0.004,"NOISE_BUFFER_S":1,"MUSIC_TAIL_S":1.5}, replayIcon="<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"15\" height=\"15\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" class=\"lucide lucide-rotate-ccw\" aria-hidden=\"true\"><path d=\"M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8\"></path><path d=\"M3 3v5h5\"></path></svg>", volumeIcon="<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"15\" height=\"15\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" class=\"lucide lucide-volume2 lucide-volume-2\" aria-hidden=\"true\"><path d=\"M11 4.702a.705.705 0 0 0-1.203-.498L6.413 7.587A1.4 1.4 0 0 1 5.416 8H3a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2.416a1.4 1.4 0 0 1 .997.413l3.383 3.384A.705.705 0 0 0 11 19.298z\"></path><path d=\"M16 9a5 5 0 0 1 0 6\"></path><path d=\"M19.364 18.364a9 9 0 0 0 0-12.728\"></path></svg>", paths=["M2 9.5a5.5 5.5 0 0 1 9.591-3.676.56.56 0 0 0 .818 0A5.49 5.49 0 0 1 22 9.5c0 2.29-1.5 4-3 5.5l-5.492 5.313a2 2 0 0 1-3 .019L5 15c-1.5-1.5-3-3.2-3-5.5","M11.525 2.295a.53.53 0 0 1 .95 0l2.31 4.679a2.123 2.123 0 0 0 1.595 1.16l5.166.756a.53.53 0 0 1 .294.904l-3.736 3.638a2.123 2.123 0 0 0-.611 1.878l.882 5.14a.53.53 0 0 1-.771.56l-4.618-2.428a2.122 2.122 0 0 0-1.973 0L6.396 21.01a.53.53 0 0 1-.77-.56l.881-5.139a2.122 2.122 0 0 0-.611-1.879L2.16 9.795a.53.53 0 0 1 .294-.906l5.165-.755a2.122 2.122 0 0 0 1.597-1.16z","M22 12h-2.48a2 2 0 0 0-1.93 1.46l-2.35 8.36a.25.25 0 0 1-.48 0L9.24 2.18a.25.25 0 0 0-.48 0l-2.35 8.36A2 2 0 0 1 4.49 12H2","M17 11L12 6L7 11 M17 18L12 13L7 18"];
