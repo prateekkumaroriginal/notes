@@ -109,7 +109,32 @@ h2{font:700 20px var(--title);margin:0;padding-top:16px;scroll-margin-top:12px}@
 .fusionhead button.heard{background:var(--secondary);color:var(--foreground)}
 .fusiongrid .fusionhead{height:39px}
 @media(max-width:430px){.fusionhead aside button{padding:6px 3px}.fusionhead aside button svg{width:13px}.fusionhead aside{gap:3px}}
-</style></head><body><main><a href="/#void-strike">← Void Strike</a><h1>Pickups</h1><nav><a href="#round-1">1–5 · Originals</a> &nbsp; <a href="#round-2">6–10 · Binary</a> &nbsp; <a href="#round-3">11–15 · XP</a> &nbsp; <a href="#round-4">16–20 · Orbs</a> &nbsp; <a href="#round-5">21–40 · Leveling up</a> &nbsp; <a href="#round-6">41–60 · Drops</a> &nbsp; <a href="#round-7">61–65 · Plasma</a></nav><h2 id="round-1">Round 1</h2><div id="list"></div><h2 id="round-2">Round 2 · Binary</h2><div id="second"></div><h2 id="round-3">Round 3 · XP</h2><div id="third"></div><h2 id="round-4">Round 4 · Orbs</h2><div id="fourth"></div><h2 id="round-5">Round 5 · Leveling up</h2><div class="xptools"><div><button aria-pressed="true">Enlarged</button><button aria-pressed="false">Game size</button></div><div><button id="xppause">Pause</button><button id="xpreplay">Replay all</button></div></div>
+</style><style>.shadesgrid{display:grid;grid-template-columns:minmax(0,1fr);gap:12px}
+.shadestools,.shadestools div,.shadeshead,.shadeshead button,.shadestools button{display:flex;align-items:center;gap:7px}
+.shadestools,.shadeshead{justify-content:space-between}
+.shadestools{padding:5px 0 10px;position:sticky;top:0;z-index:3;background:var(--background,#0a0b0d)}
+.shadesgrid button,.shadestools button{background:none;border:0;color:var(--foreground);font:500 13px var(--font-sans);cursor:pointer;padding:7px;border-radius:7px;transition:background .16s}
+.shadestools button[aria-pressed=true],.shadestools button:hover,.shadeshead button:hover{background:var(--secondary)}
+.shadesgrid button:focus-visible,.shadestools button:focus-visible{outline:2px solid var(--ring);outline-offset:-2px}
+.shadeshead{height:34px;font:600 15px var(--font-sans);gap:2px}
+.shadeshead b{color:var(--muted-foreground);font:13px var(--font-mono);padding-right:7px}
+.shadeshead button{padding:7px 4px}
+.shadesgrid .shadesart{display:block;position:relative;width:100%;height:126px;padding:0;overflow:hidden;background:#05070b}
+.shadesart canvas{width:100%;height:100%;display:block}
+.shadesart svg{position:absolute;bottom:10px;right:11px;color:#8d9cad;transition:color .2s}
+.shadesart:hover svg,.shadesart:focus-visible svg,.shadesart.playing svg{color:#fff}
+@media(max-width:560px){.shadeshead button span{display:none}.shadeshead{font-size:13px}.shadeshead b{font-size:12px;padding-right:4px}.shadesgrid{gap:9px}.shadestools button{font-size:12px;padding:7px 5px}.shadeshead button{padding:5px 2px}}
+@media(max-width:350px){.shadeshead{font-size:11px}}
+.shadesgrid .shadesart{touch-action:manipulation}
+.shadeshead button span{font-size:12px}
+@media(max-width:560px){.shadeshead{font-size:12px}.shadestools button{font-size:11px;padding:7px 3px}.shadestools,.shadestools div{gap:4px}}
+
+.shadeshead aside{display:flex;gap:5px}
+.shadeshead aside button{font-size:12px}
+.shadeshead button.heard{background:var(--secondary);color:var(--foreground)}
+.shadesgrid .shadeshead{height:39px}
+@media(max-width:430px){.shadeshead aside button{padding:6px 3px}.shadeshead aside button svg{width:13px}.shadeshead aside{gap:3px}}
+</style></head><body><main><a href="/#void-strike">← Void Strike</a><h1>Pickups</h1><nav><a href="#round-1">1–5 · Originals</a> &nbsp; <a href="#round-2">6–10 · Binary</a> &nbsp; <a href="#round-3">11–15 · XP</a> &nbsp; <a href="#round-4">16–20 · Orbs</a> &nbsp; <a href="#round-5">21–40 · Leveling up</a> &nbsp; <a href="#round-6">41–60 · Drops</a> &nbsp; <a href="#round-7">61–65 · Plasma</a> &nbsp; <a href="#round-8">66–70 · Blue</a></nav><h2 id="round-1">Round 1</h2><div id="list"></div><h2 id="round-2">Round 2 · Binary</h2><div id="second"></div><h2 id="round-3">Round 3 · XP</h2><div id="third"></div><h2 id="round-4">Round 4 · Orbs</h2><div id="fourth"></div><h2 id="round-5">Round 5 · Leveling up</h2><div class="xptools"><div><button aria-pressed="true">Enlarged</button><button aria-pressed="false">Game size</button></div><div><button id="xppause">Pause</button><button id="xpreplay">Replay all</button></div></div>
 <div class="xpgrid"></div>
 <script>
 ;(()=>{
@@ -464,7 +489,9 @@ run(performance.now())
 })()
 </script><h2 id="round-6">Round 6 · Drops</h2><div class="droptools"><div><button aria-pressed="true">Game size</button><button aria-pressed="false">Zoom</button><button aria-pressed="false">30 drops</button></div><div><button>Pause</button><button>Replay all</button></div></div>
 <div class="dropgrid"></div><h2 id="round-7">Round 7 · Plasma</h2><div class="fusiontools"><div><button aria-pressed="true">Compare</button><button aria-pressed="false">Zoom</button><button aria-pressed="false">30 drops</button></div><div><button>Pause</button><button>Replay all</button></div></div>
-<div class="fusiongrid"></div>
+<div class="fusiongrid"></div><h2 id="round-8">Round 8 · Blue Plasma</h2><div class="shadestools"><div><button aria-pressed="true">Compare</button><button aria-pressed="false">Zoom</button><button aria-pressed="false">30 drops</button></div><div><button>Pause</button><button>Replay all</button></div></div>
+<div class="shadesgrid"></div>
+
 
 <script>
 ;(()=>{
@@ -944,6 +971,160 @@ const cards=variants.map(([title,color,draw],id)=>{
   points=Array.from({length:mode===1?1:cols*rows},(_,j)=>{
    const x=mode===1?width/2:edge+((j%cols)+.52+.16*sin(j*5.1))*(width-edge-18)/cols+9
    const y=mode===1?63:many?10+((j/cols|0)+.5+.2*sin(9*j))*106/rows:61+sin(j*2.76+.6+id*4.21)*29
+   return {x,y,phase:j*1.91,hit:-1}
+  })
+  button.classList.toggle('playing',fly)
+ }
+ let clearHighlight
+ function listen(btn,n){
+  focusSound(id);playNotes(id,n);clearTimeout(clearHighlight)
+  one.classList.remove('heard');five.classList.remove('heard')
+  btn.classList.add('heard');clearHighlight=setTimeout(()=>btn.classList.remove('heard'),n===1?250:810)
+ }
+ one.onclick=()=>listen(one,1);five.onclick=()=>listen(five,5)
+ function collect(){focusSound(id);pause(false);reset(true)}
+ replay.onclick=button.onclick=collect
+ return {reset,paint(dt){
+  if(!visible)return
+  const w=canvas.clientWidth,h=canvas.clientHeight,d=min(2,devicePixelRatio||1)
+  if(w!==width)reset()
+  if(paused&&!dirty)return
+  dirty=false
+  if(canvas.width!==Math.round(w*d)||canvas.height!==Math.round(h*d)){canvas.width=Math.round(w*d);canvas.height=Math.round(h*d)}
+  k=canvas.getContext('2d');k.setTransform(d,0,0,d,0,0);k.clearRect(0,0,w,h)
+  const t=(clock-start)*.001
+  k.fillStyle=STAR_COLOR
+  for(let [x,y,r,a,v] of stars){y=(y+v*clock*.001)%512;if(y>h||x>w)continue;k.globalAlpha=a;k.beginPath();k.arc(x,y,r,0,tau);k.fill()}
+  k.globalAlpha=1
+  hover+=.14*(Number(button.matches(':hover,:focus-visible'))-hover)
+  const edge=mode===0?min(160,w*.30):0
+  if(edge){
+   at(edge/2,h/2,0,()=>{
+    const z=min(3.85,edge/26)
+    k.scale(z,z);glow(0,0,14,color,.3+.1*hover);draw(t,.5+.5*sin(t*3.2))
+   })
+   box(edge,14,1,h-28,0,'#233144')
+   k.save();k.beginPath();k.rect(edge,0,w-edge,h);k.clip()
+  }
+  const sx=edge+t*260-46,sy=h/2
+  if(fly&&sx>w+100){if(edge)k.restore();reset();return}
+  for(const obj of points){
+   if(obj.hit>=0){
+    const f=1-(t-obj.hit)/.24
+    if(f>0)for(let j=0;j<5;j++)at(obj.x,obj.y,j*2.4,()=>{k.globalAlpha=f;box((1-f)*(10+j*3),0,5*f,1.6,.8,j%2?color:white)})
+    continue
+   }
+   const dx=sx-obj.x,dy=sy-obj.y,r=Math.hypot(dx,dy)
+   if(fly&&r<=24){obj.hit=t;if(!muted&&owner===id&&count<9)playNotes(id,1,count++);continue}
+   if(fly&&r<60){obj.x+=dx/r*420*dt;obj.y+=dy/r*420*dt}
+   const phase=t+obj.phase
+   at(obj.x,obj.y+sin(phase*2.6)*2,0,()=>{
+    const s=mode===1?(fly?1+2.9*max(0,1-t*3):3.9):1
+    k.scale(s,s);glow(0,0,15,color,.27+.1*hover);draw(phase,.5+.5*sin(phase*3.2))
+   })
+  }
+  if(fly&&ship.naturalWidth)at(sx,sy,PI/2,()=>{glow(0,21,13,cyan,.8);k.drawImage(ship,-28,-28,56,56)})
+  if(edge)k.restore()
+ }}
+})
+;[normal,zoom,dense].forEach((button,index)=>button.onclick=()=>{
+ mode=index;[normal,zoom,dense].forEach(b=>b.setAttribute('aria-pressed',String(b===button)))
+ cards.forEach(c=>c.reset())
+})
+stop.onclick=()=>pause(!paused)
+again.onclick=()=>{pause(false);cards.forEach(c=>c.reset(true,true))}
+function run(now){const dt=paused?0:min(50,max(0,now-prev));clock+=dt;prev=now;cards.forEach(c=>c.paint(dt*.001));requestAnimationFrame(run)}
+run(performance.now())
+
+})()
+;(()=>{
+const white='#f6ffff',cyan='#35e0ff',gold='#ffcc47',violet='#bb88ff',blue='#1971ff',teal='#2af4c3',ink='#061428'
+function at(x,y,angle,fn){k.save();k.translate(x,y);k.rotate(angle);fn();k.restore()}
+function poly(c,...v){k.beginPath();for(let j=0;j<v.length;j+=2)k.lineTo(v[j],v[j+1]);k.closePath();k.fillStyle=c;k.fill()}
+function ball(x,y,r,c){k.beginPath();k.arc(x,y,r,0,tau);k.fillStyle=c;k.fill()}
+function bead(x,y,r,c){
+ const g=k.createRadialGradient(x-.3*r,y-.4*r,0,x,y,r)
+ g.addColorStop(0,white);g.addColorStop(.52,c);g.addColorStop(.85,c+'99');g.addColorStop(1,white)
+ ball(x,y,r,g)
+}
+function petal(w,h,c,b){
+ k.beginPath();k.moveTo(0,0);k.bezierCurveTo(-w,-h*.36,-w*.5,-h*.7,0,-h);k.bezierCurveTo(w*.6,-h*.65,w,-h*.34,0,0)
+ k.fillStyle=grad(0,-h,0,0,white,c,b);k.fill()
+}
+const variants=[
+ ['Glacier','#94eaff','#389cf6','#b3efff'],
+ ['Aqua','#16f6ff','#0083cf','#29f9ff'],
+ ['Original · #61','#30caff','#1141ed',cyan],
+ ['Cobalt','#2182ff','#0017ba','#2b82ff'],
+ ['Indigo','#6865ff','#3010be','#8376ff']
+].map(([name,mid,base,light])=>[name,light,(t,p)=>{
+ at(0,9,.1*sin(t*3),()=>petal(11,18,mid,base))
+ bead(0,3,3.6+p,white);flare(0,-7,1.7,light)
+}])
+let paused=matchMedia('(prefers-reduced-motion: reduce)').matches,mode=0,clock=0,prev=performance.now()
+async function whistle(){
+ const context=new OfflineAudioContext(1,21600,48000)
+ for(const [ratio,volume] of [[1,.76],[2,.095],[3,.026]]){
+  const osc=context.createOscillator(),env=context.createGain()
+  const f=osc.frequency,g=env.gain
+  f.setValueAtTime(720*ratio,0)
+  f.exponentialRampToValueAtTime(1570*ratio,.055)
+  f.exponentialRampToValueAtTime(1660*ratio,.095)
+  f.exponentialRampToValueAtTime(1625*ratio,.43)
+  g.setValueAtTime(0,0);g.linearRampToValueAtTime(volume,.008)
+  g.exponentialRampToValueAtTime(.47*volume,.104)
+  g.exponentialRampToValueAtTime(.23*volume,.205)
+  g.exponentialRampToValueAtTime(.0001,.43)
+  osc.connect(env).connect(context.destination);osc.start();osc.stop(.44)
+ }
+ const buffer=await context.startRendering()
+ normalizePeak(buffer,.9)
+ return buffer
+}
+const clips=Array(5).fill(whistle())
+let audio,owner=-1,token=0
+const activeSources=new Set()
+function focusSound(id){
+ owner=id;token++
+ if(!audio)audio=new AudioContext()
+ audio.resume()
+ for(const source of activeSources)source.stop()
+ activeSources.clear()
+}
+async function playNotes(id,count,offset=0){
+ const request=token
+ const buffer=await clips[id]
+ if(request!==token||owner!==id)return
+ const start=audio.currentTime+.006
+ for(let j=0;j<count;j++){
+  const source=audio.createBufferSource(),gain=audio.createGain()
+  source.buffer=buffer;source.playbackRate.value=2**(min(j+offset,4)/24)
+  gain.gain.value=.133
+  source.connect(gain).connect(audio.destination)
+  activeSources.add(source)
+  source.onended=()=>activeSources.delete(source)
+  source.start(start+j*.146)
+ }
+}
+const [normal,zoom,dense,stop,again]=document.querySelectorAll('.shadestools button')
+function pause(v){paused=v;stop.textContent=v?'Play':'Pause'}
+pause(paused)
+const cards=variants.map(([title,color,draw],id)=>{
+ const root=document.createElement('div')
+ root.innerHTML='<div class="shadeshead"><div><b>'+(66+id)+'</b>'+title+'</div><aside><button aria-label="Play one '+title+' sound">'+volumeIcon+' ×1</button><button aria-label="Play five '+title+' sounds">'+volumeIcon+' ×5</button><button aria-label="Replay '+title+'">'+replayIcon+'<span>Replay</span></button></aside></div><button class="shadesart" aria-label="Collect '+title+'"><canvas></canvas>'+volumeIcon+'</button>'
+ document.querySelector('.shadesgrid').append(root)
+ const [one,five,replay,button]=root.querySelectorAll('button'),canvas=root.querySelector('canvas')
+ let visible=true,dirty=true,fly=false,start=0,hover=0,points=[],width=0,count=0,muted=false
+ new IntersectionObserver(([e])=>(visible=e.isIntersecting,dirty=true)).observe(root)
+ let seed=471;const rand=()=>((seed=seed*16807%2147483647)/2147483647);const stars=Object.values(STAR_LAYERS).flatMap(l=>Array.from({length:l.starCount},()=>[rand()*512,rand()*512,l.minRadius+rand()*(l.maxRadius-l.minRadius),l.minAlpha+rand()*(l.maxAlpha-l.minAlpha),l.driftY]))
+ function reset(active=false,silent=false){
+  dirty=true;fly=active;muted=silent;start=clock;count=0;width=canvas.clientWidth
+  const many=mode===2
+  const edge=mode===0?min(160,width*.30):0
+  const cols=many?(width<230?6:10):min(9,max(3,Math.floor((width-edge)/58))),rows=many?30/cols:1
+  points=Array.from({length:mode===1?1:cols*rows},(_,j)=>{
+   const x=mode===1?width/2:edge+((j%cols)+.52+.16*sin(j*5.1))*(width-edge-18)/cols+9
+   const y=mode===1?63:many?10+((j/cols|0)+.5+.2*sin(9*j))*106/rows:61+sin(j*2.76+.6)*29
    return {x,y,phase:j*1.91,hit:-1}
   })
   button.classList.toggle('playing',fly)
