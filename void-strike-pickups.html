@@ -32,7 +32,7 @@ main{max-width:830px;margin:auto;padding:clamp(16px,4vw,48px);display:flex;flex-
 a{color:#aab6ca;text-decoration:none;font-size:14px;align-self:flex-start}a:hover{text-decoration:underline}
 h1{font:700 clamp(28px,5vw,44px) var(--title);margin:0;letter-spacing:-.035em}
 
-#list,#second{display:grid;gap:16px}
+#list,#second,#third{display:grid;gap:16px}
 .pair header,.pair button,.tag,.pair header div{display:flex;align-items:center;gap:7px}
 .pair header{justify-content:space-between;height:37px;font:600 16px var(--font-sans)}
 .pair header div{gap:12px}
@@ -49,7 +49,7 @@ h1{font:700 clamp(28px,5vw,44px) var(--title);margin:0;letter-spacing:-.035em}
 .field button.playing{color:#fff}
 .field button.playing svg{filter:drop-shadow(0 0 4px #a4ebff)}
 .field:after{content:'';position:absolute;left:50%;top:14%;height:72%;width:1px;background:linear-gradient(transparent,#304056,transparent)}
-h2{font:700 20px var(--title);margin:0;padding-top:16px;scroll-margin-top:12px}</style></head><body><main><a href="/#void-strike">← Void Strike</a><h1>Pickups</h1><nav><a href="#round-1">1–5 · Originals</a> &nbsp; <a href="#round-2">6–10 · Binary</a></nav><h2 id="round-1">Round 1</h2><div id="list"></div><h2 id="round-2">Round 2 · Binary</h2><div id="second"></div></main><script>
+h2{font:700 20px var(--title);margin:0;padding-top:16px;scroll-margin-top:12px}@media(max-width:420px){.pair header div{gap:4px}.pair header{font-size:14px}.pair header button{font-size:12px;padding:6px 3px}}</style></head><body><main><a href="/#void-strike">← Void Strike</a><h1>Pickups</h1><nav><a href="#round-1">1–5 · Originals</a> &nbsp; <a href="#round-2">6–10 · Binary</a> &nbsp; <a href="#round-3">11–15 · XP</a></nav><h2 id="round-1">Round 1</h2><div id="list"></div><h2 id="round-2">Round 2 · Binary</h2><div id="second"></div><h2 id="round-3">Round 3 · XP</h2><div id="third"></div></main><script>
 const AUDIO_RENDER={"SFX_PEAK":0.9,"MUSIC_PEAK":0.85,"ENVELOPE_FLOOR":0.0001,"SFX_END_FADE_S":0.004,"NOISE_BUFFER_S":1,"MUSIC_TAIL_S":1.5}, replayIcon="<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"15\" height=\"15\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" class=\"lucide lucide-rotate-ccw\" aria-hidden=\"true\"><path d=\"M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8\"></path><path d=\"M3 3v5h5\"></path></svg>", volumeIcon="<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"15\" height=\"15\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" class=\"lucide lucide-volume2 lucide-volume-2\" aria-hidden=\"true\"><path d=\"M11 4.702a.705.705 0 0 0-1.203-.498L6.413 7.587A1.4 1.4 0 0 1 5.416 8H3a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2.416a1.4 1.4 0 0 1 .997.413l3.383 3.384A.705.705 0 0 0 11 19.298z\"></path><path d=\"M16 9a5 5 0 0 1 0 6\"></path><path d=\"M19.364 18.364a9 9 0 0 0 0-12.728\"></path></svg>", paths=["M2 9.5a5.5 5.5 0 0 1 9.591-3.676.56.56 0 0 0 .818 0A5.49 5.49 0 0 1 22 9.5c0 2.29-1.5 4-3 5.5l-5.492 5.313a2 2 0 0 1-3 .019L5 15c-1.5-1.5-3-3.2-3-5.5","M11.525 2.295a.53.53 0 0 1 .95 0l2.31 4.679a2.123 2.123 0 0 0 1.595 1.16l5.166.756a.53.53 0 0 1 .294.904l-3.736 3.638a2.123 2.123 0 0 0-.611 1.878l.882 5.14a.53.53 0 0 1-.771.56l-4.618-2.428a2.122 2.122 0 0 0-1.973 0L6.396 21.01a.53.53 0 0 1-.77-.56l.881-5.139a2.122 2.122 0 0 0-.611-1.879L2.16 9.795a.53.53 0 0 1 .294-.906l5.165-.755a2.122 2.122 0 0 0 1.597-1.16z","M22 12h-2.48a2 2 0 0 0-1.93 1.46l-2.35 8.36a.25.25 0 0 1-.48 0L9.24 2.18a.25.25 0 0 0-.48 0l-2.35 8.36A2 2 0 0 1 4.49 12H2","M17 11L12 6L7 11 M17 18L12 13L7 18"];
 
 /**
@@ -299,7 +299,7 @@ function drawGem(context, size) {
     context.stroke();
 }
 const {sin,cos,PI,abs,max,min}=Math, tau=2*PI
-const designs=['Dockside','Prism','Arcade','Binary','Telemetry','Twin Comets','Mint','Helix','Equinox','Bloom']
+const designs=['Dockside','Prism','Arcade','Binary','Telemetry','Twin Comets','Mint','Helix','Equinox','Bloom','Star Credit','Nova','Boost','Charge','Vortex']
 const tone=(startHz,endHz,startS,durationS,gain=1,wave='sine',attackS=.003)=>({kind:'tone',wave,startHz,endHz,startS,durationS,gain,attackS})
 const ping=(hz,t,d,g=1,w='sine')=>tone(hz,hz,t,d,g,w)
 const air=(startHz,endHz,startS,durationS,gain,q=2)=>({...tone(startHz,endHz,startS,durationS,gain),kind:'noise',filter:'bandpass',q})
@@ -324,15 +324,24 @@ const coinCues=[
  [ping(1046.5,0,.046,.39,'square'),ping(1568,.032,.097,.52,'triangle'),ping(1046.5,.094,.05,.29,'square'),ping(2093,.128,.166,.53,'triangle'),ping(4186,.128,.071,.12)]
 ]
 for(const cue of coinCues)recipes.push(recipes[4],cue)
+// Short metallic attack, rising fundamental and a slightly detuned rim.
+const runnerCoin=[
+ air(6800,3200,0,.019,.53,1.6),
+ tone(920,1330,0,.036,.68,'triangle',.001),
+ ping(1975.53,0,.052,.33),
+ tone(1440,1480,.022,.169,.84,'sine',.0015),
+ ping(2965,.022,.099,.34),ping(3660,.024,.074,.16)
+]
+recipes.push(recipes[4],runnerCoin)
 const noise=createNoiseBuffer(48000)
 const sounds=[]
 recipes.forEach((layers,n)=>sounds.push(n>=10&&n%2===0?sounds[4]:renderSfx({layers,durationS:max(...layers.map(l=>l.startS+l.durationS))+.012},48000,noise)))
 let ctx
-async function sound(n){
+async function sound(n,rate=1){
  ctx??=new AudioContext()
  await ctx.resume()
  const s=ctx.createBufferSource(),g=ctx.createGain()
- s.buffer=await sounds[n];g.gain.value=[.34,.19,.28,.15,.14,.103,.32,.17,.29,.17,.14,.103,.14,.17,.14,.123,.14,.16,.14,.13][n]
+ s.buffer=await sounds[n];s.playbackRate.value=rate;g.gain.value=[.34,.19,.28,.15,.14,.103,.32,.17,.29,.17,.14,.103,.14,.17,.14,.123,.14,.16,.14,.13,.14,.175][n]
  s.connect(g).connect(ctx.destination);s.start()
 }
 const glyphs=paths.map(p=>new Path2D(p))
@@ -537,22 +546,111 @@ function bloom(i,t,c){
   return [x*cos(theta)-y*sin(theta),x*sin(theta)+y*cos(theta),-cos(b)]
  },()=>core(i,t,c,.96),5.5)
 }
+glyphs.push(new Path2D('M4 14a1 1 0 0 1-.78-1.63l9.9-10.2a.5.5 0 0 1 .86.46l-1.92 6.02A1 1 0 0 0 13 10h7a1 1 0 0 1 .78 1.63l-9.9 10.2a.5.5 0 0 1-.86-.46l1.92-6.02A1 1 0 0 0 11 14z'))
+function disc(r,c){
+ k.fillStyle=c;k.beginPath();k.arc(0,0,r,0,tau);k.fill()
+}
+function starCredit(t,c){
+ const a=t*2.25+.27,wide=.17+.83*abs(cos(a))
+ k.save()
+ for(let j=5;j>=0;j--){
+  k.save();k.translate(j*sin(a),0);k.scale(wide,1)
+  disc(26,j?(j%2?'#8c4305':'#ffa52a'):grad(-14,-22,14,22,'#ffca42','#fff9b8','#e57c0b','#ffbd0d','#fffa9b'))
+  k.restore()
+ }
+ k.scale(wide,1)
+ disc(22,'#904505');disc(20.6,grad(-14,-20,15,18,'#b65703','#ffb30a','#ffde4b','#d77805'))
+ k.translate(0,1.6);glyph(1,1.69,'#a85300');k.translate(0,-2)
+ glyph(1,1.69,grad(-6,-14,6,14,'#fff','#fff599','#ffd04f'))
+ k.restore()
+ if(wide>.7)flare(-16*wide,-19,19*(wide-.7),c)
+ for(let j=0;j<3;j++){const b=t*1.7+j*tau/3;flare(35*cos(b),30*sin(b),1.5+1.5*sin(b*3+t),c)}
+}
+function pulsarStar(t,c){
+ k.save();k.rotate(.18*sin(t*2.4))
+ const s=1+.08*sin(t*4)
+ k.scale(s,s)
+ glow(0,0,42,c,.85)
+ k.shadowBlur=12;k.shadowColor=c
+ glyph(1,2.48,grad(0,-25,0,24,'#fff','#88faff','#00bfff','#2454eb'))
+ k.shadowBlur=0
+ glyph(1,2.49,'#ccffff',.56)
+ glyph(1,1.62,grad(0,-16,0,17,'#0b7aba','#35f8ff','#ddffff'))
+ glyph(1,1.09,'#fff')
+ k.restore()
+ for(let j=0;j<2;j++){const b=t*2+j*PI;flare(cos(b)*31,sin(b)*30,3.6+sin(b*3),c)}
+}
+function boost(t,c){
+ for(let j=0;j<12;j++){
+  let q=(j*.38+t*.68)%1
+  k.globalAlpha=sin(PI*q)*.7
+  box((j%2?-1:1)*(22+(j*7)%12),32-q*62,1.4,4+j%8,.7,c)
+ }
+ k.globalAlpha=1
+ for(let j=2;j>=0;j--){
+  k.save();k.translate(0,4*sin(t*4)+j*5-4)
+  k.globalAlpha=[1,.32,.12][j]
+  k.shadowBlur=12;k.shadowColor=c
+  glyph(3,2.92,grad(0,-19,0,22,'#fff','#e8d8ff',c,'#7155ff'),3.2)
+  k.restore()
+ }
+}
+function charge(t,c){
+ trails(1,t,c,2,(a,j)=>[35*cos(a),10*sin(a)-13*cos(a),sin(a)],()=>{
+  k.save();k.shadowColor=c;k.shadowBlur=15
+  glyph(4,2.42,grad(0,-24,0,22,'#fff','#fff365','#ff9200'))
+  k.shadowBlur=0;glyph(4,2.42,'#fff7b0',.6);k.restore()
+ },3.45)
+}
+function vortex(t,c){
+ k.save();k.rotate(t*1.8);k.scale(1,.88)
+ for(let arm=0;arm<3;arm++){
+  k.rotate(tau/3)
+  for(let j=0;j<54;j++){
+   const q=j/54,b=q*3.8,r=8+q*q*30,x=r*cos(b),y=r*sin(b)
+   k.globalAlpha=1-q*.84
+   line([[x,y],[(r+q)*cos(b+.09),(r+q)*sin(b+.09)]],j<10?'#fff':c,5*(1-q)+.5)
+   const f=r+3+4*sin(j*8+t*2)
+   box(f*cos(b),f*sin(b),1.6,1.6,.8,'#defdff')
+  }
+  k.globalAlpha=1
+ }
+ k.restore()
+ glow(0,0,29,c);disc(8,'#fff');flare(0,0,12+sin(t*5)*2,c)
+}
+const xpArt=[starCredit,pulsarStar,boost,charge,vortex]
 const renderers=[dock,prism,arcade,binary,telemetry,twin,mint,helix,equinox,bloom]
+for(const [j,tint] of ['#ffb815','#4bdcff','#b487ff','#ffcc30','#3decff'].entries()){
+ colors.push([colors[5][0],tint])
+ renderers.push((i,t,c)=>i?xpArt[j](t,c):twin(0,t,c))
+}
 const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches
 const panels=designs.map((name,id)=>{
  const row=document.createElement('section');row.className='pair'
  row.innerHTML='<header><div><span>'+(id+1)+'</span>'+name+'</div><button>'+replayIcon+' Replay</button></header><div class="field"><canvas></canvas>'+['Repair','XP'].map(label=>'<button aria-label="Play '+name+' '+label+'"><span class="tag">'+volumeIcon+label+'</span></button>').join('')+'</div>'
- document.querySelector(id<5?'#list':'#second').append(row)
+ document.querySelector(id<5?'#list':id<10?'#second':'#third').append(row)
  const canvas=row.querySelector('canvas'),[replay,...buttons]=row.querySelectorAll('button')
  const hits=[-Infinity,-Infinity],focus=[0,0]
- let timer,origin=performance.now(),visible=true
- const collect=i=>{
-  hits[i]=performance.now();sound(2*id+i)
+ let streak=[],timer,origin=performance.now(),visible=true
+ const collect=(i,rate=1)=>{
+  hits[i]=performance.now();sound(id<10?2*id+i:20+i,rate)
   buttons[i].classList.add('playing')
   setTimeout(()=>buttons[i].classList.remove('playing'),420)
  }
- replay.onclick=()=>{clearTimeout(timer);origin=performance.now();collect(0);timer=setTimeout(()=>collect(1),720)}
- buttons.forEach((button,i)=>button.onclick=()=>{clearTimeout(timer);collect(i)})
+ function cancel(){clearTimeout(timer);streak.forEach(clearTimeout);streak=[]}
+ if(id>=10){
+  const run=document.createElement('button')
+  run.textContent='XP ×5'
+  run.setAttribute('aria-label','Play five '+name+' coins')
+  const group=document.createElement('div')
+  row.querySelector('header').append(group);group.append(run,replay)
+  run.onclick=()=>{
+   cancel();collect(1)
+   for(let j=1;j<5;j++)streak.push(setTimeout(()=>collect(1,2**(j/24)),j*160))
+  }
+ }
+ replay.onclick=()=>{cancel();origin=performance.now();collect(0);timer=setTimeout(()=>collect(1),720)}
+ buttons.forEach((button,i)=>button.onclick=()=>{cancel();collect(i)})
  const stars=Object.values(STAR_LAYERS).flatMap(l=>Array.from({length:l.starCount},()=>[Math.random()*512,Math.random()*512,l.minRadius+Math.random()*(l.maxRadius-l.minRadius),l.minAlpha+Math.random()*(l.maxAlpha-l.minAlpha),l.driftY]))
  new IntersectionObserver(([e])=>visible=e.isIntersecting).observe(row)
  return now=>{
@@ -566,7 +664,7 @@ const panels=designs.map((name,id)=>{
    for(;x<w;x+=512){k.beginPath();k.arc(x,y,r,0,tau);k.fill()}}
   k.globalAlpha=1
   for(const i of [0,1]){
-   const age=(now-hits[i])/1000,c=colors[id][i],pulse=max(0,1-age/.45)
+   const age=(now-hits[i])/(id>=10&&i?420:1000),c=colors[id][i],pulse=max(0,1-age/.45)
    focus[i]+=(Number(buttons[i].matches(':hover,:focus-visible'))-focus[i])*.18
    k.save();k.translate(w*(i?.75:.25),58+sin(t*2.3+i*.6)*3)
    glow(0,0,63,c,.23+focus[i]*.1+pulse*.52)
