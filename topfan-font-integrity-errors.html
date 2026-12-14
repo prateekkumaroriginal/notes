@@ -3,8 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="description" content="The CloudFront function did not cause the font and integrity errors, and fixing them does not involve changing it.">
-<title>The CloudFront function is not the culprit or the fix</title>
+<meta name="robots" content="noindex">
+<meta name="description" content="Why topfan.com shows font and integrity errors, and the WAF and CloudFront changes that fix them.">
+<title>Font and integrity errors on topfan.com: reason and fix</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@94,700&family=Geist:wght@400;700&family=Geist+Mono:wght@400&display=swap">
 <style>
 /* Cool near-black reading style.
@@ -173,25 +174,107 @@ footer a { color: var(--dim); }
   pre, pre code { white-space: pre-wrap; overflow-wrap: anywhere; }
 }
 
-.shout { font-size: 96px; line-height: 1; text-transform: uppercase; }
-.shout span { display: block; }
-.shout span + span { margin-top: 32px; }
-@media (max-width: 1000px) { .shout { font-size: 72px; } }
-@media (max-width: 680px) { .shout { font-size: 40px; } .shout span + span { margin-top: 20px; } }
+.callout { margin-top: 0; padding: 24px; }
+.callout strong { font-size: 24px; line-height: 1.5; }
 </style>
 </head>
 <body>
 <main class="page">
 <header class="hero">
-<h1 class="shout"><span>The CloudFront function is <b class="accent">not the culprit.</b></span> <span>It is <b class="accent">not part of the fix.</b></span></h1>
-<p class="deck">The font and integrity errors come from a WAF rate limit. Leave the function as it is.</p>
+<h1>Font and integrity errors on topfan.com: reason and fix</h1>
+<p class="deck">An AWS WAF rate limit is blocking the site’s own files, and CloudFront hides each block behind a copy of the home page. The fix is two settings changes, with no redeploy.</p>
+<p class="meta"><span>14 December 2026</span><span>Status: fix not applied yet</span></p>
 </header>
-<section id="why">
-<h2>Why</h2>
+<nav class="contents" aria-label="Contents"><a href="#reason">Reason</a><a href="#why-now">Why now</a><a href="#fix">Fix</a><a href="#check">Check</a><a href="#undo">Undo</a></nav>
+
+<section id="reason">
+<h2>Reason</h2>
+<div class="rows">
+<div class="row"><span class="step">Step 1</span><div><h3>WAF blocks the request</h3><p>The rule <code>RateBasedRule-IP-300</code> blocks an IP address that makes more than 300 requests in 5 minutes. The home page pulls in about 110 JS files, plus CSS, fonts and images, so around three uncached loads from one IP can pass the limit. People on the same office network share one IP.</p></div></div>
+<div class="row"><span class="step">Step 2</span><div><h3>CloudFront hides the block</h3><p>WAF answers with a 403. CloudFront is set to replace every 403 with <code>index.html</code> and a 200 OK.</p></div></div>
+<div class="row"><span class="step">Step 3</span><div><h3>The browser gets HTML instead of the file</h3><p>A font fails to decode: <code>sfntVersion 1008813135</code> is the text <code>&lt;!DO</code>, the start of <code>&lt;!DOCTYPE html&gt;</code>. A script or stylesheet fails its integrity check, because the HTML does not match the expected hash.</p></div></div>
+</div>
+<p>The files themselves are fine. They are in the S3 bucket and load correctly when the request is not blocked.</p>
+<div class="inset callout"><p><strong>The CloudFront function is not the culprit, and it is not part of the fix.</strong></p><p>WAF checks each request before the function runs, so blocked requests never reach it. The function passes JS, CSS and font files through unchanged.</p></div>
+</section>
+
+<section id="why-now">
+<h2>Why now, and why only topfan.com</h2>
+<p>The rule is not new. It has blocked requests almost every day since at least mid-September. Two things changed on 8 October:</p>
 <ul>
-<li><strong>Not the culprit:</strong> WAF checks each request before the function runs, so blocked requests never reach it. The function passes JS, CSS and font files through unchanged.</li>
-<li><strong>Not part of the fix:</strong> the fix is to stop rate-limiting static files in WAF, then stop CloudFront from showing 403 errors as <code>index.html</code>.</li>
+<li><strong>Blocks were disguised:</strong> CloudFront began returning <code>index.html</code> for 403s, so a plain 403 became a font or integrity error.</li>
+<li><strong>Traffic rose:</strong> requests went from about 22,600 to 51,800 a day.</li>
 </ul>
+<p>Repeated testing after a deploy can also reach the limit quickly. 11 December, a deploy day, had 4,154 blocks, the most of any day so far in December.</p>
+<p>Only <code>www.topfan.com</code> has both settings:</p>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Settings by site"><table>
+<thead><tr><th>Site</th><th>Rate limit</th><th>403 shown as index.html</th></tr></thead>
+<tbody><tr><td>www.topfan.com</td><td>Yes</td><td>Yes</td></tr><tr><td>www.topfans.com</td><td>Yes</td><td>No</td></tr><tr><td>White-label sites</td><td>No</td><td>Yes</td></tr></tbody>
+</table></div>
+</section>
+
+<section id="fix">
+<h2>Fix</h2>
+<p>This needs an AWS login that can edit WAF and CloudFront.</p>
+<h3>1. Stop rate-limiting static files in WAF</h3>
+<p>This change stops the errors.</p>
+<ol>
+<li>In the AWS console, open <strong>WAF &amp; Shield → Web ACLs</strong> and set the region to <strong>Global (CloudFront)</strong>.</li>
+<li>Open the web ACL attached to the <code>www.topfan.com</code> distribution, then its <strong>Rules</strong> tab.</li>
+<li>Copy the current JSON of <code>RateBasedRule-IP-300</code> and keep it as a backup.</li>
+<li>Edit the rule, switch to the JSON editor, and replace it with the JSON below.</li>
+<li>Save, and keep the rule at priority 0.</li>
+</ol>
+<pre tabindex="0"><code>{
+  "Name": "RateBasedRule-IP-300",
+  "Priority": 0,
+  "Action": { "Block": {} },
+  "Statement": {
+    "RateBasedStatement": {
+      "Limit": 300,
+      "EvaluationWindowSec": 300,
+      "AggregateKeyType": "IP",
+      "ScopeDownStatement": {
+        "NotStatement": {
+          "Statement": {
+            "RegexMatchStatement": {
+              "RegexString": "\\.(js|css|woff2?|ttf|otf|png|jpe?g|webp|avif|gif|svg|ico|json|map)$",
+              "FieldToMatch": { "UriPath": {} },
+              "TextTransformations": [{"Priority": 0, "Type": "LOWERCASE"}]
+            }
+          }
+        }
+      }
+    }
+  },
+  "VisibilityConfig": {
+    "SampledRequestsEnabled": true,
+    "CloudWatchMetricsEnabled": true,
+    "MetricName": "RateBasedRule-IP-300"
+  }
+}</code></pre>
+<p>Page requests stay limited to 300 per 5 minutes, and the other WAF rules still cover static files. <code>www.topfans.com</code> shares this web ACL, so it gets the same change.</p>
+<h3>2. Show real 403s in CloudFront</h3>
+<p>This change makes any future block easy to recognise.</p>
+<ol>
+<li>Open <strong>CloudFront → Distributions</strong>, choose the <code>www.topfan.com</code> distribution, and open <strong>Error pages</strong>.</li>
+<li>Delete the <strong>403</strong> entry only. <strong>Keep the 404 entry</strong>, because app routes depend on it.</li>
+<li>Wait for the distribution to finish deploying. Blocked visitors will then see a plain 403 page.</li>
+</ol>
+</section>
+
+<section id="check">
+<h2>Check</h2>
+<ol>
+<li>Wait 5 minutes, then open the site in an Incognito window with DevTools open.</li>
+<li>Reload 5 or 6 times. The font and integrity errors should be gone.</li>
+<li>In WAF’s sampled requests, <code>RateBasedRule-IP-300</code> should no longer list JS, CSS or font files.</li>
+</ol>
+</section>
+
+<section id="undo">
+<h2>Undo</h2>
+<p>Paste the backed-up rule JSON back into WAF. In CloudFront, add the 403 entry again with response page <code>/index.html</code> and response code 200.</p>
 </section>
 </main>
 </body>
