@@ -214,16 +214,17 @@ td.n + td { color: var(--ink); }
 
 <section id="progress">
   <h2>Progress</h2>
-  <p>Pull request 1 is merged and 5 is in review with its checks passing. The API client and mock server behind 9 and 13 were built early, so what is left of them is connecting them to the app.</p>
+  <p>Pull requests 1 and 5 are merged, so every pull request is now checked by CI. Pull request 3 is in progress. The API client and mock server behind 9 and 13 were built early, so what is left of them is connecting them to the app.</p>
   <div class="table-scroll mid">
     <table>
       <thead><tr><th class="n">#</th><th>Pull request</th><th>State</th><th>What is left</th></tr></thead>
       <tbody>
 <tr><td class="n">1</td><td>Expo project, TypeScript, lint and development builds</td><td class="state success">Done</td><td>Nothing. Merged on the main branch before the repository moved to GitHub, so it has no pull request.</td></tr>
-<tr><td class="n">5</td><td>CI checks and build profiles</td><td class="state">In review</td><td>GitHub pull request #2. Checks pass. Cloud builds need an Expo account, and iOS device builds an Apple Developer account.</td></tr>
+<tr><td class="n">3</td><td>Design tokens, fonts and theme</td><td class="state">In progress</td><td>Being built.</td></tr>
+<tr><td class="n">5</td><td>CI checks and build profiles</td><td class="state success">Done</td><td>Merged as GitHub pull request #2. Before the first cloud build: an Expo account linked to the project, and an Apple Developer account for iOS devices.</td></tr>
 <tr><td class="n">9</td><td>API client</td><td class="state">Mostly built</td><td>Connect it to the app, keep the mock out of release builds, and add routing so finished endpoints go to the real server and the rest to the mock.</td></tr>
 <tr><td class="n">13</td><td>Server-state layer and mock server</td><td class="state">Mock built</td><td>The server-state hooks the screens read through.</td></tr>
-<tr><td class="n">&ndash;</td><td>README for people new to the repository</td><td class="state">In review</td><td>GitHub pull request #1. Not in the plan; documentation only.</td></tr>
+<tr><td class="n">&ndash;</td><td>README for people new to the repository</td><td class="state success">Done</td><td>Merged as GitHub pull request #1. Not in the plan; documentation only.</td></tr>
       </tbody>
     </table>
   </div>
@@ -288,9 +289,9 @@ td.n + td { color: var(--ink); }
       <tbody>
 <tr><td class="n">1</td><td>Expo project, TypeScript, lint and development builds for iOS and Android<span class="tag done">Done</span></td><td class="id">Foundation</td><td>Core</td><td class="num">2</td><td class="after">none</td></tr>
 <tr><td class="n">2</td><td>Local database and offline cache</td><td class="id">Foundation</td><td>Field</td><td class="num">3</td><td class="after">1</td></tr>
-<tr><td class="n">3</td><td>Design tokens, fonts and theme from the prototype</td><td class="id">Foundation</td><td>Commerce</td><td class="num">2</td><td class="after">1</td></tr>
+<tr><td class="n">3</td><td>Design tokens, fonts and theme from the prototype<span class="tag open">In progress</span></td><td class="id">Foundation</td><td>Commerce</td><td class="num">2</td><td class="after">1</td></tr>
 <tr><td class="n">4</td><td>Location service: foreground GPS, accuracy, permission helpers</td><td class="id">Foundation</td><td>Device</td><td class="num">2</td><td class="after">1</td></tr>
-<tr><td class="n">5</td><td>CI checks and build profiles for development, preview and production<span class="tag open">In review</span></td><td class="id">Foundation</td><td>Core</td><td class="num">1.5</td><td class="after">1</td></tr>
+<tr><td class="n">5</td><td>CI checks and build profiles for development, preview and production<span class="tag done">Done</span></td><td class="id">Foundation</td><td>Core</td><td class="num">1.5</td><td class="after">1</td></tr>
 <tr><td class="n">6</td><td>Core components: buttons, inputs, cards, chips, badges, list rows</td><td class="id">Foundation</td><td>Commerce</td><td class="num">2.5</td><td class="after">3</td></tr>
 <tr><td class="n">7</td><td>Navigation shell: tab bar, sign-in gate, deep links</td><td class="id">Foundation</td><td>Core</td><td class="num">2.5</td><td class="after">6</td></tr>
 <tr><td class="n">8</td><td>Core components: bottom sheets, dialogs, toasts, tabs, skeletons, empty and error states</td><td class="id">Foundation</td><td>Commerce</td><td class="num">2.5</td><td class="after">6</td></tr>
