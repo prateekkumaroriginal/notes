@@ -1,0 +1,357 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Partnr Sales app: local database</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@94,700&family=Geist:wght@400;700&family=Geist+Mono:wght@400&display=swap">
+<style>
+/* Cool near-black reading style.
+   Type: sizes divisible by 4 (12 diagrams / 16 / 20 / 24 / 28 / 32 / 40 / 60), weights 400 and 700 only.
+   Layout: content full width up to 1080px; space, not rules, between sections. */
+:root {
+  color-scheme: dark;
+  --bg: #0a0b0d;
+  --surface: #121418;
+  --surface-2: #181b21;
+  --line: #22262d;
+  --ink: #e6e9ee;
+  --body: #b9bec7;
+  --dim: #8b919b;
+  --faint: #767c87;
+  --button-line: #4b525d;
+  --accent: #7ab1ec;
+  --teal: #8fd0c4;
+  --code: #b3c8de;
+  --title: "Archivo", "Geist", ui-sans-serif, system-ui, sans-serif;
+  --font: "Geist", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --mono: "Geist Mono", ui-monospace, "SFMono-Regular", Consolas, monospace;
+  --size-small: 16px;
+  --size-body: 20px;
+  --size-large: 24px;
+  --size-h2: 32px;
+  --size-stat: 40px;
+  --size-h1: 60px;
+}
+* { box-sizing: border-box; }
+html { background: var(--bg); scroll-behavior: smooth; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+body {
+  margin: 0;
+  padding-top: env(safe-area-inset-top, 0px);
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+  background: var(--bg);
+  color: var(--body);
+  font: 400 var(--size-body)/1.6 var(--font);
+  -webkit-font-smoothing: antialiased;
+  overflow-wrap: break-word;
+}
+::selection { background: color-mix(in srgb, var(--accent) 35%, transparent); color: var(--ink); }
+a { color: var(--ink); text-decoration-color: var(--button-line); text-underline-offset: 4px; text-decoration-thickness: 1px; }
+a:hover { color: var(--accent); text-decoration-color: currentColor; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
+strong { color: var(--ink); font-weight: 700; }
+em { font-style: normal; color: var(--ink); }
+
+/* Page column */
+.page {
+  max-width: 1080px;
+  margin: 0 auto;
+  padding-left: max(20px, env(safe-area-inset-left, 0px), 5vw);
+  padding-right: max(20px, env(safe-area-inset-right, 0px), 5vw);
+}
+@media (min-width: 1240px) {
+  .page { padding-left: max(20px, env(safe-area-inset-left, 0px)); padding-right: max(20px, env(safe-area-inset-right, 0px)); }
+}
+
+/* Titles */
+h1, h2, h3 { font-family: var(--title); font-weight: 700; font-stretch: 94%; color: var(--ink); margin: 0; text-wrap: balance; }
+h1 { font-size: var(--size-h1); line-height: 1.07; letter-spacing: -0.02em; }
+h1 .accent { color: var(--accent); }
+h2 { font-size: var(--size-h2); line-height: 1.25; letter-spacing: -0.01em; }
+h3 { font-size: var(--size-large); line-height: 1.33; }
+
+/* Header */
+.hero { padding-block: 80px 40px; display: grid; gap: 24px; }
+.deck { font-size: var(--size-large); line-height: 1.5; margin: 0; }
+.meta { display: flex; flex-wrap: wrap; gap: 4px 24px; font-size: var(--size-small); color: var(--dim); margin: 0; }
+
+.contents { border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); display: flex; flex-wrap: wrap; gap: 0 4px; padding-block: 4px; }
+.contents a { font-size: var(--size-small); color: var(--body); text-decoration: none; padding: 12px; min-height: 44px; display: inline-flex; align-items: center; }
+.contents a:first-child { padding-left: 0; }
+.contents a:hover { color: var(--ink); text-decoration: underline; text-decoration-color: var(--accent); }
+
+/* Sections: separated by space only */
+section { padding-block: 48px; display: grid; grid-template-columns: minmax(0, 1fr); gap: 24px; scroll-margin-top: 16px; min-width: 0; }
+section > h2 { margin-bottom: 4px; }
+p, ul, ol { margin: 0; }
+ul, ol { padding-left: 24px; }
+li + li { margin-top: 8px; }
+li::marker { color: var(--dim); }
+.quiet { font-size: var(--size-small); color: var(--dim); }
+.success { color: var(--teal); }
+
+/* Steps: labeled rows with inner rules only */
+.rows { display: grid; border-top: 1px solid var(--line); }
+.row { display: grid; grid-template-columns: 96px minmax(0, 1fr); gap: 8px 24px; padding-block: 24px; border-bottom: 1px solid var(--line); }
+.row:last-child { border-bottom: 0; }
+.row > .step { font: 400 var(--size-small)/2 var(--mono); color: var(--accent); }
+.row > div { display: grid; gap: 4px; }
+.rows.plain .row { grid-template-columns: minmax(0, 1fr); }
+
+/* Parallel items */
+.grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 32px; }
+.grid.three { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.grid > div { display: grid; gap: 8px; align-content: start; }
+
+/* Code */
+code { font: 400 var(--size-small)/1.5 var(--mono); color: var(--code); background: var(--surface-2); padding: 2px 6px; overflow-wrap: anywhere; }
+pre { margin: 0; padding: 20px 24px; background: var(--surface); border: 1px solid var(--line); border-left: 2px solid var(--accent); overflow-x: auto; font: 400 var(--size-small)/1.75 var(--mono); color: var(--ink); }
+pre code { font: inherit; color: inherit; background: none; padding: 0; white-space: pre; overflow-wrap: normal; }
+.k { color: var(--accent); }
+.s { color: var(--teal); }
+.c { color: var(--faint); }
+
+/* Tables */
+.table-scroll { overflow-x: auto; border-top: 1px solid var(--line); }
+table { border-collapse: collapse; width: 100%; font-size: var(--size-small); line-height: 1.5; }
+th, td { text-align: left; vertical-align: top; padding: 12px 16px 12px 0; border-bottom: 1px solid var(--line); }
+tr:last-child td { border-bottom: 0; }
+th { font: 400 var(--size-small)/1.5 var(--mono); color: var(--dim); }
+td:first-child { color: var(--ink); }
+
+/* Diagrams */
+figure { margin: 0; display: grid; gap: 12px; min-width: 0; }
+.diagram { overflow-x: auto; background: var(--surface); border: 1px solid var(--line); padding: 24px; }
+.diagram svg { display: block; width: 100%; min-width: 760px; height: auto; }
+figcaption { font-size: var(--size-small); line-height: 1.5; color: var(--dim); }
+.d-box { fill: var(--surface-2); stroke: var(--line); stroke-width: 1.2; }
+.d-box.key { stroke: color-mix(in srgb, var(--accent) 70%, var(--line)); }
+.d-box.ok { stroke: color-mix(in srgb, var(--teal) 70%, var(--line)); }
+.d-title { fill: var(--ink); font: 700 16px var(--font); }
+.d-label { fill: var(--dim); font: 400 12px var(--mono); }
+.d-edge { stroke: var(--accent); stroke-width: 1.6; fill: none; }
+.d-edge.back { stroke: var(--teal); }
+.d-edge.dash { stroke: var(--faint); stroke-dasharray: 5 5; }
+.d-head { fill: var(--accent); }
+.d-head.back { fill: var(--teal); }
+.d-head.dash { fill: var(--dim); }
+
+/* Disclosures */
+details { display: grid; }
+summary { display: flex; align-items: center; gap: 12px; min-height: 44px; list-style: none; cursor: pointer; font-size: var(--size-small); font-weight: 700; color: var(--ink); }
+summary::-webkit-details-marker { display: none; }
+summary::before { content: "+"; width: 16px; text-align: center; color: var(--accent); font: 400 var(--size-large)/1 var(--font); }
+details[open] > summary::before { content: "−"; }
+.problem > summary { color: var(--dim); font-weight: 400; }
+.inset { margin-top: 8px; padding: 16px 20px; background: var(--surface); border-left: 2px solid var(--accent); display: grid; gap: 12px; }
+.evidence { padding-top: 8px; color: var(--body); display: grid; gap: 12px; }
+.source-index { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px 32px; padding-left: 24px; font-size: var(--size-small); }
+
+footer { padding-block: 8px 64px; font-size: var(--size-small); color: var(--faint); display: flex; flex-wrap: wrap; gap: 4px 20px; }
+footer a { color: var(--dim); }
+
+@media (max-width: 680px) {
+  :root { --size-h1: 40px; --size-h2: 28px; --size-stat: 32px; }
+  .hero { padding-block: 48px 32px; gap: 20px; }
+  .contents { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0; }
+  .contents a, .contents a:first-child { padding: 12px 0; }
+  section { padding-block: 32px; gap: 20px; }
+  section > h2 { margin-bottom: 0; }
+  .row { grid-template-columns: minmax(0, 1fr); gap: 4px; padding-block: 16px 20px; }
+  .row > .step { line-height: 1.5; }
+  .grid, .grid.three, .source-index { grid-template-columns: minmax(0, 1fr); gap: 24px; }
+  .diagram { padding: 16px; }
+  pre { padding: 16px; }
+}
+@media print {
+  :root { color-scheme: light; --bg: #fff; --surface: #f2f4f7; --surface-2: #e8ebf0; --line: #d0d5dc; --ink: #0a0b0d; --body: #1d2128; --dim: #4b525d; --faint: #6b717b; --accent: #1f5fa8; --teal: #1d6b5f; --code: #1d2128; }
+  .page { padding: 0; max-width: none; }
+  details::details-content { content-visibility: visible; }
+  details:not([open]) > :not(summary) { display: block; }
+  pre, pre code { white-space: pre-wrap; overflow-wrap: anywhere; }
+}
+
+</style>
+</head>
+<body>
+<main class="page">
+<header class="hero">
+  <h1>Partnr Sales app: <span class="accent">local database</span></h1>
+  <p class="deck">What the on-device database is for, how it is built, and what later features build on it. Plan item 2, se-app pull request #5.</p>
+  <p class="meta"><span>Status: in review, not merged</span><span>Engine: expo-sqlite</span><span>14 Dec 2026</span></p>
+  <nav class="contents" aria-label="Contents">
+    <a href="#why">Why</a><a href="#not-mocking">Not mocking</a><a href="#shape">Shape</a><a href="#database">Database layer</a><a href="#migrations">Migrations</a><a href="#cache">Offline cache</a><a href="#startup">Startup and failure</a><a href="#later">Later features</a><a href="#tests">Tests</a><a href="#check">How to check</a>
+  </nav>
+</header>
+
+<section id="why">
+  <h2>Why the app needs it</h2>
+  <p>Sales executives spend the day in the field: markets, garages, basements, highways. Signal comes and goes. The app has to keep working through that, and it must never lose work because the network dropped, the app was killed or the battery died.</p>
+  <p>Memory is lost when the app stops. The server is out of reach offline. So the app needs storage on the phone that survives restarts and power loss. That is this database.</p>
+  <div class="grid">
+    <div><h3>Read offline</h3><p>Today's plan, mechanics, orders and the catalogue stay on screen with no signal and right after a restart.</p></div>
+    <div><h3>Write offline</h3><p>An order or punch-in made without signal is kept, with its original time, and sent when the network is back (built in item 10).</p></div>
+  </div>
+</section>
+
+<section id="not-mocking">
+  <h2>It is not mocking</h2>
+  <p>The mock server inside <code>@partnr/api</code> stands in for a backend that does not exist yet. It goes away, operation by operation, as real APIs arrive.</p>
+  <p>The local database is a real product feature. It stays when the backend arrives and works the same way whether the app talks to the mock or the real server.</p>
+</section>
+
+<section id="shape">
+  <h2>Shape</h2>
+  <figure>
+    <div class="diagram">
+      <svg viewBox="0 0 900 330" role="img" aria-labelledby="shape-title">
+        <title id="shape-title">Screens call data hooks; hooks use the offline cache and the API client; the cache uses the Database, which wraps a SqlConnection: expo-sqlite in the app, Node SQLite in tests.</title>
+        <defs>
+          <marker id="h" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="11" markerHeight="11" markerUnits="userSpaceOnUse" orient="auto"><path d="M0,0 L10,5 L0,10 z" class="d-head"/></marker>
+          <marker id="hd" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="11" markerHeight="11" markerUnits="userSpaceOnUse" orient="auto"><path d="M0,0 L10,5 L0,10 z" class="d-head dash"/></marker>
+        </defs>
+        <rect class="d-box" x="20" y="20" width="200" height="60"/><text class="d-title" x="40" y="48">Screens</text><text class="d-label" x="40" y="68">src/app</text>
+        <rect class="d-box" x="20" y="130" width="200" height="60"/><text class="d-title" x="40" y="158">Data hooks</text><text class="d-label" x="40" y="178">src/data (item 13)</text>
+        <rect class="d-box key" x="300" y="130" width="220" height="60"/><text class="d-title" x="320" y="158">Offline cache</text><text class="d-label" x="320" y="178">data/offline-cache</text>
+        <rect class="d-box" x="300" y="20" width="220" height="60"/><text class="d-title" x="320" y="48">API client</text><text class="d-label" x="320" y="68">@partnr/api, mock or http</text>
+        <rect class="d-box key" x="600" y="130" width="280" height="60"/><text class="d-title" x="620" y="158">Database</text><text class="d-label" x="620" y="178">services/database: queue, tx, errors</text>
+        <rect class="d-box ok" x="600" y="250" width="130" height="60"/><text class="d-title" x="616" y="278">expo-sqlite</text><text class="d-label" x="616" y="298">the app</text>
+        <rect class="d-box" x="750" y="250" width="130" height="60"/><text class="d-title" x="766" y="278">node:sqlite</text><text class="d-label" x="766" y="298">tests (fake)</text>
+        <path class="d-edge" d="M120 80 V128" marker-end="url(#h)"/>
+        <path class="d-edge" d="M220 160 H298" marker-end="url(#h)"/>
+        <path class="d-edge" d="M220 140 L298 60" marker-end="url(#h)"/>
+        <path class="d-edge" d="M520 160 H598" marker-end="url(#h)"/>
+        <path class="d-edge" d="M665 190 V248" marker-end="url(#h)"/>
+        <path class="d-edge dash" d="M815 190 V248" marker-end="url(#hd)"/>
+        <text class="d-label" x="606" y="230">SqlConnection seam</text>
+      </svg>
+    </div>
+    <figcaption>Blue boxes are this pull request. The data hooks that use the cache come in item 13.</figcaption>
+  </figure>
+  <div class="table-scroll"><table>
+    <thead><tr><th>File</th><th>Job</th></tr></thead>
+    <tbody>
+      <tr><td><code>services/database/database.ts</code></td><td>Types: <code>Database</code>, <code>SqlConnection</code>, <code>DatabaseError</code> and its codes.</td></tr>
+      <tr><td><code>services/database/create-database.ts</code></td><td>One-at-a-time queue, transactions, error mapping.</td></tr>
+      <tr><td><code>services/database/database-config.ts</code></td><td>Settings applied on every open (WAL, synchronous FULL, foreign keys, busy timeout).</td></tr>
+      <tr><td><code>services/database/migrate.ts</code></td><td>Versioned schema steps.</td></tr>
+      <tr><td><code>services/database/open-database.ts</code></td><td>Open, configure, migrate; close again on failure.</td></tr>
+      <tr><td><code>services/database/expo-sqlite-connection.ts</code></td><td>The real engine. A <code>.web.ts</code> twin reports "unsupported".</td></tr>
+      <tr><td><code>services/database/fake-sql-connection.ts</code></td><td>Test fake on Node's built-in SQLite, in memory.</td></tr>
+      <tr><td><code>data/database/*</code></td><td>The app's one database (<code>partnr.db</code>), its migrations, and <code>&lt;DatabaseProvider&gt;</code> / <code>useAppDatabase()</code>.</td></tr>
+      <tr><td><code>data/offline-cache/*</code></td><td>The cache and its policies and limits.</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<section id="database">
+  <h2>Database layer</h2>
+  <div class="rows">
+    <div class="row"><span class="step">Seam</span><div><h3>Behind an interface</h3><p>Features depend on <code>Database</code>, never on expo-sqlite. Swapping the engine is a one-folder change, and tests run real SQL on a fake disk with no <code>jest.mock</code>.</p></div></div>
+    <div class="row"><span class="step">Order</span><div><h3>One call at a time</h3><p>Every call goes through one queue on one connection, in the order it was made. expo-sqlite's own transactions either let other queries slip in mid-transaction or run on a second connection that skips our settings, so the queue is what keeps a transaction whole.</p></div></div>
+    <div class="row"><span class="step">Tx</span><div><h3>Transactions</h3><p><code>db.transaction(tx =&gt; …)</code> starts with <code>BEGIN IMMEDIATE</code>, which takes the write lock up front so the commit cannot fail halfway. It commits when the task resolves and rolls back when it throws. A <code>tx</code> used after the end fails with <code>transaction-finished</code>.</p></div></div>
+    <div class="row"><span class="step">Durable</span><div><h3>Writes survive power loss</h3><p>WAL journal plus <code>synchronous = FULL</code>: a commit is on storage before it returns. Queued orders and punch-ins survive the phone dying, not only the app being killed. Cost: a little time per write.</p></div></div>
+    <div class="row"><span class="step">Errors</span><div><h3>Typed failures</h3><p>Engine errors become <code>DatabaseError</code> with a code: <code>open-failed</code>, <code>migration-failed</code>, <code>schema-too-new</code>, <code>disk-full</code>, <code>query-failed</code>, <code>closed</code>, <code>unsupported</code> and two programming-error codes. Callers branch on the code, not on message text.</p></div></div>
+    <div class="row"><span class="step">Safety</span><div><h3>Values are always bound</h3><p>Values go in as <code>?</code> parameters, never pasted into SQL, so quotes in a mechanic's name cannot break a statement.</p></div></div>
+  </div>
+</section>
+
+<section id="migrations">
+  <h2>Migrations</h2>
+  <p>The schema is a numbered list of steps in <code>data/database/migrations.ts</code>. The file header stores the version reached (<code>PRAGMA user_version</code>).</p>
+  <ul>
+    <li><strong>Each step commits with its version number</strong> in one transaction. A crash, a kill or a thrown error rolls the step back; the next start runs it again. Finished steps never run twice.</li>
+    <li><strong>Steps are final once shipped.</strong> Change the schema by adding a step, never by editing one. Each step's SQL is written inline so later code cannot change what an old step does.</li>
+    <li><strong>Versions must be 1, 2, 3… in order.</strong> A wrong list fails before anything runs.</li>
+    <li><strong>Downgrade guard:</strong> a file written by a newer build is refused with <code>schema-too-new</code> and left untouched.</li>
+  </ul>
+  <p>Step 1 creates the cache table:</p>
+<pre><code><span class="k">CREATE TABLE</span> offline_cache (
+  operation_id <span class="k">TEXT NOT NULL</span>,   <span class="c">-- e.g. plan.get</span>
+  params_key   <span class="k">TEXT NOT NULL</span>,   <span class="c">-- request params, canonical JSON</span>
+  value        <span class="k">TEXT NOT NULL</span>,   <span class="c">-- the response, JSON</span>
+  size_bytes   <span class="k">INTEGER NOT NULL</span>,
+  stored_at    <span class="k">INTEGER NOT NULL</span>,
+  fresh_until  <span class="k">INTEGER NOT NULL</span>,
+  expires_at   <span class="k">INTEGER NOT NULL</span>,
+  <span class="k">PRIMARY KEY</span> (operation_id, params_key)
+);</code></pre>
+</section>
+
+<section id="cache">
+  <h2>Offline cache</h2>
+  <p>Server responses kept on the phone, keyed by operation plus request params. Params are compared by content: key order and <code>undefined</code> fields do not matter. Values are typed per operation from <code>@partnr/api</code>, so reading <code>plan.get</code> gives the plan's type.</p>
+  <h3>Policies</h3>
+  <div class="table-scroll"><table>
+    <thead><tr><th>Policy</th><th>Fresh for</th><th>Kept for</th><th>For</th></tr></thead>
+    <tbody>
+      <tr><td><code>live</code></td><td>1 minute</td><td>2 days</td><td>Today's plan, attendance, cart</td></tr>
+      <tr><td><code>standard</code></td><td>15 minutes</td><td>7 days</td><td>Orders, mechanics, notifications</td></tr>
+      <tr><td><code>reference</code></td><td>12 hours</td><td>30 days</td><td>Catalogue, settings, profile</td></tr>
+    </tbody>
+  </table></div>
+  <p>A read returns <strong>fresh</strong> (show it, skip the request), <strong>stale</strong> (show it, fetch again when online) or <strong>miss</strong> (past "kept for", or never stored). Stale data stays visible for days because executives work offline for hours. These values are starting points for item 13 to tune.</p>
+  <h3>Limits</h3>
+  <ul>
+    <li><strong>16 MB</strong> in total and <strong>2,000</strong> entries. Past either, the oldest entries are dropped first, inside the same transaction as the write.</li>
+    <li><strong>2 MB</strong> per response. A bigger one is not stored, so one response cannot push out all the others.</li>
+    <li>Age is by write time, so a read never costs a disk write.</li>
+  </ul>
+  <h3>Edge cases</h3>
+  <ul>
+    <li><strong>Clock set backwards:</strong> an entry that looks newer than "now" is treated as stale, never fresh.</li>
+    <li><strong>Damaged entry:</strong> deleted and reported as a miss, so the next fetch replaces it.</li>
+    <li><strong>Sign-out:</strong> <code>clear()</code> wipes the cache so the next user never sees this one's data. It gets wired to sign-out with the session work (item 15).</li>
+  </ul>
+</section>
+
+<section id="startup">
+  <h2>Startup and failure</h2>
+  <ul>
+    <li>The database starts opening when the app's code loads, before the first screen, and does not hold that screen up. <code>useAppDatabase()</code> reports <code>opening</code>, <code>ready</code> or <code>failed</code>.</li>
+    <li>If opening or migrating fails, the app keeps running in <code>failed</code> and logs the error. It never deletes and recreates the file, because that file may hold unsent orders. Whether to block the user or show a warning is decided in item 10.</li>
+    <li>The web build reports <code>unsupported</code> instead of bundling SQLite.</li>
+  </ul>
+</section>
+
+<section id="later">
+  <h2>What later features build on it</h2>
+  <div class="table-scroll"><table>
+    <thead><tr><th>Item</th><th>Feature</th><th>Uses</th></tr></thead>
+    <tbody>
+      <tr><td>10</td><td>Offline action queue</td><td>New table via a migration; transactions so an action and its status change commit together; durable writes.</td></tr>
+      <tr><td>12</td><td>Media upload queue</td><td>Rows tracking each photo's upload state across restarts.</td></tr>
+      <tr><td>13</td><td>Server-state layer</td><td>The offline cache and its policies.</td></tr>
+      <tr><td>14</td><td>Event tracking</td><td>A buffer table for events recorded offline.</td></tr>
+      <tr><td>15</td><td>Session</td><td>Calls <code>clear()</code> on sign-out.</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<section id="tests">
+  <h2>Tests</h2>
+  <p>33 new tests, run against real SQLite in memory:</p>
+  <ul>
+    <li>migrations apply in order and only once; a failing step rolls back and the version stays put; a newer file is refused</li>
+    <li>transactions commit and roll back; calls run in order; a closed database refuses calls</li>
+    <li>cache hit, miss, fresh and stale, expiry, the size and count limits, the per-response limit, params order, clock going backwards, damaged entries, clear</li>
+  </ul>
+  <p>To check the tests can fail, the builder broke the code on purpose 13 ways. 12 broke a test; the one that did not is covered through another path. CI passes, and the Android and iOS debug builds compile with the native module.</p>
+</section>
+
+<section id="check">
+  <h2>How to check on a device</h2>
+  <p>A new development build is needed, because expo-sqlite is a native module. Then, in the JS console of a development build:</p>
+<pre><code>(<span class="k">await</span> partnrDatabase).status          <span class="c">// "ready"</span>
+(<span class="k">await</span> partnrDatabase).db.getAll(<span class="s">'SELECT * FROM offline_cache'</span>)</code></pre>
+  <p class="quiet"><code>partnrDatabase</code> exists only in development builds. No screen uses the database yet, so there is nothing to see in the app itself.</p>
+</section>
+
+<footer><span>Partnr Sales Executive app</span><a href="/partnr-sales-app-pr-plan">Pull request plan</a></footer>
+</main>
+
+</body>
+</html>
