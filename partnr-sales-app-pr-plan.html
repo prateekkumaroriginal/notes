@@ -216,12 +216,13 @@ td.n + td { color: var(--ink); }
 
 <section id="progress">
   <h2>Progress</h2>
-  <p>Pull requests 1, 3, 5, 6 and 9 are merged: CI checks every pull request, the app uses the shared theme, the core components are in, and the app talks to the API client. 7 (navigation) is in review; 2 (local database) is being built. The code now lives in the Spares-Superhero/se-app repository; work merged before the move kept its history. The API client and mock server behind 9 and 13 were built early, so what is left of them is connecting them to the app.</p>
+  <p>Pull requests 1, 3, 5, 6 and 9 are merged: CI checks every pull request, the app uses the shared theme, the core components are in, and the app talks to the API client. 7 (navigation) and 2 (local database) are in review. The code now lives in the Spares-Superhero/se-app repository; work merged before the move kept its history. The API client and mock server behind 9 and 13 were built early, so what is left of them is connecting them to the app.</p>
   <div class="table-scroll mid">
     <table>
       <thead><tr><th class="n">#</th><th>Pull request</th><th>State</th><th>What is left</th></tr></thead>
       <tbody>
 <tr><td class="n">1</td><td>Expo project, TypeScript, lint and development builds</td><td class="state success">Done</td><td>Nothing. Merged on the main branch before the repository moved to GitHub, so it has no pull request.</td></tr>
+<tr><td class="n">2</td><td>Local database and offline cache</td><td class="state">In review</td><td>expo-sqlite behind a service, migrations that survive a kill mid-way, crash-safe writes, an offline cache with size limits that sign-out can clear.</td></tr>
 <tr><td class="n">3</td><td>Design tokens, fonts and theme</td><td class="state success">Done</td><td>Urbanist at weights 400 and 700 only, even font sizes, the prototype's colours, light theme only. Checked on iOS and Android.</td></tr>
 <tr><td class="n">5</td><td>CI checks and build profiles</td><td class="state success">Done</td><td>Merged before the move to se-app. Before the first cloud build: an Expo account linked to the project, and an Apple Developer account for iOS devices.</td></tr>
 <tr><td class="n">6</td><td>Core components</td><td class="state success">Done</td><td>Buttons, fields, cards, chips, tags, list rows and the prototype's loading spinner on the shared theme. Checked on iOS and Android, including the largest text size.</td></tr>
@@ -292,7 +293,7 @@ td.n + td { color: var(--ink); }
       <thead><tr><th class="n">#</th><th>Pull request</th><th>Feature</th><th>Workstream</th><th class="num">Days</th><th>After</th></tr></thead>
       <tbody>
 <tr><td class="n">1</td><td>Expo project, TypeScript, lint and development builds for iOS and Android<span class="tag done">Done</span></td><td class="id">Foundation</td><td>Core</td><td class="num">2</td><td class="after">none</td></tr>
-<tr><td class="n">2</td><td>Local database and offline cache</td><td class="id">Foundation</td><td>Field</td><td class="num">3</td><td class="after">1</td></tr>
+<tr><td class="n">2</td><td>Local database and offline cache<span class="tag open">In review</span></td><td class="id">Foundation</td><td>Field</td><td class="num">3</td><td class="after">1</td></tr>
 <tr><td class="n">3</td><td>Design tokens, fonts and theme from the prototype<span class="tag done">Done</span></td><td class="id">Foundation</td><td>Commerce</td><td class="num">2</td><td class="after">1</td></tr>
 <tr><td class="n">4</td><td>Location service: foreground GPS, accuracy, permission helpers</td><td class="id">Foundation</td><td>Device</td><td class="num">2</td><td class="after">1</td></tr>
 <tr><td class="n">5</td><td>CI checks and build profiles for development, preview and production<span class="tag done">Done</span></td><td class="id">Foundation</td><td>Core</td><td class="num">1.5</td><td class="after">1</td></tr>
