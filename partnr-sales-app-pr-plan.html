@@ -1,0 +1,548 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Partnr Sales Executive app: pull request plan</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@94,700&family=Geist:wght@400;700&family=Geist+Mono:wght@400&display=swap">
+<style>
+/* Cool near-black reading style.
+   Type: sizes divisible by 4 (12 diagrams / 16 / 20 / 24 / 28 / 32 / 40 / 60), weights 400 and 700 only.
+   Layout: content full width up to 1080px; space, not rules, between sections. */
+:root {
+  color-scheme: dark;
+  --bg: #0a0b0d;
+  --surface: #121418;
+  --surface-2: #181b21;
+  --line: #22262d;
+  --ink: #e6e9ee;
+  --body: #b9bec7;
+  --dim: #8b919b;
+  --faint: #767c87;
+  --button-line: #4b525d;
+  --accent: #7ab1ec;
+  --teal: #8fd0c4;
+  --code: #b3c8de;
+  --title: "Archivo", "Geist", ui-sans-serif, system-ui, sans-serif;
+  --font: "Geist", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --mono: "Geist Mono", ui-monospace, "SFMono-Regular", Consolas, monospace;
+  --size-small: 16px;
+  --size-body: 20px;
+  --size-large: 24px;
+  --size-h2: 32px;
+  --size-stat: 40px;
+  --size-h1: 60px;
+}
+* { box-sizing: border-box; }
+html { background: var(--bg); scroll-behavior: smooth; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+body {
+  margin: 0;
+  padding-top: env(safe-area-inset-top, 0px);
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+  background: var(--bg);
+  color: var(--body);
+  font: 400 var(--size-body)/1.6 var(--font);
+  -webkit-font-smoothing: antialiased;
+  overflow-wrap: break-word;
+}
+::selection { background: color-mix(in srgb, var(--accent) 35%, transparent); color: var(--ink); }
+a { color: var(--ink); text-decoration-color: var(--button-line); text-underline-offset: 4px; text-decoration-thickness: 1px; }
+a:hover { color: var(--accent); text-decoration-color: currentColor; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
+strong { color: var(--ink); font-weight: 700; }
+em { font-style: normal; color: var(--ink); }
+
+/* Page column */
+.page {
+  max-width: 1080px;
+  margin: 0 auto;
+  padding-left: max(20px, env(safe-area-inset-left, 0px), 5vw);
+  padding-right: max(20px, env(safe-area-inset-right, 0px), 5vw);
+}
+@media (min-width: 1240px) {
+  .page { padding-left: max(20px, env(safe-area-inset-left, 0px)); padding-right: max(20px, env(safe-area-inset-right, 0px)); }
+}
+
+/* Titles */
+h1, h2, h3 { font-family: var(--title); font-weight: 700; font-stretch: 94%; color: var(--ink); margin: 0; text-wrap: balance; }
+h1 { font-size: var(--size-h1); line-height: 1.07; letter-spacing: -0.02em; }
+h1 .accent { color: var(--accent); }
+h2 { font-size: var(--size-h2); line-height: 1.25; letter-spacing: -0.01em; }
+h3 { font-size: var(--size-large); line-height: 1.33; }
+
+/* Header */
+.hero { padding-block: 80px 40px; display: grid; gap: 24px; }
+.deck { font-size: var(--size-large); line-height: 1.5; margin: 0; }
+.meta { display: flex; flex-wrap: wrap; gap: 4px 24px; font-size: var(--size-small); color: var(--dim); margin: 0; }
+
+.contents { border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); display: flex; flex-wrap: wrap; gap: 0 4px; padding-block: 4px; }
+.contents a { font-size: var(--size-small); color: var(--body); text-decoration: none; padding: 12px; min-height: 44px; display: inline-flex; align-items: center; }
+.contents a:first-child { padding-left: 0; }
+.contents a:hover { color: var(--ink); text-decoration: underline; text-decoration-color: var(--accent); }
+
+/* Sections: separated by space only */
+section { padding-block: 48px; display: grid; grid-template-columns: minmax(0, 1fr); gap: 24px; scroll-margin-top: 16px; min-width: 0; }
+section > h2 { margin-bottom: 4px; }
+p, ul, ol { margin: 0; }
+ul, ol { padding-left: 24px; }
+li + li { margin-top: 8px; }
+li::marker { color: var(--dim); }
+.quiet { font-size: var(--size-small); color: var(--dim); }
+.success { color: var(--teal); }
+
+/* Steps: labeled rows with inner rules only */
+.rows { display: grid; border-top: 1px solid var(--line); }
+.row { display: grid; grid-template-columns: 96px minmax(0, 1fr); gap: 8px 24px; padding-block: 24px; border-bottom: 1px solid var(--line); }
+.row:last-child { border-bottom: 0; }
+.row > .step { font: 400 var(--size-small)/2 var(--mono); color: var(--accent); }
+.row > div { display: grid; gap: 4px; }
+.rows.plain .row { grid-template-columns: minmax(0, 1fr); }
+
+/* Parallel items */
+.grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 32px; }
+.grid.three { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.grid > div { display: grid; gap: 8px; align-content: start; }
+
+/* Code */
+code { font: 400 var(--size-small)/1.5 var(--mono); color: var(--code); background: var(--surface-2); padding: 2px 6px; overflow-wrap: anywhere; }
+pre { margin: 0; padding: 20px 24px; background: var(--surface); border: 1px solid var(--line); border-left: 2px solid var(--accent); overflow-x: auto; font: 400 var(--size-small)/1.75 var(--mono); color: var(--ink); }
+pre code { font: inherit; color: inherit; background: none; padding: 0; white-space: pre; overflow-wrap: normal; }
+.k { color: var(--accent); }
+.s { color: var(--teal); }
+.c { color: var(--faint); }
+
+/* Tables */
+.table-scroll { overflow-x: auto; border-top: 1px solid var(--line); }
+table { border-collapse: collapse; width: 100%; font-size: var(--size-small); line-height: 1.5; }
+th, td { text-align: left; vertical-align: top; padding: 12px 16px 12px 0; border-bottom: 1px solid var(--line); }
+tr:last-child td { border-bottom: 0; }
+th { font: 400 var(--size-small)/1.5 var(--mono); color: var(--dim); }
+td:first-child { color: var(--ink); }
+
+/* Diagrams */
+figure { margin: 0; display: grid; gap: 12px; min-width: 0; }
+.diagram { overflow-x: auto; background: var(--surface); border: 1px solid var(--line); padding: 24px; }
+.diagram svg { display: block; width: 100%; min-width: 760px; height: auto; }
+figcaption { font-size: var(--size-small); line-height: 1.5; color: var(--dim); }
+.d-box { fill: var(--surface-2); stroke: var(--line); stroke-width: 1.2; }
+.d-box.key { stroke: color-mix(in srgb, var(--accent) 70%, var(--line)); }
+.d-box.ok { stroke: color-mix(in srgb, var(--teal) 70%, var(--line)); }
+.d-title { fill: var(--ink); font: 700 16px var(--font); }
+.d-label { fill: var(--dim); font: 400 12px var(--mono); }
+.d-edge { stroke: var(--accent); stroke-width: 1.6; fill: none; }
+.d-edge.back { stroke: var(--teal); }
+.d-edge.dash { stroke: var(--faint); stroke-dasharray: 5 5; }
+.d-head { fill: var(--accent); }
+.d-head.back { fill: var(--teal); }
+.d-head.dash { fill: var(--dim); }
+
+/* Disclosures */
+details { display: grid; }
+summary { display: flex; align-items: center; gap: 12px; min-height: 44px; list-style: none; cursor: pointer; font-size: var(--size-small); font-weight: 700; color: var(--ink); }
+summary::-webkit-details-marker { display: none; }
+summary::before { content: "+"; width: 16px; text-align: center; color: var(--accent); font: 400 var(--size-large)/1 var(--font); }
+details[open] > summary::before { content: "−"; }
+.problem > summary { color: var(--dim); font-weight: 400; }
+.inset { margin-top: 8px; padding: 16px 20px; background: var(--surface); border-left: 2px solid var(--accent); display: grid; gap: 12px; }
+.evidence { padding-top: 8px; color: var(--body); display: grid; gap: 12px; }
+.source-index { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px 32px; padding-left: 24px; font-size: var(--size-small); }
+
+footer { padding-block: 8px 64px; font-size: var(--size-small); color: var(--faint); display: flex; flex-wrap: wrap; gap: 4px 20px; }
+footer a { color: var(--dim); }
+
+@media (max-width: 680px) {
+  :root { --size-h1: 40px; --size-h2: 28px; --size-stat: 32px; }
+  .hero { padding-block: 48px 32px; gap: 20px; }
+  .contents { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0; }
+  .contents a, .contents a:first-child { padding: 12px 0; }
+  section { padding-block: 32px; gap: 20px; }
+  section > h2 { margin-bottom: 0; }
+  .row { grid-template-columns: minmax(0, 1fr); gap: 4px; padding-block: 16px 20px; }
+  .row > .step { line-height: 1.5; }
+  .grid, .grid.three, .source-index { grid-template-columns: minmax(0, 1fr); gap: 24px; }
+  .diagram { padding: 16px; }
+  pre { padding: 16px; }
+}
+@media print {
+  :root { color-scheme: light; --bg: #fff; --surface: #f2f4f7; --surface-2: #e8ebf0; --line: #d0d5dc; --ink: #0a0b0d; --body: #1d2128; --dim: #4b525d; --faint: #6b717b; --accent: #1f5fa8; --teal: #1d6b5f; --code: #1d2128; }
+  .page { padding: 0; max-width: none; }
+  details::details-content { content-visibility: visible; }
+  details:not([open]) > :not(summary) { display: block; }
+  pre, pre code { white-space: pre-wrap; overflow-wrap: anywhere; }
+}
+
+/* Additions for this document */
+.stat { font: 700 var(--size-stat)/1.1 var(--title); font-stretch: 94%; color: var(--ink); margin: 0; }
+.table-scroll.wide table { min-width: 680px; }
+.table-scroll.mid table { min-width: 560px; }
+td.num:not(:last-child), th.num:not(:last-child) { padding-right: 16px; }
+td.num, th.num { text-align: right; white-space: nowrap; padding-left: 16px; padding-right: 0; }
+td.n, th.n { font: 400 var(--size-small)/1.5 var(--mono); color: var(--accent); white-space: nowrap; width: 48px; }
+td.id { white-space: nowrap; }
+td.after { font: 400 var(--size-small)/1.5 var(--mono); color: var(--dim); }
+tr.total td { color: var(--ink); font-weight: 700; }
+td.pr { color: var(--ink); }
+td.n + td { color: var(--ink); }
+</style>
+</head>
+<body>
+<div class="page">
+
+<header class="hero">
+  <h1>Partnr Sales Executive app: <span class="accent">pull request plan</span></h1>
+  <p class="deck">199 planned pull requests for the mobile app, merged in four phases across four workstreams. Expect another 60 to 90 small fix pull requests during testing.</p>
+  <p class="meta"><span>11 December 2026</span><span>Follows the build estimate of 527 developer-days</span><span>Mobile app only</span></p>
+</header>
+
+<nav class="contents" aria-label="Contents">
+  <a href="#count">Count</a>
+  <a href="#rules">Rules</a>
+  <a href="#streams">Workstreams</a>
+  <a href="#phase-0">Phase 0</a>
+  <a href="#phase-1">Phase 1</a>
+  <a href="#phase-2">Phase 2</a>
+  <a href="#phase-3">Phase 3</a>
+  <a href="#not-counted">Not counted</a>
+  <a href="#blocked">Blocked</a>
+</nav>
+
+<section id="count">
+  <h2>Count</h2>
+  <div class="grid three">
+    <div><p class="stat">199</p><p>planned pull requests, covering 88 features, the foundation and the release.</p></div>
+    <div><p class="stat">2.2</p><p>developer-days per pull request on average. The largest is 4 days.</p></div>
+    <div><p class="stat">60 to 90</p><p>further fix pull requests expected from the 87-day testing buffer.</p></div>
+  </div>
+  <div class="table-scroll wide">
+    <table>
+      <thead><tr><th>Phase</th><th class="num">Core</th><th class="num">Field</th><th class="num">Commerce</th><th class="num">Device</th><th class="num">Pull requests</th><th class="num">Dev-days</th></tr></thead>
+      <tbody>
+<tr><td><a href="#phase-0">Phase 0: foundation</a></td><td class="num">8</td><td class="num">3</td><td class="num">4</td><td class="num">3</td><td class="num">18</td><td class="num">40</td></tr>
+<tr><td><a href="#phase-1">Phase 1: daily flow</a></td><td class="num">22</td><td class="num">28</td><td class="num">26</td><td class="num">11</td><td class="num">87</td><td class="num">199</td></tr>
+<tr><td><a href="#phase-2">Phase 2: proposed features</a></td><td class="num">12</td><td class="num">16</td><td class="num">13</td><td class="num">19</td><td class="num">60</td><td class="num">138.5</td></tr>
+<tr><td><a href="#phase-3">Phase 3: draft features and release</a></td><td class="num">13</td><td class="num">15</td><td class="num">3</td><td class="num">3</td><td class="num">34</td><td class="num">62.5</td></tr>
+<tr class="total"><td>Total</td><td class="num">55</td><td class="num">62</td><td class="num">46</td><td class="num">36</td><td class="num">199</td><td class="num">440</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p class="quiet">Developer-days are build days only, before the 20% buffer. They match the estimate: 40 foundation, 394 features and 6 release.</p>
+</section>
+
+<section id="rules">
+  <h2>How the pull requests are cut</h2>
+  <ul>
+    <li><strong>One reviewable slice each.</strong> A pull request is 1 to 3 developer-days of work. Native modules go up to 4.</li>
+    <li><strong>Everything merges to the main branch.</strong> An unfinished feature stays hidden behind a feature flag from pull request 17.</li>
+    <li><strong>Both platforms before merge.</strong> Each pull request is run on Android and iOS, and carries tests for its logic.</li>
+    <li><strong>Mocks where the API is late.</strong> Screens are built against the mock server from pull request 13. Moving to the real API is a fix pull request from the buffer.</li>
+    <li><strong>The number is the merge order.</strong> "After" lists the pull requests that must merge first. Pull requests in different workstreams with no link between them can be built at the same time.</li>
+  </ul>
+</section>
+
+<section id="streams">
+  <h2>Workstreams</h2>
+  <p>Roughly one developer per workstream. Developers move between them as the load shifts: Device is light in phase 1 and the heaviest in phase 2.</p>
+  <div class="table-scroll mid">
+    <table>
+      <thead><tr><th>Workstream</th><th>Covers</th><th class="num">Pull requests</th><th class="num">Dev-days</th></tr></thead>
+      <tbody>
+<tr><td>Core</td><td>Foundation shell, login, home, beat plan, notifications, nudges, end of day, profile, training, release</td><td class="num">55</td><td class="num">113</td></tr>
+<tr><td>Field</td><td>Visit flow, mechanics book, follow-ups, call assist, offline data layer</td><td class="num">62</td><td class="num">133</td></tr>
+<tr><td>Commerce</td><td>Design system, catalogue, cart, orders, returns, targets and incentives</td><td class="num">46</td><td class="num">104.5</td></tr>
+<tr><td>Device</td><td>Camera, liveness, location, recording modules, calling, push, uploads</td><td class="num">36</td><td class="num">89.5</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section id="phase-0">
+  <h2>Phase 0: foundation, weeks 1 to 3</h2>
+  <p><strong>Done when:</strong> a signed-in shell runs on both platforms from CI builds, with the offline queue and push working.</p>
+  <div class="table-scroll wide">
+    <table>
+      <thead><tr><th class="n">#</th><th>Pull request</th><th>Feature</th><th>Workstream</th><th class="num">Days</th><th>After</th></tr></thead>
+      <tbody>
+<tr><td class="n">1</td><td>Expo project, TypeScript, lint and development builds for iOS and Android</td><td class="id">Foundation</td><td>Core</td><td class="num">2</td><td class="after">none</td></tr>
+<tr><td class="n">2</td><td>Local database and offline cache</td><td class="id">Foundation</td><td>Field</td><td class="num">3</td><td class="after">1</td></tr>
+<tr><td class="n">3</td><td>Design tokens, fonts and theme from the prototype</td><td class="id">Foundation</td><td>Commerce</td><td class="num">2</td><td class="after">1</td></tr>
+<tr><td class="n">4</td><td>Location service: foreground GPS, accuracy, permission helpers</td><td class="id">Foundation</td><td>Device</td><td class="num">2</td><td class="after">1</td></tr>
+<tr><td class="n">5</td><td>CI checks and build profiles for development, preview and production</td><td class="id">Foundation</td><td>Core</td><td class="num">1.5</td><td class="after">1</td></tr>
+<tr><td class="n">6</td><td>Core components: buttons, inputs, cards, chips, badges, list rows</td><td class="id">Foundation</td><td>Commerce</td><td class="num">2.5</td><td class="after">3</td></tr>
+<tr><td class="n">7</td><td>Navigation shell: tab bar, sign-in gate, deep links</td><td class="id">Foundation</td><td>Core</td><td class="num">2.5</td><td class="after">6</td></tr>
+<tr><td class="n">8</td><td>Core components: bottom sheets, dialogs, toasts, tabs, skeletons, empty and error states</td><td class="id">Foundation</td><td>Commerce</td><td class="num">2.5</td><td class="after">6</td></tr>
+<tr><td class="n">9</td><td>API client: typed requests, auth header, token refresh, error mapping</td><td class="id">Foundation</td><td>Core</td><td class="num">2.5</td><td class="after">1</td></tr>
+<tr><td class="n">10</td><td>Offline action queue with original timestamps and retry</td><td class="id">Foundation</td><td>Field</td><td class="num">4</td><td class="after">2, 9</td></tr>
+<tr><td class="n">11</td><td>English and Hindi strings with language switch</td><td class="id">Foundation</td><td>Commerce</td><td class="num">2</td><td class="after">7</td></tr>
+<tr><td class="n">12</td><td>Media upload queue: background, resumable, retry</td><td class="id">Foundation</td><td>Device</td><td class="num">3</td><td class="after">10</td></tr>
+<tr><td class="n">13</td><td>Server-state layer and mock server for APIs that are not ready</td><td class="id">Foundation</td><td>Core</td><td class="num">1.5</td><td class="after">9</td></tr>
+<tr><td class="n">14</td><td>Event tracking with offline buffer</td><td class="id">Foundation</td><td>Field</td><td class="num">2</td><td class="after">10</td></tr>
+<tr><td class="n">15</td><td>Secure storage and session handling</td><td class="id">Foundation</td><td>Core</td><td class="num">1.5</td><td class="after">9</td></tr>
+<tr><td class="n">16</td><td>Push notifications: registration, permission, tap routing</td><td class="id">Foundation</td><td>Device</td><td class="num">2.5</td><td class="after">7, 15</td></tr>
+<tr><td class="n">17</td><td>Remote settings and feature flags from the rules store</td><td class="id">Foundation</td><td>Core</td><td class="num">1.5</td><td class="after">9</td></tr>
+<tr><td class="n">18</td><td>Crash reporting and forced-update check</td><td class="id">Foundation</td><td>Core</td><td class="num">1.5</td><td class="after">1</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section id="phase-1">
+  <h2>Phase 1: the daily flow, to the end of month 4</h2>
+  <p>The confirmed and locked features, plus the five proposed ones the day cannot run without. Calling uses the bridge only in this phase.</p>
+  <p><strong>Done when:</strong> an executive can complete a full day against real APIs on both platforms: punch in, visit, order, call, punch out.</p>
+  <div class="table-scroll wide">
+    <table>
+      <thead><tr><th class="n">#</th><th>Pull request</th><th>Feature</th><th>Workstream</th><th class="num">Days</th><th>After</th></tr></thead>
+      <tbody>
+<tr><td class="n">19</td><td>Login screen with mobile number and POC ID validation</td><td class="id">SE-01</td><td>Core</td><td class="num">1.5</td><td class="after">7, 8, 15</td></tr>
+<tr><td class="n">20</td><td>Mechanics list with lifecycle badges and search</td><td class="id">SE-40</td><td>Field</td><td class="num">2.5</td><td class="after">8, 13</td></tr>
+<tr><td class="n">21</td><td>Choose mechanic for a new order</td><td class="id">SE-27</td><td>Commerce</td><td class="num">1.5</td><td class="after">8, 13</td></tr>
+<tr><td class="n">22</td><td>Calls list with objective, status and block during a visit</td><td class="id">SE-23</td><td>Device</td><td class="num">2</td><td class="after">8, 13</td></tr>
+<tr><td class="n">23</td><td>OTP entry, resend timer, lockout and session restore</td><td class="id">SE-01</td><td>Core</td><td class="num">2.5</td><td class="after">19</td></tr>
+<tr><td class="n">24</td><td>Mechanics quick filters, insight line and empty states</td><td class="id">SE-40</td><td>Field</td><td class="num">2.5</td><td class="after">20</td></tr>
+<tr><td class="n">25</td><td>Catalogue: part-type grid and product list with price, stock and offers</td><td class="id">SE-28</td><td>Commerce</td><td class="num">3</td><td class="after">21</td></tr>
+<tr><td class="n">26</td><td>Calling interface with the bridge as first provider, call events</td><td class="id">SE-23</td><td>Device</td><td class="num">3</td><td class="after">14, 22</td></tr>
+<tr><td class="n">27</td><td>Permissions onboarding with denied and open-settings states</td><td class="id">SE-02</td><td>Core</td><td class="num">3</td><td class="after">4, 16, 23</td></tr>
+<tr><td class="n">28</td><td>Mechanic profile: action header and orders</td><td class="id">SE-41</td><td>Field</td><td class="num">3</td><td class="after">20</td></tr>
+<tr><td class="n">29</td><td>Catalogue search, quick filters, filter and sort sheets</td><td class="id">SE-28</td><td>Commerce</td><td class="num">3</td><td class="after">25</td></tr>
+<tr><td class="n">30</td><td>Camera module and selfie capture screen</td><td class="id">SE-03</td><td>Device</td><td class="num">2.5</td><td class="after">27</td></tr>
+<tr><td class="n">31</td><td>Home layout: greeting, earnings, gate strip, task cards</td><td class="id">SE-05</td><td>Core</td><td class="num">3</td><td class="after">13, 23</td></tr>
+<tr><td class="n">32</td><td>Mechanic profile: visits, calls, complaints, lifecycle steps</td><td class="id">SE-41</td><td>Field</td><td class="num">3</td><td class="after">28</td></tr>
+<tr><td class="n">33</td><td>Voice search in Hindi and English</td><td class="id">SE-28</td><td>Commerce</td><td class="num">2</td><td class="after">29</td></tr>
+<tr><td class="n">34</td><td>Punch in: GPS, timestamp, late banner, offline queue, already-checked-in block</td><td class="id">SE-03</td><td>Device</td><td class="num">2</td><td class="after">4, 10, 12, 30</td></tr>
+<tr><td class="n">35</td><td>Home states: plan not ready, no tasks, all done, offline, focus day</td><td class="id">SE-05</td><td>Core</td><td class="num">2</td><td class="after">31</td></tr>
+<tr><td class="n">36</td><td>Mechanic profile state variants and next best action card</td><td class="id">SE-41</td><td>Field</td><td class="num">3</td><td class="after">32</td></tr>
+<tr><td class="n">37</td><td>No-results and out-of-stock states</td><td class="id">SE-28</td><td>Commerce</td><td class="num">1</td><td class="after">33</td></tr>
+<tr><td class="n">38</td><td>Face-match result, retake and review flag</td><td class="id">SE-03</td><td>Device</td><td class="num">1</td><td class="after">34</td></tr>
+<tr><td class="n">39</td><td>Home action cards: cancelled order, manager-asked call, target behind, tip of the day</td><td class="id">SE-05</td><td>Core</td><td class="num">2</td><td class="after">35</td></tr>
+<tr><td class="n">40</td><td>Add mechanic step 1: GPS, details form, duplicate check</td><td class="id">SE-42</td><td>Field</td><td class="num">2.5</td><td class="after">4, 20</td></tr>
+<tr><td class="n">41</td><td>Product detail: specs, fitment, pack options, offers, earn strip</td><td class="id">SE-29</td><td>Commerce</td><td class="num">3</td><td class="after">25</td></tr>
+<tr><td class="n">42</td><td>Audio recording module that keeps running in the background</td><td class="id">SE-16</td><td>Device</td><td class="num">3.5</td><td class="after">27</td></tr>
+<tr><td class="n">43</td><td>Beat plan list: next two visits unlocked, locked reasons, leave and weekly-off states</td><td class="id">SE-08</td><td>Core</td><td class="num">3</td><td class="after">31</td></tr>
+<tr><td class="n">44</td><td>Pre-visit brief: visit type banner, mechanic facts, talk-about prompts</td><td class="id">SE-11</td><td>Field</td><td class="num">3</td><td class="after">43</td></tr>
+<tr><td class="n">45</td><td>Similar items, bought-together, price-changed and out-of-stock states</td><td class="id">SE-29</td><td>Commerce</td><td class="num">2</td><td class="after">41</td></tr>
+<tr><td class="n">46</td><td>Call done screen with notes and follow-up</td><td class="id">SE-23</td><td>Device</td><td class="num">1.5</td><td class="after">26</td></tr>
+<tr><td class="n">47</td><td>Plan re-order after events with what changed, monthly visit cap message</td><td class="id">SE-08</td><td>Core</td><td class="num">2</td><td class="after">43</td></tr>
+<tr><td class="n">48</td><td>Products-to-pitch carousel with add to cart and offers</td><td class="id">SE-11</td><td>Field</td><td class="num">2</td><td class="after">44</td></tr>
+<tr><td class="n">49</td><td>Cart state, cart screen and bill summary</td><td class="id">SE-30</td><td>Commerce</td><td class="num">3</td><td class="after">41</td></tr>
+<tr><td class="n">50</td><td>Call outcome sheet</td><td class="id">SE-24</td><td>Device</td><td class="num">1.5</td><td class="after">46</td></tr>
+<tr><td class="n">51</td><td>Day peek with follow-ups and overdue flags</td><td class="id">SE-07</td><td>Core</td><td class="num">3</td><td class="after">43</td></tr>
+<tr><td class="n">52</td><td>Handover and service-recovery sections</td><td class="id">SE-11</td><td>Field</td><td class="num">1</td><td class="after">48</td></tr>
+<tr><td class="n">53</td><td>Quick and Bulk delivery tabs with payment options</td><td class="id">SE-30</td><td>Commerce</td><td class="num">2.5</td><td class="after">49</td></tr>
+<tr><td class="n">54</td><td>Call detail with summary sections, pending and no-consent states</td><td class="id">SE-25</td><td>Device</td><td class="num">2.5</td><td class="after">50</td></tr>
+<tr><td class="n">55</td><td>Campaign and focus-day banner with ended state</td><td class="id">SE-09</td><td>Core</td><td class="num">3</td><td class="after">35</td></tr>
+<tr><td class="n">56</td><td>Geofence check-in with distance, outside-area and GPS-off states</td><td class="id">SE-12</td><td>Field</td><td class="num">2.5</td><td class="after">4, 44</td></tr>
+<tr><td class="n">57</td><td>Automatic offers, brand swap suggestion, added-to-cart cross-sell drawer</td><td class="id">SE-30</td><td>Commerce</td><td class="num">2.5</td><td class="after">53</td></tr>
+<tr><td class="n">58</td><td>Edit summary, products pitched, translation toggle</td><td class="id">SE-25</td><td>Device</td><td class="num">1.5</td><td class="after">54</td></tr>
+<tr><td class="n">59</td><td>Leave sheet: type, date picker, save</td><td class="id">SE-04</td><td>Core</td><td class="num">2</td><td class="after">31</td></tr>
+<tr><td class="n">60</td><td>Check-in while a location fix is in review, arrival event</td><td class="id">SE-12</td><td>Field</td><td class="num">1.5</td><td class="after">14, 56</td></tr>
+<tr><td class="n">61</td><td>The nine checkout error cases</td><td class="id">SE-30</td><td>Commerce</td><td class="num">3</td><td class="after">57</td></tr>
+<tr><td class="n">62</td><td>Leave card on Home: edit, cancel, plan conflict, approval status</td><td class="id">SE-04</td><td>Core</td><td class="num">2</td><td class="after">59</td></tr>
+<tr><td class="n">63</td><td>Skip a task with fixed reasons and blocks</td><td class="id">SE-15</td><td>Field</td><td class="num">1.5</td><td class="after">43</td></tr>
+<tr><td class="n">64</td><td>Order placed screen with provisional incentive and goal rings</td><td class="id">SE-31</td><td>Commerce</td><td class="num">2</td><td class="after">53</td></tr>
+<tr><td class="n">65</td><td>Notification centre: list, tabs, unread and expired states</td><td class="id">SE-52</td><td>Core</td><td class="num">2.5</td><td class="after">16, 31</td></tr>
+<tr><td class="n">66</td><td>Can&#x27;t check in: reason picker and evidence capture</td><td class="id">SE-14</td><td>Field</td><td class="num">2.5</td><td class="after">30, 56</td></tr>
+<tr><td class="n">67</td><td>All orders list with filters, search and paging</td><td class="id">SE-33</td><td>Commerce</td><td class="num">3</td><td class="after">8, 13</td></tr>
+<tr><td class="n">68</td><td>Needs-attention group, insight notifications, mark all read</td><td class="id">SE-52</td><td>Core</td><td class="num">1.5</td><td class="after">65</td></tr>
+<tr><td class="n">69</td><td>Can&#x27;t check in: AI verdict, submit, moved to tomorrow</td><td class="id">SE-14</td><td>Field</td><td class="num">1.5</td><td class="after">66</td></tr>
+<tr><td class="n">70</td><td>Orders overview with needs-attention carousel and unfinished carts</td><td class="id">SE-32</td><td>Commerce</td><td class="num">3</td><td class="after">49, 67</td></tr>
+<tr><td class="n">71</td><td>Manager alerts: mark read or skip with reason</td><td class="id">SE-53</td><td>Core</td><td class="num">2</td><td class="after">65</td></tr>
+<tr><td class="n">72</td><td>Active visit screen: timer, minimum-time hint, recording pill, mechanic stats</td><td class="id">SE-16</td><td>Field</td><td class="num">2.5</td><td class="after">42, 56</td></tr>
+<tr><td class="n">73</td><td>Order details: status, items, payment</td><td class="id">SE-34</td><td>Commerce</td><td class="num">2.5</td><td class="after">67</td></tr>
+<tr><td class="n">74</td><td>Mandate alerts with punch impression</td><td class="id">SE-53</td><td>Core</td><td class="num">1.5</td><td class="after">71</td></tr>
+<tr><td class="n">75</td><td>Recording consent states with pause and resume</td><td class="id">SE-16</td><td>Field</td><td class="num">1.5</td><td class="after">72</td></tr>
+<tr><td class="n">76</td><td>Order service states and complaint card</td><td class="id">SE-34</td><td>Commerce</td><td class="num">1.5</td><td class="after">73</td></tr>
+<tr><td class="n">77</td><td>Profile and More screens with logout</td><td class="id">SE-57</td><td>Core</td><td class="num">1.5</td><td class="after">23</td></tr>
+<tr><td class="n">78</td><td>Offline visit capture and background audio upload</td><td class="id">SE-16</td><td>Field</td><td class="num">2.5</td><td class="after">12, 14, 75</td></tr>
+<tr><td class="n">79</td><td>Order tracking timeline with exception states</td><td class="id">SE-35</td><td>Commerce</td><td class="num">3</td><td class="after">73</td></tr>
+<tr><td class="n">80</td><td>Settings: language, notifications, call recording, short-visit check</td><td class="id">SE-57</td><td>Core</td><td class="num">2</td><td class="after">11, 77</td></tr>
+<tr><td class="n">81</td><td>Workshop photo: capture, preview, retake, background upload, unclear-photo state</td><td class="id">SE-19</td><td>Field</td><td class="num">3</td><td class="after">12, 30, 72</td></tr>
+<tr><td class="n">82</td><td>Targets overview with KPIs and pace indicator</td><td class="id">SE-45</td><td>Commerce</td><td class="num">2.5</td><td class="after">8, 13</td></tr>
+<tr><td class="n">83</td><td>End of day: unfinished tasks with reasons, punch out, day summary</td><td class="id">SE-55</td><td>Core</td><td class="num">2.5</td><td class="after">34, 43</td></tr>
+<tr><td class="n">84</td><td>Finish visit: outcome, short-visit reason, follow-up date</td><td class="id">SE-18</td><td>Field</td><td class="num">3</td><td class="after">72</td></tr>
+<tr><td class="n">85</td><td>KPI detail with trend chart and contributing orders</td><td class="id">SE-45</td><td>Commerce</td><td class="num">2.5</td><td class="after">82</td></tr>
+<tr><td class="n">86</td><td>Attendance card on Profile with on-duty timer and check-out confirm</td><td class="id">SE-55</td><td>Core</td><td class="num">1.5</td><td class="after">77, 83</td></tr>
+<tr><td class="n">87</td><td>AI next steps with accept and edit, WhatsApp hand-off</td><td class="id">SE-18</td><td>Field</td><td class="num">2</td><td class="after">84</td></tr>
+<tr><td class="n">88</td><td>Reach it faster card</td><td class="id">SE-45</td><td>Commerce</td><td class="num">1</td><td class="after">85</td></tr>
+<tr><td class="n">89</td><td>Next-day rollover screen</td><td class="id">SE-56</td><td>Core</td><td class="num">1.5</td><td class="after">83</td></tr>
+<tr><td class="n">90</td><td>Voice note with transcription and edit</td><td class="id">SE-18</td><td>Field</td><td class="num">2</td><td class="after">42, 87</td></tr>
+<tr><td class="n">91</td><td>Incentives: earnings hero and current-to-max bar</td><td class="id">SE-46</td><td>Commerce</td><td class="num">2.5</td><td class="after">82</td></tr>
+<tr><td class="n">92</td><td>Global search across mechanics, orders and products</td><td class="id">SE-57</td><td>Core</td><td class="num">2.5</td><td class="after">20, 29, 67, 80</td></tr>
+<tr><td class="n">93</td><td>Visit done summary with next mechanic and break actions</td><td class="id">SE-20</td><td>Field</td><td class="num">2</td><td class="after">84</td></tr>
+<tr><td class="n">94</td><td>Gates, cohort and provisional versus confirmed amounts</td><td class="id">SE-46</td><td>Commerce</td><td class="num">2.5</td><td class="after">91</td></tr>
+<tr><td class="n">95</td><td>Activity log grouped by day with type filter</td><td class="id">SE-26</td><td>Device</td><td class="num">2.5</td><td class="after">54, 93</td></tr>
+<tr><td class="n">96</td><td>Map setup with draggable pin, area picker and address</td><td class="id">SE-42</td><td>Field</td><td class="num">2.5</td><td class="after">40</td></tr>
+<tr><td class="n">97</td><td>Milestones and active schemes</td><td class="id">SE-46</td><td>Commerce</td><td class="num">2</td><td class="after">94</td></tr>
+<tr><td class="n">98</td><td>Add mechanic step 2: workshop photo and submit</td><td class="id">SE-42</td><td>Field</td><td class="num">2</td><td class="after">30, 96</td></tr>
+<tr><td class="n">99</td><td>Campaign progress cards with who will buy</td><td class="id">SE-48</td><td>Commerce</td><td class="num">3</td><td class="after">82</td></tr>
+<tr><td class="n">100</td><td>Mechanic requests list with tabs and stages</td><td class="id">SE-43</td><td>Field</td><td class="num">2.5</td><td class="after">98</td></tr>
+<tr><td class="n">101</td><td>Weekly progress chart and week-closed state</td><td class="id">SE-47</td><td>Commerce</td><td class="num">2.5</td><td class="after">85</td></tr>
+<tr><td class="n">102</td><td>Request detail, fix and send again, resend KYC link</td><td class="id">SE-43</td><td>Field</td><td class="num">2.5</td><td class="after">100</td></tr>
+<tr><td class="n">103</td><td>Performance metrics and week-by-week history</td><td class="id">SE-47</td><td>Commerce</td><td class="num">2.5</td><td class="after">101</td></tr>
+<tr><td class="n">104</td><td>Nearby mechanics list and map</td><td class="id">SE-44</td><td>Field</td><td class="num">2.5</td><td class="after">96</td></tr>
+<tr><td class="n">105</td><td>Lead ranking, More opportunities drawer, add to today&#x27;s visits</td><td class="id">SE-44</td><td>Field</td><td class="num">2.5</td><td class="after">43, 104</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section id="phase-2">
+  <h2>Phase 2: proposed features, months 5 and 6</h2>
+  <p>Liveness, background location, video recording, in-app calling, nudges, returns and warranty.</p>
+  <p><strong>Done when:</strong> the native features pass on the agreed device list, including app-killed and offline cases.</p>
+  <div class="table-scroll wide">
+    <table>
+      <thead><tr><th class="n">#</th><th>Pull request</th><th>Feature</th><th>Workstream</th><th class="num">Days</th><th>After</th></tr></thead>
+      <tbody>
+<tr><td class="n">106</td><td>AI quick-win cards with actions and dismiss</td><td class="id">SE-06</td><td>Core</td><td class="num">2</td><td class="after">31</td></tr>
+<tr><td class="n">107</td><td>Wrong-location fix request with status</td><td class="id">SE-13</td><td>Field</td><td class="num">2</td><td class="after">56</td></tr>
+<tr><td class="n">108</td><td>Report order problem with photo rule and status</td><td class="id">SE-36</td><td>Commerce</td><td class="num">3</td><td class="after">76</td></tr>
+<tr><td class="n">109</td><td>Live camera frames with on-device face detection</td><td class="id">SE-73</td><td>Device</td><td class="num">3</td><td class="after">30</td></tr>
+<tr><td class="n">110</td><td>Leaderboard with metric picker, scope toggle and coaching tip</td><td class="id">SE-10</td><td>Core</td><td class="num">3</td><td class="after">31</td></tr>
+<tr><td class="n">111</td><td>Drive-by warning on very short visits</td><td class="id">SE-59</td><td>Field</td><td class="num">1</td><td class="after">84</td></tr>
+<tr><td class="n">112</td><td>Order cancelled pop-up</td><td class="id">SE-39</td><td>Commerce</td><td class="num">1.5</td><td class="after">16, 73</td></tr>
+<tr><td class="n">113</td><td>Blink detection and automatic capture with guidance</td><td class="id">SE-73</td><td>Device</td><td class="num">3</td><td class="after">109</td></tr>
+<tr><td class="n">114</td><td>Route-aware order in the plan list</td><td class="id">SE-58</td><td>Core</td><td class="num">0.5</td><td class="after">47</td></tr>
+<tr><td class="n">115</td><td>Pitch list by bucket with pitched and not-pitched marks</td><td class="id">SE-60</td><td>Field</td><td class="num">3</td><td class="after">48</td></tr>
+<tr><td class="n">116</td><td>Return request with returns-enabled switch</td><td class="id">SE-37</td><td>Commerce</td><td class="num">2</td><td class="after">73</td></tr>
+<tr><td class="n">117</td><td>One-face rule, timeout, manual selfie fallback with flag</td><td class="id">SE-73</td><td>Device</td><td class="num">2</td><td class="after">113</td></tr>
+<tr><td class="n">118</td><td>On-duty and break toggle</td><td class="id">SE-66</td><td>Core</td><td class="num">2</td><td class="after">86</td></tr>
+<tr><td class="n">119</td><td>Part request form with unavailable type, prefilled from search</td><td class="id">SE-17</td><td>Field</td><td class="num">2</td><td class="after">37</td></tr>
+<tr><td class="n">120</td><td>Pending returns list with Pending and Collected tabs</td><td class="id">SE-67</td><td>Commerce</td><td class="num">2</td><td class="after">77, 116</td></tr>
+<tr><td class="n">121</td><td>Low-end device fallback and liveness result on punch in</td><td class="id">SE-73</td><td>Device</td><td class="num">2</td><td class="after">34, 117</td></tr>
+<tr><td class="n">122</td><td>Liveness check when resuming from a break</td><td class="id">SE-66</td><td>Core</td><td class="num">1</td><td class="after">113, 118</td></tr>
+<tr><td class="n">123</td><td>Standalone parts request and my requests list</td><td class="id">SE-17</td><td>Field</td><td class="num">2</td><td class="after">77, 119</td></tr>
+<tr><td class="n">124</td><td>Mark as collected with GPS and offline queue</td><td class="id">SE-67</td><td>Commerce</td><td class="num">1.5</td><td class="after">120</td></tr>
+<tr><td class="n">125</td><td>Head-turn challenge with random direction</td><td class="id">SE-75</td><td>Device</td><td class="num">3.5</td><td class="after">113</td></tr>
+<tr><td class="n">126</td><td>Nudge pop-ups: high, normal and positive</td><td class="id">SE-50</td><td>Core</td><td class="num">2.5</td><td class="after">65</td></tr>
+<tr><td class="n">127</td><td>Report something wrong: categories, mandatory photo, reference number</td><td class="id">SE-21</td><td>Field</td><td class="num">2</td><td class="after">72</td></tr>
+<tr><td class="n">128</td><td>Buy again from a past order</td><td class="id">SE-38</td><td>Commerce</td><td class="num">2</td><td class="after">49, 73</td></tr>
+<tr><td class="n">129</td><td>Head-turn fallback to blink only and result storage</td><td class="id">SE-75</td><td>Device</td><td class="num">2.5</td><td class="after">125</td></tr>
+<tr><td class="n">130</td><td>Critical nudge that locks the app until answered</td><td class="id">SE-50</td><td>Core</td><td class="num">2</td><td class="after">126</td></tr>
+<tr><td class="n">131</td><td>Follow-up form and day peek entry</td><td class="id">SE-22</td><td>Field</td><td class="num">1.5</td><td class="after">51, 84</td></tr>
+<tr><td class="n">132</td><td>Battery warranty request form with mandatory photos</td><td class="id">SE-68</td><td>Commerce</td><td class="num">2.5</td><td class="after">12, 77</td></tr>
+<tr><td class="n">133</td><td>Background location on Android with battery-aware sampling</td><td class="id">SE-65</td><td>Device</td><td class="num">3.5</td><td class="after">4, 27</td></tr>
+<tr><td class="n">134</td><td>Nudge delivery when the app is closed, with cold-start routing</td><td class="id">SE-50</td><td>Core</td><td class="num">1.5</td><td class="after">130</td></tr>
+<tr><td class="n">135</td><td>New follow-up page with mechanic picker, date strip and purpose chips</td><td class="id">SE-22</td><td>Field</td><td class="num">2.5</td><td class="after">131</td></tr>
+<tr><td class="n">136</td><td>My battery requests list with status and team note</td><td class="id">SE-68</td><td>Commerce</td><td class="num">1.5</td><td class="after">132</td></tr>
+<tr><td class="n">137</td><td>Background location on iOS</td><td class="id">SE-65</td><td>Device</td><td class="num">2.5</td><td class="after">133</td></tr>
+<tr><td class="n">138</td><td>Escalation after three ignores, deferral during visits, pause on break, off-plan nudge</td><td class="id">SE-50</td><td>Core</td><td class="num">2</td><td class="after">118, 134</td></tr>
+<tr><td class="n">139</td><td>Pre-call brief on the call card and call screen</td><td class="id">SE-69</td><td>Field</td><td class="num">2.5</td><td class="after">48, 54</td></tr>
+<tr><td class="n">140</td><td>Fair-workday progress and gate impact</td><td class="id">SE-62</td><td>Commerce</td><td class="num">3</td><td class="after">94</td></tr>
+<tr><td class="n">141</td><td>Always-permission flow, tracking indicator and consent</td><td class="id">SE-65</td><td>Device</td><td class="num">2</td><td class="after">137</td></tr>
+<tr><td class="n">142</td><td>High-priority lock-screen push for critical nudges</td><td class="id">SE-51</td><td>Core</td><td class="num">2</td><td class="after">134</td></tr>
+<tr><td class="n">143</td><td>Best time to call and next-call suggestion</td><td class="id">SE-69</td><td>Field</td><td class="num">2.5</td><td class="after">131, 139</td></tr>
+<tr><td class="n">144</td><td>Payout history</td><td class="id">SE-49</td><td>Commerce</td><td class="num">1.5</td><td class="after">91</td></tr>
+<tr><td class="n">145</td><td>Offline ping buffer and off-duty window</td><td class="id">SE-65</td><td>Device</td><td class="num">2</td><td class="after">10, 141</td></tr>
+<tr><td class="n">146</td><td>Message threads list and thread view</td><td class="id">SE-54</td><td>Core</td><td class="num">2.5</td><td class="after">65</td></tr>
+<tr><td class="n">147</td><td>Raise an incentive query on a line or payout</td><td class="id">SE-63</td><td>Commerce</td><td class="num">2</td><td class="after">144</td></tr>
+<tr><td class="n">148</td><td>Video recording module with pause and resume</td><td class="id">SE-64</td><td>Device</td><td class="num">3.5</td><td class="after">72</td></tr>
+<tr><td class="n">149</td><td>Reply, acknowledgement and retry on failure</td><td class="id">SE-54</td><td>Core</td><td class="num">2.5</td><td class="after">146</td></tr>
+<tr><td class="n">150</td><td>Dispute status tracking and notifications</td><td class="id">SE-63</td><td>Commerce</td><td class="num">1.5</td><td class="after">147</td></tr>
+<tr><td class="n">151</td><td>On-device video compression with size and duration caps</td><td class="id">SE-64</td><td>Device</td><td class="num">3</td><td class="after">148</td></tr>
+<tr><td class="n">152</td><td>GMV by brand and category</td><td class="id">SE-61</td><td>Commerce</td><td class="num">3</td><td class="after">101</td></tr>
+<tr><td class="n">153</td><td>Chunked resumable video upload in the background</td><td class="id">SE-64</td><td>Device</td><td class="num">3</td><td class="after">12, 151</td></tr>
+<tr><td class="n">154</td><td>Video states on the visit screen: consent, offline, uploading, failed</td><td class="id">SE-64</td><td>Device</td><td class="num">2.5</td><td class="after">75, 153</td></tr>
+<tr><td class="n">155</td><td>Mandatory recording policy and start-blocked sheet</td><td class="id">SE-74</td><td>Field</td><td class="num">2</td><td class="after">154</td></tr>
+<tr><td class="n">156</td><td>In-app calling SDK wrapper for Android</td><td class="id">SE-23</td><td>Device</td><td class="num">4</td><td class="after">46</td></tr>
+<tr><td class="n">157</td><td>Finish blocked until recording coverage is met</td><td class="id">SE-74</td><td>Field</td><td class="num">2</td><td class="after">155</td></tr>
+<tr><td class="n">158</td><td>In-app calling SDK wrapper for iOS</td><td class="id">SE-23</td><td>Device</td><td class="num">4</td><td class="after">156</td></tr>
+<tr><td class="n">159</td><td>Consent-refused paths A and B</td><td class="id">SE-74</td><td>Field</td><td class="num">1.5</td><td class="after">157</td></tr>
+<tr><td class="n">160</td><td>In-app call screen: mute, speaker, recording pill, no answer</td><td class="id">SE-23</td><td>Device</td><td class="num">2.5</td><td class="after">158</td></tr>
+<tr><td class="n">161</td><td>Audited pause with countdown, recording watchdog and gap log</td><td class="id">SE-74</td><td>Field</td><td class="num">2.5</td><td class="after">159</td></tr>
+<tr><td class="n">162</td><td>Incoming calls with push, native call screen and caller match</td><td class="id">SE-23</td><td>Device</td><td class="num">3.5</td><td class="after">16, 160</td></tr>
+<tr><td class="n">163</td><td>Live call prompts: streaming client and prompt cards</td><td class="id">SE-71</td><td>Field</td><td class="num">3.5</td><td class="after">139, 160</td></tr>
+<tr><td class="n">164</td><td>Call mini bar while placing an order</td><td class="id">SE-23</td><td>Device</td><td class="num">1</td><td class="after">49, 162</td></tr>
+<tr><td class="n">165</td><td>Prompt used and dismissed logging, no-consent and failure fallback</td><td class="id">SE-71</td><td>Field</td><td class="num">2.5</td><td class="after">163</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section id="phase-3">
+  <h2>Phase 3: draft features and release, month 7</h2>
+  <p>The 15 features still pending client answers, the draft additions to existing features, and the store release.</p>
+  <p><strong>Done when:</strong> both stores have approved the app and the pilot group has used it for a full working week.</p>
+  <div class="table-scroll wide">
+    <table>
+      <thead><tr><th class="n">#</th><th>Pull request</th><th>Feature</th><th>Workstream</th><th class="num">Days</th><th>After</th></tr></thead>
+      <tbody>
+<tr><td class="n">166</td><td>Nine-hour working clock on Home</td><td class="id">SE-05</td><td>Core</td><td class="num">1.5</td><td class="after">39, 118</td></tr>
+<tr><td class="n">167</td><td>Engagement type on the mechanic profile and list badge</td><td class="id">SE-98</td><td>Field</td><td class="num">1.5</td><td class="after">28</td></tr>
+<tr><td class="n">168</td><td>Mechanic purchase target and offer gap on brief and profile</td><td class="id">SE-97</td><td>Commerce</td><td class="num">2</td><td class="after">28, 44</td></tr>
+<tr><td class="n">169</td><td>T-shirt check states and manual review request</td><td class="id">SE-03</td><td>Device</td><td class="num">0.5</td><td class="after">38</td></tr>
+<tr><td class="n">170</td><td>Home scorecards for day, week and month to date</td><td class="id">SE-05</td><td>Core</td><td class="num">1.5</td><td class="after">166</td></tr>
+<tr><td class="n">171</td><td>AI suggestion for engagement type with accept and reject</td><td class="id">SE-99</td><td>Field</td><td class="num">1.5</td><td class="after">167</td></tr>
+<tr><td class="n">172</td><td>Live offer-unlock gap in the cart</td><td class="id">SE-97</td><td>Commerce</td><td class="num">2</td><td class="after">57, 168</td></tr>
+<tr><td class="n">173</td><td>Presence check prompt with scheduling and deferral</td><td class="id">SE-78</td><td>Device</td><td class="num">3</td><td class="after">16, 121</td></tr>
+<tr><td class="n">174</td><td>Single directed workflow: return to the next pending beat</td><td class="id">SE-08</td><td>Core</td><td class="num">2</td><td class="after">47, 105</td></tr>
+<tr><td class="n">175</td><td>Tier badge, expected-order status and missed-order call task</td><td class="id">SE-100, SE-101</td><td>Field</td><td class="num">2</td><td class="after">167</td></tr>
+<tr><td class="n">176</td><td>Milestone reward progress and awards</td><td class="id">SE-105</td><td>Commerce</td><td class="num">2</td><td class="after">172</td></tr>
+<tr><td class="n">177</td><td>Missed and failed presence checks</td><td class="id">SE-78</td><td>Device</td><td class="num">2</td><td class="after">173</td></tr>
+<tr><td class="n">178</td><td>Daily visit target with reason, channel hand-off states</td><td class="id">SE-08</td><td>Core</td><td class="num">1</td><td class="after">166, 174</td></tr>
+<tr><td class="n">179</td><td>No-order escalation tasks and mandatory next-day visit</td><td class="id">SE-104</td><td>Field</td><td class="num">1.5</td><td class="after">63, 175</td></tr>
+<tr><td class="n">180</td><td>Training sandbox with sample data</td><td class="id">SE-80</td><td>Core</td><td class="num">3</td><td class="after">34, 50, 64, 93</td></tr>
+<tr><td class="n">181</td><td>Tier, type and garage data on the pre-visit brief</td><td class="id">SE-11</td><td>Field</td><td class="num">1</td><td class="after">52, 175</td></tr>
+<tr><td class="n">182</td><td>Guided practice: start day and visit</td><td class="id">SE-80</td><td>Core</td><td class="num">2.5</td><td class="after">180</td></tr>
+<tr><td class="n">183</td><td>Tier and type in call context</td><td class="id">SE-23</td><td>Field</td><td class="num">0.5</td><td class="after">164, 175</td></tr>
+<tr><td class="n">184</td><td>Guided practice: order and call</td><td class="id">SE-80</td><td>Core</td><td class="num">2.5</td><td class="after">182</td></tr>
+<tr><td class="n">185</td><td>Multiple garage photos with minimum and maximum</td><td class="id">SE-19</td><td>Field</td><td class="num">1</td><td class="after">81</td></tr>
+<tr><td class="n">186</td><td>Assessment, retake and access gate</td><td class="id">SE-80</td><td>Core</td><td class="num">3</td><td class="after">184</td></tr>
+<tr><td class="n">187</td><td>Garage data form: servicing volume, age, qualification</td><td class="id">SE-89</td><td>Field</td><td class="num">3</td><td class="after">72</td></tr>
+<tr><td class="n">188</td><td>Training scorecard</td><td class="id">SE-107</td><td>Core</td><td class="num">2</td><td class="after">186</td></tr>
+<tr><td class="n">189</td><td>Garage photo AI results and mismatch flag</td><td class="id">SE-88, SE-90</td><td>Field</td><td class="num">2</td><td class="after">185, 187</td></tr>
+<tr><td class="n">190</td><td>Re-test gate after a major release</td><td class="id">SE-107</td><td>Core</td><td class="num">2</td><td class="after">188</td></tr>
+<tr><td class="n">191</td><td>Confirm or reject AI-extracted product demand</td><td class="id">SE-95</td><td>Field</td><td class="num">2</td><td class="after">54, 119</td></tr>
+<tr><td class="n">192</td><td>Store listings, privacy declarations and permission disclosures</td><td class="id">Release</td><td>Core</td><td class="num">3</td><td class="after">none</td></tr>
+<tr><td class="n">193</td><td>Mechanic rating with low-rating reasons before closing a visit</td><td class="id">SE-92</td><td>Field</td><td class="num">2</td><td class="after">84</td></tr>
+<tr><td class="n">194</td><td>Production signing, versioning and update channels</td><td class="id">Release</td><td>Core</td><td class="num">1.5</td><td class="after">5, 192</td></tr>
+<tr><td class="n">195</td><td>Updated earnings and performance after each visit</td><td class="id">SE-20</td><td>Field</td><td class="num">1</td><td class="after">93, 170</td></tr>
+<tr><td class="n">196</td><td>Release checklist and store review changes</td><td class="id">Release</td><td>Core</td><td class="num">1.5</td><td class="after">194</td></tr>
+<tr><td class="n">197</td><td>Complaint ticket status and lifecycle</td><td class="id">SE-21</td><td>Field</td><td class="num">2</td><td class="after">108, 127</td></tr>
+<tr><td class="n">198</td><td>Listed garages with KYC status and coverage</td><td class="id">SE-44</td><td>Field</td><td class="num">1.5</td><td class="after">105</td></tr>
+<tr><td class="n">199</td><td>Bike specialisation fields, mark wrong or closed with photo</td><td class="id">SE-44</td><td>Field</td><td class="num">1.5</td><td class="after">198</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section id="not-counted">
+  <h2>Not in the count</h2>
+  <div class="table-scroll">
+    <table>
+      <thead><tr><th>Item</th><th class="num">Pull requests</th><th>Why it is separate</th></tr></thead>
+      <tbody>
+        <tr><td>Fix pull requests from testing</td><td class="num">60 to 90</td><td>They come from the 87-day buffer and cannot be listed in advance. This range is an expectation, not a plan.</td></tr>
+        <tr><td>Certified liveness vendor SDK (SE-76)</td><td class="num">3</td><td>Optional. 8 days if the client asks for certified liveness.</td></tr>
+        <tr><td>Battery serial reading from a photo (SE-70)</td><td class="num">1</td><td>Optional. 3 days.</td></tr>
+        <tr><td>My health card (SE-72)</td><td class="num">1</td><td>Optional. 3 days.</td></tr>
+        <tr><td>Native trials in phase 0</td><td class="num">0</td><td>Trials for liveness, background location, recording and calling stay on throwaway branches and are not merged.</td></tr>
+        <tr><td>Backend</td><td class="num">n/a</td><td>Out of scope.</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section id="blocked">
+  <h2>Pull requests waiting on a decision</h2>
+  <div class="table-scroll wide">
+    <table>
+      <thead><tr><th>Pull requests</th><th>Waiting on</th><th>If the decision is late</th></tr></thead>
+      <tbody>
+        <tr><td>In-app calling: 156, 158, 160, 162, 164</td><td>Choice of calling vendor, by the backend owner and client</td><td>Calls keep working through the bridge from pull request 26. Live prompts (163, 165) also wait.</td></tr>
+        <tr><td>Compulsory recording: 155, 157, 159, 161</td><td>Client decision on the 90% video coverage rule</td><td>Video recording itself can still merge; only enforcement waits.</td></tr>
+        <tr><td>Background location: 133, 137, 141, 145</td><td>Client policy on tracking beyond on-duty hours</td><td>On-duty location from phase 1 is unaffected.</td></tr>
+        <tr><td>All of phase 3 except the release</td><td>Client answers to the open questions on the draft features</td><td>Each feature starts when its question is answered. The release does not depend on them.</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<footer>
+  <span>Partnr Sales Executive app pull request plan</span>
+  <span>Counts follow the estimate and will move with scope</span>
+</footer>
+
+</div>
+</body>
+</html>
