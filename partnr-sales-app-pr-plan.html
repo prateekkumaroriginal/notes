@@ -185,6 +185,8 @@ tr.total td { color: var(--ink); font-weight: 700; }
 .tag { display: inline-block; margin-left: 8px; font: 400 var(--size-small)/1.5 var(--mono); white-space: nowrap; color: var(--dim); }
 .tag.done { color: var(--teal); }
 .tag.open { color: var(--accent); }
+a.tag { color: var(--dim); text-decoration-color: var(--button-line); }
+a.tag:hover { color: var(--accent); }
 td.state { white-space: nowrap; }
 td.pr { color: var(--ink); }
 td.n + td { color: var(--ink); }
@@ -220,10 +222,10 @@ td.n + td { color: var(--ink); }
       <thead><tr><th class="n">#</th><th>Pull request</th><th>State</th><th>What is left</th></tr></thead>
       <tbody>
 <tr><td class="n">1</td><td>Expo project, TypeScript, lint and development builds</td><td class="state success">Done</td><td>Nothing. Merged on the main branch before the repository moved to GitHub, so it has no pull request.</td></tr>
-<tr><td class="n">3</td><td>Design tokens, fonts and theme</td><td class="state success">Done</td><td>Merged as se-app pull request #1. Urbanist at weights 400 and 700 only, even font sizes, the prototype's colours, light theme only. Checked on iOS and Android.</td></tr>
+<tr><td class="n">3</td><td>Design tokens, fonts and theme</td><td class="state success">Done</td><td>Merged as <a href="https://github.com/Spares-Superhero/se-app/pull/1">se-app #1</a>. Urbanist at weights 400 and 700 only, even font sizes, the prototype's colours, light theme only. Checked on iOS and Android.</td></tr>
 <tr><td class="n">5</td><td>CI checks and build profiles</td><td class="state success">Done</td><td>Merged before the move to se-app. Before the first cloud build: an Expo account linked to the project, and an Apple Developer account for iOS devices.</td></tr>
 <tr><td class="n">6</td><td>Core components</td><td class="state">In progress</td><td>Buttons, inputs, cards, chips, badges and list rows on the shared theme.</td></tr>
-<tr><td class="n">9</td><td>API client</td><td class="state">In review</td><td>se-app pull request #2. Connected to the app, mock kept out of http builds, per-endpoint routing between backend and mock. All builds use the mock for now.</td></tr>
+<tr><td class="n">9</td><td>API client</td><td class="state">In review</td><td><a href="https://github.com/Spares-Superhero/se-app/pull/2">se-app #2</a>. Connected to the app, mock kept out of http builds, per-endpoint routing between backend and mock. All builds use the mock for now.</td></tr>
 <tr><td class="n">13</td><td>Server-state layer and mock server</td><td class="state">Mock built</td><td>The server-state hooks the screens read through.</td></tr>
 <tr><td class="n">&ndash;</td><td>README for people new to the repository</td><td class="state success">Done</td><td>Merged before the move to se-app. Not in the plan; documentation only.</td></tr>
       </tbody>
@@ -290,13 +292,13 @@ td.n + td { color: var(--ink); }
       <tbody>
 <tr><td class="n">1</td><td>Expo project, TypeScript, lint and development builds for iOS and Android<span class="tag done">Done</span></td><td class="id">Foundation</td><td>Core</td><td class="num">2</td><td class="after">none</td></tr>
 <tr><td class="n">2</td><td>Local database and offline cache</td><td class="id">Foundation</td><td>Field</td><td class="num">3</td><td class="after">1</td></tr>
-<tr><td class="n">3</td><td>Design tokens, fonts and theme from the prototype<span class="tag done">Done</span></td><td class="id">Foundation</td><td>Commerce</td><td class="num">2</td><td class="after">1</td></tr>
+<tr><td class="n">3</td><td>Design tokens, fonts and theme from the prototype<span class="tag done">Done</span><a class="tag" href="https://github.com/Spares-Superhero/se-app/pull/1">se-app #1</a></td><td class="id">Foundation</td><td>Commerce</td><td class="num">2</td><td class="after">1</td></tr>
 <tr><td class="n">4</td><td>Location service: foreground GPS, accuracy, permission helpers</td><td class="id">Foundation</td><td>Device</td><td class="num">2</td><td class="after">1</td></tr>
 <tr><td class="n">5</td><td>CI checks and build profiles for development, preview and production<span class="tag done">Done</span></td><td class="id">Foundation</td><td>Core</td><td class="num">1.5</td><td class="after">1</td></tr>
 <tr><td class="n">6</td><td>Core components: buttons, inputs, cards, chips, badges, list rows<span class="tag open">In progress</span></td><td class="id">Foundation</td><td>Commerce</td><td class="num">2.5</td><td class="after">3</td></tr>
 <tr><td class="n">7</td><td>Navigation shell: tab bar, sign-in gate, deep links</td><td class="id">Foundation</td><td>Core</td><td class="num">2.5</td><td class="after">6</td></tr>
 <tr><td class="n">8</td><td>Core components: bottom sheets, dialogs, toasts, tabs, skeletons, empty and error states</td><td class="id">Foundation</td><td>Commerce</td><td class="num">2.5</td><td class="after">6</td></tr>
-<tr><td class="n">9</td><td>API client: typed requests, auth header, token refresh, error mapping, mock kept out of release builds, routing between the real server and the mock<span class="tag open">In review</span></td><td class="id">Foundation</td><td>Core</td><td class="num">2.5</td><td class="after">1</td></tr>
+<tr><td class="n">9</td><td>API client: typed requests, auth header, token refresh, error mapping, mock kept out of release builds, routing between the real server and the mock<span class="tag open">In review</span><a class="tag" href="https://github.com/Spares-Superhero/se-app/pull/2">se-app #2</a></td><td class="id">Foundation</td><td>Core</td><td class="num">2.5</td><td class="after">1</td></tr>
 <tr><td class="n">10</td><td>Offline action queue with original timestamps and retry</td><td class="id">Foundation</td><td>Field</td><td class="num">4</td><td class="after">2, 9</td></tr>
 <tr><td class="n">11</td><td>English and Hindi strings with language switch</td><td class="id">Foundation</td><td>Commerce</td><td class="num">2</td><td class="after">7</td></tr>
 <tr><td class="n">12</td><td>Media upload queue: background, resumable, retry</td><td class="id">Foundation</td><td>Device</td><td class="num">3</td><td class="after">10</td></tr>
