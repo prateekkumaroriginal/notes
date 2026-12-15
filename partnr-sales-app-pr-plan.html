@@ -565,9 +565,19 @@ td.n + td { color: var(--ink); }
         <tr><td>Compulsory recording: 155, 157, 159, 161</td><td>Client decision on the 90% video coverage rule</td><td>Video recording itself can still merge; only enforcement waits.</td></tr>
         <tr><td>Background location: 133, 137, 141, 145</td><td>Client policy on tracking beyond on-duty hours</td><td>On-duty location from phase 1 is unaffected.</td></tr>
         <tr><td>All of phase 3 except the release</td><td>Client answers to the open questions on the draft features</td><td>Each feature starts when its question is answered. The release does not depend on them.</td></tr>
+        <tr><td>Punch in and punch out offline: 34, 83</td><td>Backend: keep the original punch-in time, add one for punch out, and a key to spot repeats</td><td>Both can be built and work online. Offline punches wait, or they would be recorded late or twice.</td></tr>
+        <tr><td>Mark return as collected: 124</td><td>Backend: confirm the proposed time, key and location fields</td><td>Built against the mock. Offline collection waits.</td></tr>
+        <tr><td>Sending an order: 61</td><td>Backend: a key to spot repeats</td><td>A retry on weak signal could place the order twice. Orders need signal, as in the prototype; the cart is kept.</td></tr>
       </tbody>
     </table>
   </div>
+  <h3>Design to settle with the screen</h3>
+  <p>The <a href="/partnr-sales-app-offline-queue#questions">offline queue</a> keeps unsent actions safely, but the prototype does not show how they look. None of this blocks other work.</p>
+  <ul>
+    <li><strong>43 and 63, plan list and skip a task:</strong> how a saved but unsent skip looks, and how a rejected one is fixed.</li>
+    <li><strong>65, notification centre:</strong> whether rejected actions are listed here.</li>
+    <li><strong>77, logout:</strong> whether to warn when actions are still unsent.</li>
+  </ul>
 </section>
 
 <footer>
