@@ -327,7 +327,7 @@ td.n + td { color: var(--ink); }
 <tr><td class="n">16</td><td>Push notifications: registration, permission, tap routing</td><td class="id">Foundation</td><td>Device</td><td class="num">2.5</td><td class="after">7, 15</td></tr>
 <tr><td class="n">17</td><td>Remote settings and feature flags from the rules store</td><td class="id">Foundation</td><td>Core</td><td class="num">1.5</td><td class="after">9</td></tr>
 <tr><td class="n">18</td><td>Crash reporting and forced-update check</td><td class="id">Foundation</td><td>Core</td><td class="num">1.5</td><td class="after">1</td></tr>
-<tr><td class="n">201</td><td>Restyle the theme and core components to the new prototype <a href="#blocked">Open question</a></td><td class="id">Foundation</td><td>Commerce</td><td class="num">2.5</td><td class="after">8</td></tr>
+<tr><td class="n">201</td><td>Restyle the theme and core components to the new prototype</td><td class="id">Foundation</td><td>Commerce</td><td class="num">2.5</td><td class="after">8</td></tr>
       </tbody>
     </table>
   </div>
@@ -493,9 +493,9 @@ td.n + td { color: var(--ink); }
 <tr class="removed"><td class="n">155</td><td>Mandatory recording policy and start-blocked sheet<span class="tag">Removed</span></td><td class="id">SE-74</td><td>Field</td><td class="num">2</td><td class="after">154</td></tr>
 <tr><td class="n">156</td><td>In-app calling SDK wrapper for Android <a href="#blocked">Open question</a></td><td class="id">SE-23</td><td>Device</td><td class="num">4</td><td class="after">46</td></tr>
 <tr class="removed"><td class="n">157</td><td>Finish blocked until recording coverage is met<span class="tag">Removed</span></td><td class="id">SE-74</td><td>Field</td><td class="num">2</td><td class="after">155</td></tr>
-<tr><td class="n">158</td><td>In-app calling SDK wrapper for iOS</td><td class="id">SE-23</td><td>Device</td><td class="num">4</td><td class="after">156</td></tr>
+<tr><td class="n">158</td><td>In-app calling SDK wrapper for iOS <a href="#blocked">Open question</a></td><td class="id">SE-23</td><td>Device</td><td class="num">4</td><td class="after">156</td></tr>
 <tr class="removed"><td class="n">159</td><td>Consent-refused paths A and B<span class="tag">Removed</span></td><td class="id">SE-74</td><td>Field</td><td class="num">1.5</td><td class="after">157</td></tr>
-<tr><td class="n">160</td><td>Partnr call screen: timer, mute, speaker, recording pill, no answer</td><td class="id">SE-23</td><td>Device</td><td class="num">2.5</td><td class="after">158</td></tr>
+<tr><td class="n">160</td><td>Partnr call screen: timer, mute, speaker, recording pill, no answer <a href="#blocked">Open question</a></td><td class="id">SE-23</td><td>Device</td><td class="num">2.5</td><td class="after">158</td></tr>
 <tr class="removed"><td class="n">161</td><td>Audited pause with countdown, recording watchdog and gap log<span class="tag">Removed</span></td><td class="id">SE-74</td><td>Field</td><td class="num">2.5</td><td class="after">159</td></tr>
 <tr class="removed"><td class="n">162</td><td>Incoming calls with push, native call screen and caller match<span class="tag">Removed</span></td><td class="id">SE-23</td><td>Device</td><td class="num">3.5</td><td class="after">16, 160</td></tr>
 <tr class="removed"><td class="n">163</td><td>Live call prompts: streaming client and prompt cards<span class="tag">Removed</span></td><td class="id">SE-71</td><td>Field</td><td class="num">3.5</td><td class="after">139, 160</td></tr>
@@ -574,10 +574,10 @@ td.n + td { color: var(--ink); }
     <table>
       <thead><tr><th>Pull requests</th><th>Waiting on</th><th>If the decision is late</th></tr></thead>
       <tbody>
-        <tr><td>In-app calling: 156, 158, 160, 164</td><td>Which calling vendor. The prototype keeps a Partnr call screen with mute, speaker and recording, which the bridge cannot do. The sheet says outgoing calls only.</td><td>Calls keep working through the bridge from pull request 26. Without the call screen, 156, 158 and 160 can go.</td></tr>
+        <tr><td>In-app calling: 156, 158, 160, 164</td><td>Which calling vendor, to be decided when this work comes up. The prototype keeps a Partnr call screen with mute, speaker and recording, which the bridge cannot do. The sheet says outgoing calls only.</td><td>Calls keep working through the bridge from pull request 26. Without the call screen, 156, 158 and 160 can go.</td></tr>
         <tr><td>Background location: 133, 137, 145</td><td>Client policy on tracking beyond on-duty hours</td><td>On-duty location from phase 1 is unaffected.</td></tr>
         <tr><td>All of phase 3 except the release</td><td>Client answers to the open questions on the draft features</td><td>Each feature starts when its question is answered. The release does not depend on them.</td></tr>
-        <tr><td>Restyle: 201</td><td>Design or client: keep Urbanist in two weights and even sizes, or move to the prototype&#x27;s system font, three weights, and sizes 13, 15 and 17?</td><td>Colours, buttons, tags and tabs can be restyled first. Type changes last.</td></tr>
+        <tr><td>Font, after phase 0</td><td>Keep Urbanist in two weights and even sizes, or move to the prototype&#x27;s system font, three weights, and sizes 13, 15 and 17? To be decided once phase 0 is complete.</td><td>201 keeps the current font. Type lives in the theme, but a later change means checking every finished screen again.</td></tr>
         <tr><td>Sign in: 19</td><td>Backend: allow sign-in without a POC ID. The sheet and prototype use the mobile number only; the API needs both.</td><td>Built against the mock.</td></tr>
         <tr><td>Nine-hour clock: 166</td><td>Paused in the sheet and not in the designs. What counts as working time is also open.</td><td>Nothing else depends on it.</td></tr>
         <tr><td>Campaigns on Home: 55</td><td>Client: the sheet lists active campaigns on Home in one feature and removes them in another. The prototype has none.</td><td>Focus day can be built. Campaigns wait.</td></tr>
