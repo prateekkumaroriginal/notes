@@ -215,7 +215,7 @@ td.n + td { color: var(--ink); }
 
 <section id="progress">
   <h2>Progress</h2>
-  <p>Pull requests 1, 2, 3, 5, 6, 7, 8, 9, 13 and 15 are merged: CI checks every pull request, the app uses the shared theme, the core components are in, and the app talks to the API client. Lucide icons (follow-up to 6) are merged too. The code now lives in the Spares-Superhero/se-app repository; work merged before the move kept its history. The API client and mock server behind 9 and 13 were built early, so what is left of them is connecting them to the app.</p>
+  <p>Pull requests 1, 2, 3, 5, 6, 7, 8, 9, 10, 13 and 15 are merged: CI checks every pull request, the app uses the shared theme, the core components are in, and the app talks to the API client. Lucide icons (follow-up to 6) are merged too. The code now lives in the Spares-Superhero/se-app repository; work merged before the move kept its history. The API client and mock server behind 9 and 13 were built early, so what is left of them is connecting them to the app.</p>
   <div class="table-scroll mid">
     <table>
       <thead><tr><th class="n">#</th><th>Pull request</th><th>State</th><th>What is left</th></tr></thead>
@@ -228,7 +228,7 @@ td.n + td { color: var(--ink); }
 <tr><td class="n">7</td><td>Navigation shell</td><td class="state success">Done</td><td>The prototype's own tab bar with the raised Place order button, sign-in gate on protected routes, sales:// deep links that survive sign-in. Checked on iOS and Android, including the largest text size and VoiceOver order.</td></tr>
 <tr><td class="n">8</td><td>Sheets, dialogs, toasts</td><td class="state success">Done</td><td>Bottom sheet, confirm sheet, dialog, toasts, segmented tabs, skeletons, empty and error states, measured from the prototype. Checked on iOS and Android, including the largest text size.</td></tr>
 <tr><td class="n">9</td><td>API client</td><td class="state success">Done</td><td>Connected to the app, mock kept out of http builds, per-endpoint routing between backend and mock. All builds use the mock for now.</td></tr>
-<tr><td class="n">10</td><td>Offline action queue</td><td class="state">In review</td><td>Built and checked on both platforms; ready to merge. <a href="/partnr-sales-app-offline-queue">How it works</a>.</td></tr>
+<tr><td class="n">10</td><td>Offline action queue</td><td class="state success">Done</td><td>Saves actions done without signal and sends them once, in order, with the original time. Checked on iOS and Android. <a href="/partnr-sales-app-offline-queue">How it works</a>.</td></tr>
 <tr><td class="n">13</td><td>Server-state layer</td><td class="state success">Done</td><td>TanStack Query with typed hooks per operation; shows cached data at once, refreshes when online or back in the foreground; typed errors; cleared on sign-out.</td></tr>
 <tr><td class="n">15</td><td>Secure storage and session</td><td class="state success">Done</td><td>Sign-in kept in the keychain/keystore and survives restarts; sign-out and expiry clear tokens, then local data; a reinstalled iOS app starts signed out.</td></tr>
 <tr><td class="n">&ndash;</td><td>README for people new to the repository</td><td class="state success">Done</td><td>Merged before the move to se-app. Not in the plan; documentation only.</td></tr>
@@ -303,7 +303,7 @@ td.n + td { color: var(--ink); }
 <tr><td class="n">7</td><td>Navigation shell: tab bar, sign-in gate, deep links<span class="tag done">Done</span></td><td class="id">Foundation</td><td>Core</td><td class="num">2.5</td><td class="after">6</td></tr>
 <tr><td class="n">8</td><td>Core components: bottom sheets, dialogs, toasts, tabs, skeletons, empty and error states<span class="tag done">Done</span></td><td class="id">Foundation</td><td>Commerce</td><td class="num">2.5</td><td class="after">6</td></tr>
 <tr><td class="n">9</td><td>API client: typed requests, auth header, token refresh, error mapping, mock kept out of release builds, routing between the real server and the mock<span class="tag done">Done</span></td><td class="id">Foundation</td><td>Core</td><td class="num">2.5</td><td class="after">1</td></tr>
-<tr><td class="n">10</td><td>Offline action queue with original timestamps and retry<span class="tag open">In review</span></td><td class="id">Foundation</td><td>Field</td><td class="num">4</td><td class="after">2, 9</td></tr>
+<tr><td class="n">10</td><td>Offline action queue with original timestamps and retry<span class="tag done">Done</span></td><td class="id">Foundation</td><td>Field</td><td class="num">4</td><td class="after">2, 9</td></tr>
 <tr><td class="n">11</td><td>English and Hindi strings with language switch</td><td class="id">Foundation</td><td>Commerce</td><td class="num">2</td><td class="after">7</td></tr>
 <tr><td class="n">12</td><td>Media upload queue: background, resumable, retry</td><td class="id">Foundation</td><td>Device</td><td class="num">3</td><td class="after">10</td></tr>
 <tr><td class="n">13</td><td>Server-state layer and mock server for APIs that are not ready<span class="tag done">Done</span></td><td class="id">Foundation</td><td>Core</td><td class="num">1.5</td><td class="after">9</td></tr>
