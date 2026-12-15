@@ -49,8 +49,9 @@ body {
   overflow-wrap: break-word;
 }
 ::selection { background: color-mix(in srgb, var(--accent) 35%, transparent); color: var(--ink); }
-a { color: var(--ink); text-decoration-color: var(--button-line); text-underline-offset: 4px; text-decoration-thickness: 1px; }
-a:hover { color: var(--accent); text-decoration-color: currentColor; }
+/* Dashed blue underline at rest, solid with a tint on hover and keyboard focus. */
+a { color: var(--ink); text-decoration: underline dashed 2px color-mix(in srgb, var(--accent) 65%, transparent); text-underline-offset: 4px; }
+a:hover, a:focus-visible { text-decoration-style: solid; text-decoration-color: var(--accent); background: color-mix(in srgb, var(--accent) 14%, transparent); }
 :focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
 strong { color: var(--ink); font-weight: 700; }
 em { font-style: normal; color: var(--ink); }
@@ -79,9 +80,9 @@ h3 { font-size: var(--size-large); line-height: 1.33; }
 .meta { display: flex; flex-wrap: wrap; gap: 4px 24px; font-size: var(--size-small); color: var(--dim); margin: 0; }
 
 .contents { border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); display: flex; flex-wrap: wrap; gap: 0 4px; padding-block: 4px; }
-.contents a { font-size: var(--size-small); color: var(--body); text-decoration: none; padding: 12px; min-height: 44px; display: inline-flex; align-items: center; }
+.contents a { font-size: var(--size-small); color: var(--body); padding: 12px; min-height: 44px; display: inline-flex; align-items: center; }
 .contents a:first-child { padding-left: 0; }
-.contents a:hover { color: var(--ink); text-decoration: underline; text-decoration-color: var(--accent); }
+.contents a:hover { color: var(--ink); }
 
 /* Sections: separated by space only */
 section { padding-block: 48px; display: grid; grid-template-columns: minmax(0, 1fr); gap: 24px; scroll-margin-top: 16px; min-width: 0; }
