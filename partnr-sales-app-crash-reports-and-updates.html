@@ -183,14 +183,14 @@ footer a { color: var(--dim); }
 <header class="hero">
   <h1>Partnr Sales app: <span class="accent">crash reports and forced update</span></h1>
   <p class="deck">How we learn that the app broke on someone&#x27;s phone, and how we stop versions that are too old to work. Plan item 18.</p>
-  <p class="meta"><span>Status: proposed, not started</span><span>1.5 days planned</span><span>Needs: items 1 and 17 (both merged)</span><span>15 Dec 2026</span></p>
+  <p class="meta"><span>Status: optional, not decided</span><span>1.5 days planned</span><span>Needs: items 1 and 17 (both merged)</span><span>15 Dec 2026</span></p>
   <nav class="contents" aria-label="Contents"><a href="#split">Parts</a><a href="#today">Today</a><a href="#crash">Crash reports</a><a href="#vendor">Vendor</a><a href="#privacy">Privacy</a><a href="#update">Forced update</a><a href="#gaps">Gaps</a><a href="#choices">Choices</a><a href="#steps">Steps</a><a href="#need">Needed</a><a href="#done">Done when</a></nav>
 </header>
 <section id="split">
   <h2>Two parts, two pull requests</h2>
-  <p>The plan has one item, but the parts share no code and wait on different people. I suggest two small pull requests. The requirement sheet asks for neither part; both are our own suggestion.</p><div class="table-scroll wide" tabindex="0" role="region" aria-label="Part table"><table>
+  <p>The plan has one item, but the parts share no code and wait on different people. I suggest two small pull requests. The requirement sheet asks for neither part, so <strong>both are optional until we decide to have them</strong>. Nothing else in the plan depends on them.</p><div class="table-scroll wide" tabindex="0" role="region" aria-label="Part table"><table>
 <thead><tr><th>Part</th><th>What it does</th><th>Waits on</th></tr></thead><tbody>
-<tr><td>Crash reports</td><td>Sends errors and crashes to a dashboard</td><td>A crash-reporting account. The code around it can be built now.</td></tr>
+<tr><td>Crash reports</td><td>Sends errors and crashes to a dashboard</td><td><strong>Optional: first decide whether we want it.</strong> Then a crash-reporting account.</td></tr>
 <tr><td>Forced update</td><td>Blocks versions below a minimum</td><td><strong>Optional: first decide whether we want it.</strong> Then a new backend field, a screen design and the store links</td></tr>
 </tbody></table></div>
 </section>
@@ -213,8 +213,8 @@ footer a { color: var(--dim); }
   <h2>Which service</h2>
   <div class="table-scroll wide" tabindex="0" role="region" aria-label="Service table"><table>
 <thead><tr><th>Service</th><th>For</th><th>Against</th></tr></thead><tbody>
-<tr><td><strong>Sentry</strong> (suggested)</td><td>Expo has an official guide for it. It turns the app&#x27;s packed code back into readable file names and lines. </td><td>One more account. The free plan has one user and 5,000 errors a month. A team needs the paid plan: $29 a month, or $26 a month paid yearly.</td></tr>
-<tr><td>Firebase Crashlytics</td><td>Free for mobile apps. Push (16) needs Firebase anyway, so no extra account.</td><td>Built around native crashes. Most of our errors will be in JavaScript, and readable JavaScript lines need extra checking.</td></tr>
+<tr><td>Sentry</td><td>Expo has an official guide for it. It turns the app&#x27;s packed code back into readable file names and lines. </td><td>One more account. The free plan has one user and 5,000 errors a month. A team needs the paid plan: $29 a month, or $26 a month paid yearly.</td></tr>
+<tr><td><strong>Firebase Crashlytics</strong> (try first)</td><td>Free for mobile apps. Push (16) needs Firebase anyway, so no extra account.</td><td>Built around native crashes. Most of our errors will be in JavaScript, and readable JavaScript lines need extra checking.</td></tr>
 <tr><td>BugSnag</td><td>Expo also has a guide</td><td>No clear gain over Sentry</td></tr>
 </tbody></table></div><p>Prices checked on 15 December 2026.</p><p>The choice is cheap to change later. The app talks to a small interface, and only one folder knows the vendor:</p><pre><code><span class="c">// services/crash-reporting: the rest of the app knows only this</span>
 <span class="k">interface</span> CrashReporting {
@@ -261,7 +261,7 @@ footer a { color: var(--dim); }
   <h2>Needed from others</h2>
   <div class="table-scroll wide" tabindex="0" role="region" aria-label="Who table"><table>
 <thead><tr><th>Who</th><th>What</th><th>For</th></tr></thead><tbody>
-<tr><td>Company or client</td><td>A Sentry account, owned by the company and not by one person</td><td>Step 2</td></tr>
+<tr><td>Company or client</td><td>An account with the chosen service, owned by the company and not by one person</td><td>Step 2</td></tr>
 <tr><td>Backend</td><td>Minimum version for each platform, readable before sign-in</td><td>Step 3 going live</td></tr>
 <tr><td>Design</td><td>“Please update” and “Something went wrong” screens. The prototype has neither. Until then, the shared message and button components are used.</td><td>Steps 1 and 3</td></tr>
 <tr><td>Whoever sets up the stores</td><td>App Store and Play Store links. They exist only once the listings do (192).</td><td>The Update button</td></tr>
