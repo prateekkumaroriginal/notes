@@ -182,13 +182,13 @@ footer a { color: var(--dim); }
 <main class="page">
 <header class="hero">
   <h1>Partnr Sales app: <span class="accent">feature flags and remote settings</span></h1>
-  <p class="deck">How to hide unfinished features, and how to change a limit or turn a feature off without a new app release. Plan item 17.</p>
-  <p class="meta"><span>Status: in review</span><span>1.5 days planned</span><span>Needs: item 9 (merged)</span><span>15 Dec 2026</span></p>
+  <p class="deck">How to hide unfinished features, and how to turn a feature off without a new app release. Plan item 17.</p>
+  <p class="meta"><span>Status: merged</span><span>1.5 days planned</span><span>Needs: item 9 (merged)</span><span>15 Dec 2026</span></p>
   <nav class="contents" aria-label="Contents"><a href="#why">Why</a><a href="#kinds">Two kinds</a><a href="#flow">How it works</a><a href="#fail">Failures</a><a href="#code">In code</a><a href="#choices">Choices</a><a href="#scope">Scope</a><a href="#steps">Steps</a><a href="#open">Open questions</a><a href="#done">Done when</a></nav>
 </header>
 <section id="why">
   <h2>Why the app needs it</h2>
-  <p>Two problems look alike but are different.</p><div class="grid"><div><h3>Unfinished work</h3><p>Everything merges to the main branch, and a feature often takes several pull requests. Half a returns screen must not reach a sales executive.</p></div><div><h3>Changes after release</h3><p>The short-visit limit or the check-in distance may change on any day. A broken feature may need to go off at once. A store release takes days, and not everyone updates.</p></div></div>
+  <p>Two problems look alike but are different.</p><div class="grid"><div><h3>Unfinished work</h3><p>Everything merges to the main branch, and a feature often takes several pull requests. Half a returns screen must not reach a sales executive.</p></div><div><h3>Changes after release</h3><p>The check-in distance may change on any day. A broken feature may need to go off at once. A store release takes days, and not everyone updates.</p></div></div>
 </section>
 <section id="kinds">
   <h2>Two kinds of switch</h2>
@@ -196,7 +196,7 @@ footer a { color: var(--dim); }
 <thead><tr><th></th><th>Release flag</th><th>Remote setting</th></tr></thead><tbody>
 <tr><td>Answers</td><td>Is this feature finished?</td><td>What value should the app use today?</td></tr>
 <tr><td>Decided by</td><td>The developer, in code</td><td>The backend</td></tr>
-<tr><td>Example</td><td>Returns screens are still being built</td><td>Battery replacement on or off, shortest visit length</td></tr>
+<tr><td>Example</td><td>Returns screens are still being built</td><td>Battery replacement on or off</td></tr>
 <tr><td>Changes when</td><td>A new build ships</td><td>The app next refreshes its settings</td></tr>
 <tr><td>Lives for</td><td>Weeks, then deleted</td><td>As long as the feature</td></tr>
 </tbody></table></div><p><strong>Keeping them apart is the main decision.</strong> If the server controlled unfinished features too, one wrong switch could show half-built screens to everyone. A release flag that is off in production cannot be turned on remotely.</p>
@@ -214,18 +214,17 @@ footer a { color: var(--dim); }
 <thead><tr><th>Problem</th><th>What the app does</th></tr></thead><tbody>
 <tr><td>No network</td><td>Uses the saved copy. With none, the defaults.</td></tr>
 <tr><td>Server error</td><td>Same. The screen never shows an error for it.</td></tr>
-<tr><td>One field missing or the wrong type</td><td>Uses the default for that field only. The others still apply.</td></tr>
-<tr><td>A silly value, such as a shortest visit of 900,000 seconds</td><td>Outside the allowed range, so the default is used and the problem is logged.</td></tr>
+<tr><td>One field missing or the wrong type</td><td>Uses the default for that field only. The others still apply, and a wrong type is logged.</td></tr>
 <tr><td>A field this app version does not know</td><td>Ignored.</td></tr>
-</tbody></table></div><p>The sample in the API documents shows a shortest visit of <strong>1 second</strong>. The requirements say 5 minutes. That is the kind of value to confirm before trusting it.</p>
+</tbody></table></div><p><strong>The short-visit limit is not one of these settings.</strong> The same answer has <code>min_visit_time_secs</code>, which looks like it, but the server uses that to refuse a visit. The limit for asking why a visit was short is <code>short_visit_check</code>, in a separate settings call the API documents only propose. It comes with 111.</p>
 </section>
 <section id="code">
   <h2>In code</h2>
   <pre><code><span class="c">// data/settings: what the server can change</span>
 batteryReplacementEnabled: toggle(
   config => config.is_battery_replacement_enabled, { fallback: <span class="k">false</span> }),
-minVisitSecs: wholeNumber(
-  config => config.visit_config?.min_visit_time_secs, { fallback: 300, min: 0, max: 3600 }),
+batterySerialEnabled: toggle(
+  config => config.is_battery_serial_enabled, { fallback: <span class="k">false</span> }),
 
 <span class="c">// services/release-flags: merged but not finished</span>
 returns: { planItems: [116, 120, 124] },
@@ -246,7 +245,7 @@ returns: { planItems: [116, 120, 124] },
 </section>
 <section id="scope">
   <h2>What it covers</h2>
-  <div class="grid"><div><h3>Included</h3><ul><li>The list of flags and settings, with defaults and checks</li><li>Hooks to read them, for buttons and for routes</li><li>Release flags on in development and preview builds, off in production</li><li>The settings the server already sends: shortest visit, battery replacement, battery serial</li></ul></div><div><h3>Not included</h3><ul><li>A screen to flip flags inside the app</li><li>Gradual rollouts or A/B tests</li><li>The person&#x27;s own preferences on the Settings page (80)</li><li>Other limits. Each is added with the feature that uses it</li></ul></div></div>
+  <div class="grid"><div><h3>Included</h3><ul><li>The list of flags and settings, with defaults and checks</li><li>Hooks to read them, for buttons and for routes</li><li>Release flags on in development and preview builds, off in production</li><li>The two switches the server already sends: battery replacement and battery serial</li></ul></div><div><h3>Not included</h3><ul><li>A screen to flip flags inside the app</li><li>Gradual rollouts or A/B tests</li><li>The person&#x27;s own preferences on the Settings page (80)</li><li>Limits, such as the short-visit limit. Each is added with the feature that uses it</li></ul></div></div>
 </section>
 <section id="steps">
   <h2>Steps</h2>
@@ -254,7 +253,7 @@ returns: { planItems: [116, 120, 124] },
 </section>
 <section id="open">
   <h2>Open questions</h2>
-  <ul><li><strong>Backend: who adds new settings?</strong> The existing call can carry any extra value, but today it documents only three usable ones. Features will need more, such as check-in distance, number of photos and nudge limits.</li><li><strong>Product: who wins on short visits?</strong> The Settings page lets a person choose Off, 3, 5 or 10 minutes, and the requirements also call the limit configurable by the company. Suggested: the company sets the default and the person can change it. To settle in 80 and 111.</li></ul><p>Neither blocks this work.</p>
+  <ul><li><strong>Backend: who adds new settings?</strong> The existing call can carry any extra value, but today it documents only two usable switches. Features will need more, such as check-in distance, number of photos and nudge limits.</li><li><strong>Backend: will the short-visit rule be built as proposed?</strong> <code>short_visit_check</code> carries on or off, the limit in seconds, and whether the person may change it. The default should be 5 minutes; the example has 2. For 80 and 111.</li></ul><p>Neither blocked this work.</p>
 </section>
 <section id="done">
   <h2>Done when</h2>
