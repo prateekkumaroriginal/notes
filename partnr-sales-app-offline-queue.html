@@ -181,7 +181,7 @@ footer a { color: var(--dim); }
 <header class="hero">
   <h1>Partnr Sales app: <span class="accent">offline action queue</span></h1>
   <p class="deck">Saves what a sales executive does without signal, then sends it later with the original time, once, and in order. Plan item 10.</p>
-  <p class="meta"><span>Status: being built</span><span>Needs: items 2, 9 and 13 (merged)</span><span>15 Dec 2026</span></p>
+  <p class="meta"><span>Status: in review</span><span>Needs: items 2, 9 and 13 (merged)</span><span>15 Dec 2026</span></p>
   <nav class="contents" aria-label="Contents">
     <a href="#why">Why</a><a href="#flow">Flow</a><a href="#retry">Failures</a><a href="#order">Order</a><a href="#duplicates">Duplicates</a><a href="#users">Sign-out</a><a href="#code">In code</a><a href="#scope">Scope</a><a href="#backend">Backend</a><a href="#questions">Questions</a><a href="#done">Done when</a>
   </nav>
@@ -237,7 +237,7 @@ footer a { color: var(--dim); }
     <thead><tr><th>Problem</th><th>What the queue does</th></tr></thead>
     <tbody>
       <tr><td>No network</td><td>Waits for the connection. Does not count as a try.</td></tr>
-      <tr><td>Timeout, server error or too many requests</td><td>Tries again with growing waits, up to a limit. The wait is saved, so a restart does not flood the server.</td></tr>
+      <tr><td>Timeout, server error or too many requests</td><td>Tries again after about 5 seconds, then waits longer each time, up to 5 minutes. It never gives up. The wait is saved, so a restart does not flood the server.</td></tr>
       <tr><td>Server rejects the action</td><td>Stops and keeps it as failed, with the server's reason. A person can retry or discard it.</td></tr>
       <tr><td>Session expired</td><td>Keeps everything and waits for the same person to sign in.</td></tr>
     </tbody>
@@ -298,7 +298,7 @@ footer a { color: var(--dim); }
       <tr><td>Punch out</td><td>No time field.</td><td>The original time cannot be sent.</td></tr>
       <tr><td>Punch in and out</td><td>No documented key for spotting repeats.</td><td>A retry may be rejected or counted twice.</td></tr>
       <tr><td>Create order</td><td>Uses a cart held on the server.</td><td>An order cannot be fully placed offline as it stands.</td></tr>
-      <tr><td>Mark return collected</td><td>No documented fields.</td><td>The original time and location cannot be sent.</td></tr>
+      <tr><td>Mark return collected</td><td>None on the server: its docs have a time and a key. Our generated client leaves them out.</td><td>We must fix our client before returns can use the queue.</td></tr>
     </tbody>
   </table></div>
   <p>The requirements ask for punch-in (SE-03) and return collection (SE-67) to work offline.</p>
