@@ -198,7 +198,7 @@ td.n + td { color: var(--ink); }
 <header class="hero">
   <h1>Partnr Sales Executive app: <span class="accent">pull request plan</span></h1>
   <p class="deck">166 planned pull requests for the mobile app, merged in four phases across four workstreams. Expect another 50 to 75 small fix pull requests during testing.</p>
-  <p class="meta"><span>11 December 2026, updated 15 December</span><span>Follows the requirement sheet of 15 December</span><span>Mobile app only</span></p>
+  <p class="meta"><span>11 December 2026, updated 15 December</span><span>Follows the requirement sheet and prototype of 15 December</span><span>Mobile app only</span></p>
 </header>
 
 <nav class="contents" aria-label="Contents">
@@ -242,13 +242,14 @@ td.n + td { color: var(--ink); }
 
 <section id="changes">
   <h2>What changed on 15 December</h2>
-  <p>The requirement sheet now follows the new designs. It went from 91 features to 77: 15 removed and 1 added. The plan went from 199 pull requests and 440 days to 166 and 368.</p>
+  <p>There is a new requirement sheet and a new prototype. The sheet went from 91 features to 77: 15 removed and 1 added. The plan went from 199 pull requests and 440 days to 166 and 368.5.</p>
   <ul>
-    <li><strong>Removed:</strong> 34 pull requests, 73 days. They stay in the tables, marked Removed, so every number still means the same thing.</li>
-    <li><strong>Biggest cuts:</strong> video recording, compulsory recording, live call prompts, incoming calls, head-turn check, training assessment and scorecard, campaigns page, activity log, quick wins, skip a task.</li>
-    <li><strong>Added:</strong> 200, quick actions on a mechanic card.</li>
-    <li><strong>Reworded:</strong> 104 pull requests now match the new sheet. Their days have not been estimated again; some, such as the page tutorials, should take less.</li>
-    <li><strong>Merged work:</strong> nothing already merged was removed. The offline queue&#x27;s first action, skip a task, is no longer in the app, so it gets swapped for check-in in 34.</li>
+    <li><strong>Removed:</strong> 35 pull requests, 75 days. They stay in the tables, marked Removed, so every number still means the same thing.</li>
+    <li><strong>Biggest cuts:</strong> video recording, compulsory recording, live call prompts, incoming calls, head-turn check, training assessment and scorecard, campaigns page, activity log, quick wins, skip a task, Hindi.</li>
+    <li><strong>Added:</strong> 200, quick actions on a mechanic card, and 201, a restyle to the new prototype. Screens wait for 201, so none is built in the old style.</li>
+    <li><strong>Reworded:</strong> 106 pull requests now match the new sheet and prototype. Their days have not been estimated again; some, such as the page tutorials, should take less.</li>
+    <li><strong>Settled by the prototype:</strong> sign in uses the mobile number only, garage details need 3 photos and do not ask for age or qualification, page tutorials stand in for practice mode and the assessment, and settings have no language option.</li>
+    <li><strong>Merged work:</strong> nothing is thrown away. The database, offline queue, API client, sessions, navigation and tab order still fit. Three things change: the look of the theme and core components (201), the sign-in wording and POC ID (19), and the offline queue&#x27;s first action, skip a task, which is swapped for check-in (34).</li>
   </ul>
 </section>
 
@@ -263,15 +264,15 @@ td.n + td { color: var(--ink); }
     <table>
       <thead><tr><th>Phase</th><th class="num">Core</th><th class="num">Field</th><th class="num">Commerce</th><th class="num">Device</th><th class="num">Pull requests</th><th class="num">Dev-days</th></tr></thead>
       <tbody>
-<tr><td><a href="#phase-0">Phase 0: foundation</a></td><td class="num">8</td><td class="num">3</td><td class="num">4</td><td class="num">3</td><td class="num">18</td><td class="num">40</td></tr>
+<tr><td><a href="#phase-0">Phase 0: foundation</a></td><td class="num">8</td><td class="num">3</td><td class="num">4</td><td class="num">3</td><td class="num">18</td><td class="num">40.5</td></tr>
 <tr><td><a href="#phase-1">Phase 1: daily flow</a></td><td class="num">21</td><td class="num">26</td><td class="num">24</td><td class="num">9</td><td class="num">80</td><td class="num">186</td></tr>
 <tr><td><a href="#phase-2">Phase 2: proposed features</a></td><td class="num">10</td><td class="num">11</td><td class="num">13</td><td class="num">11</td><td class="num">45</td><td class="num">99</td></tr>
 <tr><td><a href="#phase-3">Phase 3: draft features and release</a></td><td class="num">9</td><td class="num">10</td><td class="num">1</td><td class="num">3</td><td class="num">23</td><td class="num">43</td></tr>
-<tr class="total"><td>Total</td><td class="num">48</td><td class="num">50</td><td class="num">42</td><td class="num">26</td><td class="num">166</td><td class="num">368</td></tr>
+<tr class="total"><td>Total</td><td class="num">48</td><td class="num">50</td><td class="num">42</td><td class="num">26</td><td class="num">166</td><td class="num">368.5</td></tr>
       </tbody>
     </table>
   </div>
-  <p class="quiet">Developer-days are build days only, before the 20% buffer: 40 foundation, 322 features and 6 release. Removed pull requests are left out. Days on reworded pull requests are still the original estimates.</p>
+  <p class="quiet">Developer-days are build days only, before the 20% buffer: 40.5 foundation, 322 features and 6 release. Removed pull requests are left out. Days on reworded pull requests are still the original estimates.</p>
 </section>
 
 <section id="rules">
@@ -281,7 +282,7 @@ td.n + td { color: var(--ink); }
     <li><strong>Everything merges to the main branch.</strong> An unfinished feature stays hidden behind a feature flag from pull request 17.</li>
     <li><strong>Both platforms before merge.</strong> Each pull request is run on Android and iOS, and carries tests for its logic.</li>
     <li><strong>Mocks where the API is late.</strong> Screens are built against the mock server from pull request 13. Moving to the real API happens one feature at a time: the routing from pull request 9 sends finished endpoints to the server and the rest to the mock. Each move is a fix pull request from the buffer.</li>
-    <li><strong>The number is the merge order.</strong> The one exception is 200, added later: it merges with phase 2. Removed numbers are not reused. "After" lists the pull requests that must merge first. Pull requests in different workstreams with no link between them can be built at the same time.</li>
+    <li><strong>The number is the merge order.</strong> Two were added later: 200 merges with phase 2, and 201 merges in phase 0, before any screen is built. Removed numbers are not reused. "After" lists the pull requests that must merge first. Pull requests in different workstreams with no link between them can be built at the same time.</li>
   </ul>
 </section>
 
@@ -294,7 +295,7 @@ td.n + td { color: var(--ink); }
       <tbody>
 <tr><td>Core</td><td>Foundation shell, login, home, beat plan, notifications, nudges, end of day, profile, page tutorials, release</td><td class="num">48</td><td class="num">100.5</td></tr>
 <tr><td>Field</td><td>Visit flow, mechanics book, follow-ups, pre-call brief, offline data layer</td><td class="num">50</td><td class="num">109</td></tr>
-<tr><td>Commerce</td><td>Design system, catalogue, cart, orders, returns, targets and incentives</td><td class="num">42</td><td class="num">96.5</td></tr>
+<tr><td>Commerce</td><td>Design system, catalogue, cart, orders, returns, targets and incentives</td><td class="num">42</td><td class="num">97</td></tr>
 <tr><td>Device</td><td>Camera, liveness, location, recording modules, calling, push, uploads</td><td class="num">26</td><td class="num">62</td></tr>
       </tbody>
     </table>
@@ -318,7 +319,7 @@ td.n + td { color: var(--ink); }
 <tr><td class="n">8</td><td>Core components: bottom sheets, dialogs, toasts, tabs, skeletons, empty and error states<span class="tag done">Done</span></td><td class="id">Foundation</td><td>Commerce</td><td class="num">2.5</td><td class="after">6</td></tr>
 <tr><td class="n">9</td><td>API client: typed requests, auth header, token refresh, error mapping, mock kept out of release builds, routing between the real server and the mock<span class="tag done">Done</span></td><td class="id">Foundation</td><td>Core</td><td class="num">2.5</td><td class="after">1</td></tr>
 <tr><td class="n">10</td><td>Offline action queue with original timestamps and retry<span class="tag done">Done</span></td><td class="id">Foundation</td><td>Field</td><td class="num">4</td><td class="after">2, 9</td></tr>
-<tr><td class="n">11</td><td>English and Hindi strings with language switch <a href="#blocked">Open question</a></td><td class="id">Foundation</td><td>Commerce</td><td class="num">2</td><td class="after">7</td></tr>
+<tr class="removed"><td class="n">11</td><td>English and Hindi strings with language switch<span class="tag">Removed</span></td><td class="id">Foundation</td><td>Commerce</td><td class="num">2</td><td class="after">7</td></tr>
 <tr><td class="n">12</td><td>Media upload queue: background, resumable, retry</td><td class="id">Foundation</td><td>Device</td><td class="num">3</td><td class="after">10</td></tr>
 <tr><td class="n">13</td><td>Server-state layer and mock server for APIs that are not ready<span class="tag done">Done</span></td><td class="id">Foundation</td><td>Core</td><td class="num">1.5</td><td class="after">9</td></tr>
 <tr><td class="n">14</td><td>Event tracking with offline buffer</td><td class="id">Foundation</td><td>Field</td><td class="num">2</td><td class="after">10</td></tr>
@@ -326,6 +327,7 @@ td.n + td { color: var(--ink); }
 <tr><td class="n">16</td><td>Push notifications: registration, permission, tap routing</td><td class="id">Foundation</td><td>Device</td><td class="num">2.5</td><td class="after">7, 15</td></tr>
 <tr><td class="n">17</td><td>Remote settings and feature flags from the rules store</td><td class="id">Foundation</td><td>Core</td><td class="num">1.5</td><td class="after">9</td></tr>
 <tr><td class="n">18</td><td>Crash reporting and forced-update check</td><td class="id">Foundation</td><td>Core</td><td class="num">1.5</td><td class="after">1</td></tr>
+<tr><td class="n">201</td><td>Restyle the theme and core components to the new prototype <a href="#blocked">Open question</a></td><td class="id">Foundation</td><td>Commerce</td><td class="num">2.5</td><td class="after">8</td></tr>
       </tbody>
     </table>
   </div>
@@ -339,12 +341,12 @@ td.n + td { color: var(--ink); }
     <table>
       <thead><tr><th class="n">#</th><th>Pull request</th><th>Feature</th><th>Workstream</th><th class="num">Days</th><th>After</th></tr></thead>
       <tbody>
-<tr><td class="n">19</td><td>Sign in with mobile number, and number not found <a href="#blocked">Open question</a></td><td class="id">SE-01</td><td>Core</td><td class="num">1.5</td><td class="after">7, 8, 15</td></tr>
-<tr><td class="n">20</td><td>Mechanics list with status, tier and KYC tags, and search</td><td class="id">SE-40</td><td>Field</td><td class="num">2.5</td><td class="after">8, 13</td></tr>
-<tr><td class="n">21</td><td>Choose mechanic for a new order</td><td class="id">SE-27</td><td>Commerce</td><td class="num">1.5</td><td class="after">8, 13</td></tr>
-<tr><td class="n">22</td><td>Call cards on Home and the beat plan: last order, usual order, reason to call</td><td class="id">SE-23</td><td>Device</td><td class="num">2</td><td class="after">8, 13</td></tr>
+<tr><td class="n">19</td><td>Splash, and sign in with mobile number only: number not found, no internet <a href="#blocked">Open question</a></td><td class="id">SE-01</td><td>Core</td><td class="num">1.5</td><td class="after">7, 8, 15, 201</td></tr>
+<tr><td class="n">20</td><td>Mechanics list with status, tier and KYC tags, and search</td><td class="id">SE-40</td><td>Field</td><td class="num">2.5</td><td class="after">8, 13, 201</td></tr>
+<tr><td class="n">21</td><td>Choose mechanic for a new order, tab bar hidden while ordering</td><td class="id">SE-27</td><td>Commerce</td><td class="num">1.5</td><td class="after">8, 13, 201</td></tr>
+<tr><td class="n">22</td><td>Call cards on Home and the beat plan: last order, usual order, reason to call</td><td class="id">SE-23</td><td>Device</td><td class="num">2</td><td class="after">8, 13, 201</td></tr>
 <tr><td class="n">23</td><td>4-digit OTP entry, resend timer, lock after five tries and session restore</td><td class="id">SE-01</td><td>Core</td><td class="num">2.5</td><td class="after">19</td></tr>
-<tr><td class="n">24</td><td>Mechanics: seven quick filters, sorting, AI insight card and empty states</td><td class="id">SE-40</td><td>Field</td><td class="num">2.5</td><td class="after">20</td></tr>
+<tr><td class="n">24</td><td>Mechanics: filter and sort menus, AI insight card and empty states</td><td class="id">SE-40</td><td>Field</td><td class="num">2.5</td><td class="after">20</td></tr>
 <tr><td class="n">25</td><td>Catalogue: part-type grid and product list with price, stock and offers</td><td class="id">SE-28</td><td>Commerce</td><td class="num">3</td><td class="after">21</td></tr>
 <tr><td class="n">26</td><td>Outgoing calls through the bridge, call events, calls made during a visit</td><td class="id">SE-23</td><td>Device</td><td class="num">3</td><td class="after">14, 22</td></tr>
 <tr><td class="n">27</td><td>Permissions: all four needed to continue, with Allow and Settings states, and location "all the time"</td><td class="id">SE-02</td><td>Core</td><td class="num">3</td><td class="after">4, 16, 23</td></tr>
@@ -373,9 +375,9 @@ td.n + td { color: var(--ink); }
 <tr><td class="n">50</td><td>Confirm the call summary, call saved with the next call, no-answer calls logged</td><td class="id">SE-24</td><td>Device</td><td class="num">1.5</td><td class="after">46</td></tr>
 <tr><td class="n">51</td><td>Beat plan page: month date strip with past, today and future days, and follow-ups</td><td class="id">SE-07</td><td>Core</td><td class="num">3</td><td class="after">43</td></tr>
 <tr><td class="n">52</td><td>Handover and service-recovery sections</td><td class="id">SE-11</td><td>Field</td><td class="num">1</td><td class="after">48</td></tr>
-<tr><td class="n">53</td><td>Quick and Bulk delivery tabs with payment options</td><td class="id">SE-30</td><td>Commerce</td><td class="num">2.5</td><td class="after">49</td></tr>
+<tr><td class="n">53</td><td>Quick and Bulk delivery tabs, and the payment method page: cash, UPI apps or card</td><td class="id">SE-30</td><td>Commerce</td><td class="num">2.5</td><td class="after">49</td></tr>
 <tr><td class="n">54</td><td>AI call summary: summarising, ready alert and did-not-connect states</td><td class="id">SE-25</td><td>Device</td><td class="num">2.5</td><td class="after">50</td></tr>
-<tr><td class="n">55</td><td>Active campaigns on Home with See who will buy, and focus day</td><td class="id">SE-09</td><td>Core</td><td class="num">3</td><td class="after">35</td></tr>
+<tr><td class="n">55</td><td>Focus day: banner, pop-up and progress on Home. Active campaigns on Home <a href="#blocked">Open question</a></td><td class="id">SE-09</td><td>Core</td><td class="num">3</td><td class="after">35</td></tr>
 <tr><td class="n">56</td><td>Geofence check-in with distance, outside-area and GPS-off states</td><td class="id">SE-12</td><td>Field</td><td class="num">2.5</td><td class="after">4, 44</td></tr>
 <tr><td class="n">57</td><td>Offers with Apply, Partnr swap suggestion, added-to-cart sheet and incentive strip</td><td class="id">SE-30</td><td>Commerce</td><td class="num">2.5</td><td class="after">53</td></tr>
 <tr class="removed"><td class="n">58</td><td>Edit summary, products pitched, translation toggle<span class="tag">Removed</span></td><td class="id">SE-25</td><td>Device</td><td class="num">1.5</td><td class="after">54</td></tr>
@@ -387,11 +389,11 @@ td.n + td { color: var(--ink); }
 <tr><td class="n">64</td><td>Order placed screen with incentives earned and goal rings</td><td class="id">SE-31</td><td>Commerce</td><td class="num">2</td><td class="after">53</td></tr>
 <tr><td class="n">65</td><td>Notifications: list by day, All and Unread tabs, mark read and open the right screen <a href="#blocked">Open question</a></td><td class="id">SE-52</td><td>Core</td><td class="num">2.5</td><td class="after">16, 31</td></tr>
 <tr><td class="n">66</td><td>Can&#x27;t check in: fixed reasons with photo or note</td><td class="id">SE-14</td><td>Field</td><td class="num">2.5</td><td class="after">30, 56</td></tr>
-<tr><td class="n">67</td><td>All orders list with filters, search and paging</td><td class="id">SE-33</td><td>Commerce</td><td class="num">3</td><td class="after">8, 13</td></tr>
+<tr><td class="n">67</td><td>All orders list with filters, search and paging</td><td class="id">SE-33</td><td>Commerce</td><td class="num">3</td><td class="after">8, 13, 201</td></tr>
 <tr class="removed"><td class="n">68</td><td>Needs-attention group, insight notifications, mark all read<span class="tag">Removed</span></td><td class="id">SE-52</td><td>Core</td><td class="num">1.5</td><td class="after">65</td></tr>
 <tr><td class="n">69</td><td>Can&#x27;t check in: AI check line, sent to manager, moved to tomorrow</td><td class="id">SE-14</td><td>Field</td><td class="num">1.5</td><td class="after">66</td></tr>
 <tr><td class="n">70</td><td>History tab: overview, needs-attention cards and self-placed orders; unfinished cart card on Home</td><td class="id">SE-32</td><td>Commerce</td><td class="num">3</td><td class="after">49, 67</td></tr>
-<tr><td class="n">71</td><td>Manager nudges: instruction, plan changed and personal message, with reply</td><td class="id">SE-53</td><td>Core</td><td class="num">2</td><td class="after">65</td></tr>
+<tr><td class="n">71</td><td>Manager nudges: instruction, plan changed and personal message, with a reply pop-up</td><td class="id">SE-53</td><td>Core</td><td class="num">2</td><td class="after">65</td></tr>
 <tr><td class="n">72</td><td>Visit in progress: timer, recording status, talk about, past orders and orders placed</td><td class="id">SE-16</td><td>Field</td><td class="num">2.5</td><td class="after">42, 56</td></tr>
 <tr><td class="n">73</td><td>Order details: status, items, payment</td><td class="id">SE-34</td><td>Commerce</td><td class="num">2.5</td><td class="after">67</td></tr>
 <tr><td class="n">74</td><td>Manager question that locks the app until answered Yes or No</td><td class="id">SE-53</td><td>Core</td><td class="num">1.5</td><td class="after">71</td></tr>
@@ -402,8 +404,8 @@ td.n + td { color: var(--ink); }
 <tr><td class="n">79</td><td>Order tracking timeline with exception states</td><td class="id">SE-35</td><td>Commerce</td><td class="num">3</td><td class="after">73</td></tr>
 <tr><td class="n">80</td><td>Settings: call translation, short-visit check and notifications</td><td class="id">SE-57</td><td>Core</td><td class="num">2</td><td class="after">77</td></tr>
 <tr><td class="n">81</td><td>Workshop photo, required to finish: capture, preview, retake, unclear photo, background upload</td><td class="id">SE-19</td><td>Field</td><td class="num">3</td><td class="after">12, 30, 72</td></tr>
-<tr><td class="n">82</td><td>Your targets page: sales and target cards with On track, Behind, At risk and Done</td><td class="id">SE-45</td><td>Commerce</td><td class="num">2.5</td><td class="after">8, 13</td></tr>
-<tr><td class="n">83</td><td>End your day: a reason for every unfinished task, check-out time and GPS <a href="#blocked">Open question</a></td><td class="id">SE-55</td><td>Core</td><td class="num">2.5</td><td class="after">34, 43</td></tr>
+<tr><td class="n">82</td><td>Your targets page: sales and target cards with On track, Behind, At risk and Done</td><td class="id">SE-45</td><td>Commerce</td><td class="num">2.5</td><td class="after">8, 13, 201</td></tr>
+<tr><td class="n">83</td><td>End your day: a reason for every unfinished visit and call, check-out time and GPS <a href="#blocked">Open question</a></td><td class="id">SE-55</td><td>Core</td><td class="num">2.5</td><td class="after">34, 43</td></tr>
 <tr><td class="n">84</td><td>Finish visit page: duration, orders, cart not ordered, optional note</td><td class="id">SE-18</td><td>Field</td><td class="num">3</td><td class="after">72</td></tr>
 <tr><td class="n">85</td><td>Your targets: how you worked, and the AI tip card</td><td class="id">SE-45</td><td>Commerce</td><td class="num">2.5</td><td class="after">82</td></tr>
 <tr><td class="n">86</td><td>Today&#x27;s attendance card on Profile</td><td class="id">SE-55</td><td>Core</td><td class="num">1.5</td><td class="after">77, 83</td></tr>
@@ -479,10 +481,10 @@ td.n + td { color: var(--ink); }
 <tr><td class="n">143</td><td>Best time to call, and AI follow-up suggestion on Call done</td><td class="id">SE-69</td><td>Field</td><td class="num">2.5</td><td class="after">131, 139</td></tr>
 <tr><td class="n">144</td><td>Earnings history: weeks, months, calendar and payout details</td><td class="id">SE-49</td><td>Commerce</td><td class="num">1.5</td><td class="after">91</td></tr>
 <tr><td class="n">145</td><td>Location points saved offline, and tracking window after check-out</td><td class="id">SE-65</td><td>Device</td><td class="num">2</td><td class="after">10, 137</td></tr>
-<tr><td class="n">146</td><td>Message thread with the Cluster Manager</td><td class="id">SE-54</td><td>Core</td><td class="num">2.5</td><td class="after">65</td></tr>
-<tr><td class="n">147</td><td>Raise a query from Earnings or a payout line</td><td class="id">SE-63</td><td>Commerce</td><td class="num">2</td><td class="after">144</td></tr>
+<tr><td class="n">146</td><td>Message thread with the Cluster Manager <a href="#blocked">Open question</a></td><td class="id">SE-54</td><td>Core</td><td class="num">2.5</td><td class="after">65</td></tr>
+<tr><td class="n">147</td><td>Raise a query from Earnings or a payout line, with an optional screenshot</td><td class="id">SE-63</td><td>Commerce</td><td class="num">2</td><td class="after">144</td></tr>
 <tr class="removed"><td class="n">148</td><td>Video recording module with pause and resume<span class="tag">Removed</span></td><td class="id">SE-64</td><td>Device</td><td class="num">3.5</td><td class="after">72</td></tr>
-<tr><td class="n">149</td><td>Reply with sending, sent and try-again states, and answer-needed state</td><td class="id">SE-54</td><td>Core</td><td class="num">2.5</td><td class="after">146</td></tr>
+<tr><td class="n">149</td><td>Reply with sending, sent and try-again states, and answer-needed state <a href="#blocked">Open question</a></td><td class="id">SE-54</td><td>Core</td><td class="num">2.5</td><td class="after">146</td></tr>
 <tr><td class="n">150</td><td>Your queries with a four-step track and notifications</td><td class="id">SE-63</td><td>Commerce</td><td class="num">1.5</td><td class="after">147</td></tr>
 <tr class="removed"><td class="n">151</td><td>On-device video compression with size and duration caps<span class="tag">Removed</span></td><td class="id">SE-64</td><td>Device</td><td class="num">3</td><td class="after">148</td></tr>
 <tr><td class="n">152</td><td>Sales by brand and by category on Your targets</td><td class="id">SE-61</td><td>Commerce</td><td class="num">3</td><td class="after">101</td></tr>
@@ -534,7 +536,7 @@ td.n + td { color: var(--ink); }
 <tr><td class="n">184</td><td>Page tutorials: Earnings and History</td><td class="id">SE-80</td><td>Core</td><td class="num">2.5</td><td class="after">70, 97, 180</td></tr>
 <tr><td class="n">185</td><td>Several garage photos per visit, with upload retry</td><td class="id">SE-19</td><td>Field</td><td class="num">1</td><td class="after">81</td></tr>
 <tr class="removed"><td class="n">186</td><td>Assessment, retake and access gate<span class="tag">Removed</span></td><td class="id">SE-80</td><td>Core</td><td class="num">3</td><td class="after">184</td></tr>
-<tr><td class="n">187</td><td>Garage details step before Finish visit: bikes per day, bikes they repair, Partnr app use, photos <a href="#blocked">Open question</a></td><td class="id">SE-89</td><td>Field</td><td class="num">3</td><td class="after">84</td></tr>
+<tr><td class="n">187</td><td>Garage details step before Finish visit: bikes per day, bikes they repair, Partnr app use, 3 photos</td><td class="id">SE-89</td><td>Field</td><td class="num">3</td><td class="after">84</td></tr>
 <tr class="removed"><td class="n">188</td><td>Training scorecard<span class="tag">Removed</span></td><td class="id">SE-107</td><td>Core</td><td class="num">2</td><td class="after">186</td></tr>
 <tr><td class="n">189</td><td>Garage photo AI results and mismatch flag</td><td class="id">SE-88, SE-90</td><td>Field</td><td class="num">2</td><td class="after">185, 187</td></tr>
 <tr class="removed"><td class="n">190</td><td>Re-test gate after a major release<span class="tag">Removed</span></td><td class="id">SE-107</td><td>Core</td><td class="num">2</td><td class="after">188</td></tr>
@@ -572,14 +574,14 @@ td.n + td { color: var(--ink); }
     <table>
       <thead><tr><th>Pull requests</th><th>Waiting on</th><th>If the decision is late</th></tr></thead>
       <tbody>
-        <tr><td>In-app calling: 156, 158, 160, 164</td><td>Whether an in-app vendor is still needed, and which one. The sheet now says outgoing calls only, through the bridge, but also shows a Partnr call screen with mute and speaker.</td><td>Calls keep working through the bridge from pull request 26. Without a vendor, 156 and 158 (8 days) can go.</td></tr>
+        <tr><td>In-app calling: 156, 158, 160, 164</td><td>Which calling vendor. The prototype keeps a Partnr call screen with mute, speaker and recording, which the bridge cannot do. The sheet says outgoing calls only.</td><td>Calls keep working through the bridge from pull request 26. Without the call screen, 156, 158 and 160 can go.</td></tr>
         <tr><td>Background location: 133, 137, 145</td><td>Client policy on tracking beyond on-duty hours</td><td>On-duty location from phase 1 is unaffected.</td></tr>
         <tr><td>All of phase 3 except the release</td><td>Client answers to the open questions on the draft features</td><td>Each feature starts when its question is answered. The release does not depend on them.</td></tr>
-        <tr><td>Hindi: 11</td><td>Client or design: is Hindi still wanted? The sheet has no language setting and voice search is English only, but Profile still shows a language.</td><td>New screens ship in English. Adding Hindi later means going back over every screen.</td></tr>
-        <tr><td>Sign in: 19</td><td>Backend: allow sign-in without a POC ID. The sheet asks for the mobile number only; the API needs both.</td><td>Built against the mock.</td></tr>
+        <tr><td>Restyle: 201</td><td>Design or client: keep Urbanist in two weights and even sizes, or move to the prototype&#x27;s system font, three weights, and sizes 13, 15 and 17?</td><td>Colours, buttons, tags and tabs can be restyled first. Type changes last.</td></tr>
+        <tr><td>Sign in: 19</td><td>Backend: allow sign-in without a POC ID. The sheet and prototype use the mobile number only; the API needs both.</td><td>Built against the mock.</td></tr>
         <tr><td>Nine-hour clock: 166</td><td>Paused in the sheet and not in the designs. What counts as working time is also open.</td><td>Nothing else depends on it.</td></tr>
-        <tr><td>Garage details: 187</td><td>Design: 2 or 3 photos (the sheet says both), and where age and qualification are asked. The pre-visit brief shows them, but the form does not ask for them.</td><td>The rest of the form can be built.</td></tr>
-        <tr><td>Page tutorials: 180, 182, 184</td><td>Client: do tutorials replace the practice mode and assessment they asked for?</td><td>The tutorials can be built. Practice mode would be new work.</td></tr>
+        <tr><td>Campaigns on Home: 55</td><td>Client: the sheet lists active campaigns on Home in one feature and removes them in another. The prototype has none.</td><td>Focus day can be built. Campaigns wait.</td></tr>
+        <tr><td>Manager message thread: 146, 149</td><td>Client: the sheet asks for a message thread. The prototype has no chat, only a reply pop-up, which is in 71.</td><td>Nothing else depends on them. Without a thread, both (5 days) can go.</td></tr>
         <tr><td>Punch in and punch out offline: 34, 83</td><td>Backend: keep the original punch-in time, add one for punch out, and a key to spot repeats</td><td>Both can be built and work online. Offline punches wait, or they would be recorded late or twice.</td></tr>
         <tr><td>Mark return as collected: 124</td><td>Backend: confirm the proposed time, key and location fields. The sheet no longer lists an offline state here.</td><td>Built against the mock. Offline collection waits.</td></tr>
         <tr><td>Sending an order: 61</td><td>Backend: a key to spot repeats</td><td>A retry on weak signal could place the order twice. Orders need signal, as in the prototype; the cart is kept.</td></tr>
