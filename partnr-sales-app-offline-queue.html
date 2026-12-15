@@ -298,7 +298,7 @@ footer a { color: var(--dim); }
       <tr><td>Punch out</td><td>No time field.</td><td>The original time cannot be sent.</td></tr>
       <tr><td>Punch in and out</td><td>No documented key for spotting repeats.</td><td>A retry may be rejected or counted twice.</td></tr>
       <tr><td>Create order</td><td>Uses a cart held on the server.</td><td>An order cannot be fully placed offline as it stands.</td></tr>
-      <tr><td>Mark return collected</td><td>None on the server: its docs have a time and a key. Our generated client leaves them out.</td><td>We must fix our client before returns can use the queue.</td></tr>
+      <tr><td>Mark return collected</td><td>The time, key and location fields are only proposed in the docs, so our generated client leaves them out.</td><td>Returns can use the queue once the backend confirms them.</td></tr>
     </tbody>
   </table></div>
   <p>The requirements ask for punch-in (SE-03) and return collection (SE-67) to work offline.</p>
