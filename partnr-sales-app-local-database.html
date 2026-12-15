@@ -49,9 +49,9 @@ body {
   overflow-wrap: break-word;
 }
 ::selection { background: color-mix(in srgb, var(--accent) 35%, transparent); color: var(--ink); }
-/* Dashed blue underline at rest, solid with a tint on hover and keyboard focus. */
+/* Dashed blue underline at rest. Hover only makes it solid. */
 a { color: var(--ink); text-decoration: underline dashed 2px color-mix(in srgb, var(--accent) 65%, transparent); text-underline-offset: 4px; }
-a:hover, a:focus-visible { text-decoration-style: solid; text-decoration-color: var(--accent); background: color-mix(in srgb, var(--accent) 14%, transparent); }
+a:hover { text-decoration-style: solid; text-decoration-color: var(--accent); }
 :focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
 strong { color: var(--ink); font-weight: 700; }
 em { font-style: normal; color: var(--ink); }
@@ -82,7 +82,6 @@ h3 { font-size: var(--size-large); line-height: 1.33; }
 .contents { border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); display: flex; flex-wrap: wrap; gap: 0 4px; padding-block: 4px; }
 .contents a { font-size: var(--size-small); color: var(--body); padding: 12px; min-height: 44px; display: inline-flex; align-items: center; }
 .contents a:first-child { padding-left: 0; }
-.contents a:hover { color: var(--ink); }
 
 /* Sections: separated by space only */
 section { padding-block: 48px; display: grid; grid-template-columns: minmax(0, 1fr); gap: 24px; scroll-margin-top: 16px; min-width: 0; }
