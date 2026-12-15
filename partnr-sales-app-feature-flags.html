@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Partnr Sales app: feature flags and remote settings</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@94,700&family=Geist:wght@400;700&family=Geist+Mono:wght@400&display=swap">
+<style>
+/* Cool near-black reading style.
+   Type: sizes divisible by 4 (12 diagrams / 16 / 20 / 24 / 28 / 32 / 40 / 60), weights 400 and 700 only.
+   Layout: content full width up to 1080px; space, not rules, between sections. */
+:root {
+  color-scheme: dark;
+  --bg: #0a0b0d;
+  --surface: #121418;
+  --surface-2: #181b21;
+  --line: #22262d;
+  --ink: #e6e9ee;
+  --body: #b9bec7;
+  --dim: #8b919b;
+  --faint: #767c87;
+  --button-line: #4b525d;
+  --accent: #7ab1ec;
+  --teal: #8fd0c4;
+  --code: #b3c8de;
+  --title: "Archivo", "Geist", ui-sans-serif, system-ui, sans-serif;
+  --font: "Geist", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --mono: "Geist Mono", ui-monospace, "SFMono-Regular", Consolas, monospace;
+  --size-small: 16px;
+  --size-body: 20px;
+  --size-large: 24px;
+  --size-h2: 32px;
+  --size-stat: 40px;
+  --size-h1: 60px;
+}
+* { box-sizing: border-box; }
+html { background: var(--bg); scroll-behavior: smooth; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+body {
+  margin: 0;
+  padding-top: env(safe-area-inset-top, 0px);
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+  background: var(--bg);
+  color: var(--body);
+  font: 400 var(--size-body)/1.6 var(--font);
+  -webkit-font-smoothing: antialiased;
+  overflow-wrap: break-word;
+}
+::selection { background: color-mix(in srgb, var(--accent) 35%, transparent); color: var(--ink); }
+/* Dashed blue underline at rest. Hover only makes it solid. */
+a { color: var(--ink); text-decoration: underline dashed 2px color-mix(in srgb, var(--accent) 65%, transparent); text-underline-offset: 4px; }
+a:hover { text-decoration-style: solid; text-decoration-color: var(--accent); }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
+strong { color: var(--ink); font-weight: 700; }
+em { font-style: normal; color: var(--ink); }
+
+/* Page column */
+.page {
+  max-width: 1080px;
+  margin: 0 auto;
+  padding-left: max(20px, env(safe-area-inset-left, 0px), 5vw);
+  padding-right: max(20px, env(safe-area-inset-right, 0px), 5vw);
+}
+@media (min-width: 1240px) {
+  .page { padding-left: max(20px, env(safe-area-inset-left, 0px)); padding-right: max(20px, env(safe-area-inset-right, 0px)); }
+}
+
+/* Titles */
+h1, h2, h3 { font-family: var(--title); font-weight: 700; font-stretch: 94%; color: var(--ink); margin: 0; text-wrap: balance; }
+h1 { font-size: var(--size-h1); line-height: 1.07; letter-spacing: -0.02em; }
+h1 .accent { color: var(--accent); }
+h2 { font-size: var(--size-h2); line-height: 1.25; letter-spacing: -0.01em; }
+h3 { font-size: var(--size-large); line-height: 1.33; }
+
+/* Header */
+.hero { padding-block: 80px 40px; display: grid; gap: 24px; }
+.deck { font-size: var(--size-large); line-height: 1.5; margin: 0; }
+.meta { display: flex; flex-wrap: wrap; gap: 4px 24px; font-size: var(--size-small); color: var(--dim); margin: 0; }
+
+.contents { border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); display: flex; flex-wrap: wrap; gap: 0 4px; padding-block: 4px; }
+.contents a { font-size: var(--size-small); color: var(--body); padding: 12px; min-height: 44px; display: inline-flex; align-items: center; }
+.contents a:first-child { padding-left: 0; }
+
+/* Sections: separated by space only */
+section { padding-block: 48px; display: grid; grid-template-columns: minmax(0, 1fr); gap: 24px; scroll-margin-top: 16px; min-width: 0; }
+section > h2 { margin-bottom: 4px; }
+p, ul, ol { margin: 0; }
+ul, ol { padding-left: 24px; }
+li + li { margin-top: 8px; }
+li::marker { color: var(--dim); }
+.quiet { font-size: var(--size-small); color: var(--dim); }
+.success { color: var(--teal); }
+
+/* Steps: labeled rows with inner rules only */
+.rows { display: grid; border-top: 1px solid var(--line); }
+.row { display: grid; grid-template-columns: 96px minmax(0, 1fr); gap: 8px 24px; padding-block: 24px; border-bottom: 1px solid var(--line); }
+.row:last-child { border-bottom: 0; }
+.row > .step { font: 400 var(--size-small)/2 var(--mono); color: var(--accent); }
+.row > div { display: grid; gap: 4px; }
+.rows.plain .row { grid-template-columns: minmax(0, 1fr); }
+
+/* Parallel items */
+.grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 32px; }
+.grid.three { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.grid > div { display: grid; gap: 8px; align-content: start; }
+
+/* Code */
+code { font: 400 var(--size-small)/1.5 var(--mono); color: var(--code); background: var(--surface-2); padding: 2px 6px; overflow-wrap: anywhere; }
+pre { margin: 0; padding: 20px 24px; background: var(--surface); border: 1px solid var(--line); border-left: 2px solid var(--accent); overflow-x: auto; font: 400 var(--size-small)/1.75 var(--mono); color: var(--ink); }
+pre code { font: inherit; color: inherit; background: none; padding: 0; white-space: pre; overflow-wrap: normal; }
+.k { color: var(--accent); }
+.s { color: var(--teal); }
+.c { color: var(--faint); }
+
+/* Tables */
+.table-scroll { overflow-x: auto; border-top: 1px solid var(--line); }
+table { border-collapse: collapse; width: 100%; font-size: var(--size-small); line-height: 1.5; }
+th, td { text-align: left; vertical-align: top; padding: 12px 16px 12px 0; border-bottom: 1px solid var(--line); }
+tr:last-child td { border-bottom: 0; }
+th { font: 400 var(--size-small)/1.5 var(--mono); color: var(--dim); }
+td:first-child { color: var(--ink); }
+
+/* Diagrams */
+figure { margin: 0; display: grid; gap: 12px; min-width: 0; }
+.diagram { overflow-x: auto; background: var(--surface); border: 1px solid var(--line); padding: 24px; }
+.diagram svg { display: block; width: 100%; min-width: 760px; height: auto; }
+figcaption { font-size: var(--size-small); line-height: 1.5; color: var(--dim); }
+.d-box { fill: var(--surface-2); stroke: var(--line); stroke-width: 1.2; }
+.d-box.key { stroke: color-mix(in srgb, var(--accent) 70%, var(--line)); }
+.d-box.ok { stroke: color-mix(in srgb, var(--teal) 70%, var(--line)); }
+.d-title { fill: var(--ink); font: 700 16px var(--font); }
+.d-label { fill: var(--dim); font: 400 12px var(--mono); }
+.d-edge { stroke: var(--accent); stroke-width: 1.6; fill: none; }
+.d-edge.back { stroke: var(--teal); }
+.d-edge.dash { stroke: var(--faint); stroke-dasharray: 5 5; }
+.d-head { fill: var(--accent); }
+.d-head.back { fill: var(--teal); }
+.d-head.dash { fill: var(--dim); }
+
+/* Disclosures */
+details { display: grid; }
+summary { display: flex; align-items: center; gap: 12px; min-height: 44px; list-style: none; cursor: pointer; font-size: var(--size-small); font-weight: 700; color: var(--ink); }
+summary::-webkit-details-marker { display: none; }
+summary::before { content: "+"; width: 16px; text-align: center; color: var(--accent); font: 400 var(--size-large)/1 var(--font); }
+details[open] > summary::before { content: "−"; }
+.problem > summary { color: var(--dim); font-weight: 400; }
+.inset { margin-top: 8px; padding: 16px 20px; background: var(--surface); border-left: 2px solid var(--accent); display: grid; gap: 12px; }
+.evidence { padding-top: 8px; color: var(--body); display: grid; gap: 12px; }
+.source-index { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px 32px; padding-left: 24px; font-size: var(--size-small); }
+
+footer { padding-block: 8px 64px; font-size: var(--size-small); color: var(--faint); display: flex; flex-wrap: wrap; gap: 4px 20px; }
+footer a { color: var(--dim); }
+
+@media (max-width: 680px) {
+  :root { --size-h1: 40px; --size-h2: 28px; --size-stat: 32px; }
+  .hero { padding-block: 48px 32px; gap: 20px; }
+  .contents { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0; }
+  .contents a, .contents a:first-child { padding: 12px 0; }
+  section { padding-block: 32px; gap: 20px; }
+  section > h2 { margin-bottom: 0; }
+  .row { grid-template-columns: minmax(0, 1fr); gap: 4px; padding-block: 16px 20px; }
+  .row > .step { line-height: 1.5; }
+  .grid, .grid.three, .source-index { grid-template-columns: minmax(0, 1fr); gap: 24px; }
+  .diagram { padding: 16px; }
+  pre { padding: 16px; }
+}
+@media print {
+  :root { color-scheme: light; --bg: #fff; --surface: #f2f4f7; --surface-2: #e8ebf0; --line: #d0d5dc; --ink: #0a0b0d; --body: #1d2128; --dim: #4b525d; --faint: #6b717b; --accent: #1f5fa8; --teal: #1d6b5f; --code: #1d2128; }
+  .page { padding: 0; max-width: none; }
+  details::details-content { content-visibility: visible; }
+  details:not([open]) > :not(summary) { display: block; }
+  pre, pre code { white-space: pre-wrap; overflow-wrap: anywhere; }
+}
+
+
+.wide table { min-width: 760px; }
+</style>
+</head>
+<body>
+<main class="page">
+<header class="hero">
+  <h1>Partnr Sales app: <span class="accent">feature flags and remote settings</span></h1>
+  <p class="deck">How to hide unfinished features, and how to change a limit or turn a feature off without a new app release. Plan item 17.</p>
+  <p class="meta"><span>Status: proposed, not started</span><span>1.5 days planned</span><span>Needs: item 9 (merged)</span><span>15 Dec 2026</span></p>
+  <nav class="contents" aria-label="Contents"><a href="#why">Why</a><a href="#kinds">Two kinds</a><a href="#flow">How it works</a><a href="#fail">Failures</a><a href="#code">In code</a><a href="#choices">Choices</a><a href="#scope">Scope</a><a href="#steps">Steps</a><a href="#open">Open questions</a><a href="#done">Done when</a></nav>
+</header>
+<section id="why">
+  <h2>Why the app needs it</h2>
+  <p>Two problems look alike but are different.</p><div class="grid"><div><h3>Unfinished work</h3><p>Everything merges to the main branch, and a feature often takes several pull requests. Half a returns screen must not reach a sales executive.</p></div><div><h3>Changes after release</h3><p>The short-visit limit or the check-in distance may change on any day. A broken feature may need to go off at once. A store release takes days, and not everyone updates.</p></div></div>
+</section>
+<section id="kinds">
+  <h2>Two kinds of switch</h2>
+  <div class="table-scroll wide" tabindex="0" role="region" aria-label=" table"><table>
+<thead><tr><th></th><th>Release flag</th><th>Remote setting</th></tr></thead><tbody>
+<tr><td>Answers</td><td>Is this feature finished?</td><td>What value should the app use today?</td></tr>
+<tr><td>Decided by</td><td>The developer, in code</td><td>The backend</td></tr>
+<tr><td>Example</td><td>Returns screens are still being built</td><td>Battery replacement on or off, shortest visit length</td></tr>
+<tr><td>Changes when</td><td>A new build ships</td><td>The app next refreshes its settings</td></tr>
+<tr><td>Lives for</td><td>Weeks, then deleted</td><td>As long as the feature</td></tr>
+</tbody></table></div><p><strong>Keeping them apart is the main decision.</strong> If the server controlled unfinished features too, one wrong switch could show half-built screens to everyone. A release flag that is off in production cannot be turned on remotely.</p>
+</section>
+<section id="flow">
+  <h2>How a remote value reaches a screen</h2>
+  <figure><div class="diagram"><svg viewBox="0 0 900 210" role="img" aria-labelledby="t17"><title id="t17">The server's settings are saved on the phone, checked field by field, and merged with the defaults built into the app. Screens read only the checked result.</title><defs><marker id="h" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="11" markerHeight="11" markerUnits="userSpaceOnUse" orient="auto"><path d="M0,0 L10,5 L0,10 z" class="d-head"/></marker><marker id="hb" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="11" markerHeight="11" markerUnits="userSpaceOnUse" orient="auto"><path d="M0,0 L10,5 L0,10 z" class="d-head back"/></marker><marker id="hd" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="11" markerHeight="11" markerUnits="userSpaceOnUse" orient="auto"><path d="M0,0 L10,5 L0,10 z" class="d-head dash"/></marker></defs>
+<rect class="d-box " x="20" y="20" width="170" height="64"/><text class="d-title" x="36" y="48">Server</text><text class="d-label" x="36" y="70">sales_app_config</text><rect class="d-box key" x="250" y="20" width="170" height="64"/><text class="d-title" x="266" y="48">Saved copy</text><text class="d-label" x="266" y="70">offline cache</text><rect class="d-box key" x="480" y="20" width="170" height="64"/><text class="d-title" x="496" y="48">Check</text><text class="d-label" x="496" y="70">each field alone</text><rect class="d-box ok" x="710" y="20" width="170" height="64"/><text class="d-title" x="726" y="48">Screens</text><text class="d-label" x="726" y="70">always get a value</text><rect class="d-box key" x="480" y="130" width="170" height="64"/><text class="d-title" x="496" y="158">Defaults</text><text class="d-label" x="496" y="180">built into the app</text>
+<path class="d-edge" d="M190 52 H248" marker-end="url(#h)"/><path class="d-edge" d="M420 52 H478" marker-end="url(#h)"/><path class="d-edge" d="M650 52 H708" marker-end="url(#h)"/><path class="d-edge dash" d="M565 130 V86" marker-end="url(#hd)"/><text class="d-label" x="576" y="112">if missing or wrong</text></svg></div>
+<figcaption>Blue boxes are this pull request or already merged parts it uses.</figcaption></figure><ul><li>The app starts with the last saved copy, or the defaults on first launch. <strong>It never waits for settings to load.</strong></li><li>It refreshes after sign-in and when the app returns to the front, if the copy is over 15 minutes old.</li><li>A feature that is open stays open. A change applies the next time the screen opens, so nothing disappears in the middle of a visit.</li></ul><p><strong>The trade-off:</strong> the app normally keeps data that rarely changes for 12 hours before refreshing. Turning off a broken feature could then take half a day to reach phones. Settings are small, so I suggest 15 minutes for this one call.</p>
+</section>
+<section id="fail">
+  <h2>When something goes wrong</h2>
+  <div class="table-scroll wide" tabindex="0" role="region" aria-label="Problem table"><table>
+<thead><tr><th>Problem</th><th>What the app does</th></tr></thead><tbody>
+<tr><td>No network</td><td>Uses the saved copy. With none, the defaults.</td></tr>
+<tr><td>Server error</td><td>Same. The screen never shows an error for it.</td></tr>
+<tr><td>One field missing or the wrong type</td><td>Uses the default for that field only. The others still apply.</td></tr>
+<tr><td>A silly value, such as a shortest visit of 900,000 seconds</td><td>Outside the allowed range, so the default is used and the problem is logged.</td></tr>
+<tr><td>A field this app version does not know</td><td>Ignored.</td></tr>
+</tbody></table></div><p>The sample in the API documents shows a shortest visit of <strong>1 second</strong>. The requirements say 5 minutes. That is the kind of value to confirm before trusting it.</p>
+</section>
+<section id="code">
+  <h2>In code</h2>
+  <pre><code><span class="c">// One list. Every switch and setting is declared here, with a safe default.</span>
+<span class="k">const</span> releaseFlags = {
+  returns: { planItem: 116 },        <span class="c">// on in test builds, off in production</span>
+};
+
+<span class="k">const</span> remoteSettings = {
+  batteryReplacement: flag(<span class="s">'is_battery_replacement_enabled'</span>, { fallback: false }),
+  shortVisitSeconds: seconds(<span class="s">'visit_config.min_visit_time_secs'</span>, {
+    fallback: 300, min: 0, max: 3600,
+  }),
+};
+
+<span class="c">// In a screen</span>
+<span class="k">const</span> canReplaceBattery = useSetting(<span class="s">'batteryReplacement'</span>);
+<span class="k">if</span> (useReleaseFlag(<span class="s">'returns'</span>)) …</code></pre><ul><li>Names are typed. Deleting a flag makes every leftover use fail to compile, so old flags cannot linger unnoticed.</li><li>Each release flag names its plan item, so it is clear when it can go.</li><li>Hiding a feature means hiding <strong>both</strong> its buttons and its route. Otherwise a notification link could still open it. The sign-in gate already works this way.</li><li>Settings are read through the same data hooks as other server data. Tests use a fake with fixed values.</li></ul>
+</section>
+<section id="choices">
+  <h2>Options I ruled out</h2>
+  <div class="table-scroll wide" tabindex="0" role="region" aria-label="Option table"><table>
+<thead><tr><th>Option</th><th>Why not</th></tr></thead><tbody>
+<tr><td>A flag service such as LaunchDarkly</td><td>Another vendor, account and cost. It is meant for gradual rollouts and experiments, which nobody has asked for.</td></tr>
+<tr><td>All flags on the server</td><td>Risks showing unfinished screens, and the backend would have to add a field for every pull request.</td></tr>
+<tr><td>All flags in the app</td><td>A broken feature could not be turned off without a release.</td></tr>
+<tr><td>Flags as a security check</td><td>A flag only hides buttons. The server must still refuse what a person may not do.</td></tr>
+</tbody></table></div>
+</section>
+<section id="scope">
+  <h2>What this pull request covers</h2>
+  <div class="grid"><div><h3>Included</h3><ul><li>The list of flags and settings, with defaults and checks</li><li>Hooks to read them, and the route guard</li><li>Release flags on in development and preview builds, off in production</li><li>The settings the server already sends: shortest visit, battery replacement, battery serial</li></ul></div><div><h3>Not included</h3><ul><li>A screen to flip flags inside the app</li><li>Gradual rollouts or A/B tests</li><li>The person&#x27;s own preferences on the Settings page (80)</li><li>Other limits. Each is added with the feature that uses it</li></ul></div></div>
+</section>
+<section id="steps">
+  <h2>Steps</h2>
+  <div class="rows"><div class="row"><span class="step">Step 1</span><div><h3>Remote settings</h3><p>The typed list, the checks and the defaults, tested with missing, wrong and extreme values.</p></div></div><div class="row"><span class="step">Step 2</span><div><h3>Release flags</h3><p>The second list, switched by build type.</p></div></div><div class="row"><span class="step">Step 3</span><div><h3>Hooks and route guard</h3><p>Shown working on one placeholder route, then checked on both platforms, offline and online.</p></div></div></div>
+</section>
+<section id="open">
+  <h2>Open questions</h2>
+  <ul><li><strong>Backend: where will new settings go?</strong> The existing call returns only three usable values. Features will need more, such as check-in distance, number of photos and nudge limits. Can they be added to the same call?</li><li><strong>Product: who wins on short visits?</strong> The Settings page lets a person choose Off, 3, 5 or 10 minutes, and the requirements also call the limit configurable by the company. Suggested: the company sets the default and the person can change it. To settle in 80 and 111.</li></ul><p>Neither blocks this pull request.</p>
+</section>
+<section id="done">
+  <h2>Done when</h2>
+  <ul><li>A feature with its flag off cannot be reached by a button or a link in a production build.</li><li>Changing a value on the mock server changes the app, with no new build.</li><li>With no network on first launch, every setting has a usable value.</li><li>A wrong value from the server never crashes the app or affects the other settings.</li></ul>
+</section>
+
+<footer><span>Partnr Sales Executive app</span><a href="/partnr-sales-app-pr-plan">Pull request plan</a><a href="/partnr-sales-app-crash-reports-and-updates">Crash reports and forced update</a></footer>
+</main>
+</body>
+</html>
