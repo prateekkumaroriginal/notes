@@ -284,7 +284,7 @@ footer a { color: var(--dim); }
   <h2>What this pull request covers</h2>
   <div class="grid">
     <div><h3>Included</h3><ul><li>The queue, sender, retries and ordering</li><li>Hooks to add actions and to read waiting and failed ones</li><li>Skipping a task moved onto it, as the first real use</li><li>Tests for lost, repeated, reordered and wrong-user sends</li></ul></div>
-    <div><h3>Not included</h3><ul><li>Photos, selfies and recordings: item 12</li><li>Sending while the app is closed</li><li>A screen for waiting or failed actions: the prototype has no design for one</li><li>Other features: each moves onto the queue when it is built</li></ul></div>
+    <div><h3>Not included</h3><ul><li>Photos, selfies and recordings: item 12</li><li>Sending while the app is closed</li><li>A screen for waiting or failed actions: the prototype only shows “not sent” on chat messages and orders</li><li>Other features: each moves onto the queue when it is built</li></ul></div>
   </div>
 </section>
 
@@ -307,9 +307,9 @@ footer a { color: var(--dim); }
 <section id="questions">
   <h2>Open product questions</h2>
   <ul>
-    <li>How should a screen show that an action is saved but not sent yet?</li>
-    <li>Where does a person see and fix a rejected action?</li>
-    <li>Should sign-out warn when actions are still unsent? For now they are kept without a warning.</li>
+    <li><strong>Saved but not sent yet: how should a screen show it?</strong> The prototype has no such state. The requirements list an “offline (queued)” state for the garage data form and pickups, and an “Offline” label for video recording, but give no design.</li>
+    <li><strong>Rejected action: where does a person see and fix it?</strong> The prototype covers two cases: a chat message shows “Not sent. Tap to try again”, and an order shows its error with a button to fix it. Nothing covers an action rejected later, after the person has left the screen.</li>
+    <li><strong>Sign-out with unsent actions: should it warn?</strong> The prototype logs out straight away, and the requirements only say “Logout”. For now unsent actions are kept without a warning.</li>
   </ul>
   <p>None of these blocks this pull request.</p>
 </section>
