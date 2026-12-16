@@ -1,0 +1,219 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Three live wallpaper concepts</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@94,700&family=Geist:wght@400;700&family=Geist+Mono:wght@400&display=swap">
+<style>/* Cool near-black reading style.
+   Type: sizes divisible by 4 (12 diagrams / 16 / 20 / 24 / 28 / 32 / 40 / 60), weights 400 and 700 only.
+   Layout: content full width up to 1080px; space, not rules, between sections. */
+:root {
+  color-scheme: dark;
+  --bg: #0a0b0d;
+  --surface: #121418;
+  --surface-2: #181b21;
+  --line: #22262d;
+  --ink: #e6e9ee;
+  --body: #b9bec7;
+  --dim: #8b919b;
+  --faint: #767c87;
+  --button-line: #4b525d;
+  --accent: #7ab1ec;
+  --teal: #8fd0c4;
+  --code: #b3c8de;
+  --title: "Archivo", "Geist", ui-sans-serif, system-ui, sans-serif;
+  --font: "Geist", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --mono: "Geist Mono", ui-monospace, "SFMono-Regular", Consolas, monospace;
+  --size-small: 16px;
+  --size-body: 20px;
+  --size-large: 24px;
+  --size-h2: 32px;
+  --size-stat: 40px;
+  --size-h1: 60px;
+}
+* { box-sizing: border-box; }
+html { background: var(--bg); scroll-behavior: smooth; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+body {
+  margin: 0;
+  padding-top: env(safe-area-inset-top, 0px);
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+  background: var(--bg);
+  color: var(--body);
+  font: 400 var(--size-body)/1.6 var(--font);
+  -webkit-font-smoothing: antialiased;
+  overflow-wrap: break-word;
+}
+::selection { background: color-mix(in srgb, var(--accent) 35%, transparent); color: var(--ink); }
+a { color: var(--ink); text-decoration-color: var(--button-line); text-underline-offset: 4px; text-decoration-thickness: 1px; }
+a:hover { color: var(--accent); text-decoration-color: currentColor; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
+strong { color: var(--ink); font-weight: 700; }
+em { font-style: normal; color: var(--ink); }
+
+/* Page column */
+.page {
+  max-width: 1080px;
+  margin: 0 auto;
+  padding-left: max(20px, env(safe-area-inset-left, 0px), 5vw);
+  padding-right: max(20px, env(safe-area-inset-right, 0px), 5vw);
+}
+@media (min-width: 1240px) {
+  .page { padding-left: max(20px, env(safe-area-inset-left, 0px)); padding-right: max(20px, env(safe-area-inset-right, 0px)); }
+}
+
+/* Titles */
+h1, h2, h3 { font-family: var(--title); font-weight: 700; font-stretch: 94%; color: var(--ink); margin: 0; text-wrap: balance; }
+h1 { font-size: var(--size-h1); line-height: 1.07; letter-spacing: -0.02em; }
+h1 .accent { color: var(--accent); }
+h2 { font-size: var(--size-h2); line-height: 1.25; letter-spacing: -0.01em; }
+h3 { font-size: var(--size-large); line-height: 1.33; }
+
+/* Header */
+.hero { padding-block: 80px 40px; display: grid; gap: 24px; }
+.deck { font-size: var(--size-large); line-height: 1.5; margin: 0; }
+.meta { display: flex; flex-wrap: wrap; gap: 4px 24px; font-size: var(--size-small); color: var(--dim); margin: 0; }
+
+.contents { border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); display: flex; flex-wrap: wrap; gap: 0 4px; padding-block: 4px; }
+.contents a { font-size: var(--size-small); color: var(--body); text-decoration: none; padding: 12px; min-height: 44px; display: inline-flex; align-items: center; }
+.contents a:first-child { padding-left: 0; }
+.contents a:hover { color: var(--ink); text-decoration: underline; text-decoration-color: var(--accent); }
+
+/* Sections: separated by space only */
+section { padding-block: 48px; display: grid; grid-template-columns: minmax(0, 1fr); gap: 24px; scroll-margin-top: 16px; min-width: 0; }
+section > h2 { margin-bottom: 4px; }
+p, ul, ol { margin: 0; }
+ul, ol { padding-left: 24px; }
+li + li { margin-top: 8px; }
+li::marker { color: var(--dim); }
+.quiet { font-size: var(--size-small); color: var(--dim); }
+.success { color: var(--teal); }
+
+/* Steps: labeled rows with inner rules only */
+.rows { display: grid; border-top: 1px solid var(--line); }
+.row { display: grid; grid-template-columns: 96px minmax(0, 1fr); gap: 8px 24px; padding-block: 24px; border-bottom: 1px solid var(--line); }
+.row:last-child { border-bottom: 0; }
+.row > .step { font: 400 var(--size-small)/2 var(--mono); color: var(--accent); }
+.row > div { display: grid; gap: 4px; }
+.rows.plain .row { grid-template-columns: minmax(0, 1fr); }
+
+/* Parallel items */
+.grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 32px; }
+.grid.three { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.grid > div { display: grid; gap: 8px; align-content: start; }
+
+/* Code */
+code { font: 400 var(--size-small)/1.5 var(--mono); color: var(--code); background: var(--surface-2); padding: 2px 6px; overflow-wrap: anywhere; }
+pre { margin: 0; padding: 20px 24px; background: var(--surface); border: 1px solid var(--line); border-left: 2px solid var(--accent); overflow-x: auto; font: 400 var(--size-small)/1.75 var(--mono); color: var(--ink); }
+pre code { font: inherit; color: inherit; background: none; padding: 0; white-space: pre; overflow-wrap: normal; }
+.k { color: var(--accent); }
+.s { color: var(--teal); }
+.c { color: var(--faint); }
+
+/* Tables */
+.table-scroll { overflow-x: auto; border-top: 1px solid var(--line); }
+table { border-collapse: collapse; width: 100%; font-size: var(--size-small); line-height: 1.5; }
+th, td { text-align: left; vertical-align: top; padding: 12px 16px 12px 0; border-bottom: 1px solid var(--line); }
+tr:last-child td { border-bottom: 0; }
+th { font: 400 var(--size-small)/1.5 var(--mono); color: var(--dim); }
+td:first-child { color: var(--ink); }
+
+/* Diagrams */
+figure { margin: 0; display: grid; gap: 12px; min-width: 0; }
+.diagram { overflow-x: auto; background: var(--surface); border: 1px solid var(--line); padding: 24px; }
+.diagram svg { display: block; width: 100%; min-width: 760px; height: auto; }
+figcaption { font-size: var(--size-small); line-height: 1.5; color: var(--dim); }
+.d-box { fill: var(--surface-2); stroke: var(--line); stroke-width: 1.2; }
+.d-box.key { stroke: color-mix(in srgb, var(--accent) 70%, var(--line)); }
+.d-box.ok { stroke: color-mix(in srgb, var(--teal) 70%, var(--line)); }
+.d-title { fill: var(--ink); font: 700 16px var(--font); }
+.d-label { fill: var(--dim); font: 400 12px var(--mono); }
+.d-edge { stroke: var(--accent); stroke-width: 1.6; fill: none; }
+.d-edge.back { stroke: var(--teal); }
+.d-edge.dash { stroke: var(--faint); stroke-dasharray: 5 5; }
+.d-head { fill: var(--accent); }
+.d-head.back { fill: var(--teal); }
+.d-head.dash { fill: var(--dim); }
+
+/* Disclosures */
+details { display: grid; }
+summary { display: flex; align-items: center; gap: 12px; min-height: 44px; list-style: none; cursor: pointer; font-size: var(--size-small); font-weight: 700; color: var(--ink); }
+summary::-webkit-details-marker { display: none; }
+summary::before { content: "+"; width: 16px; text-align: center; color: var(--accent); font: 400 var(--size-large)/1 var(--font); }
+details[open] > summary::before { content: "−"; }
+.problem > summary { color: var(--dim); font-weight: 400; }
+.inset { margin-top: 8px; padding: 16px 20px; background: var(--surface); border-left: 2px solid var(--accent); display: grid; gap: 12px; }
+.evidence { padding-top: 8px; color: var(--body); display: grid; gap: 12px; }
+.source-index { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px 32px; padding-left: 24px; font-size: var(--size-small); }
+
+footer { padding-block: 8px 64px; font-size: var(--size-small); color: var(--faint); display: flex; flex-wrap: wrap; gap: 4px 20px; }
+footer a { color: var(--dim); }
+
+@media (max-width: 680px) {
+  :root { --size-h1: 40px; --size-h2: 28px; --size-stat: 32px; }
+  .hero { padding-block: 48px 32px; gap: 20px; }
+  .contents { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0; }
+  .contents a, .contents a:first-child { padding: 12px 0; }
+  section { padding-block: 32px; gap: 20px; }
+  section > h2 { margin-bottom: 0; }
+  .row { grid-template-columns: minmax(0, 1fr); gap: 4px; padding-block: 16px 20px; }
+  .row > .step { line-height: 1.5; }
+  .grid, .grid.three, .source-index { grid-template-columns: minmax(0, 1fr); gap: 24px; }
+  .diagram { padding: 16px; }
+  pre { padding: 16px; }
+}
+@media print {
+  :root { color-scheme: light; --bg: #fff; --surface: #f2f4f7; --surface-2: #e8ebf0; --line: #d0d5dc; --ink: #0a0b0d; --body: #1d2128; --dim: #4b525d; --faint: #6b717b; --accent: #1f5fa8; --teal: #1d6b5f; --code: #1d2128; }
+  .page { padding: 0; max-width: none; }
+  details::details-content { content-visibility: visible; }
+  details:not([open]) > :not(summary) { display: block; }
+  pre, pre code { white-space: pre-wrap; overflow-wrap: anywhere; }
+}
+</style></head><body><div class="page">
+<header class="hero"><h1>Three live wallpaper <span class="accent">concepts</span></h1>
+<p class="deck">Three worlds built on the same principles as the fish pond, with no water and no fish: a sand garden you draw in, a hillside town that lives alongside your work, and the real sky above your home.</p>
+<p class="meta"><span>16 December 2026</span><span>Proposals only. Nothing here is built yet.</span></p></header>
+<nav class="contents" aria-label="Contents"><a href="#principles">Principles</a><a href="#sand">Sand garden</a><a href="#town">Hillside town</a><a href="#sky">True sky</a><a href="#compare">Comparison</a><a href="#first">Which first</a><a href="#questions">Questions</a></nav>
+
+<section id="principles"><h2>Principles</h2>
+<p>The pond works because the desktop is a window onto a small living place that knows you are there. These seven principles come from it.</p>
+<div class="rows"><div class="row"><span class="step">1</span><div><h3>It is alive</h3><p>Things move on their own and never repeat. A looping video is not enough.</p></div></div><div class="row"><span class="step">2</span><div><h3>It reacts to you</h3><p>The pointer and clicks change the scene directly.</p></div></div><div class="row"><span class="step">3</span><div><h3>It mirrors your real world</h3><p>The light follows your real clock.</p></div></div><div class="row"><span class="step">4</span><div><h3>Your work is part of its world</h3><p>Opening and switching apps leaves a mark in the scene.</p></div></div><div class="row"><span class="step">5</span><div><h3>You can care for it</h3><p>A small relationship with no score and no goal.</p></div></div><div class="row"><span class="step">6</span><div><h3>It stays calm</h3><p>Slow and quiet. It rewards a glance and never interrupts.</p></div></div><div class="row"><span class="step">7</span><div><h3>It is only there when seen</h3><p>It pauses when covered or when the battery is low.</p></div></div></div>
+<p>Five more principles make a wallpaper more interactive. Each concept below leans on at least one of them.</p>
+<div class="rows"><div class="row"><span class="step">8</span><div><h3>It remembers</h3><p>What you do stays. Marks fade slowly, and the world grows over days and weeks, so today's desktop is not the same as last month's.</p></div></div><div class="row"><span class="step">9</span><div><h3>It is true</h3><p>It goes beyond the clock: the real moon phase, the real season, the real weather and the real stars for where you are.</p></div></div><div class="row"><span class="step">10</span><div><h3>It has rare events</h3><p>A few things happen only once in a while, so looking is sometimes rewarded with something you have not seen before.</p></div></div><div class="row"><span class="step">11</span><div><h3>It has depth</h3><p>Layers shift slightly as the pointer moves, so the screen reads as a window with space behind it.</p></div></div><div class="row"><span class="step">12</span><div><h3>It listens</h3><p>Music playing on the computer moves the scene gently. This is optional because macOS asks for a permission to hear system audio.</p></div></div></div></section>
+
+<section id="sand"><h2>Concept 1: Sand garden</h2>
+<p>A Japanese dry garden seen from above: pale raked sand, a few dark stones, and the branch of a maple at one edge. The sun moves across it through the day, so the grooves and stones cast real, slowly turning shadows.</p>
+<p><strong>The idea:</strong> you draw in it. Every other wallpaper reacts and then forgets. This one keeps the marks you leave.</p>
+<div class="table-scroll"><table><thead><tr><th>You do</th><th>The garden does</th></tr></thead><tbody><tr><td>Move the pointer over the bare desktop</td><td>A rake follows it and leaves grooves in the sand.</td></tr><tr><td>Click</td><td>A pebble drops and rings spread through the sand around it.</td></tr><tr><td>Hold and drag</td><td>You move a stone. The grooves you draw later curve around it.</td></tr><tr><td>Leave it alone</td><td>Wind slowly smooths the grooves over about an hour.</td></tr><tr><td>Open an app</td><td>A leaf falls from the maple and lands on the sand.</td></tr><tr><td>Keep using the Mac for weeks</td><td>Moss spreads across the stones you never move.</td></tr><tr><td>Nothing, at night</td><td>A paper lantern lights. Its glow shows the grooves in relief.</td></tr></tbody></table></div>
+<h3>What makes it different</h3>
+<ul><li>It is the most hands-on of the three. The pointer always does something.</li><li>It is calm by nature. Nothing moves unless you or the wind move it.</li><li>The maple follows the real season: buds, green leaves, red leaves, bare branches.</li><li>Rare events: a cat walks across and leaves paw prints; a crane lands once in a while; first snow covers everything.</li></ul>
+<h3>Hard part</h3>
+<p>Sand must look like sand. It needs fine grain, soft shadow inside each groove and no visible repetition. This is the same kind of work as the pond's water surface.</p></section>
+
+<section id="town"><h2>Concept 2: Hillside town</h2>
+<p>A small town on a hill, seen from a little above and drawn like a miniature model. It has houses, shops, a tram line, a bell tower and a harbour. Its day is your day: shutters open in the morning, lamps come on at dusk, and windows go dark at night.</p>
+<p><strong>The idea:</strong> your computer is the town's weather and news. What happens on the Mac becomes an event in the town.</p>
+<div class="table-scroll"><table><thead><tr><th>You do</th><th>The town does</th></tr></thead><tbody><tr><td>Move the pointer</td><td>A lantern floats under it. People nearby look up and wave.</td></tr><tr><td>Click a house</td><td>Its window lights and someone steps out for a moment.</td></tr><tr><td>Click the bell tower</td><td>The bell rings and pigeons scatter from the roofs.</td></tr><tr><td>Open an app</td><td>A shop opens for it: shutters lift and a sign lights. Quitting closes it.</td></tr><tr><td>Switch to an app</td><td>The tram runs to that app's shop.</td></tr><tr><td>Work late</td><td>Other houses go dark one by one. One window stays lit with you.</td></tr><tr><td>Unplug the charger</td><td>Street lamps dim to save power. Plugging in brings them back.</td></tr><tr><td>Keep using the Mac for months</td><td>The town grows: a new house, a bridge, then a market square.</td></tr></tbody></table></div>
+<h3>What makes it different</h3>
+<ul><li>It has people. You are keeping company with a place, not only looking at one.</li><li>It makes your running apps visible without a list: lit shops are open apps.</li><li>It grows with you, so a long-time user has a bigger town than a new one.</li><li>Rare events: a festival with paper lanterns on your birthday, fireworks at New Year, a hot-air balloon some mornings, a fox on the road late at night.</li></ul>
+<h3>Hard part</h3>
+<p>It needs the most art, and it can become too busy. The rule would be few moving things at once, all of them slow.</p></section>
+
+<section id="sky"><h2>Concept 3: True sky</h2>
+<p>A wide sky above a dark ridge with a few trees. At night it shows the actual stars, planets and moon for your location and the current minute. By day it shows the actual sun position and your local weather.</p>
+<p><strong>The idea:</strong> it is true. If you step outside, you see the same moon in the same place.</p>
+<div class="table-scroll"><table><thead><tr><th>You do</th><th>The sky does</th></tr></thead><tbody><tr><td>Move the pointer</td><td>Stars near it brighten, and the name of a real star or planet appears.</td></tr><tr><td>Drag between stars</td><td>A line joins them. Your own constellations stay for the night.</td></tr><tr><td>Click empty sky</td><td>A meteor crosses from that point.</td></tr><tr><td>Open an app</td><td>Its constellation rises over the ridge. Each app has its own.</td></tr><tr><td>Play music</td><td>The aurora sways with it, if you allow audio.</td></tr><tr><td>Work during the day</td><td>The same sky shows the real sun position, cloud and rain for your town.</td></tr><tr><td>Look on the right night</td><td>A real meteor shower, a full moon or an eclipse happens on its true date.</td></tr></tbody></table></div>
+<h3>What makes it different</h3>
+<ul><li>Nothing is invented. Star positions are calculated, and the weather comes from a forecast service.</li><li>It changes on a human scale: the moon grows and shrinks over a month, and winter stars differ from summer stars.</li><li>Depth works well here: ridge, trees, clouds and stars shift by different amounts as the pointer moves.</li><li>Rare events are real ones, so they are worth telling someone about.</li></ul>
+<h3>Hard part</h3>
+<p>It needs your location, which macOS asks permission for, and a network call for weather. Without both, it falls back to a city you pick and a clear sky.</p></section>
+
+<section id="compare"><h2>Comparison</h2><div class="table-scroll"><table><thead><tr><th></th><th>Sand garden</th><th>Hillside town</th><th>True sky</th></tr></thead><tbody><tr><td>Main feeling</td><td>Touch: you draw in it</td><td>Company: others live there</td><td>Wonder: it is the real sky</td></tr><tr><td>Strongest principle</td><td>It remembers</td><td>Your work is part of its world</td><td>It is true</td></tr><tr><td>Reacts to the pointer</td><td>Very strongly, all the time</td><td>Moderately</td><td>Lightly</td></tr><tr><td>Changes over weeks</td><td>Moss, seasons</td><td>The town grows</td><td>Planets and moon move</td></tr><tr><td>Extra permissions</td><td>None</td><td>None</td><td>Location; audio is optional</td></tr><tr><td>Art needed</td><td>Low: sand, stones, one tree</td><td>High: many buildings and people</td><td>Medium: mostly generated from data</td></tr><tr><td>Reuse of the pond app</td><td>Almost all of it</td><td>Almost all of it</td><td>All of it, plus star and weather data</td></tr><tr><td>Biggest risk</td><td>Sand that looks flat or plastic</td><td>Too busy to stay calm</td><td>Dull on a cloudy day or in daytime</td></tr></tbody></table></div></section>
+
+<section id="first"><h2>Which to build first</h2>
+<p><strong>The sand garden.</strong> It is the most interactive of the three, it needs no permissions, and it needs the least art. The existing Mac app already handles the pointer, the clock, pausing and settings, so only the scene itself is new.</p>
+<p>The town is the most ambitious and would follow well once the art style is settled. The sky is the quickest to make convincing, because most of it is generated from data.</p>
+<p>A sensible next step is one working prototype page of the chosen concept, opened in a browser, before any work on the Mac app.</p></section>
+
+<section id="questions"><h2>Assumptions and open questions</h2>
+<ul><li><strong>Assumption:</strong> all three run inside the existing Fish Pond Wallpaper app as selectable scenes, and keep its menu, power rules and screen saver.</li><li><strong>Assumption:</strong> the wallpaper knows which apps are open and which one is in front. The Mac app already reads this without any permission.</li><li><strong>Limit:</strong> it cannot react to notifications or to what you type. macOS does not share those without intrusive permissions, and none of the concepts depend on them.</li><li><strong>Open:</strong> should the taskbar change with the scene, for example stones in the garden or shop signs in the town?</li><li><strong>Open:</strong> should growth be kept on one Mac only, or follow you between machines?</li><li><strong>Open:</strong> which art style: realistic like the current pond, or drawn and miniature?</li></ul></section>
+<footer><span>Design studies</span><a href="/">All notes</a></footer>
+</div></body></html>
