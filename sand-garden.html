@@ -620,8 +620,9 @@ function tickClock(dt) {
 function skipDays(n,quiet) {
   world.skipped+=n; store('skipped',world.skipped);
   world.days+=n;
+  if (!quiet) announce(n+' days pass');           // first, so a scene can announce what the days brought
   SCENE.skip?.(n);
-  if (!quiet) { announce(n+' days pass'); refreshPanel(); }
+  if (!quiet) refreshPanel();
 }
 function hourLabel(hour=world.hour) { const m=Math.round(hour*60)%1440; return String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0'); }
 
