@@ -9,3 +9,7 @@ It is a repo of notes as HTML pages.
 ## Fable ponds
 - `fable-pond-1.html` and `fable-pond-2.html` are generated. Edit the sources in `fable-pond/`, then run `python3 fable-pond/build.py`. Never edit the two pages by hand.
 - Both pages share all code. They differ only in their entry in `fable-pond/variants.json`.
+
+## Live world prototypes
+- `sand-garden.html`, `hillside-town.html` and `true-sky.html` are generated. Edit the sources in `live-worlds/`, then run `python3 live-worlds/build.py`. Never edit the pages by hand.
+- `live-worlds/README.md` describes the contract between the shared shell and a scene.
