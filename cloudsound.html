@@ -26,7 +26,7 @@ layout(location=3) in float code;
 uniform vec2 size,look;
 uniform vec4 obj,turn;
 uniform float time,wind,breath;
-uniform vec2 sea;
+uniform vec3 sea;
 out vec3 N,C,P,L;
 flat out int mat;
 mat2 rot(float a){float s=sin(a),c=cos(a);return mat2(c,s,-s,c);}
@@ -68,18 +68,23 @@ void main(){
    float tt=fract(time*.5+albedo.r)*2.4;
    v=p*(1.-tt/2.4)*(.6+.8*albedo.b)+vec3(4.965+albedo.g*(1.3+1.6*tt),-1.2+2.2*tt-4.5*tt*tt,15.9+.7*tt);
  }
+ if(mat==17)v=vec3(4.965,-1.,15.5)+(v-vec3(4.965,-1.,15.5))*(.75+.5*fract(obj.x*.173));
  if(mat==17)v.y+=.15*sin(time*3.+floor(p.x*2.)*1.7);
  if(mat==18)v*=1.+.06*sin(time*1.3+albedo.r*6.3);
  if(mat==15){
-   float age=fract(time*.22+albedo.r);
-   v=p*(1.5+1.6*albedo.b)*mix(.5,1.5,age)*vec3(1.2,.9,1.)
-     +vec3(albedo.g*(1.+5.*age),1.+(4.+3.*albedo.b)*age,2.+albedo.b*2.);
+   float age=fract(time*.4+albedo.r);
+   v=p*(1.2+1.4*albedo.b)*mix(.55,1.5,age)*vec3(1.2,.9,1.)
+     +vec3(albedo.g*(.6+6.*age),1.5+(5.+4.*albedo.b)*age,2.6+albedo.b*2.);
+ }
+ if(mat==20){
+   float tt=fract(time*.6+albedo.r)*1.6;
+   v=p*(1.-tt/1.6)*(.6+.8*albedo.b)+vec3(albedo.g*3.4*tt,3.6+(6.+3.*albedo.b)*tt-5.5*tt*tt,4.2);
  }
  if(mat==1){
    v.y+=.61*sin(time*.34+p.x*.22)+.26*cos(p.x*1.05+p.z*.52+time*.19);
    v.x+=.36*sin(p.y*.87+p.z*.67+time*.24);
  }
- if(mat==9){float d=max(0.,albedo.g-14.);v.x+=.012*sin(albedo.g*.15-time*3.)*smoothstep(0.,14.,d);}
+ if(mat==9){float d=max(0.,albedo.g-14.);v.x=4.965+(v.x-4.965)*max(1.,.62/obj.w);v.x+=.012*sin(albedo.g*.15-time*3.)*smoothstep(0.,14.,d);}
  if(mat==10)v.x+=.42*sin(2.3*time+p.y*.42+obj.x);
  v.yz=rot(turn.z)*v.yz;N.yz=rot(turn.z)*N.yz;
  v.xy=rot(turn.y)*v.xy;N.xy=rot(turn.y)*N.xy;
@@ -87,9 +92,10 @@ void main(){
  v*=obj.w;
  v.yz=rot(.195)*v.yz;N.yz=rot(.195)*N.yz;
  P=v+obj.xyz;
- if(mat==9){float f=smoothstep(sea.x+sea.y*14.,sea.x,P.y);P.x+=(albedo.r-.5)*obj.w*1.2*f*f;}
+ if(mat==9){float f=smoothstep(sea.x+sea.y*14.,sea.x,P.y);P.x+=(albedo.r-.5)*obj.w*1.6*f*f;}
  P.xy+=look*P.z*.038;
  gl_Position=vec4(P.xy*2./size,-P.z/220.,1.);
+ if(mat==9)gl_Position.z-=.03;
 }`;
 const fragment=`#version 300 es
 precision highp float;
@@ -98,7 +104,7 @@ flat in int mat;
 uniform float time,wind;
 uniform vec2 size,look;
 uniform vec3 sun;
-uniform vec2 sea;
+uniform vec3 sea;
 uniform sampler2D treeShade;
 out vec4 outColor;
 float hash(vec2 p){
@@ -159,39 +165,80 @@ void main(){
    }
    if(mat==11)col=mix(C,vec3(1.,.88,.23),smoothstep(.07,.76,normal.y+.22*normal.x));
    if(mat==9){
-     float u=C.r,s=C.g,e=abs(u*2.-1.),drop=max(0.,s-14.);
-     float w=sqrt(s+3.)*2.3-time*2.5,air=smoothstep(4.,150.,drop);
-     float detail=1.-smoothstep(.05,.13,fwidth(u));
-     float n=.5*noise(vec2(u*7.,w*.3))+.3*noise(vec2(u*17.+4.,w*.6))+.2*noise(vec2(u*12.+8.,w*1.4));
-     float clump=noise(vec2(floor(u*6.)+.5,w*.8));
-     vec3 deep=vec3(.2,.56,.79),mid=vec3(.46,.81,.9),foam=vec3(1.,.97,.92);
-     col=mix(deep,mid,smoothstep(.3,.7,n));
-     col=mix(col,foam,smoothstep(.6,.88,n+.25*air)*(.35+.65*detail));
-     col=mix(col,foam,smoothstep(.62,.8,clump)*.7*(.4+.6*air)*detail);
-     col=mix(col,mix(deep,mid,.62),exp(-drop*.5)*.8);
-     col*=(1.-.3*e*e)*mix(vec3(.8,.82,.98),vec3(1.07,1.,.92),smoothstep(-.8,.8,u*2.-1.));
-     col+=vec3(1.,.75,.5)*.22*smoothstep(.3,.9,u*2.-1.);
+     float u=C.r,s=C.g,drop=max(0.,s-14.);
+     float t=clamp((sea.z-P.y)/(sea.z-max(sea.x,-size.y*.5)),0.,1.);
+     float w=sqrt(s+3.)*2.3-time*3.,air=smoothstep(0.,.65,t);
+     float foot=smoothstep(.8,1.,t)*step(-size.y*.5,sea.x);
+     float detail=1.-smoothstep(.03,.075,fwidth(u));
+     // The column meanders a little as it falls, and each edge wanders with the flow.
+     float x=u*2.-1.+mix(.05,.06,detail)*smoothstep(0.,40.,drop)*sin(w*mix(.22,1.1,detail)+1.7*sin(w*.37)*detail),e=abs(x);
+     float side=step(0.,x);
+     float wob=.6*noise(vec2(side*7.3+1.,w*.45))+.4*noise(vec2(side*3.1+5.,w*1.1));
+     float wob2=noise(vec2(side*7.3+1.,w*.12));
+     float half_=mix(.4,mix(.33+.06*wob2,.36+.05*wob,detail),smoothstep(0.,6.,drop))*(1.+1.05*air+.2*foot);
+     half_*=1.-.14*max(air,foot)*detail*(noise(vec2(x*9.,w*.8))-.3);
+     half_=min(half_,.93);
+     float ae=fwidth(e)*1.2+.002+.045*air;
+     float body=1.-smoothstep(half_-ae,half_+ae,e);
+     // Flat tones with crisp, anti-aliased edges: long streaks that slide down the sheet.
+     float a=.6*noise(vec2(u*12.,w*.2))+.4*noise(vec2(u*28.+4.,w*.45));
+     float aa=fwidth(a)*1.3+.004;
+     vec3 deep=vec3(.19,.5,.79),mid=vec3(.37,.71,.91),light=vec3(.66,.9,.97),foam=vec3(1.,.98,.94),froth=vec3(.86,.93,1.);
+     col=mix(deep,mid,smoothstep(.4-aa,.4+aa,a));
+     col=mix(col,light,smoothstep(.56-aa,.56+aa,a));
+     col=mix(col,froth,smoothstep(.7-aa,.7+aa,a+.1*air+.1*foot));
+     // Big teardrop clumps of foam ride down three lanes: these are what make the fall read as moving.
+     // Foam clumps: two noise layers sliding at different speeds, warped sideways, so no two are alike.
+     float lx=x/half_+.3*(noise(vec2(x*3.,w*.3))-.5);
+     float cm=.62*noise(vec2(lx*mix(.9,2.5,detail),w*.36))+.38*noise(vec2(lx*3.6+3.,(w-time*.3)*.7));
+     float clump=smoothstep(.57-.05*air,.69-.05*air,cm);
+     clump*=smoothstep(1.,7.,drop);
+     col=mix(col,mix(froth,foam,foot),clump*(1.-.35*air));
+     float hl=noise(vec2(lx*7.+11.,w*.2)),ah=fwidth(hl)*1.2+.003;
+     col=mix(col,foam,smoothstep(.66-ah,.66+ah,hl)*.95*detail*smoothstep(1.,7.,drop));
+     col=mix(col,mix(deep,mid,.3),exp(-drop*.5)*.4);
+     col*=mix(vec3(.8,.82,.98),vec3(1.06,1.,.93),smoothstep(-.5,.5,x));
+     col=mix(col,deep*.85,smoothstep(half_*.62,half_,-x)*.55*(1.-clump));
+     col+=vec3(1.,.72,.45)*.16*smoothstep(half_*.5,half_,x)*(1.-clump)*(.4+.6*step(a,.56));
+     col=mix(col,vec3(.8,.89,.98),.42*air);
      col=mix(col,foam,exp(-pow((s-13.6)/1.1,2.))*.7);
-     col=mix(col,foam,smoothstep(sea.x+sea.y*6.,sea.x+sea.y,P.y)*.85);
-     float fray=e+detail*(.45*air*(noise(vec2(u*4.,w*.15))-.3)+.06*(n-.5));
-     alpha=(1.-smoothstep(.72,1.,fray))*smoothstep(sea.x-sea.y*1.3,sea.x,P.y);
+     col=mix(col,vec3(.86,.92,1.),foot*foot*.2);
+     // Ragged hem: just above the mist the sheet splits into tongues.
+     float hem=detail*smoothstep(sea.x+sea.y*4.,sea.x+sea.y*1.5,P.y)*.6,g=noise(vec2(x*3.5,w*.25)),ag=fwidth(g)*1.3+.004;
+     // Stream bed on the island: foam along both banks, dark bank faces, and a soft upstream end.
+     float bed=1.-smoothstep(11.5,13.2,s);
+     col=mix(col,deep*vec3(.7,.9,.85),bed*(1.-smoothstep(3.2,8.,s))*.6);
+     col=mix(col,foam,bed*smoothstep(half_-.13,half_-.05,e)*.85);
+     float bank=bed*(1.-smoothstep(half_+.07,half_+.1,e))*(1.-body);
+     bank*=0.;
+     // Thin strands peel off beside the column lower down.
+     float so=e-half_+.03*sin(w*1.7+side*2.),lane=floor(so/.11),sn=noise(vec2(side*5.+lane*3.1,w*.3));
+     float strand=step(0.,so)*step(so,.22)*(1.-smoothstep(.02,.035,abs(fract(so/.11)-.5)*.11))
+       *smoothstep(.55,.62,sn+.15*air)*smoothstep(15.,30.,drop)*detail*step(.3,fract(w*.9+lane*.37+side*.5));
+     col=mix(col,froth,strand*(1.-body));
+     float sv=(s-3.2)/3.5-e*e*4.,start=smoothstep(0.,.25,sv);
+     col=mix(col,foam,(1.-smoothstep(.1,.55,sv))*.9);
+     alpha=max(max(body*smoothstep(hem*.55-.06-ag,hem*.55-.06+ag,g),bank),strand*0.)*start
+       *smoothstep(sea.x+sea.y*.6,sea.x+sea.y*2.5,P.y+(noise(vec2(x*7.,w*.2))-.5)*sea.y*mix(.8,1.6,detail));
    }
-   if(mat==16||mat==17)col=mix(vec3(.72,.86,.95),vec3(1.,.97,.92),lit);
+   if(mat==16||mat==17||mat==20)col=mix(vec3(.72,.86,.95),vec3(1.,.97,.92),lit);
    if(mat==19){
-     float r=length((L.xz-vec2(4.965,2.2))/vec2(2.9,2.3));
+     float r=length((L.xz-vec2(4.965,2.4))/vec2(1.9,2.7));
      col=mix(vec3(.13,.55,.8),vec3(.34,.78,.9),smoothstep(.35,.65,noise(L.xz*vec2(1.3,.6)-vec2(0.,time*.5))));
-     col=mix(col,vec3(.86,.97,.98),smoothstep(.74,.96,r)*.6)*vec3(1.04,.99,.92);
+     col=mix(col,vec3(.86,.97,.98),smoothstep(.74,.96,r)*.25)*vec3(1.04,.99,.92);
    }
    if(mat==15||mat==18){
-     float age=mat==18?.5:fract(time*.22+C.r);
-     col=mix(vec3(.93,.85,.88),vec3(1.,.97,.92),smoothstep(-.45,.35,normal.y*.7+d*.4));
-     alpha=smoothstep(0.,mat==18?.18:.3,normal.z)*sin(3.1416*age);
+     float age=mat==18?.5:fract(time*.4+C.r);
+     col=mix(vec3(.86,.84,.95),vec3(1.,.985,.95),smoothstep(-.5,.3,normal.y*.7+d*.4));
+     if(mat==18)col=mix(col,vec3(1.),C.g*.75);
+     alpha=smoothstep(0.,mat==18?.18:.45,normal.z)*pow(sin(3.1416*age),.6)*(mat==18?1.:.6);
    }
    float fog=1.-exp(-max(0.,-P.z+4.)*.0125);
    vec3 mist=mix(vec3(1.,.812,.734),vec3(.584,.803,.91),smoothstep(-24.,34.,P.y));
    if(mat==1)fog*=.48;
+   if(mat==9)fog*=.7;
    col=mix(col,mist,fog);
-   col+=vec3(1.,.53,.17)*exp(-length(P.xy-sun.xy)/sun.z*.41)*clamp(-P.z*.014,0.,.42);
+   col+=vec3(1.,.53,.17)*exp(-length(P.xy-sun.xy)/sun.z*.41)*clamp(-P.z*.014,0.,.42)*(mat==9?.3:1.);
  }
  col+=(hash(gl_FragCoord.xy)-.5)*.022;
  outColor=vec4(col,alpha);
@@ -462,18 +509,19 @@ function cascade(){
  const stone=0x756b8c;
  ball(2.95,-.75,14.7,.8,.7,.7,stone,0,6,4,false);ball(7,-.8,14.75,.72,.74,.66,stone,0,6,4,false);
  ball(3.5,.55,7.4,.6,.4,.5,stone,0,6,4,false);ball(6.5,.5,9,.55,.42,.5,stone,0,6,4,false);
- const pts=[[.8,1.5],[.8,5],[.74,8],[.1,11],[-.45,13.5],[-.95,14.8],[-1.7,15.5],[-3,15.9],[-5,16.1]];
+ const pts=[[.9,5.2],[.9,6.6],[.9,8],[.3,11],[-.45,13.5],[-.95,14.8],[-1.7,15.5],[-3,15.9],[-5,16.1]];
  for(let y=-9;y>-460;y*=1.16)pts.push([y,16.2]);
- const M=12,rows=[];let s=0;
+ const M=12,rows=[];let s=3.2;
  pts.forEach((p,i)=>{
   if(i)s+=hypot(p[0]-pts[i-1][0],p[1]-pts[i-1][1]);
   const a=pts[Math.max(0,i-1)],b=pts[Math.min(pts.length-1,i+1)];
   let ty=b[0]-a[0],tz=b[1]-a[1];const l=hypot(ty,tz);ty/=l;tz/=l;
   const ny=tz,nz=-ty,drop=Math.max(0,-1-p[0]);
-  const k=clamp(drop/40),hw=(1.1+.65*clamp((p[1]-5)/10))*(1-.32*k*k*(3-2*k)),row=[];
+  const k=clamp(drop/40),hw=(1.15+.6*clamp((p[1]-8)/7))*(1-.32*k*k*(3-2*k)),row=[];
   for(let j=0;j<=M;j++){
    const u=j/M,e=2*u-1,bulge=(.12+.45*clamp(drop/3))*(1-e*e);
-   row.push([[4.965+e*hw,p[0]+ny*bulge,p[1]+nz*bulge],unit([e*.9,ny,nz]),u,s])
+   const bend=0;
+   row.push([[4.965+bend+e*hw*2.2,p[0]+ny*bulge,p[1]+nz*bulge],unit([e*.9,ny,nz]),u,s])
   }
   rows.push(row)
  });
@@ -481,17 +529,19 @@ function cascade(){
   for(const v of [rows[i-1][j-1],rows[i][j-1],rows[i][j],rows[i-1][j-1],rows[i][j],rows[i-1][j]])
    data.push(...v[0],...v[1],v[2],v[3],0,9);
  ball(5.4,-1.05,15.5,.42,.5,.4,stone,0,6,4,false);
+ ball(3.9,1,5.9,.8,.62,.7,stone,0,6,4,false);ball(6,.95,5.8,.75,.6,.7,stone,0,6,4,false);ball(4.95,1.1,5.2,.95,.75,.8,stone,0,6,4,false);ball(5.5,1.5,5,.5,.45,.5,0x8a80a0,0,6,4,false);
  for(let i=0;i<8;i++)ball(4.965+(i/7*2-1)*1.7,-1.+.3*h(i,1),15.5+.25*h(i,2),.5+.25*h(i,3),.42,.5,0xffffff,17,6,4,false);
  for(let i=0;i<2;i++)ball(4.4+1.1*i,-1.9,16.15,.5,.38,.4,0xffffff,17,6,4,false);
  for(let i=0;i<12;i++)ball(0,0,0,.34,.34,.34,[i/12+.05*h(i,4),h(i,5)*2-1,h(i,6)],16,5,3,false);
- const pool=[];for(let i=0;i<9;i++)pool.push([4.965+2.9*cos(i*T/9),.84,2.2+2.3*sin(i*T/9)]);
- for(let i=0;i<9;i++)tri([4.965,.84,2.2],pool[(i+1)%9],pool[i],0x2fa9cf,19,[0,1,0])
+ 
 }
 function plume(){
  const h=(i,k)=>{const x=sin(i*91.7+k*47.3)*24634.6345;return x-Math.floor(x)};
- for(let i=0;i<5;i++)ball((i-2)*1.9,-1+.8*h(i,5)-abs(i-2)*.5,h(i,6)*2-1,2.6+1.2*h(i,7),3.2+.5*h(i,9),3,[h(i,8),0,0],18,12,8);
- for(let i=0;i<6;i++)ball((i-2.5)*1.5+h(i,11)-.5,1.3+1.1*h(i,12)-abs(i-2.5)*.5,1.5,1+.6*h(i,13),1+.5*h(i,14),1.2,[h(i,15),0,0],18,10,6);
- for(let i=0;i<30;i++)ball(0,0,0,1,1,1,[i/30+.03*h(i,1),h(i,2)*2-1,h(i,3)],15,12,8)
+ for(let i=0;i<7;i++)ball((i-3)*2,-.4+.6*h(i,5)-abs(i-3)*.4,h(i,6)*2-1,2.6+1.1*h(i,7),2.1+.4*h(i,9),3,[h(i,8),0,0],18,12,8);
+ ball(0,2.1,2.6,3,1.5,1.8,[.3,1,0],18,12,8);
+ for(let i=0;i<6;i++)ball((i-2.5)*2.5+h(i,11)-.5,.5+.7*h(i,12)-abs(i-2.5)*.35,1.5,1.5+.7*h(i,13),1.+.4*h(i,14),1.3,[h(i,15),0,0],18,10,6);
+ for(let i=0;i<26;i++)ball(0,0,0,1,1,1,[i/26+.03*h(i,1),h(i,2)*2-1,h(i,3)],15,12,8);
+ for(let i=0;i<18;i++)ball(0,0,0,.8,.8,.8,[i/18+.04*h(i,21),h(i,22)*2-1,h(i,23)],20,5,3,false)
 }
 function cloud(){
  for(let i=0;i<15;i++){
@@ -679,11 +729,11 @@ function render(){
  gl.enable(gl.BLEND);gl.blendFuncSeparate(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA,gl.ZERO,gl.ONE);gl.depthMask(false);
  for(const a of isles)if(a.w){
   const y=a.y+.74*sin(a.p+t*.48),yaw=.065*sin(.27*t+a.p);
-  gl.uniform2f(loc.sea,a.sea,3*a.s);
+  gl.uniform3f(loc.sea,a.sea,3*Math.max(a.s,.85),y-3.9*a.s);
   draw(falls,a.x,y,a.z,a.s,yaw);
   // Where the fall reaches the cloud sea: undo the scene tilt to find the point on the sheet at that height.
   const zl=16.2*a.s,yl=(a.sea-y+sin(.195)*zl)/cos(.195);
-  draw(mist,a.x+a.s*(4.965*cos(yaw)-16.2*sin(yaw)),a.sea-cos(.195)*0,a.z+sin(.195)*yl+cos(.195)*zl+1,a.s)
+  draw(mist,a.x+a.s*(4.965*cos(yaw)-16.2*sin(yaw)),a.sea+2.9*Math.max(a.s,.6),a.z+sin(.195)*yl+cos(.195)*zl+1,Math.max(a.s,.6))
  }
  gl.depthMask(true);gl.disable(gl.BLEND)
 }
