@@ -26,6 +26,7 @@ layout(location=3) in float code;
 uniform vec2 size,look;
 uniform vec4 obj,turn;
 uniform float time,wind,breath;
+uniform vec2 sea;
 out vec3 N,C,P,L;
 flat out int mat;
 mat2 rot(float a){float s=sin(a),c=cos(a);return mat2(c,s,-s,c);}
@@ -62,14 +63,23 @@ void main(){
  }
  if(mat==6)v.x+=.16*sin(1.9*time+p.z*.39+obj.x)*max(0.,v.y)*.15;
  if(mat==7)v.z+=sin(v.x*1.7+time*4.)*(.42+.14*wind);
- if(mat==5){
-   v.y-=mod(time*12.+floor(p.z*5.)*2.11,23.);
-   v.x+=.21*sin(3.*time+p.y*14.);
+ if(mat==5){gl_Position=vec4(2.,2.,2.,1.);return;}
+ if(mat==16){
+   float tt=fract(time*.5+albedo.r)*2.4;
+   v=p*(1.-tt/2.4)*(.6+.8*albedo.b)+vec3(4.965+albedo.g*(1.3+1.6*tt),-1.2+2.2*tt-4.5*tt*tt,15.9+.7*tt);
+ }
+ if(mat==17)v.y+=.15*sin(time*3.+floor(p.x*2.)*1.7);
+ if(mat==18)v*=1.+.06*sin(time*1.3+albedo.r*6.3);
+ if(mat==15){
+   float age=fract(time*.22+albedo.r);
+   v=p*(1.5+1.6*albedo.b)*mix(.5,1.5,age)*vec3(1.2,.9,1.)
+     +vec3(albedo.g*(1.+5.*age),1.+(4.+3.*albedo.b)*age,2.+albedo.b*2.);
  }
  if(mat==1){
    v.y+=.61*sin(time*.34+p.x*.22)+.26*cos(p.x*1.05+p.z*.52+time*.19);
    v.x+=.36*sin(p.y*.87+p.z*.67+time*.24);
  }
+ if(mat==9){float d=max(0.,albedo.g-14.);v.x+=.012*sin(albedo.g*.15-time*3.)*smoothstep(0.,14.,d);}
  if(mat==10)v.x+=.42*sin(2.3*time+p.y*.42+obj.x);
  v.yz=rot(turn.z)*v.yz;N.yz=rot(turn.z)*N.yz;
  v.xy=rot(turn.y)*v.xy;N.xy=rot(turn.y)*N.xy;
@@ -77,6 +87,7 @@ void main(){
  v*=obj.w;
  v.yz=rot(.195)*v.yz;N.yz=rot(.195)*N.yz;
  P=v+obj.xyz;
+ if(mat==9){float f=smoothstep(sea.x+sea.y*14.,sea.x,P.y);P.x+=(albedo.r-.5)*obj.w*1.2*f*f;}
  P.xy+=look*P.z*.038;
  gl_Position=vec4(P.xy*2./size,-P.z/220.,1.);
 }`;
@@ -87,6 +98,7 @@ flat in int mat;
 uniform float time,wind;
 uniform vec2 size,look;
 uniform vec3 sun;
+uniform vec2 sea;
 uniform sampler2D treeShade;
 out vec4 outColor;
 float hash(vec2 p){
@@ -111,7 +123,7 @@ vec3 sky(vec2 uv){
  return mix(col,vec3(1.,.997,.839),1.-smoothstep(.986,1.012,d));
 }
 void main(){
- vec3 col;
+ vec3 col;float alpha=1.;
  if(mat==12)col=sky(P.xy);
  else{
    vec3 normal=normalize(N);
@@ -147,12 +159,33 @@ void main(){
    }
    if(mat==11)col=mix(C,vec3(1.,.88,.23),smoothstep(.07,.76,normal.y+.22*normal.x));
    if(mat==9){
-     float across=clamp((L.x-3.)/3.93,0.,1.),fall=L.y-L.z*1.4;
-     float flow=.6*noise(vec2(L.x*2.1,fall*.045+time*1.5))+.4*noise(vec2(L.x*4.6+7.,fall*.08+time*2.3));
-     float rim=pow(abs(across*2.-1.),3.);
-     col=mix(C*mix(.9,1.06,across),vec3(.95,1.,1.),clamp(smoothstep(.25,.9,flow)*.5+rim*.45,0.,1.));
-     float drop=smoothstep(10.,41.,-L.y);
-     col=mix(col,vec3(1.,.93,.9),drop*.45);
+     float u=C.r,s=C.g,e=abs(u*2.-1.),drop=max(0.,s-14.);
+     float w=sqrt(s+3.)*2.3-time*2.5,air=smoothstep(4.,150.,drop);
+     float detail=1.-smoothstep(.05,.13,fwidth(u));
+     float n=.5*noise(vec2(u*7.,w*.3))+.3*noise(vec2(u*17.+4.,w*.6))+.2*noise(vec2(u*12.+8.,w*1.4));
+     float clump=noise(vec2(floor(u*6.)+.5,w*.8));
+     vec3 deep=vec3(.2,.56,.79),mid=vec3(.46,.81,.9),foam=vec3(1.,.97,.92);
+     col=mix(deep,mid,smoothstep(.3,.7,n));
+     col=mix(col,foam,smoothstep(.6,.88,n+.25*air)*(.35+.65*detail));
+     col=mix(col,foam,smoothstep(.62,.8,clump)*.7*(.4+.6*air)*detail);
+     col=mix(col,mix(deep,mid,.62),exp(-drop*.5)*.8);
+     col*=(1.-.3*e*e)*mix(vec3(.8,.82,.98),vec3(1.07,1.,.92),smoothstep(-.8,.8,u*2.-1.));
+     col+=vec3(1.,.75,.5)*.22*smoothstep(.3,.9,u*2.-1.);
+     col=mix(col,foam,exp(-pow((s-13.6)/1.1,2.))*.7);
+     col=mix(col,foam,smoothstep(sea.x+sea.y*6.,sea.x+sea.y,P.y)*.85);
+     float fray=e+detail*(.45*air*(noise(vec2(u*4.,w*.15))-.3)+.06*(n-.5));
+     alpha=(1.-smoothstep(.72,1.,fray))*smoothstep(sea.x-sea.y*1.3,sea.x,P.y);
+   }
+   if(mat==16||mat==17)col=mix(vec3(.72,.86,.95),vec3(1.,.97,.92),lit);
+   if(mat==19){
+     float r=length((L.xz-vec2(4.965,2.2))/vec2(2.9,2.3));
+     col=mix(vec3(.13,.55,.8),vec3(.34,.78,.9),smoothstep(.35,.65,noise(L.xz*vec2(1.3,.6)-vec2(0.,time*.5))));
+     col=mix(col,vec3(.86,.97,.98),smoothstep(.74,.96,r)*.6)*vec3(1.04,.99,.92);
+   }
+   if(mat==15||mat==18){
+     float age=mat==18?.5:fract(time*.22+C.r);
+     col=mix(vec3(.93,.85,.88),vec3(1.,.97,.92),smoothstep(-.45,.35,normal.y*.7+d*.4));
+     alpha=smoothstep(0.,mat==18?.18:.3,normal.z)*sin(3.1416*age);
    }
    float fog=1.-exp(-max(0.,-P.z+4.)*.0125);
    vec3 mist=mix(vec3(1.,.812,.734),vec3(.584,.803,.91),smoothstep(-24.,34.,P.y));
@@ -161,7 +194,7 @@ void main(){
    col+=vec3(1.,.53,.17)*exp(-length(P.xy-sun.xy)/sun.z*.41)*clamp(-P.z*.014,0.,.42);
  }
  col+=(hash(gl_FragCoord.xy)-.5)*.022;
- outColor=vec4(col,1.);
+ outColor=vec4(col,alpha);
 }`;
 let prog,loc={};
 function shader(type,src){
@@ -173,7 +206,7 @@ function init(){
  gl.attachShader(prog,shader(gl.VERTEX_SHADER,vertex));gl.attachShader(prog,shader(gl.FRAGMENT_SHADER,fragment));
  gl.linkProgram(prog);if(!gl.getProgramParameter(prog,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(prog));
  gl.useProgram(prog);gl.enable(gl.DEPTH_TEST);
- for(let k of ['time','wind','breath','size','look','obj','turn','sun'])loc[k]=gl.getUniformLocation(prog,k)
+ for(let k of ['time','wind','breath','size','look','obj','turn','sun','sea'])loc[k]=gl.getUniformLocation(prog,k)
 }
 const mul=(a,v)=>a.map(x=>x*v), add=(a,b)=>a.map((x,i)=>x+b[i]),sub=(a,b)=>a.map((x,i)=>x-b[i]);
 const unit=a=>mul(a,1/(hypot(...a)||1));
@@ -414,17 +447,51 @@ function island(tower,water){
   const x=3;
   for(let i=0;i<32;i++){
    let xx=rand(2.9,6.8);
-   ball(xx,rand(-1.3,-.66),rand(14.85,15.37),rand(.17,.53),rand(.23,.58),.32,0xd4ffef,8,7,4)
+   ball(xx,rand(-1.3,-.66),rand(14.85,15.37),0*rand(.17,.53),0*rand(.23,.58),0,0xd4ffef,8,3,2)
   }
   for(let j=0;j<14;j++){
    const xx=x+j*.26,z=15+rand(-.24,.24),h=420+rand(0,1);
-   if(!j){
-    quad([3,-1,15],[6.93,-1,15],[7.4,-h,15],[2.53,-h,15],0x57d5d8,9);
-    quad([3,-1,15],[6.93,-1,15],[6.93,.74,8],[3,.74,8],0x53cbdb,9)
-   }
    for(let n=0;n<5;n++)ball(xx+rand(-.8,.8),rand(-15,-2),z+rand(.2,1),.077,rand(.17,.53),.07,0xe4fff3,5,4,3)
   }
  }
+}
+// One curved sheet of water: along the stream bed, over the lip in an arc, then straight down.
+// Vertex colour carries flow data instead of a colour: r = position across (0..1), g = distance along the flow.
+function cascade(){
+ const h=(i,k)=>{const x=sin(i*127.1+k*311.7)*43758.5453;return x-Math.floor(x)};
+ const stone=0x756b8c;
+ ball(2.95,-.75,14.7,.8,.7,.7,stone,0,6,4,false);ball(7,-.8,14.75,.72,.74,.66,stone,0,6,4,false);
+ ball(3.5,.55,7.4,.6,.4,.5,stone,0,6,4,false);ball(6.5,.5,9,.55,.42,.5,stone,0,6,4,false);
+ const pts=[[.8,1.5],[.8,5],[.74,8],[.1,11],[-.45,13.5],[-.95,14.8],[-1.7,15.5],[-3,15.9],[-5,16.1]];
+ for(let y=-9;y>-460;y*=1.16)pts.push([y,16.2]);
+ const M=12,rows=[];let s=0;
+ pts.forEach((p,i)=>{
+  if(i)s+=hypot(p[0]-pts[i-1][0],p[1]-pts[i-1][1]);
+  const a=pts[Math.max(0,i-1)],b=pts[Math.min(pts.length-1,i+1)];
+  let ty=b[0]-a[0],tz=b[1]-a[1];const l=hypot(ty,tz);ty/=l;tz/=l;
+  const ny=tz,nz=-ty,drop=Math.max(0,-1-p[0]);
+  const k=clamp(drop/40),hw=(1.1+.65*clamp((p[1]-5)/10))*(1-.32*k*k*(3-2*k)),row=[];
+  for(let j=0;j<=M;j++){
+   const u=j/M,e=2*u-1,bulge=(.12+.45*clamp(drop/3))*(1-e*e);
+   row.push([[4.965+e*hw,p[0]+ny*bulge,p[1]+nz*bulge],unit([e*.9,ny,nz]),u,s])
+  }
+  rows.push(row)
+ });
+ for(let i=1;i<rows.length;i++)for(let j=1;j<=M;j++)
+  for(const v of [rows[i-1][j-1],rows[i][j-1],rows[i][j],rows[i-1][j-1],rows[i][j],rows[i-1][j]])
+   data.push(...v[0],...v[1],v[2],v[3],0,9);
+ ball(5.4,-1.05,15.5,.42,.5,.4,stone,0,6,4,false);
+ for(let i=0;i<8;i++)ball(4.965+(i/7*2-1)*1.7,-1.+.3*h(i,1),15.5+.25*h(i,2),.5+.25*h(i,3),.42,.5,0xffffff,17,6,4,false);
+ for(let i=0;i<2;i++)ball(4.4+1.1*i,-1.9,16.15,.5,.38,.4,0xffffff,17,6,4,false);
+ for(let i=0;i<12;i++)ball(0,0,0,.34,.34,.34,[i/12+.05*h(i,4),h(i,5)*2-1,h(i,6)],16,5,3,false);
+ const pool=[];for(let i=0;i<9;i++)pool.push([4.965+2.9*cos(i*T/9),.84,2.2+2.3*sin(i*T/9)]);
+ for(let i=0;i<9;i++)tri([4.965,.84,2.2],pool[(i+1)%9],pool[i],0x2fa9cf,19,[0,1,0])
+}
+function plume(){
+ const h=(i,k)=>{const x=sin(i*91.7+k*47.3)*24634.6345;return x-Math.floor(x)};
+ for(let i=0;i<5;i++)ball((i-2)*1.9,-1+.8*h(i,5)-abs(i-2)*.5,h(i,6)*2-1,2.6+1.2*h(i,7),3.2+.5*h(i,9),3,[h(i,8),0,0],18,12,8);
+ for(let i=0;i<6;i++)ball((i-2.5)*1.5+h(i,11)-.5,1.3+1.1*h(i,12)-abs(i-2.5)*.5,1.5,1+.6*h(i,13),1+.5*h(i,14),1.2,[h(i,15),0,0],18,10,6);
+ for(let i=0;i<30;i++)ball(0,0,0,1,1,1,[i/30+.03*h(i,1),h(i,2)*2-1,h(i,3)],15,12,8)
 }
 function cloud(){
  for(let i=0;i<15;i++){
@@ -437,13 +504,13 @@ function cloud(){
   }
  }
 }
-let sky,whale,bird,spray,feather,seedling,sparkle,isles=[],clouds=[],pod=[],flock=[],motes=[],seeds=[],ribbons=[];
+let sky,falls,mist,whale,bird,spray,feather,seedling,sparkle,isles=[],clouds=[],pod=[],flock=[],motes=[],seeds=[],ribbons=[];
 let look=[0,0],goal=[0,0],wind=0,cursor,burst=0,swim=0;
 function scene(){
  for(const m of buffers){gl.deleteBuffer(m.buffer);if(m.tex)gl.deleteTexture(m.tex)}
  buffers=[];seed=412132;
  sky=mesh(()=>tri([-1,-1,0],[3,-1,0],[-1,3,0],0,12));
- whale=mesh(cetacean);bird=mesh(tern);
+ whale=mesh(cetacean);bird=mesh(tern);falls=mesh(cascade);mist=mesh(plume);
  const before=seed;
  spray=mesh(()=>{
   for(let i=0;i<175;i++){
@@ -479,7 +546,7 @@ function scene(){
   gl.bindTexture(gl.TEXTURE_2D,tex);
   gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,mask.canvas);
   gl.generateMipmap(gl.TEXTURE_2D);
-  isles.push({x:x*W,y:y*H,z,s:D*s,m,p:rand(0,T)})
+  isles.push({x:x*W,y:y*H,z,s:D*s,m,w,sea:H*(z>0?-.75:z>-20?-.47:-.3),p:rand(0,T)})
  }
  rock(-.397,narrow?-.18:-.145,6,1.17,true,true);
  rock(.383,narrow?.047:.103,-24,.86,false,true);
@@ -608,7 +675,17 @@ function render(){
  for(const b of flock)draw(bird,b.x,b.y,b.z,b.s,atan2(3.8*cos(t*.52+b.p),b.vx),clamp(b.vy*.03,-.7,.7),sin(t+b.p)*.48,t*9+b.p);
  for(const o of motes)draw(sparkle,o.x,o.y+sin(.74*t+o.p),o.z,o.s*(.78+.55*sin(t*1.7+o.p)),0,o.p+t);
  for(const o of seeds)draw(seedling,o.x,o.y+sin(o.p+t*3)*.54,o.z,o.s*clamp(8-o.age),0,o.p+t*2,t*2);
- for(const o of ribbons)draw(o.s>.79?feather:sparkle,o.x,o.y,72,o.s*(1-o.age)*.88,0,atan2(o.vy,o.vx)+o.age*2)
+ for(const o of ribbons)draw(o.s>.79?feather:sparkle,o.x,o.y,72,o.s*(1-o.age)*.88,0,atan2(o.vy,o.vx)+o.age*2);
+ gl.enable(gl.BLEND);gl.blendFuncSeparate(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA,gl.ZERO,gl.ONE);gl.depthMask(false);
+ for(const a of isles)if(a.w){
+  const y=a.y+.74*sin(a.p+t*.48),yaw=.065*sin(.27*t+a.p);
+  gl.uniform2f(loc.sea,a.sea,3*a.s);
+  draw(falls,a.x,y,a.z,a.s,yaw);
+  // Where the fall reaches the cloud sea: undo the scene tilt to find the point on the sheet at that height.
+  const zl=16.2*a.s,yl=(a.sea-y+sin(.195)*zl)/cos(.195);
+  draw(mist,a.x+a.s*(4.965*cos(yaw)-16.2*sin(yaw)),a.sea-cos(.195)*0,a.z+sin(.195)*yl+cos(.195)*zl+1,a.s)
+ }
+ gl.depthMask(true);gl.disable(gl.BLEND)
 }
 function still(){
  const c=canvas.getContext('2d'),w=canvas.width,h=canvas.height;
