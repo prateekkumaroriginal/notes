@@ -14,6 +14,7 @@ SCENES = [
     ('sand-garden', 'sand.js', 'Sand garden: a live wallpaper prototype', 'Sand garden you can rake'),
     ('hillside-town', 'town.js', 'Hillside town: a live wallpaper prototype', 'Hillside town that follows your day'),
     ('true-sky', 'sky.js', 'True sky: a live wallpaper prototype', 'The real sky above you'),
+    ('void-strike-orbit', 'orbit.js', 'Void Strike orbit: a live wallpaper prototype', 'The Void Strike title screen as a live wallpaper'),
 ]
 for slug, scene, title, h1 in SCENES:
     if not (here / scene).exists():

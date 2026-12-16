@@ -2,14 +2,14 @@
 
 Full-screen prototypes of live wallpapers. Each page is generated: `page.html` with `shell.css`, one scene file and `shell.js` inlined.
 
-    python3 live-worlds/build.py          # writes sand-garden.html, hillside-town.html, true-sky.html in the repo root
+    python3 live-worlds/build.py          # writes sand-garden.html, hillside-town.html, true-sky.html, void-strike-orbit.html in the repo root
 
 Never edit the generated pages by hand. `WORLDS_OUT=/some/dir` writes them elsewhere for testing.
 
 ## Files
 
 - `shell.js`, `shell.css`, `page.html`: the shared desktop. A taskbar with five stand-in apps, a scene button that opens the control panel, a clock, a hint line, the pointer plumbing, the day clock and storage.
-- `sand.js`, `town.js`, `sky.js`: one scene each. The scene file is placed before `shell.js` in the same `<script>`, so it must not call shell helpers at load time, only inside functions.
+- `sand.js`, `town.js`, `sky.js`, `orbit.js`: one scene each. `orbit.js` is a port of the title screen in the `bullet-hell-game` repo (`screens/orbit`); if the shaders change there, copy them across. The scene file is placed before `shell.js` in the same `<script>`, so it must not call shell helpers at load time, only inside functions.
 - A scene can inline a data file kept in this folder by writing `/*@FILE:name.json@*/` where the text should go.
 
 ## What the shell gives a scene
