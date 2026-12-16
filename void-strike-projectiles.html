@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Void Strike projectiles: 40 concepts</title>
+<title>Void Strike projectiles: 60 concepts</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@94,700&family=Geist:wght@400;700&family=Geist+Mono:wght@400&display=swap">
 <style>
 /* Cool near-black reading style.
@@ -195,6 +195,7 @@ article h3 span { font: 400 var(--size-small)/1.5 var(--mono); color: var(--acce
 article p { font-size: var(--size-small); line-height: 1.5; }
 @media (max-width: 680px) {
   section { scroll-margin-top: 232px; }
+  .contents { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .bar.local .seg button { min-height: 44px; }
   .seg button { padding: 0 8px; }
 }
@@ -204,12 +205,12 @@ article p { font-size: var(--size-small); line-height: 1.5; }
 <body>
 <main class="page">
 <header class="hero">
-<h1>Void Strike projectiles: <span class="accent">40 concepts</span></h1>
-<p class="deck">Candidates for what the ship throws, from a plain dot to a closing theatre curtain. Each one flies as a single shot, a fan, a ricochet and a burst, at slow speed and at the game's real 1000 px/s.</p>
+<h1>Void Strike projectiles: <span class="accent">60 concepts</span></h1>
+<p class="deck">Candidates for what the ship throws, from a plain dot to a closing theatre curtain to a flying saucer. Each one flies as a single shot, a fan, a ricochet and a burst, at slow speed and at the game's real 1000 px/s.</p>
 <p class="meta"><span>Concepts by GPT 6.3 Astra</span><span>Not yet tested in the game</span></p>
 </header>
-<nav class="contents" aria-label="Contents"><a href="#round-one">Round one</a><a href="#basics">Basics</a><a href="#junk-drawer">The junk drawer</a><a href="#wild">Out in the wild</a><a href="#cargo">Unlikely cargo</a><a href="#reality">Reality breaks</a></nav>
-<div id="global"><span class="label">All 40 concepts</span></div>
+<nav class="contents" aria-label="Contents"><a href="#round-one">Round one</a><a href="#basics">Basics</a><a href="#junk-drawer">The junk drawer</a><a href="#wild">Out in the wild</a><a href="#cargo">Unlikely cargo</a><a href="#reality">Reality breaks</a><a href="#blasters">Blaster alleys</a><a href="#duels">Starship duels</a><a href="#heroes">Cosmic heroes</a><a href="#fleet">Fleet actions</a><a href="#contact">First contact</a></nav>
+<div id="global"><span class="label">All 60 concepts</span></div>
 <section id="controls" style="padding-bottom:0"><p>The bar above sets every concept at once and stays on screen as you scroll. The small bar under each concept changes only that one. A button with a blue underline in the top bar means some concepts use that setting and some do not. Clicking a canvas also pauses it.</p></section>
 <section id="round-one"><h2>Round one: 01 to 20</h2><p>Energy and object shapes in the ship's white, green and gold range. These share one hit effect, a ring in the projectile's colour.</p><div class="cards"></div></section>
 <section id="basics"><h2>Round two: basics</h2><p>The plainest shapes a shooter could ship with. They are the baseline to compare the rest against.</p><div class="cards"></div></section>
@@ -217,6 +218,11 @@ article p { font-size: var(--size-small); line-height: 1.5; }
 <section id="wild"><h2>Round two: out in the wild</h2><p>Weather and creatures.</p><div class="cards"></div></section>
 <section id="cargo"><h2>Round two: unlikely cargo</h2><p>Things a ship has no reason to throw.</p><div class="cards"></div></section>
 <section id="reality"><h2>Round two: reality breaks</h2><p>The absurd end of the range.</p><div class="cards"></div></section>
+<section id="blasters"><h2>Round three: blaster alleys</h2><p>Round three borrows the weapon language of space films and series. All 20 are original designs. This group covers bolts and beams.</p><div class="cards"></div></section>
+<section id="duels"><h2>Round three: starship duels</h2><p>Torpedoes, plasma and ship-to-ship charges.</p><div class="cards"></div></section>
+<section id="heroes"><h2>Round three: cosmic heroes</h2><p>Energy thrown by people instead of ships.</p><div class="cards"></div></section>
+<section id="fleet"><h2>Round three: fleet actions</h2><p>Missiles, slugs, flak and jump streaks.</p><div class="cards"></div></section>
+<section id="contact"><h2>Round three: first contact</h2><p>Cloaks, saucers and alien rays.</p><div class="cards"></div></section>
 
 <footer><span>Void Strike</span><a href="/">All notes</a></footer>
 </main>
@@ -266,8 +272,30 @@ const R2=[
 ['Long Division','A flying ÷ splits the space behind it.','#ffafe7','The target gets a fraction bar.'],
 ['End Credits','A velvet curtain races along a brass rail.','#ff78b6','Curtains close on a tiny FIN.']
 ]
-const GROUPS=[['round-one',0,20],['basics',20,24],['junk-drawer',24,28],['wild',28,32],['cargo',32,36],['reality',36,40]]
-const designs=[...R1.map((d,i)=>({round:1,i,name:d[0],idea:d[1],color:d[2]})),...R2.map((d,i)=>({round:2,i,name:d[0],idea:d[1],color:d[2],hit:d[3]}))]
+const R3=[
+['Redshift Run','A white-hot bolt burns through a long red sleeve.','#ff3345','Red sparks spray back along the hull.','Space-opera blaster fire'],
+['Port Battery','Two green lances fire slightly out of step.','#53ff78','Two short flashes punch through the shield.','Capital ship broadside'],
+['High Beam','A violet beam breaks into bright, squared pulses.','#985aff','A violet grid lights up at contact.','Starship beam duel'],
+['Dial Tone','A chrome cone tows a train of shrinking hoops.','#ffdf77','The hoops pile up like a concertina.','Saturday matinee ray gun'],
+['First Light','A white torpedo flickers behind six gold rays.','#ffdf90','A needle of light cuts across the glare.','Starship torpedo'],
+['Heavy Water','A turquoise plasma bubble boils at the bow.','#5deae4','A hollow bubble bursts into hot droplets.','Submarine warfare in space'],
+['Quiet Deck','A flat silver charge spins between two hubs.','#bfcaff','A beat of silence, then a razor-thin shock disc.','Orbital sonic charge'],
+['Tow Line','A purple funnel drags loose stars in its wake.','#ad78ff','A ring of debris falls inward.','Gravity projector'],
+['Knuckle Drive','A blazing fist punches out of a gold contrail.','#ffc34f','A knuckle print kicks out a shock front.','Cosmic hero energy blast'],
+['Day Saber','A white energy blade turns end over end.','#ff71c5','A sweeping cut hangs in the air.','Telekinetic sword fight'],
+['Aurora Rush','A flying silhouette rides a cape of polar light.','#8bf7ec','A little figure punches through the flash.','Superhuman orbital flight'],
+['Palm Print','A brilliant disc leads five narrow jets of light.','#fff7ba','Five beams spread from a white palm.','Powered suit repulsor'],
+['Corkscrew Wing','Two rockets curl smoke around a third.','#ffad70','Three blasts walk across the target.','Anime missile swarm'],
+['Cold Bore','A tungsten spike slips free of its split casing.','#c3d0dc','A fine jet of metal exits the far side.','Hard sci-fi railgun'],
+['Scatter Plot','A banded shell leaks specks of hot shrapnel.','#ffe090','A cloud of angular fragments blooms.','Fleet flak barrage'],
+['Transit Burn','A tiny prow stretches the stars into speed lines.','#d7f7ff','The streaks jump ahead and snap shut.','Faster-than-light jump'],
+['Skin Swap','A cloaked dart shows through in shifting strips.','#bcb5ff','Offset slices reveal the whole dart.','Stealth ship ambush'],
+['Crop Circle','A little saucer sweeps a beam over its wake.','#bcff53','A bright cone lifts a handful of rubble.','Flying saucer invasion'],
+['Unmake','A jagged violet front eats its own pixel trail.','#bd58ff','The target unravels one column at a time.','Alien disintegration ray'],
+['Dead Reckoning','A red eye scans between folding metal legs.','#ff5141','The legs clamp shut around a red flash.','Autonomous hunter mine']
+]
+const GROUPS=[['round-one',0,20],['basics',20,24],['junk-drawer',24,28],['wild',28,32],['cargo',32,36],['reality',36,40],['blasters',40,44],['duels',44,48],['heroes',48,52],['fleet',52,56],['contact',56,60]]
+const designs=[...R1.map((d,i)=>({round:1,i,name:d[0],idea:d[1],color:d[2]})),...R2.map((d,i)=>({round:2,i,name:d[0],idea:d[1],color:d[2],hit:d[3]})),...R3.map((d,i)=>({round:3,i,name:d[0],idea:d[1],color:d[2],hit:d[3],feels:d[4]}))]
 const MOTION1=new Set([0,3,8,9,10,11,12,13,16,19])
 const TAU=Math.PI*2,W='#fffef1',D='#15192a',F=12,H=110,S=3
 const SLOW_MS=1750,REAL_MS=675,IMPACT_MS=275,SLOW_FLIGHT_MS=1150,BURST_GAP_MS=70
@@ -284,7 +312,8 @@ function bake(d,k){
  function dot(color,x,y,r,ry=r){c.fillStyle=color;c.beginPath();c.ellipse(x,y,r,ry,0,0,TAU);c.fill()}
  function pair(fn){c.save();fn();c.scale(1,-1);fn();c.restore()}
  const light=c.createRadialGradient(0,0,1,0,0,20);light.addColorStop(0,a+'36');light.addColorStop(1,a+'00')
- if(d.round===1||i>1)dot(light,0,0,20)
+ if(d.round!==2||i>1)dot(light,0,0,20)
+ function ring(x,y,rx,ry,w=1,col=a){c.beginPath();c.ellipse(x,y,rx,ry,0,0,TAU);c.strokeStyle=col;c.lineWidth=w;c.stroke()}
  if(d.round===1){
  switch(i){
  case 0:
@@ -331,7 +360,7 @@ function bake(d,k){
  c.rotate(.35);for(let j=0;j<4;j++){const x=Math.cos(t/4+j*TAU/4)*10,y=Math.sin(t/4+j*TAU/4)*4,X=Math.cos(t/4+(j+1)*TAU/4)*10,Y=Math.sin(t/4+(j+1)*TAU/4)*4
  path(y>0?W:a,'M'+x+' '+(y-6)+'v12L'+X+' '+(Y+6)+'M'+x+' '+(y-6)+'L'+X+' '+(Y-6),1.2)}dot(W,0,0,3)
  }
- }else{
+ }else if(d.round===2){
  switch(i){
  case 0:dot(W,0,0,5);break
  case 1:path(W,'M-10 0H10',3);break
@@ -353,6 +382,29 @@ function bake(d,k){
  case 17:path(W,'M-8 -10H8V10H-8Z');path('#6f547f','M-6 -5H6V9H-6Z');path(a,'M0 -5V9',1);path(D,'M-3 -6L0 -9 3 -6Z');break
  case 18:path(W,'M-9 0H9',3.6);pair(()=>dot(a,2*s,7,2.8));break
  case 19:path(W,'M-12 -9H12',2);for(let j=-2;j<=2;j++){let x=j*4;path(j%2?'#ba357b':a,'M'+x+' -8l'+(-3+s)+' 16',4)}path(W,'M-3 -8L-1 8 3 -8Z')
+ }
+ }else{
+ switch(i){
+ case 0:path(a+'55','M-20 0H4',10+s);path(a,'M-21 0H5',6);path(W,'M-18 0H5',2.5);dot(W,4,0,3.4);break
+ case 1:for(let j of [-1,1]){c.save();c.translate(j*4,j*4);path(a,'M-17 0H3',5);path(W,'M-14 0H4',1.8);dot(W,3,0,2+s*.6);c.restore()}break
+ case 2:for(let j=0;j<4;j++){c.fillStyle=a;c.fillRect(-2-j*6,-5+j,5,10-2*j);c.fillStyle=W;c.fillRect(-2-j*6,-2,4,4)}path(W,'M4 -5V5',3);break
+ case 3:for(let j=0;j<3;j++)ring(-6-j*6+s,0,2,9-2*j,1.6);path(W,'M-4 -6L8 0 -4 6Z');dot(a,5,0,3);break
+ case 4:dot(a,-5,0,13,3);c.save();c.rotate(.15*s);for(let j=0;j<6;j++){path(a,'M0 -2L'+(12+j%2*3+2*q)+' 0 0 2Z');c.rotate(TAU/6)}c.restore();dot(W,0,0,6+s);break
+ case 5:dot(a+'99',-2,0,11,8+s);ring(-2,0,11,8+s,1.4);for(let j=0;j<5;j++)dot(W,2+4*Math.cos(t+j),4*Math.sin(t+j),2.8);dot(W,2,0,4);dot(a,-15,2*s,3);break
+ case 6:dot(a,0,0,5,5+5*Math.abs(q));dot(D,0,0,3,4+4*Math.abs(q));path(W,'M-4 0H6',3);pair(()=>{dot(W,0,5+5*Math.abs(q),4,2);dot(a,-9,5+5*Math.abs(q),4,1)});break
+ case 7:for(let j=0;j<4;j++)ring(-2-5*j+s,0,2,3+j*3,1.5);dot(W,3,0,5);for(let j=0;j<6;j++)dot(W,-19+13*((k+j*2)%12)/12,Math.sin(j*4)*(10-j),1);break
+ case 8:path(a,'M-21 -6L-10 -4 -15 -1 -7 0 -20 6 0 5 3 -6Z');for(let j=0;j<4;j++)dot(W,2-Math.abs(j-1),j*3-5,5,2.2);path(a,'M-2 1L3 4',2);dot(W,-2,4,5,2);break
+ case 9:dot(a,-10,0,10,1);c.rotate(t);path(a,'M-15 0L-8 -4 15 0 -8 4Z');path(W,'M-10 0H11',2.5);path(W,'M-6 -6V6',2);break
+ case 10:path(a,'M0 -3Q-9 '+(-12+s*5)+' -21 -4L-12 0 -20 6Q-10 '+(10+4*q)+' 0 3Z');dot(W,3,-2,3);path(W,'M-12 -2L-3 0 8 2M-3 0L-10 5',2.5);break
+ case 11:for(let j=-2;j<=2;j++)path(a,'M0 '+j*2+'L'+(-20+j*j*2+s*2)+' '+j*4,1.8);dot(W,2,0,4,8);ring(2,0,5,9,1.3);break
+ case 12:for(let j of [-1,1,0]){c.save();c.translate(j?-8:3,j*(6+2*s));path('#b5becb99','M-15 '+(j*4)+'Q-8 '+(j*-6)+' -3 0',2);dot(a,-5,0,3+q,1.7);path(W,'M-3 -2H2L6 0 2 2H-3Z');c.restore()}break
+ case 13:pair(()=>path(a,'M-16 '+(6+s)+'l9 -3 -2 3 -6 2Z'));path(W,'M-14 -1L1 -3 10 0 1 3 -14 1Z');path(D,'M-7 0H1',1);break
+ case 14:c.rotate(.12*s);path(W,'M-8 -5H4L8 0 4 5H-8Z');path(D,'M-4 -5V5M1 -5V5',2);for(let j=0;j<7;j++)dot(a,-10-j*2,Math.sin(t+j*8)*j,1.3);break
+ case 15:for(let j=-3;j<=3;j++)path(a,'M'+(-22+4*Math.cos(t+j*5))+' '+j*4+'L-3 '+j*2,.9);path(W,'M-8 -6L9 0 -8 6 -4 0Z');break
+ case 16:for(let j=-3;j<=3;j++){let x=3*Math.sin(t+j),l=17-4*Math.abs(j);c.fillStyle=j===0?W:a;c.globalAlpha=j===0?1:.55+.4*Math.sin(t+j);c.fillRect(x-10,j*2-1,l,1.7)}c.globalAlpha=1;path(W,'M2 -3L8 0 2 3',2);break
+ case 17:path(a+'88','M0 0L-15 12 -4 14Z');dot(W,0,-2,5,5);dot(a,0,1,11,3);for(let j=-1;j<=1;j++)dot(D,j*5+s,1,1);dot(W,8,1,2);break
+ case 18:for(let j=0;j<16;j++){c.fillStyle=j%3?a:W;c.fillRect(-4-(j*7+k)%18,Math.sin(4*j)*6,2,2)}path(a,'M-6 -9L5 -5 2 -2 9 0 3 3 5 7 -7 9Z');path(W,'M-2 -6L3 -3 0 0 5 2 -2 6',3);break
+ case 19:pair(()=>{for(let j of [-1,1])path(W,'M0 2L'+j*6+' 8l'+j*5+' '+(s*3-2),2)});dot(W,0,0,6);dot(D,0,0,5);dot(a,2,s*2,3.5);dot(W,3,s*2,1.5)
  }
  }
  return b
@@ -394,6 +446,38 @@ function impact2(c,i,color,x,y,r){
  c.restore()
 }
 
+function impact3(c,i,color,x,y,r){
+ c.save();c.translate(x,y);c.globalAlpha=Math.min(1,(1-r)*3);c.strokeStyle=W;c.fillStyle=color;c.lineCap='round';c.lineWidth=2
+ const a=4+12*r
+ function line(d){c.stroke(new Path2D(d))}
+ function ball(x,y,b){c.beginPath();c.arc(x,y,b,0,TAU);c.fill()}
+ function oval(rx,ry){c.beginPath();c.ellipse(0,0,rx,ry,0,0,TAU);c.stroke()}
+ function rays(n,l){for(let j=0;j<n;j++){c.fillRect(a,-1,l,2);c.rotate(TAU/n)}}
+ switch(i){
+ case 0:for(let j=-3;j<=3;j++){c.save();c.rotate(j*.37);c.fillRect(-a-5+j%2*4,-1,7,2);c.restore()}ball(0,0,5*(1-r));break
+ case 1:for(let j of [-1,1]){c.save();c.translate(j*4,j*5);c.scale(1+r,1-r);ball(0,0,5);line('M-6 0H8');c.restore()}break
+ case 2:c.strokeStyle=color;c.lineWidth=1.4;for(let j=-1;j<=1;j++){c.strokeRect(-a,j*6-3,a*2,6);c.strokeRect(j*6-3,-a,6,a*2)}break
+ case 3:c.scale(1-r*.8,1);for(let j=-1;j<=1;j++){c.translate(j===-1?-6:6,0);oval(2,a)}break
+ case 4:ball(0,0,10*(1-r));c.scale(a/10,1-r);line('M-21 0H21M0 -9V9');break
+ case 5:oval(a*.75,a*.75);for(let j=0;j<9;j++){ball(a+j%3*2,0,2-r);c.rotate(TAU/9)}break
+ case 6:if(r>.22){c.rotate(-.3);oval((r-.22)*32,3);c.strokeStyle=color;oval(a*.6,a*.6)}break
+ case 7:c.rotate(2*r);c.scale(1-r,1-r);rays(10,4);oval(14,14);break
+ case 8:for(let j=-2;j<2;j++)ball(0,j*4+2,2);c.translate(a,0);line('M-6 -12Q5 0 -6 12');break
+ case 9:c.rotate(-.8);c.lineWidth=4*(1-r);line('M-17 0Q0 '+a+' 17 -5');break
+ case 10:rays(8,4);c.translate(a,0);ball(0,-4,2);line('M0 -2V3L-3 7M0 3L3 7M-4 1L4 -5');break
+ case 11:ball(0,0,5);for(let j=-2;j<=2;j++){c.save();c.rotate(j*.62);line('M3 0H'+a);c.restore()}break
+ case 12:for(let j=0;j<3;j++)if(r>=j*.18){c.save();c.translate(j*8-9,j%2*10-5);ball(0,0,7*(1-r+j*.18));oval(2+10*(r-j*.18),2+10*(r-j*.18));c.restore()}break
+ case 13:for(let j=-3;j<=3;j++){c.save();c.rotate(j*.16);c.fillRect(a-j%2*5,-.6,8,1.2);c.restore()}line('M0 -5V5');break
+ case 14:for(let j=0;j<13;j++){c.rotate(2.4);c.fill(new Path2D('M'+(a*(.6+j%3*.35))+' 0l4 -2 -1 4Z'))}break
+ case 15:c.scale(1-r,1);for(let j=-2;j<=2;j++)c.fillRect(-10+j*j,j*4,30,1.5);break
+ case 16:for(let j=-3;j<=3;j++)c.fillRect(-8+Math.sin(j)*r*10,j*2,16-4*Math.abs(j),1.6);break
+ case 17:c.translate(0,-a);line('M-9 14L0 0 9 14');for(let j=-1;j<=1;j++)c.fillRect(j*4,10-r*5+j*2,3,3);break
+ case 18:for(let j=-2;j<=2;j++)for(let k=-2;k<=2;k++){let d=Math.max(0,5*r-j-2);c.fillRect(j*3-d*3,k*3+d*Math.sin(j+k)*3,2.5,2.5)}break
+ case 19:ball(0,0,7*(1-r));for(let j=0;j<4;j++){c.rotate(TAU/4);c.save();c.translate(14-12*r,0);line('M-5 -5L0 0 -5 5');c.restore()}
+ }
+ c.restore()
+}
+
 function toolbar(local){
  const el=document.createElement('div');el.className='bar'+(local?' local':'')
  function group(label){const g=document.createElement('div');g.className='seg';g.setAttribute('role','group');g.setAttribute('aria-label',label);el.append(g);return g}
@@ -414,11 +498,12 @@ const cells=designs.map((d,n)=>{
  const h=document.createElement('h3'),num=document.createElement('span');num.textContent=String(n+1).padStart(2,'0');h.append(num,d.name)
  const idea=document.createElement('p');idea.textContent=d.idea
  el.append(canvas,bar,h,idea)
+ if(d.feels){const feels=document.createElement('p'),strong=document.createElement('strong');strong.textContent='Feels like';feels.append(strong,' · '+d.feels);el.append(feels)}
  if(d.hit){const hit=document.createElement('p'),strong=document.createElement('strong');strong.textContent='Hit';hit.append(strong,' · '+d.hit);el.append(hit)}
  const group=GROUPS.find(([,from,to])=>n>=from&&n<to)
  document.querySelector('#'+group[0]+' .cards').append(el)
  const c=canvas.getContext('2d'),color=d.color,i=d.i
- const frames=Array.from({length:(d.round===1?MOTION1.has(i):i>=4)?F:1},(_,k)=>bake(d,k))
+ const frames=Array.from({length:(d.round===1?MOTION1.has(i):d.round===3||i>=4)?F:1},(_,k)=>bake(d,k))
  const base=document.createElement('canvas'),g=base.getContext('2d')
  const st={mode:'cycle',speed:'auto',paused:reduced}
  let width=0,cut=0,time=450+n%3*155,visible=false
@@ -458,6 +543,17 @@ const cells=designs.map((d,n)=>{
  else if(i>3){c.globalAlpha=.35;c.fillRect(-22,-1,14,2)}
  c.globalAlpha=1
  }
+ if(z===1&&d.round===3){
+ c.fillStyle=color
+ if(i===12||i===7||i===18)for(let j=1;j<=6;j++){
+ c.globalAlpha=.5-j*.07
+ const back=-16-j*4
+ if(i===12){for(let sign of [-1,1]){c.beginPath();c.arc(back,sign*(7+4*Math.sin(time/130+j*.8)),1+j*.45,0,TAU);c.fill()}}
+ else c.fillRect(back,Math.sin(j*7+time/100)*(i===7?11:6),2,2)
+ }
+ else if(i===15||i===13||i===0){c.globalAlpha=.4;c.fillRect(-38,-.75,24,1.5)}
+ c.globalAlpha=1
+ }
  c.drawImage(sprite,-26,-26,52,52);c.restore()
  }
  shot(cut/2,55,0,Math.min(2.05,cut/44))
@@ -474,7 +570,7 @@ const cells=designs.map((d,n)=>{
  if(phase===2&&travelled<l){c.strokeStyle='#555068';c.beginPath();c.arc(X,Y,7,0,TAU);c.stroke()}
  if(travelled>=0&&travelled<l)shot(x+travelled*Math.cos(angle),y+travelled*Math.sin(angle),angle)
  travelled-=l
- if(travelled>=0&&travelled<speed*IMPACT_MS){const r=travelled/(speed*IMPACT_MS);if(d.round===2)impact2(c,i,color,X,Y,r);else impact1(c,color,X,Y,r)}
+ if(travelled>=0&&travelled<speed*IMPACT_MS){const r=travelled/(speed*IMPACT_MS);if(d.round===3)impact3(c,i,color,X,Y,r);else if(d.round===2)impact2(c,i,color,X,Y,r);else impact1(c,color,X,Y,r)}
  }
  c.restore()
  }
