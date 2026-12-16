@@ -150,8 +150,7 @@ void main(){
      float flow=noise(vec2(L.x*9.+L.z*3.,L.y*.2+time*3.));
      col=mix(C,vec3(.95,1.,1.),smoothstep(.38,.85,flow)*.82);
      float drop=smoothstep(10.,41.,-L.y);
-     col=mix(col,vec3(1.,.87,.83),drop*.8);
-     if(drop>.46&&hash(floor(L.xy*10.))<(drop-.46)*1.9)discard;
+     col=mix(col,vec3(1.,.93,.9),drop*.45);
    }
    float fog=1.-exp(-max(0.,-P.z+4.)*.0125);
    vec3 mist=mix(vec3(1.,.812,.734),vec3(.584,.803,.91),smoothstep(-24.,34.,P.y));
@@ -416,8 +415,8 @@ function island(tower,water){
    ball(xx,rand(-1.3,-.66),rand(14.85,15.37),rand(.17,.53),rand(.23,.58),.32,0xd4ffef,8,7,4)
   }
   for(let j=0;j<14;j++){
-   const xx=x+j*.26,z=15+rand(-.24,.24),h=rand(40,54);
-   quad([xx,-1,z],[xx+.29,-1,z],[xx+.5,-h,z],[xx-.16,-h,z],j%4?0x57d5d8:0x90ebe1,9);
+   const xx=x+j*.26,z=15+rand(-.24,.24),h=420+rand(0,1);
+   quad([xx,-1,z],[xx+.29,-1,z],[xx+.75,-h,z],[xx-.4,-h,z],j%4?0x57d5d8:0x90ebe1,9);
    quad([xx,-1,z],[xx+.31,-1,z],[xx+.31,.74,8],[xx,.74,8],0x53cbdb,9);
    for(let n=0;n<5;n++)ball(xx+rand(-.8,.8),rand(-15,-2),z+rand(.2,1),.077,rand(.17,.53),.07,0xe4fff3,5,4,3)
   }
