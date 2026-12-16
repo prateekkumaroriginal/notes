@@ -1,0 +1,344 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Partnr Sales app: store listings, privacy and permissions</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@94,700&family=Geist:wght@400;700&family=Geist+Mono:wght@400&display=swap">
+<style>
+/* Cool near-black reading style.
+   Type: sizes divisible by 4 (12 diagrams / 16 / 20 / 24 / 28 / 32 / 40 / 60), weights 400 and 700 only.
+   Layout: content full width up to 1080px; space, not rules, between sections. */
+:root {
+  color-scheme: dark;
+  --bg: #0a0b0d;
+  --surface: #121418;
+  --surface-2: #181b21;
+  --line: #22262d;
+  --ink: #e6e9ee;
+  --body: #b9bec7;
+  --dim: #8b919b;
+  --faint: #767c87;
+  --button-line: #4b525d;
+  --accent: #7ab1ec;
+  --teal: #8fd0c4;
+  --code: #b3c8de;
+  --title: "Archivo", "Geist", ui-sans-serif, system-ui, sans-serif;
+  --font: "Geist", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --mono: "Geist Mono", ui-monospace, "SFMono-Regular", Consolas, monospace;
+  --size-small: 16px;
+  --size-body: 20px;
+  --size-large: 24px;
+  --size-h2: 32px;
+  --size-stat: 40px;
+  --size-h1: 60px;
+}
+* { box-sizing: border-box; }
+html { background: var(--bg); scroll-behavior: smooth; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+body {
+  margin: 0;
+  padding-top: env(safe-area-inset-top, 0px);
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+  background: var(--bg);
+  color: var(--body);
+  font: 400 var(--size-body)/1.6 var(--font);
+  -webkit-font-smoothing: antialiased;
+  overflow-wrap: break-word;
+}
+::selection { background: color-mix(in srgb, var(--accent) 35%, transparent); color: var(--ink); }
+a { color: var(--ink); text-decoration-color: var(--button-line); text-underline-offset: 4px; text-decoration-thickness: 1px; }
+a:hover { color: var(--accent); text-decoration-color: currentColor; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
+strong { color: var(--ink); font-weight: 700; }
+em { font-style: normal; color: var(--ink); }
+
+/* Page column */
+.page {
+  max-width: 1080px;
+  margin: 0 auto;
+  padding-left: max(20px, env(safe-area-inset-left, 0px), 5vw);
+  padding-right: max(20px, env(safe-area-inset-right, 0px), 5vw);
+}
+@media (min-width: 1240px) {
+  .page { padding-left: max(20px, env(safe-area-inset-left, 0px)); padding-right: max(20px, env(safe-area-inset-right, 0px)); }
+}
+
+/* Titles */
+h1, h2, h3 { font-family: var(--title); font-weight: 700; font-stretch: 94%; color: var(--ink); margin: 0; text-wrap: balance; }
+h1 { font-size: var(--size-h1); line-height: 1.07; letter-spacing: -0.02em; }
+h1 .accent { color: var(--accent); }
+h2 { font-size: var(--size-h2); line-height: 1.25; letter-spacing: -0.01em; }
+h3 { font-size: var(--size-large); line-height: 1.33; }
+
+/* Header */
+.hero { padding-block: 80px 40px; display: grid; gap: 24px; }
+.deck { font-size: var(--size-large); line-height: 1.5; margin: 0; }
+.meta { display: flex; flex-wrap: wrap; gap: 4px 24px; font-size: var(--size-small); color: var(--dim); margin: 0; }
+
+.contents { border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); display: flex; flex-wrap: wrap; gap: 0 4px; padding-block: 4px; }
+.contents a { font-size: var(--size-small); color: var(--body); text-decoration: none; padding: 12px; min-height: 44px; display: inline-flex; align-items: center; }
+.contents a:first-child { padding-left: 0; }
+.contents a:hover { color: var(--ink); text-decoration: underline; text-decoration-color: var(--accent); }
+
+/* Sections: separated by space only */
+section { padding-block: 48px; display: grid; grid-template-columns: minmax(0, 1fr); gap: 24px; scroll-margin-top: 16px; min-width: 0; }
+section > h2 { margin-bottom: 4px; }
+p, ul, ol { margin: 0; }
+ul, ol { padding-left: 24px; }
+li + li { margin-top: 8px; }
+li::marker { color: var(--dim); }
+.quiet { font-size: var(--size-small); color: var(--dim); }
+.success { color: var(--teal); }
+
+/* Steps: labeled rows with inner rules only */
+.rows { display: grid; border-top: 1px solid var(--line); }
+.row { display: grid; grid-template-columns: 96px minmax(0, 1fr); gap: 8px 24px; padding-block: 24px; border-bottom: 1px solid var(--line); }
+.row:last-child { border-bottom: 0; }
+.row > .step { font: 400 var(--size-small)/2 var(--mono); color: var(--accent); }
+.row > div { display: grid; gap: 4px; }
+.rows.plain .row { grid-template-columns: minmax(0, 1fr); }
+
+/* Parallel items */
+.grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 32px; }
+.grid.three { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.grid > div { display: grid; gap: 8px; align-content: start; }
+
+/* Code */
+code { font: 400 var(--size-small)/1.5 var(--mono); color: var(--code); background: var(--surface-2); padding: 2px 6px; overflow-wrap: anywhere; }
+pre { margin: 0; padding: 20px 24px; background: var(--surface); border: 1px solid var(--line); border-left: 2px solid var(--accent); overflow-x: auto; font: 400 var(--size-small)/1.75 var(--mono); color: var(--ink); }
+pre code { font: inherit; color: inherit; background: none; padding: 0; white-space: pre; overflow-wrap: normal; }
+.k { color: var(--accent); }
+.s { color: var(--teal); }
+.c { color: var(--faint); }
+
+/* Tables */
+.table-scroll { overflow-x: auto; border-top: 1px solid var(--line); }
+table { border-collapse: collapse; width: 100%; font-size: var(--size-small); line-height: 1.5; }
+th, td { text-align: left; vertical-align: top; padding: 12px 16px 12px 0; border-bottom: 1px solid var(--line); }
+tr:last-child td { border-bottom: 0; }
+th { font: 400 var(--size-small)/1.5 var(--mono); color: var(--dim); }
+td:first-child { color: var(--ink); }
+
+/* Diagrams */
+figure { margin: 0; display: grid; gap: 12px; min-width: 0; }
+.diagram { overflow-x: auto; background: var(--surface); border: 1px solid var(--line); padding: 24px; }
+.diagram svg { display: block; width: 100%; min-width: 760px; height: auto; }
+figcaption { font-size: var(--size-small); line-height: 1.5; color: var(--dim); }
+.d-box { fill: var(--surface-2); stroke: var(--line); stroke-width: 1.2; }
+.d-box.key { stroke: color-mix(in srgb, var(--accent) 70%, var(--line)); }
+.d-box.ok { stroke: color-mix(in srgb, var(--teal) 70%, var(--line)); }
+.d-title { fill: var(--ink); font: 700 16px var(--font); }
+.d-label { fill: var(--dim); font: 400 12px var(--mono); }
+.d-edge { stroke: var(--accent); stroke-width: 1.6; fill: none; }
+.d-edge.back { stroke: var(--teal); }
+.d-edge.dash { stroke: var(--faint); stroke-dasharray: 5 5; }
+.d-head { fill: var(--accent); }
+.d-head.back { fill: var(--teal); }
+.d-head.dash { fill: var(--dim); }
+
+/* Disclosures */
+details { display: grid; }
+summary { display: flex; align-items: center; gap: 12px; min-height: 44px; list-style: none; cursor: pointer; font-size: var(--size-small); font-weight: 700; color: var(--ink); }
+summary::-webkit-details-marker { display: none; }
+summary::before { content: "+"; width: 16px; text-align: center; color: var(--accent); font: 400 var(--size-large)/1 var(--font); }
+details[open] > summary::before { content: "−"; }
+.problem > summary { color: var(--dim); font-weight: 400; }
+.inset { margin-top: 8px; padding: 16px 20px; background: var(--surface); border-left: 2px solid var(--accent); display: grid; gap: 12px; }
+.evidence { padding-top: 8px; color: var(--body); display: grid; gap: 12px; }
+.source-index { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px 32px; padding-left: 24px; font-size: var(--size-small); }
+
+footer { padding-block: 8px 64px; font-size: var(--size-small); color: var(--faint); display: flex; flex-wrap: wrap; gap: 4px 20px; }
+footer a { color: var(--dim); }
+
+@media (max-width: 680px) {
+  :root { --size-h1: 40px; --size-h2: 28px; --size-stat: 32px; }
+  .hero { padding-block: 48px 32px; gap: 20px; }
+  .contents { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0; }
+  .contents a, .contents a:first-child { padding: 12px 0; }
+  section { padding-block: 32px; gap: 20px; }
+  section > h2 { margin-bottom: 0; }
+  .row { grid-template-columns: minmax(0, 1fr); gap: 4px; padding-block: 16px 20px; }
+  .row > .step { line-height: 1.5; }
+  .grid, .grid.three, .source-index { grid-template-columns: minmax(0, 1fr); gap: 24px; }
+  .diagram { padding: 16px; }
+  pre { padding: 16px; }
+}
+@media print {
+  :root { color-scheme: light; --bg: #fff; --surface: #f2f4f7; --surface-2: #e8ebf0; --line: #d0d5dc; --ink: #0a0b0d; --body: #1d2128; --dim: #4b525d; --faint: #6b717b; --accent: #1f5fa8; --teal: #1d6b5f; --code: #1d2128; }
+  .page { padding: 0; max-width: none; }
+  details::details-content { content-visibility: visible; }
+  details:not([open]) > :not(summary) { display: block; }
+  pre, pre code { white-space: pre-wrap; overflow-wrap: anywhere; }
+}
+</style>
+</head>
+<body>
+<main class="page">
+<header class="hero">
+  <h1>Plan item 192: <span class="accent">store listings, privacy and permissions</span></h1>
+  <p class="deck">The paperwork Apple and Google need before they accept the Partnr Sales app. It is mostly forms, text and screenshots. The code part is small: permission texts and a privacy manifest. The hard part is getting the background-location, recording and calling answers right, because those are where stores reject apps.</p>
+  <p class="meta"><span>Phase 3, release</span><span>Core workstream</span><span>Estimate 5.4 h</span><span>Needs no other item; 194 (signing) needs it</span><span>16 December 2026</span></p>
+  <nav class="contents" aria-label="Contents">
+    <a href="#covers">What it covers</a>
+    <a href="#permissions">Permissions</a>
+    <a href="#privacy">Privacy forms</a>
+    <a href="#private">Public or private</a>
+    <a href="#inputs">Company inputs</a>
+    <a href="#order">Order of work</a>
+    <a href="#risks">Risks</a>
+    <a href="#done">Done when</a>
+    <a href="#questions">Questions</a>
+  </nav>
+</header>
+
+<section id="covers">
+  <h2>What it covers</h2>
+  <div class="grid three">
+    <div>
+      <h3>Store listings</h3>
+      <p>Name, short and full description, icon, screenshots, category, support contact and privacy policy link. Store reviewers also need a test login: a test number with a fixed code on the real backend.</p>
+    </div>
+    <div>
+      <h3>Privacy declarations</h3>
+      <p>Apple's App Privacy answers and Google's Data safety form: what data the app collects, why, and whether it is linked to the person. Also the iOS privacy manifest file in the app.</p>
+    </div>
+    <div>
+      <h3>Permission disclosures</h3>
+      <p>The text in each iOS permission prompt, the in-app explanation before sensitive Android permissions, and Google's declaration forms for background location and foreground services.</p>
+    </div>
+  </div>
+  <p class="quiet">Store rules below are as known today. Check them against the current Apple and Google policy pages when the item starts, because both change them often.</p>
+</section>
+
+<section id="permissions">
+  <h2>Permissions the app will ask for</h2>
+  <p>Each one needs a reason the reviewer can see in the app. The location text is already in <code>app.json</code>. The rest arrive with the plan items listed, and 192 checks them all together at the end.</p>
+  <div class="table-scroll">
+    <table>
+      <thead><tr><th>Permission</th><th>Plan items</th><th>iOS</th><th>Android</th><th>Review risk</th></tr></thead>
+      <tbody>
+        <tr><td>Location while using the app</td><td>4 (done), 27</td><td>Prompt text exists</td><td>Normal runtime prompt</td><td>Low</td></tr>
+        <tr><td>Location all the time</td><td>27, 133, 137, 145</td><td>"Always" text, <code>location</code> background mode</td><td>In-app disclosure first, Play Console declaration with a short video, location foreground service</td><td><strong>High</strong></td></tr>
+        <tr><td>Microphone, also in the background</td><td>42, 72, 75</td><td>Prompt text, <code>audio</code> background mode</td><td>Microphone foreground service, declared in Play Console</td><td><strong>High</strong></td></tr>
+        <tr><td>Camera</td><td>30, 107, 109</td><td>Prompt text</td><td>Normal runtime prompt</td><td>Low. Selfies with face detection count as photos and possibly biometric data in the forms</td></tr>
+        <tr><td>Notifications</td><td>16 (done), 142</td><td>System prompt</td><td>Android 13+ prompt</td><td>Low</td></tr>
+        <tr><td>Phone calls</td><td>26, 156, 158, 160</td><td>None with the bridge</td><td>None with the bridge</td><td>Depends on the calling choice, see below</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p><strong>Calling decides a lot here.</strong> Calls go out through a click-to-call bridge (X-05 in the sheet): the server rings the executive and the mechanic. The app then needs no phone or call-log permission. The sheet's onboarding (SE-02) still lists "phone calls", so check whether it is needed at all. An in-app calling SDK (156 to 160, vendor not chosen) would need the microphone and VoIP background mode instead. Reading the phone's call log is the one to avoid: Google allows it almost only for apps that are the phone's default dialer.</p>
+</section>
+
+<section id="privacy">
+  <h2>Privacy forms</h2>
+  <p>The answers must match what the app and its SDKs really send. A mismatch is a common reason for rejection, and Google can remove a live app for it.</p>
+  <div class="table-scroll">
+    <table>
+      <thead><tr><th>Data</th><th>Where it comes from</th><th>Purpose</th></tr></thead>
+      <tbody>
+        <tr><td>Precise location</td><td>Punch in and out, visit check-in, background tracking</td><td>App function: attendance and visit checks</td></tr>
+        <tr><td>Name, phone number, user ID</td><td>Sign-in</td><td>Account management</td></tr>
+        <tr><td>Photos (selfies, workshop photos)</td><td>Punch in, liveness, visits, location fixes</td><td>App function: attendance proof, visit records</td></tr>
+        <tr><td>Audio recordings</td><td>Visits with consent</td><td>App function: visit summaries and coaching. Includes the mechanic's voice</td></tr>
+        <tr><td>Crash logs and diagnostics</td><td>Crash reporting (item 18)</td><td>Analytics: app stability</td></tr>
+        <tr><td>Device ID, push token</td><td>Push notifications (item 16)</td><td>App function: notifications</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <ul>
+    <li><strong>Sharing:</strong> data sent to vendors that process it for the company, such as AI transcription, usually counts as a service provider, not "sharing". Confirm with the vendors' contracts.</li>
+    <li><strong>iOS privacy manifest:</strong> a file in the app listing data types and the "required reason" system APIs the app and its libraries use. Expo builds it from <code>ios.privacyManifests</code> in <code>app.json</code>. This is the main code change in 192.</li>
+    <li><strong>Account deletion:</strong> both stores require it only when people can create accounts in the app. Here the company creates them, so it should not apply. Say so in the review notes.</li>
+    <li><strong>Privacy policy:</strong> a public page hosted by the company. It must cover location tracking, recordings and how long data is kept.</li>
+  </ul>
+</section>
+
+<section id="private">
+  <h2>Public or private release</h2>
+  <p>The app is for company staff only, so it does not have to be public in the stores. This choice changes how much of 192 is needed. It is for the company to decide.</p>
+  <div class="table-scroll">
+    <table>
+      <thead><tr><th></th><th>Public listing</th><th>Private release</th></tr></thead>
+      <tbody>
+        <tr><td>Android</td><td>Listed on Google Play, anyone can find it</td><td>Managed Google Play private app, visible only to the company's managed accounts</td></tr>
+        <tr><td>iOS</td><td>Listed on the App Store</td><td>Custom app through Apple Business Manager, visible only to the company</td></tr>
+        <tr><td>Store review</td><td>Full review</td><td>Apple still reviews custom apps. Google's review of private apps is lighter</td></tr>
+        <tr><td>Privacy forms and permission texts</td><td>Required</td><td>Still required</td></tr>
+        <tr><td>Marketing text and screenshots</td><td>Full set</td><td>Minimal</td></tr>
+        <tr><td>Company setup</td><td>Developer accounts only</td><td>Developer accounts, plus Apple Business Manager and a managed Google Play setup with company phones or work profiles</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p>Apple's Enterprise Program, which skips the store entirely, is hard to get and Apple limits it. It is not recommended.</p>
+</section>
+
+<section id="inputs">
+  <h2>What the company must provide</h2>
+  <p>These take time outside our control, so ask for them early even though 192 runs late.</p>
+  <ul>
+    <li><strong>Apple Developer account in the company's name.</strong> Needs a D-U-N-S number. Enrolment can take days to weeks. Also needed earlier for real iPhones, TestFlight and push.</li>
+    <li><strong>Google Play Console organisation account.</strong> An organisation account avoids the closed test with 12 testers for 14 days that new personal accounts need before going live.</li>
+    <li><strong>Privacy policy page and support contact,</strong> on a company website.</li>
+    <li><strong>Test login for reviewers</strong> on the real backend: a fixed number and code that always work.</li>
+    <li><strong>Decision on public or private release,</strong> and Apple Business Manager access if private.</li>
+    <li><strong>Final app name and icon.</strong> The app is still called "sales" in <code>app.json</code>.</li>
+  </ul>
+</section>
+
+<section id="order">
+  <h2>Order of work</h2>
+  <div class="rows">
+    <div class="row"><span class="step">Now</span><div><h3>Ask for accounts and decisions</h3><p>Send the list above to the company. Only the asking, not 192 itself.</p></div></div>
+    <div class="row"><span class="step">Along the way</span><div><h3>Write permission texts with each feature</h3><p>Each permission item (27, 42, 133, 137, calling) adds its own prompt text and Android disclosure, so nothing is invented at the end.</p></div></div>
+    <div class="row"><span class="step">Step 1</span><div><h3>List what the app really collects</h3><p>Once the permission items are merged, read the final <code>app.json</code>, the Android manifest and every SDK's own privacy details. This list feeds every form.</p></div></div>
+    <div class="row"><span class="step">Step 2</span><div><h3>Add the iOS privacy manifest</h3><p>Fill <code>ios.privacyManifests</code> in <code>app.json</code>, rebuild, and confirm the file is in the built app.</p></div></div>
+    <div class="row"><span class="step">Step 3</span><div><h3>Fill in the store forms</h3><p>App Privacy, Data safety, content rating, app access with the test login, and the background location and foreground service declarations, with recorded videos.</p></div></div>
+    <div class="row"><span class="step">Step 4</span><div><h3>Listing text and screenshots</h3><p>From a build against the real backend, at the sizes each store requires. iPad screenshots are not needed while the app is phone only.</p></div></div>
+    <div class="row"><span class="step">Then</span><div><h3>Hand over to 194 and 196</h3><p>194 adds production signing and update channels. 196 handles the first submission and any changes the reviewers ask for.</p></div></div>
+  </div>
+</section>
+
+<section id="risks">
+  <h2>Risks</h2>
+  <ul>
+    <li><strong>Background location gets refused.</strong> Google wants a clear in-app reason and a video showing the feature. Tracking after check-out (145) is the hardest to justify. Limit tracking to working hours and show that in the video.</li>
+    <li><strong>Background recording gets questioned.</strong> Apple allows the audio background mode only while the app is really recording. The recording indicator and the consent step (75) are the evidence.</li>
+    <li><strong>Calling vendor brings new permissions.</strong> If an SDK is chosen for 156 to 160, recheck its permissions before the forms are filled in.</li>
+    <li><strong>Forms drift from the app.</strong> A later SDK or feature adds data without updating the forms. Add "check the privacy forms" to the release checklist in 196.</li>
+    <li><strong>Accounts arrive late.</strong> Without the company's developer accounts, nothing can be submitted, whatever the code state.</li>
+  </ul>
+</section>
+
+<section id="done">
+  <h2>Done when</h2>
+  <ul>
+    <li>Every permission the built app asks for has a prompt text, and on Android an in-app explanation where Google requires one.</li>
+    <li>The iOS privacy manifest is in the release build and matches the App Privacy answers.</li>
+    <li>App Privacy and Data safety are filled in and match the data table above, checked against the final SDK list.</li>
+    <li>Background location and foreground service declarations are submitted with videos.</li>
+    <li>Listing text, icon and screenshots are uploaded for each store, or the minimal set for a private release.</li>
+    <li>Reviewers can sign in with the test login on the real backend.</li>
+  </ul>
+</section>
+
+<section id="questions">
+  <h2>Open questions</h2>
+  <ul>
+    <li>Public store listing, or private release to company staff only?</li>
+    <li>Does the app need the phone-call permission at all, now that calls go through the bridge?</li>
+    <li>Which calling vendor for 156 to 160, if any? It changes the permission list.</li>
+    <li>How long are recordings, photos and location points kept? The privacy policy and forms need an answer.</li>
+    <li>Who at the company owns the developer accounts and answers store reviewers?</li>
+  </ul>
+</section>
+
+<footer>
+  <span>Partnr Sales Executive app</span>
+  <a href="/partnr-sales-app-pr-plan#phase-3">Back to the pull request plan</a>
+</footer>
+</main>
+</body>
+</html>
