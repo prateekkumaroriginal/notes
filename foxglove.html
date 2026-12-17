@@ -666,6 +666,10 @@ void main(){
  // Further off they sink into the turf, and each one sits a different step down.
  float far=1.-smoothstep(-11.,7.,p.z),fleck=hash(root.xz*7.31);
  vec3 moon=mix(vec3(dot(c,vec3(.3,.52,.18))),c,.3)*vec3(.17,.22,.38)*mix(1.,.3,far)*(.45+.75*fleck*fleck)+vec3(.01,.016,.034);
+ // The nearest heads keep a little more of their colour and catch a cool
+ // moon rim on the petal tips, so they read as flowers, not dark blots.
+ float near=smoothstep(1.5,7.5,p.z)*step(.5,petal),rim=step(petal,1.5)*smoothstep(.45,1.,length(point.xz));
+ moon=mix(moon,moon*1.9+mix(vec3(dot(c,vec3(.33))),c,.45)*vec3(.09,.1,.15)+rim*vec3(.08,.12,.2),near);
  float sp=shade(p)*clouds(p);
  K=mix(moon,grade(c*(vec3(.68,.739,.816)+sp*vec3(.54,.409,.174)),sp),day);
  K*=.787+.191*canopy(p);
@@ -1466,7 +1470,22 @@ function shrine(){
  block(x,y+7.445*r,z,.34*r,.658*r,.282*r,vermilion);
  block(x,y+7.459*r,z+.385*r,.498*r,.698*r,.046*r,brass);
  block(x,y+7.459*r,z+.444*r,.415*r,.613*r,.026*r,lacquer);
- block(x,y+7.477*r,z+.482*r,.055*r,.305*r,.015*r,brass);
+ {
+  // The plaque: a gilt crest (a five-petal flower in a ring) carved into the
+  // black lacquer, above two tapering brush strokes.
+  const fz=z+.474*r,cx=x,cy=y+7.71*r,R=.255*r,P=(a,q)=>[cx+cos(a)*q,cy+sin(a)*q,fz];
+  for(let i=0;i<28;i++){const a=i/28*TAU,b=(i+1)/28*TAU;quad(P(a,R),P(b,R),P(b,R*.8),P(a,R*.8),brass,0,front)}
+  for(let i=0;i<5;i++){
+   const a=PI/2+i*TAU/5,w=.42;
+   tri(P(a-w,.1*r),P(a,.2*r),P(a+w,.1*r),brass,0,front);tri(P(a-w,.1*r),P(a+w,.1*r),P(a,.035*r),brass,0,front)
+  }
+  for(let i=0;i<10;i++)tri([cx,cy,fz+.002*r],P(i/10*TAU,.05*r),P((i+1)/10*TAU,.05*r),0xffe7a0,0,front);
+  for(const [sy,w,ox] of [[7.25,.28,0],[7.03,.2,.04]]){
+   // Each stroke: a pressed-in head on the left, tapering to a lifted tail.
+   const y0=y+sy*r,hw=w*r,X=cx+ox*r;
+   quad([X-hw,y0+.04*r,fz],[X+hw,y0+.03*r,fz],[X+hw,y0+.012*r,fz],[X-hw,y0-.045*r,fz],brass,0,front)
+  }
+ }
  for(let i=0;i<2;i++){
   cord([x-3.712*r,y+(6.013-.093*i)*r,z+.334*r],[x+3.712*r,y+(6.013-.093*i)*r,z+.334*r],r*1.015,.069*r,i?0xb76e2b:rope)
  }
@@ -1959,7 +1978,7 @@ function swift(){
 
 let hareMesh,background,land,props,flowers,head,trotBody,vixenBody,trotTail,vixenTail,daisyMesh,flowerMesh,stemMesh,seedMesh,bug,bird;
 let kits=[],mother,visitors=[],birds=[],seeds=[],falling=[],petals=[],glints=[],cursor=null;
-let spontaneous=14,stirred=0,eventSerial=0,explosions=0,travel=0;
+let frameCount=0,spontaneous=14,stirred=0,eventSerial=0,explosions=0,travel=0;
 const SPRITES=2800,spriteData=new Float32Array(SPRITES*11);
 let spritePtr=0;
 function createScene(){
@@ -2093,15 +2112,13 @@ function relax(dt){
  const decay=exp(-.4*dt),closing=exp(-.519*dt);
  for(let i=0;i<fieldSize;i++){
   if(budsOpen[i]<.0005&&heat[i]<.0005)continue;
-  // Freshly parted stems lean on each other and hold the swath open for
-  // about a second and a half, then the spring slowly stiffens and the
-  // stems rise back over the next four seconds.
-  // Once released the stems whip back through vertical and wobble before settling,
-  // so a wave of spring-back runs along the swath in the order it was brushed.
-  const h=heat[i],free=1-smooth(.48,.56,h),k=(h>.56?.12:.4+15*free)*dt,drag=exp(-(3.2-1.1*free)*dt);
-  speedX[i]=(speedX[i]-k*bendX[i])*drag;
-  speedZ[i]=(speedZ[i]-k*bendZ[i])*drag;
-  bendX[i]+=speedX[i]*dt;bendZ[i]+=speedZ[i]*dt;
+  // Stems recover in the order they were brushed, so the swath closes from its tail.
+  // The middle of a swath (heat 1) is held fully parted for two seconds, the
+  // banks a little less; then the stems rise back progressively over the next
+  // four, slowly at first: half way after two, nearly upright after four.
+  const h=heat[i],release=smooth(.47,.4,h),rate=release*mix(.1,.75,smooth(.4,.08,h)),drag=exp(-3.2*dt),ease=exp(-rate*dt);
+  speedX[i]*=drag;speedZ[i]*=drag;
+  bendX[i]=(bendX[i]+speedX[i]*dt)*ease;bendZ[i]=(bendZ[i]+speedZ[i]*dt)*ease;
   heat[i]*=decay;
   budsOpen[i]=max(budsOpen[i]*closing,mix(budsOpen[i],heat[i],min(1,dt*24)))
  }
@@ -2258,8 +2275,8 @@ function moveWind(u,v,dx,dy,first){
   if(range<.286+min(.064,d)||o.pursuit>t){
    o.pursuit=t+1.38;o.wait=t+2.593;o.played=true;
    // A pointer arriving next to a cub makes it jump back before it gets curious.
-   if(range<.2&&d>.003&&t>(o.startle||-10)+3.2&&t>o.jumpAt+.93){o.startle=t+.51;o.jumpAt=t;o.landed=false}
-   else if(t>o.jumpAt+1.287&&range<.262){
+   if(range<.2&&d>.003&&t>(o.startle||-10)+3.2&&t>o.jumpAt+.93&&leapClear(o,0,0)){o.startle=t+.51;o.jumpAt=t;o.landed=false}
+   else if(t>o.jumpAt+1.287&&range<.262&&[1,.5].some(f=>leapClear(o,...(([x,,z])=>{const dx=x-o.x,dz=z-o.z,r=hypot(dx,dz)||1,l=min(r,3.6*scale)*f;return [dx/r*l,dz/r*l]})(follow)))){
     o.jumpAt=t+.083*o.index;
     o.landed=false
    }
@@ -2296,7 +2313,7 @@ function rootAt(u,v){
 }
 function plant(u,v){
  const size=random(.92,1.08);
- const [x,y,z]=rootAt(u,v),s=.6*scale*size;
+ let [x,y,z]=rootAt(u,v);const s=.6*scale*size;
  const root=[x,y,z];
  const id=++eventSerial;
  const o={x,y,z,s,size,u,v,id,age:0,fall:0,opened:true,shed:false,room:1,phase:random(0,TAU),spots:[]};
@@ -2321,13 +2338,8 @@ function plant(u,v){
   k.attention=0;k.pursuit=0;k.startle=0;
   // Cubs in reach spring at the thump: a crouch, then a leap toward it.
   const dx=x-k.x,dz=z-k.z,r=hypot(dx,dz);
-  if(r<9*scale&&t>k.jumpAt+.6){
-   k.jumpAt=t+.05+.16*k.index;k.landed=false;
-   const a=atan2(dx,dz);
-   if(abs(a)<2.1)k.angle=orient(k.angle,a,.7);
-   const v=clamp((r-2.8*scale)*1.6,0,4.2*scale);
-   k.vx=v*dx/max(r,.01);k.vz=v*dz/max(r,.01);k.lunge=t+.6
-  }
+  // The burst reads first; the cub springs a moment later (see family).
+  if(r<9*scale&&t>k.jumpAt+.6){k.pounceAt=t+.35+.16*k.index;k.pounceTo=[x,z]}
  }
  // Butterflies in reach are blown off their line, then drift back.
  for(const b of visitors){
@@ -2338,8 +2350,17 @@ function plant(u,v){
   b.alarm=t+1.607
  }
  // A thump: a ring of pale dust skims out over the grass, then a fountain of
- // petals and pollen goes up and drifts down over the next few seconds.
+ // petals and pollen goes up and drifts down over the next few seconds. It
+ // starts exactly under the pointer (the root may have been stepped aside),
+ // and in front of any animal the pointer is over, so it reads before the
+ // cubs spring.
  const lift=sqrt(scale);
+ {
+  let [gx,gy,gz]=soil(clamp(u,.02,.98),clamp(v,.5,.97)),front=gz;
+  for(const o of [mother,...kits])if(discsAt(bodyBalls(o)).some(([U,V,r])=>hypot(U-u*aspect,V-v)<r))front=max(front,o.z+1.8*o.s);
+  if(front>gz){const p=onPlane(u,v,front);gx=p[0];gz=p[2];gy=max(ground(gx,gz),p[1]-.3)}
+  x=gx;y=gy;z=gz
+ }
  // The dust is many small warm motes skimming out low over the stems, not a white puff.
  for(let j=0;j<84;j++){
   const f=j*TAU/84+random(-.08,.08),r=random(2.6,5.4)*lift;
@@ -2431,7 +2452,15 @@ function tend(dt,bloom){
  const rate=1-exp(-dt*(walk?3.17:4.21));
  o.stand=mix(o.stand,max(0,stand-bow-rest),rate);
  o.rest=mix(o.rest,rest,rate);o.bow=mix(o.bow,bow,rate);
+ o.goal=[max(0,stand-bow-rest),rest,bow];
+ {
+  const c2=(t+1.5+1.03*sin((t+1.5)*.127))%39.6,span2=(a,b,d,e)=>smooth(a,b,c2)*(1-smooth(d,e,c2));
+  const s2=walk?1:span2(4.18,6.09,23.71,25.47)+span2(31.15,33.35,36.18,38.47),b2=walk?0:span2(6.72,7.92,9.177,10.449)*(1-alert*.92),
+   r2=walk?0:span2(12.05,14.118,20.471,22.326)*(1-alert*.923);
+  o.next=[max(0,s2-b2-r2),r2,b2]
+ }
  const direction=atan2(tx-o.x,tz-o.z);
+ o.was=[o.x,o.z,o.angle];
  const inspect=out&&dist<.241*scale;
  let yaw=.656+.134*sin(.789*t)+.069*sin(1.415*t)+o.stand*.34+.497*o.bow+.382*o.rest;
  if(walk)yaw=inspect?clamp(steer(o,bloom.x,bloom.z),.398,1.382):clamp(direction,-1.91,1.517);
@@ -2446,6 +2475,7 @@ function tend(dt,bloom){
  if(out&&age<.172)speed=0;
  const step=min(dist,speed*dt);
  o.x+=sin(direction)*step;o.z+=cos(direction)*step;
+ o.heading={x:walk?tx:o.x,z:walk?tz:o.z,angle:yaw};
  const stride=step/o.s+abs(o.angle-facing)*.604*o.stand;
  o.phase+=stride*3.226;
  o.gait=mix(o.gait,clamp(stride/max(dt*1.39,.00001)),1-exp(-dt*8.73));
@@ -2475,7 +2505,9 @@ function tend(dt,bloom){
 // The same spring field used by the pointer buckles under the front paws.
 function pounce(o){
  const elapsed=t-o.jumpAt,u=clamp((elapsed-.092)/.486);
- o.leap=4*u*(1-u);
+ if(elapsed<.08)o.hop=1;
+ // keepApart lowers a spring that would carry the cub over another body.
+ o.leap=4*u*(1-u)*(o.hop??1);
  o.crouch=sin(PI*clamp(elapsed/.106))+.808*sin(PI*clamp((elapsed-.569)/.219));
  o.arc=(u-.5)*o.leap*1.533;
  if(!o.landed&&u===1){
@@ -2546,8 +2578,7 @@ function clearView(o,dt){
   const right=M[1]+gap-K[0],left=K[1]-(M[0]-gap);
   let du=right+(ahead>0?0:.08)<left+(ahead<0?0:.08)?right:-left;
   if(K[1]+du>.985||K[0]+du<.015)du=du>0?-left:right;
-  if(target)o.tx+=du*toWorld;
-  else if(hypot(o.vx,o.vz)<.6*scale)o.x+=du*toWorld*min(1,dt*2.2)
+  if(target)o.tx+=du*toWorld
  }
 }
 function family(dt){
@@ -2556,6 +2587,19 @@ function family(dt){
  tend(dt,bloom);
  for(const [i,o] of kits.entries()){
   const play=o.pursuit>t,watch=o.attention>t;
+  if(o.pounceAt&&t>=o.pounceAt){
+   // Spring at the thump, unless the leap would carry it over its mother or sibling.
+   const [x,z]=o.pounceTo,dx=x-o.x,dz=z-o.z,r=hypot(dx,dz),v=clamp((r-2.8*scale)*1.6,0,4.2*scale);
+   o.pounceAt=0;
+   // A shorter spring, or one on the spot, if the full one would not fit.
+   const f=[1,.6,.3,0].find(f=>leapClear(o,v*f*dx/max(r,.01)*.6,v*f*dz/max(r,.01)*.6));
+   const vx=v*(f||0)*dx/max(r,.01),vz=v*(f||0)*dz/max(r,.01);
+   if(f!==undefined){
+    o.jumpAt=t;o.landed=false;
+    const a=atan2(dx,dz);if(abs(a)<2.1)o.angle=orient(o.angle,a,.7);
+    o.vx=vx;o.vz=vz;o.lunge=t+.55
+   }
+  }
   pounce(o);
   if(play){
    const [x,,z]=o.focus;
@@ -2712,8 +2756,7 @@ function apart(dt){
   if(abs(b.x+side*need*toWorld(b))>wb)share=[1,0];
   else if(abs(a.x-side*need*toWorld(a))>wa)share=[0,1];
   const da=-side*need*share[0]*toWorld(a),db=side*need*share[1]*toWorld(b);
-  const cap=6*scale*dt;
-  a.x+=clamp(da*ease,-cap,cap);b.x+=clamp(db*ease,-cap,cap);a.tx+=da;b.tx+=db
+  a.tx+=da;b.tx+=db
  }
  // The vixen's face: head disc plus a margin for the petals around her.
  const m=mother,[mu,mv,md]=projectPoint(m.hx,m.hy+.1*m.s,m.hz),mr=1.45*m.s/(2*F*md);
@@ -2725,8 +2768,8 @@ function apart(dt){
    const R=r+mr+.01,dx=u-mu*aspect,dy=v-mv,dd=hypot(dx,dy);
    if(dd<R&&v>mv-mr)over=max(over,R-dd)
   }
-  // Step toward the camera, so the cub passes below her chin.
-  if(over>0){k.z=min(7,k.z+min(4*scale*dt,over*(CAMERA-k.z)*3.2*min(1,dt*10)));k.tz=max(k.tz,k.z)}
+  // Aim toward the camera, so the cub passes below her chin (keepApart does the moving).
+  if(over>0)k.tz=max(k.tz,min(7,k.z+over*(CAMERA-k.z)*3.2))
  }
 }
 // Bodies are a chain of balls along the spine: chest/head, belly, haunch
@@ -2754,6 +2797,239 @@ function separate(o,dt){
   // Bleed off velocity into the other body so they slide past each other.
   const into=o.vx*px+o.vz*pz;
   if(into<0){o.vx-=into*px;o.vz-=into*pz}
+ }
+}
+// One separation pass for every animal, run after all of them have moved.
+// Each body is a set of spheres fitted to the drawn pose (spine rings, legs,
+// haunches, head and ears, and the brush through its whole swing, mirroring
+// the vertex shader). Projected to the screen they must not touch: a cub
+// steps aside (or back, or forward) by the smallest amount that clears its
+// mother and its sibling, and the hare yields to every fox and bolts.
+const kitBrush=[[0,1.452,-1.21,.217],[.155,1.213,-1.947,.432],[.294,1.086,-2.749,.598],[.308,1.129,-3.364,.554],[.232,1.383,-3.895,.364],[.147,1.698,-4.222,.1]];
+function poseMix(w,f){return f(poses[0]).map((_,k)=>poses.reduce((v,q,i)=>v+w[i]*f(q)[k],0))}
+function bodyBalls(o,goal=null,at=null){
+ const adult=o===mother,s=o.s,n=adult?0:o.index+1,X=at?at.x:o.x,Z=at?at.z:o.z,base=at?ground(X,Z):o.base??ground(X,Z);
+ let [st,re,bo]=adult?goal||[o.stand,o.rest,o.bow]:[1,0,0];
+ const w=adult?[1-st-re-bo,st,re,bo]:[0,1,0,0],mixP=f=>poseMix(w,f),loc=[];
+ for(let i=0;i<9;i++){const [y,z,W,d]=mixP(q=>q.spine[i]);loc.push([0,y,z,max(W,d)*1.02])}
+ for(const leg of ['fore','rear'])for(const m of [-1,1])for(const j of [1,3,4]){
+  const [x,y,z,r]=mixP(q=>q[leg][j]);loc.push([m*x,y,z+(j===4?.15:0),max(r,.2)+.11])
+ }
+ {const [x,y,z,W,H,D]=mixP(q=>q.haunch);for(const m of [-1,1])loc.push([m*x,y,z,max(W,H,D)])}
+ const pace=o.gait||0,alert=adult?o.alert||0:clamp((o.attention||0)-t),up=st+bo,yaw=at?at.angle:o.angle;
+ const beat0=t*(adult?1.292:2.148)+(adult?3.782:n)+.314*pace*sin(o.phase||0);
+ // Allow for the brush lifting when something catches her eye.
+ const pivot=adult?-.793-.49*st-.309*re-.738*bo:-1.21,az=max(.64*alert+.489*pace,.64),root=adult?-.793:-1.21;
+ const path=adult?[0,1,2,3,4,5,6].map(i=>mixP(q=>q.tail[i])):kitBrush;
+ for(const off of [0,1.571,3.142,4.712])for(let [x,y,z,r] of path){
+  const beat=beat0+off,u=clamp(hypot(x,z-root)*(adult?.219:.332)),ww=u*u*(1.47-.47*u);
+  const sway=sin(beat-1.85*u)+.26*sin(beat*1.94-u);
+  let a=adult?u*((.147+.087*up-.078*re)*sway+.087*az):ww*(.348*sway+.157*az);
+  if(adult)a+=st*(1-smooth(-.63,.49,yaw))*(.93+.37*cos(yaw));
+  const px=x,pz=z-pivot;x=cos(a)*px-sin(a)*pz;z=sin(a)*px+cos(a)*pz+pivot;
+  const wave=sin(beat*1.37-2.32*u);
+  y+=ww*(adult?.092+.125*up+(.18+.204*up-.099*re)*wave+.275*az:.114+.23*wave+.17*az);
+  if(adult){y+=smooth(.65,1,u)*(.113+.064*bo)*sin(beat*2.17-4*u);y-=st*(1-smooth(.19,1,abs(yaw+.48-a)))*ww*max(0,y-.65)*.86}
+  loc.push([x,y,z,max(r*1.2,.13)])
+ }
+ const arc=adult?0:o.arc||0,ca=cos(arc),sa=sin(arc);
+ const out=loc.map(([x,y,z,r])=>{const q=turn(x*s,(ca*y-sa*z)*s,(sa*y+ca*z)*s,yaw);return [X+q[0],base+q[1],Z+q[2],r*s]});
+ let hx=o.hx,hy=o.hy,hz=o.hz;
+ if(goal||at){const [lift,reach]=adult?mixP(q=>q.head):[2.615,1.151],c=turn(0,lift,reach,yaw);hx=X+s*c[0];hy=base+s*c[1];hz=Z+s*c[2]}
+ out.push([hx,hy+.15*s,hz,1.2*s],[hx,hy+1.25*s,hz,.62*s]);
+ return out
+}
+function hareBalls(){
+ const o=hare,s=.98*scale,y0=ground(o.x,o.z)+.03+.6*s*o.lift,ea=-(o.ears||0)*.8,tip=o.tip||0;
+ const loc=[[.5,-.08,.34],[.46,-.38,.31],[.86,.5,.25],[.2,-.2,.2]];
+ for(const [y,z,r] of [[1.25,.36,.14],[1.5,.28,.12],[1.7,.22,.08]]){
+  const Y=y-.98,Z=z-.42;loc.push([cos(ea)*Y-sin(ea)*Z+.98,sin(ea)*Y+cos(ea)*Z+.42,r])
+ }
+ return loc.map(([y,z,r])=>{const q=turn(0,(cos(tip)*y-sin(tip)*z)*s,(sin(tip)*y+cos(tip)*z)*s,o.yaw);return [o.x+q[0],y0+q[1],o.z+q[2],r*s]})
+}
+// Discs in the picture (u scaled by aspect), optionally for a shifted body.
+function discsAt(balls,dx=0,dz=0,dy=0){
+ return balls.map(([x,y,z,r])=>{const [u,v,d]=projectPoint(x+dx,y+dy,z+dz);return [u*aspect,v,r/(2*F*d)]})
+}
+function clash(A,B,g){
+ for(const a of A)for(const b of B){
+  const R=a[2]+b[2]+g,du=a[0]-b[0];
+  if(abs(du)<R){const dv=a[1]-b[1];if(du*du+dv*dv<R*R)return true}
+ }
+ return false
+}
+const AWAY=[[1,0,1],[-1,0,1],[0,1,1.3],[0,-1,1.45],[.71,.71,1.15],[-.71,.71,1.15],[.71,-.71,1.3],[-.71,-.71,1.3]];
+// The smallest weighted shift on the ground that clears every obstacle and,
+// for a fox, keeps the whole body inside the frame with a margin. The way
+// there must not cut through another body (the overlap may only shrink
+// along it); if nothing is reachable, take the step that shrinks it most.
+function findRoom(o,balls,obstacles,g,lo,hi,z0,z1,reach=12,step=0){
+ const y0=ground(o.x,o.z),obs=obstacles.flat();
+ let u0=9,u1=-9,v0=9,v1=-9;
+ for(const q of obs){u0=min(u0,q[0]-q[2]);u1=max(u1,q[0]+q[2]);v0=min(v0,q[1]-q[2]);v1=max(v1,q[1]+q[2])}
+ // How deep the body would sink into the others (or past the frame); a
+ // quick test stops at the first contact.
+ const sinkAt=(dx,dz,full=true)=>{
+  const z=o.z+dz;if(z<z0||z>z1)return 9;
+  const D=discsAt(balls,dx,dz,ground(o.x+dx,z)-y0);
+  let worst=-1;
+  if(lo!==undefined){let a=9,b=-9;for(const [U,,r] of D){a=min(a,U-r);b=max(b,U+r)}worst=max(worst,lo-a,b-hi)}
+  if(!full&&worst>0)return worst;
+  for(const p of D){
+   const R0=p[2]+g;
+   if(p[0]+R0<u0||p[0]-R0>u1||p[1]+R0<v0||p[1]-R0>v1)continue;
+   for(const q of obs){
+    const R=R0+q[2],du=p[0]-q[0];if(abs(du)>=R)continue;
+    const dv=p[1]-q[1];if(abs(dv)>=R)continue;
+    const d=R-hypot(du,dv);if(d>worst){worst=d;if(!full&&worst>0)return worst}
+   }
+  }
+  return worst
+ };
+ const now=sinkAt(0,0);
+ if(now<=0)return null;
+ const tries=[];
+ for(let k=0;k<20;k++){
+  const dist=.015*1.45**k;if(dist>reach)break;
+  for(const [i,[ax,az,w]] of AWAY.entries())tries.push([dist*w*(i===o.roomDir?.7:1),dist,i])
+ }
+ tries.sort((a,b)=>a[0]-b[0]);
+ for(const [,dist,i] of tries){
+  const [ax,az]=AWAY[i];
+  if(sinkAt(ax*dist,az*dist,false)>0)continue;
+  let ok=true,last=now;
+  for(let j=1;j<4&&ok;j++){const v=sinkAt(ax*dist*j/4,az*dist*j/4);ok=v<=last+1e-4;last=v}
+  if(!ok)continue;
+  let a=dist/1.45,b=dist;
+  for(let j=0;j<5;j++){const m=(a+b)/2;if(sinkAt(ax*m,az*m,false)<=0)b=m;else a=m}
+  o.roomDir=i;return [ax*b,az*b]
+ }
+ if(!step)return null;
+ let best=now-1e-5,pick=null;
+ for(const [i,[ax,az]] of AWAY.entries()){const v=sinkAt(ax*step,az*step);if(v<best){best=v;pick=[ax*step,az*step];o.roomDir=i}}
+ return pick
+}
+function shiftBody(o,dx,dz){
+ const dy=ground(o.x+dx,o.z+dz)-ground(o.x,o.z);
+ o.x+=dx;o.z+=dz;o.hx+=dx;o.hz+=dz;o.hy+=dy;o.base+=dy
+}
+// Would a spring from here (to x+dx, z+dz, at a cub's full height in the
+// air) touch another body in the picture or leave the frame?
+function leapClear(k,dx,dz){
+ const b=bodyBalls(k),others=[discsAt(bodyBalls(mother)),...kits.filter(o=>o!==k).map(o=>discsAt(bodyBalls(o)))];
+ const lo=.042*aspect,hi=.958*aspect;
+ for(const f of [.25,.5,.75,1]){
+  const X=dx*f,Z=dz*f,D=discsAt(b,X,Z,4*f*(1-f)*1.396*k.s+ground(k.x+X,k.z+Z)-ground(k.x,k.z));
+  if(others.some(B=>clash(D,B,.012)))return false;
+  let a=9,c=-9;for(const [U,,r] of D){a=min(a,U-r);c=max(c,U+r)}
+  if(a<lo||c>hi)return false
+ }
+ return true
+}
+function keepApart(dt){
+ const lo=.042*aspect,hi=.958*aspect,m=mother,g=.004;
+ // How deep a body sinks into the others in the picture, or past the frame margin.
+ const sinkInto=(D,sets,bounded=true)=>{
+  let w=0;
+  if(bounded){let a=9,b=-9;for(const [U,,r] of D){a=min(a,U-r);b=max(b,U+r)}w=max(w,lo-a,b-hi)}
+  for(const B of sets)for(const p of D)for(const q of B){
+   const R=p[2]+q[2]+g,du=p[0]-q[0];
+   if(abs(du)<R){const d=R-hypot(du,p[1]-q[1]);if(d>w)w=d}
+  }
+  return w
+ };
+ const state=o=>({x:o.x,z:o.z,angle:o.angle});
+ const pose=(o,p)=>o===m?[p[3],p[4],p[5]]:null;
+ // 1. The vixen gives way first: a stride, a turn or a stretch that would
+ // press into a cub is held until the cub has moved off.
+ if(m.prev){
+  const p=m.prev,kitPrev=kits.map(k=>discsAt(bodyBalls(k,null,{x:k.prev[0],z:k.prev[1],angle:k.prev[2]})));
+  const now=discsAt(bodyBalls(m,[m.stand,m.rest,m.bow],state(m))),before=discsAt(bodyBalls(m,pose(m,p),{x:p[0],z:p[1],angle:p[2]}));
+  if(kitPrev.some(K=>sinkInto(K,[now],false)>sinkInto(K,[before],false)+1e-6)){
+   m.x=p[0];m.z=p[1];m.angle=p[2];m.stand=p[3];m.rest=p[4];m.bow=p[5];locateHeads()
+  }
+ }
+ const mom=discsAt(bodyBalls(m)),ahead=[...mom];
+ // Where her next pose (a stretch, a curl, the bow with the brush up) will
+ // put her brush and head over the next second and a half, and where she is
+ // walking or turning to: cubs ease out of all of it ahead of time.
+ for(const w of [m.goal,m.next])if(w&&abs(w[0]-m.stand)+abs(w[1]-m.rest)+abs(w[2]-m.bow)>.05)ahead.push(...discsAt(bodyBalls(m,w)));
+ const h=m.heading;
+ if(h&&hypot(h.x-m.x,h.z-m.z)+abs(yawDifference(m.angle,h.angle))>.05){
+  const w=m.goal||[m.stand,m.rest,m.bow];
+  for(const f of [.5,1])ahead.push(...discsAt(bodyBalls(m,w,{x:mix(m.x,h.x,f),z:mix(m.z,h.z,f),angle:orient(m.angle,h.angle,f)})))
+ }
+ // The quieter cub holds its place; the one on the move goes around it.
+ const order=[...kits].sort((a,b)=>hypot(a.vx,a.vz)-hypot(b.vx,b.vz));
+ for(const k of order){
+  const sib=kits[1-k.index],others=k===order[0]?[]:[discsAt(bodyBalls(sib))];
+  let b=bodyBalls(k);
+  if((frameCount+2*k.index)%4===0){
+   // Aim for a spot that is free, so the cub walks around rather than into a body.
+   const dx=k.tx-k.x,dz=k.tz-k.z,dy=ground(k.tx,k.tz)-ground(k.x,k.z),aim={x:k.tx,z:k.tz,roomDir:k.aimDir};
+   const r=findRoom(aim,b.map(([x,y,z,q])=>[x+dx,y+dy,z+dz,q]),[ahead,...others],.02,lo,hi,-4.3,7,8,.3);
+   k.aimDir=aim.roomDir;if(r){k.aimShift=r}else k.aimShift=null
+  }
+  if(k.aimShift){k.tx+=k.aimShift[0];k.tz+=k.aimShift[1]}
+  // Ease out of the way of a coming pose or a passing sibling.
+  const room=findRoom(k,b,[ahead,...others],.014,lo,hi,-4.3,7.1,3,2.4*scale*dt);
+  if(room){const f=min(1,2.4*scale*dt/hypot(...room));shiftBody(k,room[0]*f,room[1]*f)}
+ }
+ // 2. The guarantee. A cub keeps this frame's step and turn only if they do
+ // not sink it deeper into its mother or sibling (or past the frame edge);
+ // otherwise it takes the nearest allowed move: sliding along the other
+ // body, stepping out, or standing still, which is always allowed.
+ const step=6*scale*dt;
+ for(const k of order){
+  const others=[discsAt(bodyBalls(m)),discsAt(bodyBalls(kits[1-k.index]))];
+  const [px,pz,pa]=k.prev,want=state(k);
+  const cur=bodyBalls(k),prev=bodyBalls(k,null,{x:px,z:pz,angle:pa});
+  const f1=sinkInto(discsAt(cur),others);
+  if(f1<=0)continue;
+  const f0=sinkInto(discsAt(prev),others);
+  if(f1<=f0&&f0<=0)continue;
+  let best=null;
+  const consider=(B,bx,bz,angle,x,z)=>{
+   const dx=x-bx,dz=z-bz,dy=ground(x,z)-ground(bx,bz);
+   const f=sinkInto(discsAt(B,dx,dz,dy),others);
+   if(f>max(f0,0)+1e-6)return;
+   const cost=hypot(x-want.x,z-want.z)+.5*abs(yawDifference(angle,want.angle))+(f>0?(f>=f0-1e-6?2:1)*f*50:0);
+   if(!best||cost<best.cost)best={cost,x,z,angle}
+  };
+  for(const [B,bx,bz,angle] of [[cur,want.x,want.z,want.angle],[prev,px,pz,pa]]){
+   consider(B,bx,bz,angle,bx,bz);
+   for(const [ax,az] of AWAY)consider(B,bx,bz,angle,bx+ax*step,bz+az*step)
+  }
+  if(!best)best={x:px,z:pz,angle:pa};
+  if(k.leap>.02&&(!best||best.cost>=50*1e-6))k.hop=max(0,(k.hop??1)-dt*6);
+  k.vx=(best.x-px)/max(dt,1e-4);k.vz=(best.z-pz)/max(dt,1e-4);
+  k.x=best.x;k.z=best.z;k.angle=best.angle;locateHeads()
+ }
+ const placed=[discsAt(bodyBalls(m)),...kits.map(k=>discsAt(bodyBalls(k)))];
+ if(!hare.active)return;
+ // A hare that comes near a fox in the picture sits up, turns and bolts;
+ // if a fox walks up to it, it leaves at once.
+ const o=hare,H=discsAt(hareBalls()),mid=H.reduce((m,d)=>m+d[0],0)/H.length;
+ for(const B of placed){
+  if(!clash(H,B,.05))continue;
+  const side=mid>B.reduce((m,d)=>m+d[0],0)/B.length?1:-1;
+  if(o.pause>t){if(clash(H,B,.015)){o.pause=t;o.dir=side;o.paused=true}}
+  else if(o.dir!==side){o.dir=side;if(!o.paused){o.paused=true;o.pause=t+random(.9,1.5)}}
+ }
+ // The same rule for the hare: never deeper into a fox; slide or step out.
+ if(o.prev){
+  const hb=hareBalls(),f1=sinkInto(H,placed,false);
+  if(f1>0){
+   const [px,pz]=o.prev,f0=sinkInto(discsAt(hb,px-o.x,pz-o.z,ground(px,pz)-ground(o.x,o.z)),placed,false);
+   let best=null;
+   for(const [bx,bz] of [[o.x,o.z],[px,pz]])for(const [ax,az] of [[0,0],...AWAY]){
+    const x=bx+ax*step*1.3,z=bz+az*step*1.3,f=sinkInto(discsAt(hb,x-o.x,z-o.z,ground(x,z)-ground(o.x,o.z)),placed,false);
+    if(f>max(f0,0)+1e-6)continue;
+    const cost=hypot(x-o.x,z-o.z)+f*80;
+    if(!best||cost<best.cost)best={cost,x,z}
+   }
+   if(best){o.x=best.x;o.z=best.z}else{o.x=px;o.z=pz}
+  }
  }
 }
 // A growing stem stays bent under a passing muzzle. It straightens once
@@ -2869,7 +3145,9 @@ function hover(dt){
  stirred=max(stirred,t+.5)
 }
 function advance(dt){
- t+=dt;hover(dt);relax(dt);spring(dt);family(dt);scamper(dt);locateHeads();freeStems(dt);flutter(dt);drift(dt);swing(dt)
+ t+=dt;hover(dt);relax(dt);spring(dt);
+ frameCount++;for(const o of [mother,...kits])o.prev=[o.x,o.z,o.angle,o.stand,o.rest,o.bow];hare.prev=[hare.x,hare.z];
+ family(dt);scamper(dt);locateHeads();keepApart(dt);locateHeads();freeStems(dt);flutter(dt);drift(dt);swing(dt)
 }
 
 function lights(){
