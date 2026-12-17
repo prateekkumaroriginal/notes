@@ -203,6 +203,31 @@ float contact(vec3 p){
  return f;
 }
 vec4 wake(vec3 p){return texture(brush,uv(project(p)));}
+// A click is a blow on the turf: a pressure front races out from the root and
+// lays the stems flat outward, they hold for a moment, then spring back with
+// a decaying wobble. xy: outward lean in world space, z: how flat they lie.
+uniform vec4 blasts[4];
+vec4 knock(vec3 p){
+ vec4 k=vec4(0.);
+ for(int i=0;i<4;++i){
+  vec4 b=blasts[i];
+  if(b.w<=0.)continue;
+  vec2 d=p.xz-b.xy;
+  float r=length(d),age=b.z,R=b.w;
+  float front=R*(1.-exp(-age*9.));
+  float reached=1.-smoothstep(front*.86,front+.12*R,r);
+  float crater=1.-smoothstep(R*.55,R*1.08,r);
+  float hold=smoothstep(0.,.05,age)*(1.-smoothstep(1.6,5.,age));
+  float rim=exp(-pow((r-front)/(.2*R),2.))*exp(-age*2.2)*(1.-smoothstep(R*.9,R*1.6,r));
+  float wob=.42*sin(age*8.5-r*3.4)*exp(-age*.75)*smoothstep(.55,1.2,age)*crater;
+  float lay=reached*crater*hold;
+  vec2 dir=d/max(r,.001);
+  k.xy+=dir*(lay*(1.05+.25*sat(r/R))+.65*rim+wob);
+  k.z=max(k.z,lay);
+  k.w=max(k.w,exp(-pow((r-1.06*R)/(.16*R),2.))*hold*reached);
+ }
+ return k;
+}
 float canopy(vec3 p){
  float d=.52*sin(p.x*.54+p.z*.53+time*.146)+.33*cos(p.x*.88-p.z*.21-time*.207)
         +.19*sin(p.x*1.02+p.z*1.46+time*.24);
@@ -247,6 +272,9 @@ void main(){
  vec3 p=position,n=normal;
  mat=int(material+.5);K=color;dye=material-float(mat);
  float beat=rotate.w;
+ // Eyes and face marks on the far side of a head in profile are dropped,
+ // instead of showing through the bridge of the nose as dark dots.
+ float hide=(mat==9||mat==10||(mat==7&&dye>.25))?sign(position.x):0.;
  float morph=pose.x+pose.y+pose.z;
  if(morph>0.){
   p=p*(1.-morph)+standP*pose.x+lieP*pose.y+bowP*pose.z;
@@ -351,8 +379,11 @@ void main(){
    float wave=time*(2.2+4.6*move)-(4.2+3.*move)*u+1.3*back;
    float flap=sin(wave)+.33*sin(2.07*wave+back);
    float breeze=.5+.5*sin(time*.71+back*1.9)*sin(time*.37+.6);
-   float trail=move*(1.02+.22*back)+(.05+.12*breeze)*(.4+.6*u)+u*(.035+.2*move)*flap;
-   float side=.04+.07*breeze*u+.05*u*(1.-move)*sin(time*1.13+2.1*u+back)+.06*move*u*cos(wave);
+   // Cloth drapes: the length near the knot hangs nearly straight and only
+   // the lower part is carried back, so the tails curve instead of standing
+   // out from the collar like a stiff card.
+   float trail=move*(.14+.42*u*u)*(1.+.15*back)+(.03+.08*breeze)*(.3+.7*u)+u*(.03+.11*move)*flap;
+   float side=.015+.035*breeze*u+.035*u*(1.-move)*sin(time*1.13+2.1*u+back)+.03*move*u*cos(wave);
    trail*=air;side*=air;
    vec3 r=p-gaze.xyz;
    r.yz=rot(trail)*r.yz;n.yz=rot(trail)*n.yz;
@@ -385,6 +416,11 @@ void main(){
  P=p;N=n;
  gl_Position=shadows?vec4(2.*shadowPos(p)-1.,1.):project(p);
  if(outline>0.)gl_Position.z+=.4005*.3/gl_Position.w;
+ if(hide!=0.){
+  vec3 sd=vec3(hide,0.,.42);
+  sd.xy=rot(rotate.z)*sd.xy;sd.yz=rot(rotate.y)*sd.yz;sd.zx=rot(rotate.x)*sd.zx;
+  if(dot(normalize(sd),normalize(eye-origin.xyz))<.14)gl_Position=vec4(0.,0.,2.,1.);
+ }
 }`;
 const worldFS='#version 300 es\n'+shared+terrainLight+`
 in vec3 P,N,K;
@@ -414,7 +450,10 @@ void main(){
   vec4 wakeup=texture(brush,st);
   col=turf(base,P,shadow,contact(P),pool(P)*.86,0.);
   float parted=max(smoothstep(.12,.85,length((wakeup.rg*255.-128.)/127.)),.8*smoothstep(.1,.6,wakeup.b));
-  col=mix(col,col*vec3(.5,.43,.33),.75*parted);
+  // Grass knocked flat reads lighter, like a crop circle, with a darker lip.
+  vec4 kb=knock(P);
+  col=mix(col,col*vec3(.6,.55,.45),.6*parted*(1.-kb.z));
+  col=mix(col,vec3(.62,.72,.34)*mix(vec3(.2,.27,.42),vec3(1.),day)*(.8+.2*shadow),.85*kb.z)*(1.-.55*kb.w);
  }
  if(mat==2){
   float f=.5+.5*sin(P.x*4.+sin(P.y*5.)+cos(P.z*3.1));
@@ -435,9 +474,15 @@ void main(){
   vec3 fill=mix(skyFill,vec3(.697,.618,.666),day);
   vec3 keyLight=mix(vec3(.247,.348,.481),sunbeam,day);
   vec3 reflectance=mix(vec3(.186,.188,.215),vec3(.365,.298,.216),day);
-  col=base*(fill+keyLight*(.55+.45*shadow)*key+reflectance*bounce);
+  // By moonlight the coat goes darker and cooler: part of the pigment is
+  // traded for a blue-grey of the same value. Lanterns bring the orange back.
+  vec3 moonCoat=mix(vec3(dot(base,vec3(.3,.55,.15)))*vec3(.6,.72,1.),base,.7)*.74;
+  moonCoat*=1.-.22*smoothstep(.55,.95,dot(base,vec3(.3,.55,.15)));
+  vec3 coat=mix(moonCoat,base,day);
+  col=coat*(fill+keyLight*(.55+.45*shadow)*key+reflectance*bounce);
   col+=mix(vec3(.016,.018,.034),vec3(.071,.035,.06),day)*max(0.,-n.y);
-  col+=mix(vec3(.286,.579,.91),vec3(1.,.678,.243),day)*rim*(.195+.6*key)*(.35+.65*shadow);
+  col+=mix(vec3(.31,.6,1.)*1.7,vec3(1.,.678,.243),day)*rim*(.195+.6*key)*(.35+.65*shadow);
+  col+=night*vec3(.22,.42,.85)*pow(rim,1.4)*(.45+.55*max(0.,n.y+.3));
   // Preserve the coat pigment in moonlight. Warmth comes from the
   // side facing a lantern, with a little transmission through the fur.
   float lamp=firelight(P,n);
@@ -503,13 +548,14 @@ void main(){
  float force=sat(length(push));
  push/=max(1.,length(push));
  push*=1.46-.46*force;
- float press=smoothstep(.06,1.,length(push));
+ vec4 kb=knock(p);
+ float press=max(smoothstep(.06,1.,length(push)),smoothstep(.1,.85,length(kb.xy)));
  float phase=time*1.82+p.x*1.61+p.z*.83;
  float wave=sin(phase)+.44*cos(phase*.47+time);
  float angle=bend.y+.264*wave;
  float h2=h*h;
  vec2 shift=vec2(angle,bend.z)*(.16*h+.84*h2)*(1.-.88*press);
- vec2 bank=vec2(push.x+.24*push.y,push.y*1.56);
+ vec2 bank=vec2(push.x+.24*push.y,push.y*1.56)+kb.xy*vec2(1.25,1.6);
  // Pressed blades lie down outward from the stroke, rolled over so the
  // paler underside of each blade faces up.
  p.xz+=len*(shift+bank*(.34*h+.98*h2));
@@ -517,7 +563,7 @@ void main(){
  p.x+=width;
  p.y+=len*(h-(.3*h+.6*h2)*press)-width*bank.x*h-.045;
  vec3 col=mix(tint*vec3(.344,.514,.606),tint*(1.118+.083*wave),h);
- col=mix(col,tint*vec3(1.2,1.28,.92)+vec3(.07,.075,.035),.62*press*smoothstep(.15,.9,h));
+ col=mix(col,tint*vec3(1.3,1.4,.96)+vec3(.15,.165,.075),.8*press*smoothstep(.1,.8,h));
  col*=1.-.38*press*(1.-h);
  float sh=shade(p+vec3(0.,.066,0.));
  // Light catches the pale undersides in the two banks of the gust.
@@ -525,6 +571,10 @@ void main(){
  vec3 lightColor=turf(col,p,sh,occ,pool(p)*.86,h);
  vec3 silk=mix(vec3(.205,.334,.263),vec3(.46,.352,.063),day);
  lightColor+=silk*gleam*(.093+.98*h2)*mix(.56,1.,occ);
+ // Stems knocked flat by a click show their pale, sunlit undersides.
+ vec3 straw=(vec3(.76,.84,.4)+vec3(.24,.2,.1)*h+.1*tint)*mix(vec3(.2,.27,.42),vec3(1.),day)*(.8+.2*sh);
+ float parted=smoothstep(.06,1.,length(push))*smoothstep(.25,.9,h);
+ lightColor=mix(lightColor,straw*(.82+.1*bend.w),max(.9*kb.z,.62*parted))*(1.-.5*kb.w);
  gl_Position=project(p);
  float edge=smoothstep(3.74,8.7,p.z);
  lightColor*=mix(vec3(1.),vec3(.685,.847,.943),edge);
@@ -549,16 +599,17 @@ void main(){
  open*=mix(.133,1.,smoothstep(.1,.984,contact(p)));
  // The head nods on its stem and rolls back with the spring.
  push/=max(1.,length(push));
- float h=root.w*open*(1.-.42*force);
+ vec4 kb=knock(p);
+ float h=root.w*open*(1.-.42*force)*(1.-.45*kb.z);
  float size=variety.y*open*(1.+.251*b.a);
  vec3 a=point*size;
  a.xz=rot(variety.x+time*.19)*a.xz;
- a.zy=rot(-.69+.31*wave-1.05*push.y)*a.zy;
- a.xy=rot(-1.35*push.x)*a.xy;
+ a.zy=rot(-.69+.31*wave-1.05*push.y-.9*kb.y)*a.zy;
+ a.xy=rot(-1.35*push.x-.9*kb.x)*a.xy;
  float f=petal<.5?point.y:1.;
  p+=petal<.5?vec3(a.x,0.,a.z):a;
  p.y+=f*h;
- p.xz+=f*(vec2(.116*wave,.039*cos(time+p.z))+vec2(push.x+.23*push.y,push.y*1.3)*root.w*open*1.45);
+ p.xz+=f*(vec2(.116*wave,.039*cos(time+p.z))+vec2(push.x+.23*push.y,push.y*1.3)*root.w*open*1.45+kb.xy*root.w*1.1);
  vec3 c=petal<.5?color:petal<1.5?color*tint:color;
  float glow=max(b.a,pool(p)*.76);
  // Moonlight takes most of the colour out of the petals and keeps them only
@@ -647,7 +698,7 @@ const brushWidth=192,brushHeight=120,fieldSize=brushWidth*brushHeight;
 let shadows=false,program;
 const weather=new Float32Array(4),sunPos=new Float32Array(2),direction=new Float32Array(3);
 const petShadows=new Float32Array(9),footsteps=new Float32Array(6),bloomLight=new Float32Array(16),
- lampLight=new Float32Array(9*4);
+ lampLight=new Float32Array(9*4),blastData=new Float32Array(16);
 function shader(type,source){
  const s=gl.createShader(type);gl.shaderSource(s,source);gl.compileShader(s);
  if(!gl.getShaderParameter(s,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(s));
@@ -659,7 +710,7 @@ function link(vertex,fragment){
  if(!gl.getProgramParameter(id,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(id));
  gl.useProgram(id);
  const loc={id};
- for(const k of ['time','aspect','sun','light','daylight','shadowSize','animals','steps','bulbs','flames','origin','rotate','action','shadows','pose','gaze','outline'])
+ for(const k of ['time','aspect','sun','light','daylight','shadowSize','animals','steps','bulbs','flames','origin','rotate','action','shadows','pose','gaze','outline','blasts'])
   loc[k]=gl.getUniformLocation(id,k);
  for(const [i,key] of ['shadowTex','brush','noiseTex'].entries()){
   const s=gl.getUniformLocation(id,key);if(s)gl.uniform1i(s,i)
@@ -678,6 +729,7 @@ function use(prog){
  if(prog.steps)gl.uniform2fv(prog.steps,footsteps);
  if(prog.bulbs)gl.uniform4fv(prog.bulbs,bloomLight);
  if(prog.flames)gl.uniform4fv(prog.flames,lampLight);
+ if(prog.blasts)gl.uniform4fv(prog.blasts,blastData);
  if(prog.shadows)gl.uniform1i(prog.shadows,shadows?1:0)
 }
 function texture(slot,wrap=gl.CLAMP_TO_EDGE){
@@ -879,23 +931,38 @@ function foxHead(){
   return blend(ginger,amber,.19+.49*smooth(.21,1.,p[1]))
  },FUR);
  for(const s of [-1,1]){
-  // Slightly concave ears. The dark tips keep their silhouette against the sky.
+  // Cupped ears with a rounded, furred back. Each ear is turned a little
+  // outward, so the pink inner face still shows when the head is in profile
+  // and the back reads as a solid, rounded shell rather than a flat card.
   const edge=[[.255,.704,.15],[.48,1.043,.122],[.85,1.605,.012],[1.02,1.812,-.054],
    [1.12,1.752,-.072],[1.186,1.31,-.006],[1.205,.787,.024],[1.096,.339,.135],[.694,.492,.393]];
-  const mid=[.86,.923,.135],rear=[.811,.887,-.447];
+  const mid=[.86,.923,.135],turnA=s*.52,ca=cos(turnA),sa=sin(turnA),pv=[s*.75,.6,.15];
+  const R=p=>{const x=p[0]-pv[0],z=p[2]-pv[2];return [pv[0]+x*ca+z*sa,p[1],pv[2]-x*sa+z*ca]};
+  const Rn=n=>unit([n[0]*ca+n[2]*sa,n[1],-n[0]*sa+n[2]*ca]);
   const ear=(p,f,z)=>[s*mix(mid[0],p[0],f),mix(mid[1],p[1],f),mix(mid[2],p[2],f)+z];
+  const centre=[s*.84,1.,-.12],rear=[s*.82,.95,-.42];
+  const shell=(A,B,C,col)=>{
+   let n=normal(A,B,C);
+   const m=[(A[0]+B[0]+C[0])/3-centre[0],(A[1]+B[1]+C[1])/3-centre[1],(A[2]+B[2]+C[2])/3-centre[2]];
+   if(n[0]*m[0]+n[1]*m[1]+n[2]*m[2]<0){n=mul(n,-1);[B,C]=[C,B]}
+   tri(R(A),R(B),R(C),col,EAR,Rn(n))
+  };
   for(let j=0;j<edge.length;j++){
    const a=edge[j],b=edge[(j+1)%edge.length];
-   const A=ear(a,1,0),B=ear(b,1,0),D=ear(a,.808,.085),E=ear(b,.808,.085);
-   const I=ear(a,.683,.073),J=ear(b,.683,.073),tip=j>=1&&j<=5;
-   const n=unit([s*.26,.136,1]);
-   tri(A,B,[s*rear[0],rear[1],rear[2]],tip?coal:ochre,EAR,unit([s*.51,.34,-.82]));
-   quad(A,B,E,D,tip?coal:ginger,EAR,n);quad(D,E,J,I,tip?0x6c3531:amber,EAR,n);
-   tri(I,J,[mid[0]*s,mid[1],mid[2]-.045],j<5?0xe76a55:0xf7956f,EAR,n)
+   const A=ear(a,1,0),B=ear(b,1,0),D=ear(a,.808,.07),E=ear(b,.808,.07);
+   const I=ear(a,.683,.035),J=ear(b,.683,.035),tip=j>=1&&j<=5;
+   const Ab=ear(a,.9,-.13),Bb=ear(b,.9,-.13),Ac=ear(a,.6,-.29),Bc=ear(b,.6,-.29);
+   const back=tip?coal:j===8||j===7?ginger:ochre;
+   shell(A,B,Bb,back);shell(A,Bb,Ab,back);
+   shell(Ab,Bb,Bc,tip?0x3a2430:ochre);shell(Ab,Bc,Ac,tip?0x3a2430:ochre);
+   shell(Ac,Bc,rear,ochre);
+   const n=Rn(unit([s*.26,.136,1]));
+   quad(R(A),R(B),R(E),R(D),tip?coal:ginger,EAR,n);quad(R(D),R(E),R(J),R(I),tip?0x6c3531:amber,EAR,n);
+   tri(R(I),R(J),R([mid[0]*s,mid[1],mid[2]-.16]),j<5?0xe76a55:0xf7956f,EAR,n)
   }
   for(let j=0;j<3;j++){
    const x=.664+j*.12;
-   tri([s*(x-.113),.592,.387],[s*(x+.149),.608,.364],[s*(x+.132),1.107-j*.112,.247],0xffc69c,EAR,front)
+   tri(R([s*(x-.113),.592,.36]),R([s*(x+.149),.608,.337]),R([s*(x+.132),1.107-j*.112,.2]),0xffc69c,EAR,Rn(front))
   }
   // Fine locks grow out of the mask and trail behind the jaw. Keep the cheek plane flat in profile.
   for(let i=0;i<3;i++){
@@ -911,10 +978,10 @@ function foxHead(){
   oval(x-s*.012,.072,z+.067,.106,.135,.062,0x1a1321,EYES+.2,17,10);
   oval(x-s*.047,.136,z+.12,.046,.048,.018,0xfffce7,SHINE+.2,10,7);
   oval(x+s*.037,-.036,z+.104,.023,.023,.012,0xffcc81,SHINE+.2,9,6);
-  oval(s*.497,.397,.754,.133,.054,.052,cream,FUR,13,7,0,s*.171);
+  oval(s*.497,.397,.754,.133,.054,.052,cream,FUR+.3,13,7,0,s*.171);
   for(let i=0;i<3;i++){
    const j=i-1;
-   oval(s*(.735+.097*j),-.142-.072*cos(j*2.1),.773-.065*j,.031,.018,.027,0xfdbc82,FUR,6,4)
+   oval(s*(.735+.097*j),-.142-.072*cos(j*2.1),.773-.065*j,.031,.018,.027,0xfdbc82,FUR+.3,6,4)
   }
  }
  // A tapering muzzle with a dark central seam and two short upturned corners.
@@ -1063,7 +1130,7 @@ function vixen(pose){
  pose.knot=knot;
  const centre=(j,s)=>{
   const h=knot[1]-s-.05,over=.5*(-h+sqrt(h*h+.004));
-  return [knot[0]-.2*smooth(0,.32,s)-.05*s-.5*over,.05+.5*(h+sqrt(h*h+.004)),
+  return [knot[0]-.09*smooth(0,.32,s)-.02*s-.5*over,.05+.5*(h+sqrt(h*h+.004)),
    knot[2]+(j?-.13:.1)*smooth(0,.5,s)-.05*s-.82*over,over]
  };
  for(let j=0;j<2;j++){
@@ -1197,7 +1264,7 @@ function terrain(){
 }
 const vermilion=0xd43819,scarlet=0xfb5527,lacquer=0x272638,wood=0x5a312c,
  ash=0x6f766e,slate=0x424c53,rope=0xe1a552,ivory=0xffecb9;
-let gateX,gateZ,gateScale,treeX,treeZ,lanterns=[],pendants=[],stones=[],limbs=[];
+let lupines=[],gateX,gateZ,gateScale,treeX,treeZ,lanterns=[],pendants=[],stones=[],limbs=[];
 function paving(x,z,w,d,y,high=.16,col=ash){
  const n=9,offset=random(0,TAU);
  let prev;
@@ -1367,12 +1434,23 @@ function shrine(){
  stoneLight(onPlane(.874,.625,-.742)[0],-.742,2.348*scale);
  stoneLight(onPlane(.129,.639,-.32)[0],-.32,2.228*scale)
 }
+// Rounded field stones: one smooth, lumpy boulder with soft shading and a
+// cushion of moss over the crown that frays out down the sides.
 function rock(x,z,r){
- const y=ground(x,z),h=random(.51,1.038)*r;
- oval(x,y-.062,z,r,h,.893*r,pick([0x56575f,0x555e60,0x566669,0x746660]),ROCK,8,5,.14);
- if(random()<.851){
-  oval(x+.046*r,y+.603*h,z,.821*r,.437*h,.721*r,pick([0x688342,0x7e9739,0x4c753d]),ROCK,7,4,.13)
- }
+ const y=ground(x,z),h=random(.51,1.038)*r*.82;
+ const stone=pick([0x6b6f76,0x66706f,0x6c7676,0x7a716b]);
+ const mossy=random()<.851,moss=mossy?pick([0x6c8f45,0x7c9a46,0x58843f]):stone;
+ const k=n=>{const v=sin(x*12.9898+z*78.233+n*37.719)*43758.5453;return v-floor(v)};
+ const ph=k(1)*TAU,lean=(k(2)-.5)*.3,flat=.8+.25*k(3);
+ skin(14,8,(a,f)=>{
+  const b=(f-.5)*PI,c=cos(b),v=sin(b);
+  const lump=1+.1*sin(2*a+ph)+.06*sin(3*a+2.1*ph)*c+.05*cos(5*a+ph)*c*c;
+  const top=v>0?pow(v,flat)*h:v*h*.3;
+  return [x+c*lump*r*cos(a)+lean*top,y-.07*r+top,z+c*lump*.86*r*sin(a)]
+ },(a,f,p)=>{
+  const up=(p[1]-y)/max(.01,h)+.16*sin(3*a+ph)+.08*sin(7*a);
+  return blend(blend(stone,0x8f9692,.18*smooth(.2,.9,up)),moss,mossy?smooth(.42,.62,up):0)
+ },ROCK)
 }
 function pine(x,z,h,far=false){
  // Keep the projected roof and windows visible through the torii. A simple
@@ -1582,6 +1660,7 @@ function foliage(x,z,r,n=9){
 }
 function lupine(x,z,h,col){
  const y=ground(x,z),lean=random(-.25,.25);
+ lupines.push([x,z]);
  beam([x,y,z],[x+lean,y+h,z],.025*h,0x417a39,LEAF,5);
  for(let i=0;i<18;i++){
   const f=i/18,a=i*2.4,r=h*(.051-.027*f),q=.406+f*.594;
@@ -1724,20 +1803,23 @@ function leveret(){
   sweep([[s*.11,.44,.36,.07],[s*.12,.26,.39,.055],[s*.12,.06,.42,.045]],fur,HARE+.4,7,5,0,right);
   oval(s*.12,.04,.47,.055,.04,.08,pale,HARE+.4,8,5)
  }
- // Head: a rounded skull with a soft, pale muzzle and a pink nose.
- oval(0,.86,.5,.19,.18,.22,fur,HARE,14,10);
- oval(0,.79,.68,.12,.1,.11,pale,HARE,12,8);
- oval(0,.84,.78,.035,.025,.022,0xd98a86,HARE,7,5);
+ // Head: a round skull, full cheeks, a soft pale muzzle and a pink nose.
+ oval(0,.88,.5,.215,.205,.235,fur,HARE,16,11);
+ oval(0,.8,.7,.135,.11,.12,pale,HARE,12,8);
+ oval(0,.85,.805,.038,.028,.024,0xd98a86,HARE,7,5);
  for(const s of [-1,1]){
-  oval(s*.045,.765,.735,.05,.045,.05,pale,HARE,8,5);
-  oval(s*.13,.9,.6,.055,.065,.05,0x2a1720,EYES,10,7);
-  oval(s*.152,.92,.628,.017,.02,.012,0xfffbe8,SHINE,8,5);
-  oval(s*.162,.955,.5,.05,.03,.07,blend(fur,pale,.4),HARE,8,5);
-  // Long ears: a flat, rounded blade with a pink lining and dark tips.
-  const ear=[[s*.07,.98,.42,.055,.03],[s*.1,1.22,.34,.085,.032],[s*.13,1.47,.27,.075,.028],
-   [s*.145,1.64,.22,.045,.02],[s*.15,1.72,.2,.004,.004]];
-  sweep(ear,f=>f>.8?0x5a3a2e:blend(fur,back,.3),HARE-.2,9,10,0,[1,0,0]);
-  sweep(ear.map(([x,y,z,r],i)=>[x,y+.01,z+.028,r*(i===4?1:.58),.012]),f=>blend(0xf1a99c,0xe7887f,f),HARE-.2,6,9,0,[1,0,0])
+  oval(s*.1,.8,.6,.12,.11,.13,fur,HARE,10,7);
+  oval(s*.05,.775,.755,.055,.05,.055,pale,HARE,8,5);
+  oval(s*.145,.93,.61,.06,.07,.055,0x2a1720,EYES,10,7);
+  oval(s*.168,.952,.64,.019,.022,.013,0xfffbe8,SHINE,8,5);
+  oval(s*.17,.985,.5,.055,.032,.075,blend(fur,pale,.4),HARE,8,5);
+  // Two long, full ears: broad front to back so they read in profile, a
+  // pink lining on the outer face and dark tips. The pair splays into a V
+  // and one is laid further back than the other, so they never merge.
+  const back=s>0?.24:-.1,ear=[[s*.08,1.,.44,.06,.07],[s*.12,1.24,.36-back*.4,.08,.115],[s*.16,1.48,.29-back,.075,.11],
+   [s*.185,1.66,.23-back*1.5,.055,.075],[s*.195,1.76,.2-back*1.8,.006,.008]];
+  sweep(ear,f=>f>.82?0x5a3a2e:blend(fur,back>0?0xa87452:fur,.3),HARE-.2,10,12,0,[1,0,0]);
+  sweep(ear.map(([x,y,z,r,q],i)=>[x+s*(r*.9+.012),y+.01,z+.01,i===4?.004:.014,q*.68]),f=>blend(0xf1a99c,0xe7887f,f),HARE-.2,6,10,0,[1,0,0])
  }
  // Cotton tail.
  oval(0,.62,-.66,.12,.12,.1,0xfffaf0,HARE,10,6);
@@ -1748,7 +1830,14 @@ function scamper(dt){
  const o=hare,half=(CAMERA-o.z)*F*aspect+1.6;
  if(!o.active){
   if(t>o.next){
-   o.active=true;o.dir=random()<.5?-1:1;o.z=random(6.4,8.4);o.x=-o.dir*((CAMERA-o.z)*F*aspect+1.5);
+   o.active=true;o.dir=random()<.5?-1:1;
+   // Take the lane furthest from the lupine clumps on the near bank.
+   let best=1e9;
+   for(let k=0;k<7;k++){
+    const z=6.2+k*.35+random(-.1,.1);
+    const cost=lupines.reduce((c,[,lz])=>c+exp(-(((lz-z)/.7)**2)),0);
+    if(cost<best){best=cost;o.z=z}
+   }o.x=-o.dir*((CAMERA-o.z)*F*aspect+1.5);
    o.paused=false;o.stopAt=random(-.45,.45)*half;o.hp=0;o.yaw=o.dir*1.45
   }
   return
@@ -1773,14 +1862,17 @@ function scamper(dt){
  if(!o.paused&&(o.x-o.stopAt)*o.dir>0&&air===0){o.paused=true;o.pause=t+random(2,3.6)}
  if(abs(o.x)>half){o.active=false;o.next=t+random(14,26)}
 }
+// A distant bird seen head-on: two arched wings in the picture plane, so the
+// silhouette is a clear 'M' and each wingbeat lifts and drops the tips.
 function swift(){
  for(const s of [-1,1]){
-  const a=[0,0,.201],b=[s*.78,.021,.397],c=[s*1.383,.038,-.376];
-  tri(a,b,[s*.69,0,.091],0x293052,BIRD,up);
-  tri(b,c,[s*.69,0,.091],0x293052,BIRD,up);
-  tri([0,0,-.176],[s*.314,0,-.787],[0,0,-.354],0x293052,BIRD,up)
+  const pts=[[0,0,.1],[s*.28,.1,.085],[s*.6,.2,.07],[s*.92,.12,.05],[s*1.22,-.04,.032],[s*1.42,-.16,.008]];
+  for(let i=1;i<pts.length;i++){
+   const [x0,y0,w0]=pts[i-1],[x1,y1,w1]=pts[i];
+   quad([x0,y0-w0,0],[x1,y1-w1,0],[x1,y1+w1*.6,0],[x0,y0+w0*.6,0],0x2b3150,BIRD,front)
+  }
  }
- oval(0,0,0,.119,.094,.529,0x292943,BIRD,7,4)
+ oval(0,-.02,0,.12,.1,.12,0x262a44,BIRD,8,5)
 }
 
 let hareMesh,background,land,props,flowers,head,trotBody,vixenBody,trotTail,vixenTail,daisyMesh,flowerMesh,stemMesh,seedMesh,bug,bird;
@@ -1799,7 +1891,7 @@ function createScene(){
  gateX=mix(9.15*spread,onPlane(.635,.293,gateZ)[0],smooth(1.175,.477,aspect));
  gateScale=min(scale,(onPlane(.956,.135,gateZ)[0]-gateX)/6.58);
  treeX=-10.986*spread;treeZ=-5.672;
- lanterns=[];pendants=[];stones=[];limbs=[];glints=[];visitors=[];birds=[];petals=[];cursor=null;travel=0;
+ lanterns=[];pendants=[];stones=[];limbs=[];lupines=[];glints=[];visitors=[];birds=[];petals=[];cursor=null;travel=0;
  mainVAO=vao();
  background=mesh(ranges);land=mesh(terrain);
  props=mesh(()=>{grove();shrine();cherry()});
@@ -1899,7 +1991,7 @@ function stamp(u,v,du,dv,r=.099,power=1,ring=0,squash=1){
   const dx=px-along*tx,dy=py-along*ty,m=.882/max(.006,sqrt(dx*dx+dy*dy));
   const f=w*1.32,blend=clamp((w-.46*heat[id])*2.38);
   // Comb the middle of the swath along the stroke and the banks outward.
-  const lead=ring?.17:.55;
+  const lead=ring?.17:.3;
   bendX[id]=mix(bendX[id],clamp((m*dx+lead*tx)*f,-1,1),blend);
   bendZ[id]=mix(bendZ[id],clamp((m*dy+lead*ty)*f,-1,1),blend);
   // A passing pressure front releases the stems behind it almost at
@@ -1967,9 +2059,17 @@ function drift(dt){
   const a=t*p.spin+p.p;
   const soft=p.type===1||p.type===6;
   p.age+=dt;
+  if(p.type===8){
+   // Pollen: thrown up, stopped by the air, then sinking slowly and swaying.
+   if(p.age>4.2)continue;
+   const k=exp(-2.4*dt);p.vx=p.vx*k+.25*dt;p.vz*=k;p.vy=max(-.42,p.vy*k-2.2*dt);
+   p.x+=(p.vx+.22*sin(a))*dt;p.y+=p.vy*dt;p.z+=p.vz*dt;
+   const h=ground(p.x,p.z)+.12;if(p.y<h){p.y=h;p.vy=0}
+   petals[alive++]=p;continue
+  }
   if(p.type===7){
    // A pale puff of pollen dust: thrown out fast, stopped by the air, rising a little.
-   if(p.age>.95)continue;
+   if(p.age>1.5)continue;
    const k=exp(-6.5*dt);p.vx*=k;p.vy=p.vy*k+.5*dt;p.vz*=k;
    p.x+=p.vx*dt;p.y+=p.vy*dt;p.z+=p.vz*dt;petals[alive++]=p;continue
   }
@@ -1991,7 +2091,7 @@ function drift(dt){
  petals.length=alive
 }
 function moveWind(u,v,dx,dy,first){
- const d=hypot(dx,dy),r=.118+.03*smooth(0,.049,d);
+ const d=hypot(dx,dy),r=.074+.02*smooth(0,.049,d);
  const count=clamp(ceil(d/.018),1,92),len=max(.001,d);
  if(first)travel=0;
  for(let j=0;j<count;j++){
@@ -2003,6 +2103,9 @@ function moveWind(u,v,dx,dy,first){
   travel=min(.024,travel-n/150);
   if(!n||[mother,...kits].some(o=>hypot((o.u-a)*aspect,o.v-b)<o.radius*2.2))continue;
   const [x,y,z]=soil(a,b+.024),vX=dx/len,vY=dy/len;
+  // A soft puff of pollen dust kicked out of the parted stems.
+  if(random()<.3)particle(x+random(-.2,.2),y+random(.25,.5),z+random(-.2,.2),-vY*random(-1.6,1.6)+vX,random(.3,1.),vX*random(-1.2,1.2)+vY,
+   random(.2,.34)*sqrt(scale),pick([0xfffbe8,0xfff3c4,0xffffff]),7);
   for(let i=0;i<n;i++){
    const side=random(-2.1,2.1),l=random(.42,1.68),p=random();
    const kind=p<.1?3:p<.55?4:1;
@@ -2097,29 +2200,49 @@ function plant(u,v){
  mother.attention=t+3.2;mother.focus=root;mother.aimV=b;mother.aimU=a;
  for(const k of kits){
   k.attention=0;k.pursuit=0;k.startle=0;
-  // Cubs close by hop on the spot, then trot over.
-  if(hypot(k.x-x,k.z-z)<9*scale&&t>k.jumpAt+.9){k.jumpAt=t+.06+.13*k.index;k.landed=false}
+  // Cubs in reach spring at the thump: a crouch, then a leap toward it.
+  const dx=x-k.x,dz=z-k.z,r=hypot(dx,dz);
+  if(r<9*scale&&t>k.jumpAt+.6){
+   k.jumpAt=t+.05+.16*k.index;k.landed=false;
+   const a=atan2(dx,dz);
+   if(abs(a)<2.1)k.angle=orient(k.angle,a,.7);
+   const v=clamp((r-2.8*scale)*1.6,0,4.2*scale);
+   k.vx=v*dx/max(r,.01);k.vz=v*dz/max(r,.01);k.lunge=t+.6
+  }
  }
- // A ring of pale dust bursts out low over the grass first, so the tap
- // reads instantly even over yellow flowers, then the petals follow.
- for(let j=0;j<22;j++){
-  const f=j*TAU/22+random(-.12,.12),r=random(3.6,6.2)*sqrt(scale);
-  particle(x+cos(f)*.2,y+random(.18,.42),z+sin(f)*.2,cos(f)*r,random(.3,1.4),sin(f)*r*.85,
-   random(.2,.34)*sqrt(scale),pick([0xffffff,0xfdfcf4,0xf4f7ff]),7)
+ // Butterflies in reach are blown off their line, then drift back.
+ for(const b of visitors){
+  const ex=b.x-x,ez=b.z-z,r=hypot(ex,ez)||.01;
+  if(r>4.6*scale)continue;
+  const f=smooth(4.6*scale,.5,r);
+  b.vx=ex/r*(3.2+4.5*f)*scale;b.vz=ez/r*(2.2+3*f);b.vy=(2.2+2.6*f)*scale;
+  b.alarm=t+1.607
  }
- const colors=[0xff796a,0xffbe38,0xfff4c9,0xf94c6b,0xffabb1];
+ // A thump: a ring of pale dust skims out over the grass, then a fountain of
+ // petals and pollen goes up and drifts down over the next few seconds.
  const lift=sqrt(scale);
- for(let j=0;j<32;j++){
-  const f=j*2.39996+o.phase,r=random(2.1,5.91)*lift;
-  const size=(j%3?random(.077,.119):random(.141,.189))*lift;
-  particle(x+cos(f)*.238,y+random(.294,.536),z+sin(f)*.215,cos(f)*r,random(1.96,5.156)*lift,
-   sin(f)*r*.818,size,pick(colors),6)
+ for(let j=0;j<30;j++){
+  const f=j*TAU/30+random(-.1,.1),r=random(3.2,5.6)*lift;
+  particle(x+cos(f)*.25,y+random(.12,.36),z+sin(f)*.22,cos(f)*r,random(.4,1.6),sin(f)*r*.85,
+   random(.32,.56)*lift,pick([0xffffff,0xfdfcf4,0xfff6dc]),7)
  }
- for(let j=0;j<48;j++){
-  const f=random(0,TAU),r=random(.58,6.77)*lift;
-  const star=j%6===0;
+ const colors=[0xff796a,0xffbe38,0xfff4c9,0xf94c6b,0xffabb1,0xffd9e0];
+ for(let j=0;j<64;j++){
+  const f=j*2.39996+o.phase,r=random(.8,4.4)*lift;
+  const size=(j%3?random(.085,.13):random(.13,.18))*lift;
+  particle(x+cos(f)*.3,y+random(.3,.6),z+sin(f)*.26,cos(f)*r,random(2.6,5.2)*lift,
+   sin(f)*r*.8,size,pick(colors),6)
+ }
+ for(let j=0;j<46;j++){
+  const f=random(0,TAU),r=random(.3,3.4)*lift;
+  particle(x+cos(f)*.2,y+.4,z+sin(f)*.2,cos(f)*r,random(2.2,5.4)*lift,sin(f)*r*.8,
+   random(.07,.15)*lift,pick([0xfffbe0,0xfff2a8,0xffe680,0xffffff]),8)
+ }
+ for(let j=0;j<30;j++){
+  const f=random(0,TAU),r=random(.58,6.)*lift;
+  const star=j%5===0;
   particle(x,y+.435,z,cos(f)*r,random(2.23,6.164)*lift,sin(f)*r,
-   (star?random(.132,.226):random(.039,.082))*lift,pick([0xffffff,0xfffbea,0xfff4c4,0xffe58a]),star?3:4)
+   (star?random(.15,.25):random(.045,.09))*lift,pick([0xffffff,0xfffbea,0xfff4c4,0xffe58a]),star?3:4)
  }
 }
 function dropLily(o){
@@ -2341,6 +2464,16 @@ function family(dt){
   o.tz=clamp(o.tz,-4.013,6.987);
   const w=(CAMERA-o.tz)*F*aspect*(play?.689:.782);
   o.tx=clamp(o.tx,-w,w);
+  // Never let the two cubs aim for the same patch of grass.
+  if(i===1){
+   // Side by side in the picture, not stacked one behind the other.
+   const k=kits[0],ex=o.tx-k.tx,ez=o.tz-k.tz,needX=(k.s+o.s)*2.5;
+   if(abs(ex)<needX&&abs(ez)<(k.s+o.s)*3.2){
+    let side=abs(ex)>.05?Math.sign(ex):(o.x>k.x?1:-1);
+    if(abs(k.tx+side*needX)>w)side=-side;
+    o.tx=clamp(k.tx+side*needX,-w,w)
+   }
+  }
   clearView(o,dt);
   const dx=o.tx-o.x,dz=o.tz-o.z,dist=hypot(dx,dz);
   let vx=dx,vz=dz;
@@ -2383,7 +2516,8 @@ function family(dt){
   if(abs(angle-o.angle)>PI&&abs(angle)>1.8&&abs(o.angle)>1.8)angle=Math.sign(o.angle)*2.144;
   o.angle=mix(o.angle,angle,rate);
   if(!scared)speed*=clamp(.317+.957*cos(yawDifference(o.angle,target)));
-  const f=1-exp(-dt*(play?12.4:7.47));
+  const f=o.lunge>t?dt*1.5:1-exp(-dt*(play?12.4:7.47));
+  if(o.lunge>t)o.angle=orient(o.angle,clamp(atan2(o.vx,o.vz),-2.144,2.144),1-exp(-dt*12));
   o.vx=mix(o.vx,speed*sin(target),f);o.vz=mix(o.vz,speed*cos(target),f);
   o.x+=o.vx*dt;o.z+=o.vz*dt;
   {
@@ -2394,6 +2528,7 @@ function family(dt){
    const keep=1.05*ps+1.25*o.s;
    if(r<keep){const k=min(1,dt*10)*(keep-r)/r;o.x+=ex*k;o.z+=ez*k}
   }
+  separate(o,dt);
   const pace=hypot(o.vx,o.vz);
   o.phase+=dt*pace/max(.06,o.s)*3.103;o.gait=clamp(pace/(1.318*o.s));
   const angleAim=aim?clamp(looking,-1.379,1.379):angle+.331*sin(t*1.786+i);
@@ -2406,6 +2541,33 @@ function family(dt){
     -.054+.226*smooth(.182,.978,sin(1.726*t+i*4.39))*(1-o.gait);
   o.pitch=mix(o.pitch,bow,1-exp(-dt*5.276));
   o.tilt=(watch?.165:.077)*cos(t*2.77+i)
+ }
+}
+// Bodies are a chain of balls along the spine: chest/head, belly, haunch
+// and brush. Cubs (and the hare) keep a hard minimum distance between any
+// two of them, so heads never sink into a sibling's cheek.
+function spine(o){
+ const a=sin(o.angle),c=cos(o.angle),s=o.s;
+ return [[1.25,.9],[.1,.95],[-1.2,.9],[-2.6,.55]].map(([k,r])=>[o.x+a*k*s,o.z+c*k*s,r*s])
+}
+function separate(o,dt){
+ const others=kits.filter(k=>k!==o).map(k=>spine(k));
+ if(hare.active)others.push([[hare.x,hare.z,.7*scale],[hare.x-hare.dir*.35*scale,hare.z,.6*scale]]);
+ for(let pass=0;pass<6;pass++){
+  let worst=0,px=0,pz=0;
+  const mine=spine(o);
+  for(const body of others)for(const [x,z,r] of body)for(const [X,Z,R] of mine){
+   const ex=X-x,ez=Z-z,d=hypot(ex,ez)||.001,over=r+R-d;
+   if(over>worst){worst=over;px=ex/d;pz=ez/d}
+  }
+  if(worst<=0)break;
+  // Prefer stepping aside over stepping behind, so both stay readable.
+  const n=hypot(px,pz*.45)||1,bx=px/n,bz=pz*.45/n,step=worst/max(.35,bx*px+bz*pz)+.002;
+  px=bx;pz=bz;
+  o.x+=px*step;o.z+=pz*step;
+  // Bleed off velocity into the other body so they slide past each other.
+  const into=o.vx*px+o.vz*pz;
+  if(into<0){o.vx-=into*px;o.vz-=into*pz}
  }
 }
 // A growing stem stays bent under a passing muzzle. It straightens once
@@ -2425,8 +2587,24 @@ function freeStems(dt){
   b.room=mix(b.room,space,1-exp(-dt*(b.room>space?14:3.933)))
  }
 }
+// Balls fitted to the actual modelled pose: spine rings, brush and paws,
+// blended the way the GPU blends the vixen's four poses.
+const kitTail=[[0,1.452,-1.21,.217],[.155,1.213,-1.947,.432],[.294,1.086,-2.749,.598],[.308,1.129,-3.364,.554],[.232,1.383,-3.895,.364]];
+function furBalls(o){
+ const adult=o===mother,s=o.s,base=o.base??ground(o.x,o.z),pts=[];
+ const w=adult?[1-o.stand-o.rest-o.bow,o.stand,o.rest,o.bow]:[0,1,0,0];
+ const mixP=f=>f(poses[0]).map((_,k)=>poses.reduce((v,q,i)=>v+w[i]*f(q)[k],0));
+ for(const i of [1,3,5,7]){const [y,z,W,d]=mixP(q=>q.spine[i]);pts.push([0,y,z,max(W,d)])}
+ const tail=adult?[1,2,3,4,5].map(i=>mixP(q=>q.tail[i])):kitTail;
+ for(const [x,y,z,r] of tail)pts.push([x,y,z,max(r,.25)]);
+ for(const leg of ['fore','rear'])for(const m of [-1,1]){const [x,y,z]=mixP(q=>q[leg][4]);pts.push([m*x,y+.1,z+.15,.38])}
+ const balls=pts.map(([x,y,z,r])=>{const q=turn(x*s,y*s,z*s,o.angle);return [o.x+q[0],base+q[1],o.z+q[2],r*s*1.08]});
+ balls.push([o.hx,o.hy+.2*s,o.hz,1.25*s]);
+ return balls
+}
 function flutter(dt){
  const active=seeds.filter(s=>s.age<16),family=[mother,...kits];
+ const boxes=family.map(q=>silhouette(q,q===mother)),bodies=family.map(furBalls);
  for(const [i,b] of visitors.entries()){
   const a=t*b.speed+b.p,alarm=clamp((b.alarm-t)/1.607);
   let x=b.homeX+1.936*cos(a)*spread,z=b.homeZ+1.536*sin(1.324*a);
@@ -2466,11 +2644,48 @@ function flutter(dt){
   }
   if(b.vy>0)b.vy*=exp(-dt*14*smooth(ceiling-.528,ceiling,b.y));
   b.x+=b.vx*dt;b.y=clamp(b.y+b.vy*dt,floorY,ceiling);b.z+=b.vz*dt;
+  // Do not hover over a coat in the picture either: a butterfly in front of
+  // a fox's silhouette slides off sideways and up toward the nearer edge.
+  for(const [n,q] of family.entries()){
+   const [u0,u1,v0,v1]=boxes[n],[u,v,d]=projectPoint(b.x,b.y,b.z),cu=(u0+u1)/2,hw=(u1-u0)*.5;
+   if(d<q.d+2.5*q.s&&abs(u-cu)<hw&&v>v0+.1*(v1-v0)&&v<v1){
+    const side=u>cu?1:-1,k=dt*(1.6-abs(u-cu)/hw)*16*scale;
+    b.vx+=side*k*d*.12;b.vy+=k*.25
+   }
+  }
+  // Never inside a fox: the bodies are balls along the spine plus the head.
+  // A butterfly that drifts in is set back on the surface and nudged up and out.
+  for(const balls of bodies){
+   for(const [X,Y,Z,R] of balls){
+    const ex=b.x-X,ey=b.y-Y,ez=b.z-Z,d=hypot(ex,ey,ez)||.001,keep=R+b.s*1.3+.12*scale;
+    if(d<keep){
+     const nx=ex/d,ny=ey/d+.35,nz=ez/d,m=hypot(nx,ny,nz);
+     b.x=X+nx/m*keep;b.y=max(Y+ny/m*keep,floorY);b.z=Z+nz/m*keep;
+     const into=b.vx*nx+b.vy*ny+b.vz*nz;
+     if(into<0){b.vx-=into*nx/m;b.vy-=into*ny/m;b.vz-=into*nz/m}
+    }
+   }
+  }
   b.flap+=dt*(13.13+2.365*b.speed+alarm*7.316)
  }
 }
+// A hand resting over the meadow still presses the stems apart. The patch
+// under it breathes and swirls a little, and now and then lets off pollen.
+function hover(dt){
+ if(!cursor||cursor.v<.47||reduceMotion.matches)return;
+ const {u,v}=cursor,a=t*2.3;
+ stamp(u,v+.008,cos(a)*.01,sin(a)*.01,.062+.01*sin(t*3.1),.9+.15*sin(t*5.7),0,1);
+ if(random()<dt*3.2&&petals.length<900){
+  const [x,y,z]=soil(u,v+.02),f=random(0,TAU);
+  particle(x+cos(f)*.2,y+random(.2,.45),z+sin(f)*.15,cos(f)*random(.4,1.4),random(.4,1.2),sin(f)*random(.3,1),
+   random(.18,.3)*sqrt(scale),pick([0xfffbe8,0xfff3c4]),7);
+  if(random()<.6)particle(x,y+.3,z,cos(f)*random(.3,1.1),random(1.2,2.6),sin(f)*random(.3,.9),random(.06,.11)*sqrt(scale),
+   pick([0xfffbe0,0xfff2a8,0xffe680]),8)
+ }
+ stirred=max(stirred,t+.5)
+}
 function advance(dt){
- t+=dt;relax(dt);spring(dt);family(dt);scamper(dt);locateHeads();freeStems(dt);flutter(dt);drift(dt);swing(dt)
+ t+=dt;hover(dt);relax(dt);spring(dt);family(dt);scamper(dt);locateHeads();freeStems(dt);flutter(dt);drift(dt);swing(dt)
 }
 
 function lights(){
@@ -2506,6 +2721,13 @@ function lights(){
   const h=o.len+o.r*1.175;
   lampLight[j++]=o.x+sin(o.angle)*h;lampLight[j++]=o.y-cos(o.angle)*h;lampLight[j++]=o.z;
   lampLight[j++]=o.r*o.r*(20+1.2*sin(4.35*t+o.p))
+ }
+ // Recent clicks knock the turf flat for a few seconds.
+ blastData.fill(0);
+ for(let i=0,k=0;i<seeds.length&&k<4;i++){
+  const o=seeds[seeds.length-1-i];
+  if(o.age>6)continue;
+  blastData.set([o.x,o.z,o.age,1.45*scale],4*k++)
  }
  bloomLight.fill(0);
  for(let i=0;i<min(seeds.length,4);i++){
@@ -2594,7 +2816,7 @@ function actors(){
 function creatures(){
  fox(mother,true);for(const k of kits)fox(k,false);
  if(hare.active){
-  const s=.72*scale,o=hare;
+  const s=.98*scale,o=hare;
   draw(hareMesh,o.x,ground(o.x,o.z)+.03+.6*s*o.lift,o.z,s,o.yaw,o.tip||0,0,o.x*3,1,o.hind||0,o.fore||0,o.ears||0)
  }
 }
@@ -2609,19 +2831,21 @@ function flight(){
  }
  for(const o of birds){
   const a=o.p+t*.316,u=((o.i%6)*.028+t*.027+.275+floor(o.i/6)*.525)%1.324-.153;
-  const v=.141+.054*sin(t*.139+floor(o.i/6))+.014*cos(a)+abs(o.i%6-3)*.014;
+  // A loose skein high in the open sky, above the summit line.
+  const v=.032+.016*sin(t*.139+floor(o.i/6))+.006*cos(a)+abs(o.i%6-3)*.007;
   const [x,y,z]=onPlane(u,v,-27.9+.658*sin(a));
-  draw(bird,x,y,z,o.s,1.163,.1*cos(a),.184*sin(a),t*4.348+o.p)
+  const glide=sin(t*.5+o.p)>.3;
+  draw(bird,x,y,z,o.s*.85,.2*sin(a*.5),0,.1*sin(a),glide?-.25:t*7.2+o.p)
  }
  // Nearer birds drift across the open sky by day in a loose line, mostly
  // gliding, with a short burst of wingbeats now and then.
  if(skyDay>.25)for(let i=0;i<5;i++){
   const lane=i%2,a=t*.021*(1+.12*lane)+i*.093+lane*.41;
-  const u=(a%1.36)-.18,v=.06+.035*i%.11+.03*sin(t*.23+i*1.7)+.05*lane;
+  const u=(a%1.36)-.18,v=.025+.012*i%.04+.012*sin(t*.23+i*1.7)+.02*lane;
   const [x,y,z]=onPlane(u,v,-7.5-3*lane-.6*i);
-  const beat=sin(t*.43+i*2.3)>.6?t*(9+i)+i:-.3;
-  draw(bird,x,y+.25*sin(t*.6+i),z,(.78+.07*i)*sqrt(scale)*smooth(.25,.45,skyDay),PI/2-.12*cos(t*.3+i),
-   .06*sin(t*.5+i),.16*sin(t*.37+i*.9),beat)
+  const beat=sin(t*.43+i*2.3)>.2?t*(8+i)+i:-.25;
+  draw(bird,x,y+.15*sin(t*.6+i),z,(.36+.03*i)*sqrt(scale)*smooth(.25,.45,skyDay),.18*cos(t*.3+i),
+   .05*sin(t*.5+i),.14*sin(t*.37+i*.9),beat)
  }
 }
 function sprite(x,y,z,size,col,opacity,angle=0,sy=1,kind=0){
@@ -2641,8 +2865,12 @@ function motes(){
  use(air);gl.bindVertexArray(spriteVAO);gl.depthMask(false);gl.enable(gl.BLEND);
  for(const p of petals){
   if(p.type===7){
-   const f=p.age/.95;
+   const f=p.age/1.5;
    sprite(p.x,p.y,p.z,p.s*(.7+1.6*sqrt(f)),tone(p.col,mix(.55,1,skyDay)),.82*(1-smooth(.25,1,f))*smooth(0,.06,p.age),0,.8,2);
+   continue
+  }
+  if(p.type===8){
+   sprite(p.x,p.y,p.z,p.s,tone(p.col,mix(.6,1,skyDay)),.95*smooth(0,.1,p.age)*(1-smooth(2.8,4.2,p.age)),0,1,0);
    continue
   }
   if(p.type!==1&&p.type!==6)continue;
@@ -2654,7 +2882,7 @@ function motes(){
  }
  flush(false);
  const night=1-skyDay;
- for(const p of petals)if(p.type!==1&&p.type!==6&&p.type!==7){
+ for(const p of petals)if(p.type!==1&&p.type!==6&&p.type!==7&&p.type!==8){
   const a=1.218*(t-p.rest)+p.p;
   sprite(p.x,p.y,p.z,p.s,p.col,(.2+.8*smooth(0,.154,p.age))*(1-smooth(.45,1.15,p.age)),a,1,p.type)
  }
