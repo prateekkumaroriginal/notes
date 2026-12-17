@@ -172,112 +172,107 @@ footer a { color: var(--dim); }
   pre, pre code { white-space: pre-wrap; overflow-wrap: anywhere; }
 }
 td code { white-space: nowrap; overflow-wrap: normal; }
+.shots img { display: block; width: 100%; height: auto; border: 1px solid var(--line); }
 </style>
 </head>
 <body>
 <main class="page">
 <header class="hero">
   <h1>Which amount the <span class="accent">incentive gate card</span> shows</h1>
-  <p class="deck">The Home gate card shows one rupee amount. The backend sends two amounts for the running week, and its docs do not say which one is the money the gate holds back. This page states the question for the backend and design teams.</p>
-  <p class="meta"><span>Partnr Sales Executive app</span><span>Plan item 31, pull request #186</span><span>17 December 2026</span></p>
+  <p class="deck">Gate card shows one ₹ amount. Backend sends two for the running week. Docs don't say which is the money the gate holds back. Questions for backend and design below.</p>
+  <p class="meta"><span>Partnr Sales Executive app</span><span>Plan item 31, PR #186</span><span>17 Dec 2026</span></p>
 </header>
 
 <nav class="contents" aria-label="Contents">
   <a href="#card">The card</a>
-  <a href="#backend">Backend</a>
   <a href="#design">Design</a>
+  <a href="#backend">Backend</a>
   <a href="#problem">Problem</a>
   <a href="#ask-backend">Ask: backend</a>
   <a href="#ask-design">Ask: design</a>
-  <a href="#meanwhile">Until then</a>
 </nav>
 
 <section id="card">
   <h2>The card</h2>
-  <p>A sales executive earns a weekly incentive. It is only paid if they pass a <strong>gate</strong>: win enough new or returning customers that week, for example 90. The Home screen has a gate card with a money box.</p>
-  <div class="table-scroll">
-    <table>
-      <thead><tr><th>Gate state</th><th>Money box text</th><th>Meaning</th></tr></thead>
-      <tbody>
-        <tr><td>Locked</td><td>₹X · Unlocks when your gate opens</td><td>Money held back until the gate is passed</td></tr>
-        <tr><td>Open</td><td>₹X · Added to your provisional earnings</td><td>The same money, now released</td></tr>
-      </tbody>
-    </table>
+  <p>Weekly incentive paid only after the <strong>gate</strong>: enough new or returning customers that week (e.g. 90). Home card has a money box. Question: what is <strong>₹X</strong>?</p>
+  <div class="grid shots">
+    <figure><img src="partnr-sales-app-incentive-gate-amount/design-locked.webp" alt="Design, locked gate: ₹2,300, Unlocks when your gate opens" width="540" height="637"><figcaption>Design, locked: ₹2,300 · "Unlocks when your gate opens"</figcaption></figure>
+    <figure><img src="partnr-sales-app-incentive-gate-amount/design-open.webp" alt="Design, open gate: ₹2,300, Added to your provisional earnings" width="540" height="685"><figcaption>Design, open: same ₹2,300 · "Added to your provisional earnings"</figcaption></figure>
   </div>
-  <p>The question is what <strong>₹X</strong> is.</p>
+</section>
+
+<section id="design">
+  <h2>Design: ₹X = earned so far</h2>
+  <p>Design's Earnings tab shows the same ₹2,300 as <strong>"You now"</strong>. Max for the week is separate: <strong>₹11,150 "Maximum earning"</strong>.</p>
+  <div class="grid shots">
+    <figure><img src="partnr-sales-app-incentive-gate-amount/design-earnings.webp" alt="Design Earnings tab: ₹2,300 You now, ₹3,800 Next goal, ₹11,150 Maximum earning" width="540" height="540"><figcaption>Design, Earnings tab: You now ₹2,300 · Next goal ₹3,800 · Max ₹11,150</figcaption></figure>
+    <div>
+      <div class="table-scroll">
+        <table>
+          <thead><tr><th>Amount</th><th>Meaning</th><th>On gate card?</th></tr></thead>
+          <tbody>
+            <tr><td>You now</td><td>Earned from this week's orders so far</td><td>Yes</td></tr>
+            <tr><td>Maximum earning</td><td>If every target hit</td><td>No</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
 </section>
 
 <section id="backend">
-  <h2>What the backend sends</h2>
-  <p>The app reads <code>GET /salesapp/me/incentive/</code> (<code>incentives.get</code> in the app). Each week is one <code>calcs[]</code> entry. The backend's API docs page describes the two amounts like this:</p>
+  <h2>Backend sends</h2>
+  <p><code>GET /salesapp/me/incentive/</code> (<code>incentives.get</code>), one <code>calcs[]</code> entry per week. From backend's API docs page:</p>
   <div class="table-scroll">
     <table>
-      <thead><tr><th>Field</th><th>Docs say</th><th>Sample, finished week</th><th>Sample, running week</th></tr></thead>
+      <thead><tr><th>Field</th><th>Docs</th><th>Sample, closed week</th><th>Sample, running week</th></tr></thead>
       <tbody>
         <tr><td><code>calcs[].earned</code></td><td>"Week total"</td><td>₹1,200</td><td>₹0</td></tr>
         <tr><td><code>calcs[].projected</code></td><td>"total once final or the offer while running"</td><td>₹1,200</td><td>₹8,500</td></tr>
       </tbody>
     </table>
   </div>
-  <p>In the same sample, the running week's gate is 40 of 90 customers, not passed. Its next move says "50 more customers to unlock the week", worth ₹8,500.</p>
-  <pre><code>{ <span class="s">"period_start"</span>: <span class="s">"2026-12-09"</span>, <span class="s">"status"</span>: <span class="s">"PROVISIONAL"</span>,
-  <span class="s">"earned"</span>: 0.0, <span class="s">"projected"</span>: 8500.0,
+  <p>Same sample: gate 40 of 90, not passed; next move "50 more customers to unlock the week", ₹8,500.</p>
+  <pre><code>{ <span class="s">"status"</span>: <span class="s">"PROVISIONAL"</span>, <span class="s">"earned"</span>: 0.0, <span class="s">"projected"</span>: 8500.0,
   <span class="s">"gates"</span>: [{ <span class="s">"text"</span>: <span class="s">"Customers: 40.0 of 90.0 needed"</span>, <span class="s">"passed"</span>: false }],
   <span class="s">"next_moves"</span>: [{ <span class="s">"text"</span>: <span class="s">"50 more customers to unlock the week"</span>, <span class="s">"rupees"</span>: <span class="s">"8500.00"</span> }] }</code></pre>
 </section>
 
-<section id="design">
-  <h2>What the design means</h2>
-  <p>The frozen prototype keeps three different amounts for the week:</p>
-  <div class="table-scroll">
-    <table>
-      <thead><tr><th>Amount</th><th>Where it shows</th><th>Meaning</th></tr></thead>
-      <tbody>
-        <tr><td>Available</td><td>Earnings screen, "on offer at target"</td><td>The most the SE could earn this week if they hit every target</td></tr>
-        <tr><td>Provisional</td><td>Earnings screen, "earned, pending close" or "locked by gate"; <strong>Home gate card</strong></td><td>What this week's orders have already earned, held until the gate opens</td></tr>
-        <tr><td>Confirmed</td><td>Earnings screen</td><td>Paid totals of finished weeks</td></tr>
-      </tbody>
-    </table>
-  </div>
-  <p>So the gate card shows the <strong>provisional</strong> amount: money already earned, held by the gate. It does not show the most they could earn. The prototype's example is ₹2,300.</p>
-</section>
-
 <section id="problem">
-  <h2>The problem</h2>
-  <p>Neither backend field is clearly the provisional amount.</p>
+  <h2>Problem</h2>
+  <p>Neither field is clearly "earned so far, held by gate".</p>
   <div class="rows">
-    <div class="row"><span class="step">projected</span><div><h3>Could overstate</h3><p>If <code>projected</code> is the full offer for the week (the "Available" amount), the card tells the SE they have ₹8,500 waiting when they may have earned much less so far.</p></div></div>
-    <div class="row"><span class="step">earned</span><div><h3>Could show ₹0</h3><p>If <code>earned</code> stays 0 until the gate passes, the locked card says "₹0 · Unlocks when your gate opens". That gives the SE no reason to push for the gate.</p></div></div>
+    <div class="row"><span class="step">projected</span><div><h3>May overstate</h3><p>If it's the week's full offer (= "Maximum earning"), card claims ₹8,500 waiting when far less is earned.</p></div></div>
+    <div class="row"><span class="step">earned</span><div><h3>May show ₹0</h3><p>If 0 until gate passes, locked card reads "₹0 · Unlocks when your gate opens". No pull to open the gate.</p></div></div>
   </div>
-  <p>This is a question about what the data means, not a mock data change. The app code picks one field; the backend has to say which one is right, or add a new one.</p>
+  <p>App today (#186) uses <code>projected</code>, so ₹8,500 in both states. Not a mock-data issue: app picks a field; backend must say which, or add one. Fix after answer: one field in gate code, no layout change.</p>
+  <div class="grid shots">
+    <figure><img src="partnr-sales-app-incentive-gate-amount/app-locked.webp" alt="App, locked gate: ₹8,500, Unlocks when your gate opens" width="540" height="600"><figcaption>App (#186), locked: ₹8,500 from <code>projected</code></figcaption></figure>
+    <figure><img src="partnr-sales-app-incentive-gate-amount/app-open.webp" alt="App, open gate: ₹8,500, Added to your provisional earnings" width="540" height="635"><figcaption>App (#186), open: ₹8,500 from <code>projected</code></figcaption></figure>
+  </div>
 </section>
 
 <section id="ask-backend">
-  <h2>Ask the backend team</h2>
-  <p>For the running week (<code>status: PROVISIONAL</code>) in <code>GET /salesapp/me/incentive/</code>:</p>
+  <h2>Ask: backend</h2>
+  <p>Running week (<code>status: PROVISIONAL</code>), <code>GET /salesapp/me/incentive/</code>:</p>
   <ol>
-    <li>Is <code>calcs[].projected</code> the incentive already earned from this week's orders and held back by the gate? Or is it the most the SE could earn if they hit every target?</li>
-    <li>Does <code>calcs[].earned</code> stay 0 until the gate passes? When the gate passes mid-week, does it become the earned amount straight away?</li>
-    <li>If neither field is "earned so far, held by the gate", can you add one, for example <code>calcs[].held_by_gate</code>?</li>
-    <li>Is the ₹8,500 in <code>next_moves[].rupees</code> the same number as <code>projected</code>?</li>
+    <li><code>calcs[].projected</code>: earned so far and held by gate, or max if every target hit?</li>
+    <li><code>calcs[].earned</code>: 0 until gate passes? Becomes earned amount as soon as it passes mid-week?</li>
+    <li>If neither is "earned so far, held by gate": add one, e.g. <code>calcs[].held_by_gate</code>?</li>
+    <li><code>next_moves[].rupees</code> (₹8,500): same number as <code>projected</code>?</li>
   </ol>
 </section>
 
 <section id="ask-design">
-  <h2>Ask the design team</h2>
+  <h2>Ask: design</h2>
   <ol>
-    <li>On the Home gate card, does the amount mean "earned so far this week, held back until the gate opens", and not "the most you can earn this week"?</li>
-    <li>Is it the same number in the locked state ("Unlocks when your gate opens") and the open state ("Added to your provisional earnings")?</li>
-    <li>When nothing has been earned yet this week, should the locked card show ₹0, or hide the money box?</li>
+    <li>Gate card amount = "earned so far this week, held until gate opens" (Earnings "You now"), not "Maximum earning"?</li>
+    <li>Same number locked and open?</li>
+    <li>Nothing earned yet: show ₹0 or hide the money box?</li>
   </ol>
 </section>
 
-<section id="meanwhile">
-  <h2>What the app does until then</h2>
-  <p>Pull request #186 shows <code>projected</code> on the gate card. With the backend's sample, that is ₹8,500 in both states. The change after the answer is small: the gate code reads one field. No layout change is needed.</p>
-</section>
-
-<footer><span>Sources: the backend's Sales app API docs page (copied into <code>packages/api/scripts/api-docs.json</code>) and the frozen prototype of 16 December 2026.</span></footer>
+<footer><span>Sources: backend's Sales app API docs page (copy in <code>packages/api/scripts/api-docs.json</code>), frozen prototype of 16 Dec 2026, Android emulator build of #186.</span></footer>
 </main>
 </body>
 </html>
