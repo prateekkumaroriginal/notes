@@ -393,7 +393,7 @@ tr:target td { background: color-mix(in srgb, var(--accent) 14%, transparent); }
 <header class="hero">
   <h1>Partnr Sales Executive app: <span class="accent">pull request plan</span></h1>
   <p class="deck">165 planned pull requests for the mobile app, merged in four phases across four workstreams. Expect another 50 to 75 small fix pull requests during testing.</p>
-  <p class="meta"><span>11 December 2026, updated 17 December</span><span>Follows the requirement sheet and prototype of 15 December</span><span>Mobile app only, Android only for now</span></p>
+  <p class="meta"><span>11 December 2026, updated 17 December</span><span>Follows the requirement sheet and prototype of 15 December</span><span>Mobile app only, Android and iPhone</span></p>
 </header>
 
 <nav class="contents" aria-label="Contents">
@@ -439,7 +439,7 @@ tr:target td { background: color-mix(in srgb, var(--accent) 14%, transparent); }
 <tr><td class="n">23</td><td>4-digit code, resend, 15-minute lock and session restore</td><td class="state success">Done</td><td>Code step from the design with every state; test button removed. Checked on iOS and Android simulators against the mock. Backend still to agree the 15-minute lock. A follow-up fix keeps the typed code hidden when Android&rsquo;s high contrast text is on.</td></tr>
 <tr><td class="n">25</td><td>Catalogue: part types and products</td><td class="state success">Done</td><td>Part-type grid and product list with price, stock and offers, from the design. Built against the mock.</td></tr>
 <tr><td class="n">29</td><td>Catalogue search, filters and sort</td><td class="state success">Done</td><td>Search, quick filters (Bought before, Offers, Partnr brand), filter and sort sheets. Only the plain list is saved for offline use. Backend asks: a fixed Partnr brand id or flag, and an offers filter that returns only offers active now.</td></tr>
-<tr><td class="n">27</td><td>Permissions on Android</td><td class="state success">Done</td><td>Built from the frozen design: location while using the app only, Android only. Checked on an Android 15 emulator; no Android 12 or older emulator yet.</td></tr>
+<tr><td class="n">27</td><td>Permissions on Android</td><td class="state success">Done</td><td>Built from the frozen design: location while using the app only, Android only. Checked on an Android 15 emulator; no Android 12 or older emulator yet. iPhone shows no permissions screen yet; a follow-up adds it.</td></tr>
 <tr><td class="n">31</td><td>Home layout</td><td class="state">In review</td><td>Greeting with area, &ldquo;Your beat plan&rdquo; with Visits and Calls tabs, incentive gate and streak cards, from the frozen design. Area, streak and gate numbers are proposed API fields, mock only. Checked on an Android 15 emulator.</td></tr>
 <tr><td class="n">192</td><td>Store listings, privacy declarations and permission disclosures</td><td class="state">In review</td><td>The part possible before the developer accounts exist: iOS privacy manifest, 7 unused Android permissions removed, a test that guards permission texts, and a draft submission document. Store forms wait on the company's accounts. <a href="/partnr-sales-app-store-listings-and-privacy">What 192 covers</a>.</td></tr>
 <tr><td class="n">&ndash;</td><td>README for people new to the repository</td><td class="state success">Done</td><td>Merged before the move to se-app. Not in the plan; documentation only.</td></tr>
