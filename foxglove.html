@@ -36,7 +36,7 @@ const tone=(col,f)=>mul(rgb(col),f),blend=(c,d,f)=>lerp(rgb(c),rgb(d),f);
 const turn=(x,y,z,yaw)=>[x*cos(yaw)+z*sin(yaw),y,z*cos(yaw)-x*sin(yaw)];
 const reduceMotion=matchMedia('(prefers-reduced-motion: reduce)');
 let t=0,raf,last,next,aspect=1.6,spread=1,scale=1,layout=0,skyDay=1,golden=0;
-const EYE=6.8, CAMERA=17.65, S=sin(.234), C=cos(.234), F=.426, CYCLE=228;
+const EYE=6.8, CAMERA=17.65, S=sin(.234), C=cos(.234), F=.426, CYCLE=380;
 function ground(x,z){
  return .048*sin(x*1.12+.19*z)*sin(z*.9)+.11*cos(z*.46+x*.4)
    +.44*smooth(-3,-14,z)+(.85+.53*sin(.61*z))*smooth(6*spread,14*spread,abs(x))*.67
@@ -430,10 +430,12 @@ uniform float outline;
 out vec4 pixel;
 void main(){
  if(outline>0.){
-  vec3 ink=mix(vec3(.045,.05,.11),vec3(.25,.085,.05),day)+vec3(.1,.035,0.)*firelight(P,normalize(N));
-  pixel=vec4(fog(ink,P.z,uv(project(P))),1.);return;
+  vec3 ink=mix(vec3(.02,.012,.02),vec3(.25,.085,.05),day)+vec3(.06,.02,0.)*firelight(P,normalize(N));
+  pixel=vec4(mix(ink,fog(ink,P.z,uv(project(P))),day),1.);return;
  }
  vec3 n=normalize(N),v=normalize(eye-P);
+ // Ears are thin two-sided shells: always light the face we are looking at.
+ if(mat==8&&dot(n,v)<0.)n=-n;
  float d=dot(n,light),rim=pow(max(0.,1.-abs(dot(n,v))),3.);
  vec3 base=K;
  if(mat==11)base=mix(base,vec3(1.,.915,.779),smoothstep(-.002,.002,dye));
@@ -474,20 +476,22 @@ void main(){
   vec3 fill=mix(skyFill,vec3(.697,.618,.666),day);
   vec3 keyLight=mix(vec3(.247,.348,.481),sunbeam,day);
   vec3 reflectance=mix(vec3(.186,.188,.215),vec3(.365,.298,.216),day);
-  // By moonlight the coat goes darker and cooler: part of the pigment is
-  // traded for a blue-grey of the same value. Lanterns bring the orange back.
-  vec3 moonCoat=mix(vec3(dot(base,vec3(.3,.55,.15)))*vec3(.6,.72,1.),base,.7)*.74;
-  moonCoat*=1.-.22*smoothstep(.55,.95,dot(base,vec3(.3,.55,.15)));
-  vec3 coat=mix(moonCoat,base,day);
-  col=coat*(fill+keyLight*(.55+.45*shadow)*key+reflectance*bounce);
-  col+=mix(vec3(.016,.018,.034),vec3(.071,.035,.06),day)*max(0.,-n.y);
-  col+=mix(vec3(.31,.6,1.)*1.7,vec3(1.,.678,.243),day)*rim*(.195+.6*key)*(.35+.65*shadow);
-  col+=night*vec3(.22,.42,.85)*pow(rim,1.4)*(.45+.55*max(0.,n.y+.3));
-  // Preserve the coat pigment in moonlight. Warmth comes from the
-  // side facing a lantern, with a little transmission through the fur.
+  vec3 sunCol=base*(fill+keyLight*(.55+.45*shadow)*key+reflectance*bounce);
+  sunCol+=vec3(.071,.035,.06)*max(0.,-n.y);
+  sunCol+=vec3(1.,.678,.243)*rim*(.195+.6*key)*(.35+.65*shadow);
+  // Moonlight is the same cel model with the value turned down: the pigment
+  // keeps its hue and saturation, only the shadow side drifts a little cool.
+  // No sheen: one hard moon-blue rim on the side facing the moon, and the
+  // orange of the lanterns on the side facing a flame.
+  float moonKey=smoothstep(-.12,.35,d)*(.6+.4*shadow);
+  vec3 moonCol=base*(vec3(.255,.262,.33)+vec3(.27,.285,.34)*moonKey+vec3(.05,.05,.065)*bounce);
+  float edge=smoothstep(.5,.62,1.-abs(dot(n,v)));
+  float moonSide=smoothstep(.05,.45,dot(normalize(n.xz+vec2(0.,1e-4)),normalize(light.xz+vec2(1e-4,0.)))*.7+.3*n.y);
+  moonCol=mix(moonCol,vec3(.36,.52,.92)+base*.12,edge*moonSide*.72);
+  col=mix(moonCol,sunCol,day);
   float lamp=firelight(P,n);
-  col+=lamp*(base*vec3(1.,.657,.257)+vec3(.91,.42,.103)*(.082+.54*rim));
-  if(mat==22)col*=mix(.735,.951,day);
+  col+=lamp*(base*vec3(1.05,.62,.26)+vec3(.5,.2,.04)*edge*.5);
+  if(mat==22)col*=mix(.82,.951,day);
   col*=.7+.3*smoothstep(.015,.52,P.y);
   col+=vec3(.34,.155,.035)*pool(P)*(.4+.6*max(0.,n.y))*base;
   if(mat==9)col=base*(.77+.26*day+lamp*.61);
@@ -1473,7 +1477,7 @@ function pine(x,z,h,far=false){
    const p=[x+cos(a)*r,u+h*.04*sin(3*a+.691*i),z+sin(a)*r];
    if(j){
     const b=a-TAU/N,m=a-PI/N;
-    vertex(ring[j-1],rim(b),low,0);vertex(top,unit([cos(m),2.2,sin(m)]),high,0);vertex(p,rim(a),low,0);
+    vertex(ring[j-1],rim(b),low,0);vertex(top,unit([cos(m),2.2,sin(m)]),high,i===n-1?LEAF:0);vertex(p,rim(a),low,0);
     if(!far&&j%2){
      const q=lerp(p,top,.27),e=lerp(ring[j-1],top,.23);
      const tip=[x+1.12*r*cos(m),u-h*.035,z+1.12*r*sin(m)];
@@ -1810,8 +1814,8 @@ function leveret(){
  for(const s of [-1,1]){
   oval(s*.1,.8,.6,.12,.11,.13,fur,HARE,10,7);
   oval(s*.05,.775,.755,.055,.05,.055,pale,HARE,8,5);
-  oval(s*.145,.93,.61,.06,.07,.055,0x2a1720,EYES,10,7);
-  oval(s*.168,.952,.64,.019,.022,.013,0xfffbe8,SHINE,8,5);
+  oval(s*.145,.93,.61,.06,.07,.055,0x150f16,EYES,10,7);
+  oval(s*.17,.955,.655,.021,.024,.016,0xfffbe8,SHINE,8,5);
   oval(s*.17,.985,.5,.055,.032,.075,blend(fur,pale,.4),HARE,8,5);
   // Two long, full ears: broad front to back so they read in profile, a
   // pink lining on the outer face and dark tips. The pair splays into a V
@@ -1838,7 +1842,7 @@ function scamper(dt){
     const cost=lupines.reduce((c,[,lz])=>c+exp(-(((lz-z)/.7)**2)),0);
     if(cost<best){best=cost;o.z=z}
    }o.x=-o.dir*((CAMERA-o.z)*F*aspect+1.5);
-   o.paused=false;o.stopAt=random(-.45,.45)*half;o.hp=0;o.yaw=o.dir*1.45
+   o.paused=false;o.stopAt=random(-.3,.3)*(half-1.6);o.hp=0;o.yaw=o.dir*1.45
   }
   return
  }
@@ -2008,12 +2012,13 @@ function relax(dt){
   if(lastWind>-25)resetField();
   return
  }
- const drag=exp(-3.2*dt),decay=exp(-.6*dt),closing=exp(-.519*dt);
+ const drag=exp(-3.2*dt),decay=exp(-.4*dt),closing=exp(-.519*dt);
  for(let i=0;i<fieldSize;i++){
   if(budsOpen[i]<.0005&&heat[i]<.0005)continue;
   // Freshly parted stems lean on each other and hold the swath open for
-  // a moment, then the spring stiffens and they whip back through vertical.
-  const k=5*(1-.92*min(1,heat[i]*1.25))*dt;
+  // about a second and a half, then the spring slowly stiffens and the
+  // stems rise back over the next four seconds.
+  const h=heat[i],k=(h>.56?.12:2.3*(1-.95*smooth(.16,.56,h)))*dt;
   speedX[i]=(speedX[i]-k*bendX[i])*drag;
   speedZ[i]=(speedZ[i]-k*bendZ[i])*drag;
   bendX[i]+=speedX[i]*dt;bendZ[i]+=speedZ[i]*dt;
@@ -2090,8 +2095,43 @@ function drift(dt){
  }
  petals.length=alive
 }
+// Birds the pointer passes near veer off and then return to their line.
+const veer=[],birdSpots=[];
+function veerOf(i){
+ const o=veer[i];if(!o)return [0,0];
+ const a=t-o.t,k=(1-exp(-a*5))*exp(-a*.55);
+ return [o.du*k,o.dv*k]
+}
+// Away from the meadow the pointer still touches what it passes: blossom is
+// shaken loose, hanging lanterns are knocked swinging and birds veer away.
+function disturb(u,v,dx,dy,d){
+ if(d<.0015)return;
+ const vx=clamp(dx*45,-2.6,2.6);
+ for(const [x,y,z,w] of limbs){
+  const [lu,lv,ld]=projectPoint(x,y,z),r=1.15*w/(2*F*ld);
+  if(hypot((u-lu)*aspect,v-lv)>r||petals.length>1100||random()>min(.95,d*70))continue;
+  const n=2+floor(random(0,min(4,d*220)));
+  for(let j=0;j<n;j++){
+   const p=onPlane(u+random(-.015,.015),v+random(-.015,.015),z+random(-.5,.5));
+   particle(p[0],p[1],p[2],vx+random(-.4,.4),random(-.6,.25),random(-.1,.5),random(.06,.115),pick(standingColors))
+  }
+  break
+ }
+ for(const o of pendants){
+  const h=o.len+o.r*1.175,[pu,pv]=projectPoint(o.x+sin(o.angle)*h,o.y-cos(o.angle)*h,o.z);
+  const near=1-hypot((u-pu)*aspect,v-pv)/.085;
+  if(near>0)o.v=clamp(o.v+clamp(dx*38,-.9,.9)*near,-2.4,2.4)
+ }
+ for(const [i,bu,bv] of birdSpots){
+  const ex=(bu-u)*aspect,ey=bv-v,r=hypot(ex,ey);
+  if(r>.1)continue;
+  const [cu,cv]=veerOf(i),f=(.1-r)*.9/max(r,.01);
+  veer[i]={du:cu+ex*f/aspect+dx*.4/aspect,dv:cv+ey*f-.025,t}
+ }
+}
 function moveWind(u,v,dx,dy,first){
  const d=hypot(dx,dy),r=.074+.02*smooth(0,.049,d);
+ disturb(u,v,dx,dy,d);
  const count=clamp(ceil(d/.018),1,92),len=max(.001,d);
  if(first)travel=0;
  for(let j=0;j<count;j++){
@@ -2277,7 +2317,16 @@ function steer(o,x,z){return atan2(x-o.x,z-o.z)}
 // A calm sit, a long forepaw stretch and a curl in the grass. A visit
 // interrupts the routine, then blends back into it without switching meshes.
 function tend(dt,bloom){
- const o=mother,home=-1.48*spread,depth=.524;
+ const o=mother;
+ // Every minute or so she wanders to another favourite spot (under the
+ // tree, toward the path) and later comes back, so the picture keeps changing.
+ if(o.roamAt===undefined){o.roamAt=t+random(40,55);o.spot=0;o.round=0}
+ if(t>o.roamAt&&!(o.attention>t)&&!(bloom&&o.visit===bloom.id)){
+  o.spot=o.spot?0:(o.round++%2?2:1);
+  o.roamAt=t+(o.spot?random(32,44):random(45,65))
+ }
+ const [hx,hz]=[[-1.48,.524],[-3.05,-.85],[.62,-1.05]][o.spot];
+ const home=hx*spread,depth=hz;
  const c=(t+1.03*sin(t*.127))%39.6;
  const span=(a,b,d,e)=>smooth(a,b,c)*(1-smooth(d,e,c));
  let stand=span(4.18,6.09,23.71,25.47)+span(31.15,33.35,36.18,38.47);
@@ -2542,13 +2591,72 @@ function family(dt){
   o.pitch=mix(o.pitch,bow,1-exp(-dt*5.276));
   o.tilt=(watch?.165:.077)*cos(t*2.77+i)
  }
+ apart(dt)
+}
+// The same balls seen from the camera: discs in the picture plane (x scaled
+// by aspect), with the head disc taken from the drawn head anchor.
+function screenBalls(o){
+ const out=[],s=o.s;
+ for(const [x,z,r] of spine(o)){
+  const [u,v,d]=projectPoint(x,ground(x,z)+1.05*s+1.4*s*(o.leap||0),z);
+  out.push([u*aspect,v,r/(2*F*d),d])
+ }
+ const hy=o.hy??ground(o.x,o.z)+2.6*s;
+ const [u,v,d]=projectPoint(o.hx??o.x,hy+.25*s,o.hz??o.z);
+ out.push([u*aspect,v,1.32*s/(2*F*d),d]);
+ return out
+}
+function needed(A,B,gap){
+ // Horizontal shift (picture units) that puts every disc of B clear of A.
+ let side=0,cu=0;
+ for(const a of A)cu-=a[0];for(const b of B)cu+=b[0];
+ side=cu>=0?1:-1;
+ let need=0;
+ for(const [au,av,ar] of A)for(const [bu,bv,br] of B){
+  const R=ar+br+gap,dy=bv-av;
+  if(abs(dy)>=R)continue;
+  const want=sqrt(R*R-dy*dy),have=(bu-au)*side;
+  need=max(need,want-have)
+ }
+ return [need,side]
+}
+// From the camera's view no two cubs may overlap, and a cub in front of the
+// vixen must not cover her face: they end up side by side with a gap.
+function apart(dt){
+ const [a,b]=kits;
+ const A=screenBalls(a),B=screenBalls(b);
+ const [need,side]=needed(A,B,.014);
+ if(need>0){
+  const toWorld=k=>2*F*(CAMERA-k.z)*C;
+  const ease=1;
+  let share=[.5,.5];
+  const wa=(CAMERA-a.z)*F*aspect*.85,wb=(CAMERA-b.z)*F*aspect*.85;
+  if(abs(b.x+side*need*toWorld(b))>wb)share=[1,0];
+  else if(abs(a.x-side*need*toWorld(a))>wa)share=[0,1];
+  const da=-side*need*share[0]*toWorld(a),db=side*need*share[1]*toWorld(b);
+  const cap=6*scale*dt;
+  a.x+=clamp(da*ease,-cap,cap);b.x+=clamp(db*ease,-cap,cap);a.tx+=da;b.tx+=db
+ }
+ // The vixen's face: head disc plus a margin for the petals around her.
+ const m=mother,[mu,mv,md]=projectPoint(m.hx,m.hy+.1*m.s,m.hz),mr=1.45*m.s/(2*F*md);
+ for(const k of kits){
+  if(k.z<m.z+.2*scale)continue;
+  const K=screenBalls(k);
+  let over=0;
+  for(const [u,v,r] of K){
+   const R=r+mr+.01,dx=u-mu*aspect,dy=v-mv,dd=hypot(dx,dy);
+   if(dd<R&&v>mv-mr)over=max(over,R-dd)
+  }
+  // Step toward the camera, so the cub passes below her chin.
+  if(over>0){k.z=min(7,k.z+min(4*scale*dt,over*(CAMERA-k.z)*3.2*min(1,dt*10)));k.tz=max(k.tz,k.z)}
+ }
 }
 // Bodies are a chain of balls along the spine: chest/head, belly, haunch
 // and brush. Cubs (and the hare) keep a hard minimum distance between any
 // two of them, so heads never sink into a sibling's cheek.
 function spine(o){
  const a=sin(o.angle),c=cos(o.angle),s=o.s;
- return [[1.25,.9],[.1,.95],[-1.2,.9],[-2.6,.55]].map(([k,r])=>[o.x+a*k*s,o.z+c*k*s,r*s])
+ return [[1.25,.9],[.1,.95],[-1.2,.9],[-2.6,.55],[-3.6,.42]].map(([k,r])=>[o.x+a*k*s,o.z+c*k*s,r*s])
 }
 function separate(o,dt){
  const others=kits.filter(k=>k!==o).map(k=>spine(k));
@@ -2689,7 +2797,9 @@ function advance(dt){
 }
 
 function lights(){
- const phase=(t/CYCLE+.055)*TAU,elevation=sin(phase),east=.5+.5*cos(phase);
+ // The sun and moon linger near the horizon: dusk and dawn each take over a
+ // minute, while the high day and deep night pass a little faster.
+ const orbit=(t/CYCLE+.135)*TAU,phase=orbit-.33*sin(2*orbit),elevation=sin(phase),east=.5+.5*cos(phase);
  skyDay=smooth(-.287,.341,elevation);
  golden=1-smooth(.051,.768,abs(elevation));
  weather[0]=skyDay;weather[1]=golden;
@@ -2821,6 +2931,7 @@ function creatures(){
  }
 }
 function flight(){
+ if(!shadows)birdSpots.length=0;
  for(const b of visitors){
   const phase=b.flap,alarm=clamp((b.alarm-t)/1.607);
   const s=b.s*(.966+.034*sin(phase))*mix(.657,1.,smooth(-4.711,4.308,b.z));
@@ -2833,7 +2944,8 @@ function flight(){
   const a=o.p+t*.316,u=((o.i%6)*.028+t*.027+.275+floor(o.i/6)*.525)%1.324-.153;
   // A loose skein high in the open sky, above the summit line.
   const v=.032+.016*sin(t*.139+floor(o.i/6))+.006*cos(a)+abs(o.i%6-3)*.007;
-  const [x,y,z]=onPlane(u,v,-27.9+.658*sin(a));
+  const [wu,wv]=veerOf(5+o.i);birdSpots.push([5+o.i,u+wu,v+wv]);
+  const [x,y,z]=onPlane(u+wu,v+wv,-27.9+.658*sin(a));
   const glide=sin(t*.5+o.p)>.3;
   draw(bird,x,y,z,o.s*.85,.2*sin(a*.5),0,.1*sin(a),glide?-.25:t*7.2+o.p)
  }
@@ -2842,7 +2954,8 @@ function flight(){
  if(skyDay>.25)for(let i=0;i<5;i++){
   const lane=i%2,a=t*.021*(1+.12*lane)+i*.093+lane*.41;
   const u=(a%1.36)-.18,v=.025+.012*i%.04+.012*sin(t*.23+i*1.7)+.02*lane;
-  const [x,y,z]=onPlane(u,v,-7.5-3*lane-.6*i);
+  const [wu,wv]=veerOf(i);birdSpots.push([i,u+wu,v+wv]);
+  const [x,y,z]=onPlane(u+wu,v+wv,-7.5-3*lane-.6*i);
   const beat=sin(t*.43+i*2.3)>.2?t*(8+i)+i:-.25;
   draw(bird,x,y+.15*sin(t*.6+i),z,(.36+.03*i)*sqrt(scale)*smooth(.25,.45,skyDay),.18*cos(t*.3+i),
    .05*sin(t*.5+i),.14*sin(t*.37+i*.9),beat)
@@ -2861,16 +2974,28 @@ function flush(additive){
  gl.bindBuffer(gl.ARRAY_BUFFER,spriteBuffer);gl.bufferSubData(gl.ARRAY_BUFFER,0,spriteData,0,spritePtr);
  gl.drawArraysInstanced(gl.TRIANGLE_STRIP,0,4,spritePtr/11);spritePtr=0
 }
+// Thrown petals and pollen thin out where they would cross a fox's face.
+let faces=[];
+function faceClear(x,y,z){
+ const [u,v,d]=projectPoint(x,y,z);
+ let k=1;
+ for(const [fu,fv,r,fd] of faces){
+  if(d>fd+.6)continue;
+  k=min(k,smooth(r*.75,r*1.25,hypot(u*aspect-fu,v-fv)))
+ }
+ return k
+}
 function motes(){
  use(air);gl.bindVertexArray(spriteVAO);gl.depthMask(false);gl.enable(gl.BLEND);
+ faces=[mother,...kits].map(o=>[o.u*aspect,o.v,o.radius*(o===mother?1.35:1.3),o.d]);
  for(const p of petals){
   if(p.type===7){
    const f=p.age/1.5;
-   sprite(p.x,p.y,p.z,p.s*(.7+1.6*sqrt(f)),tone(p.col,mix(.55,1,skyDay)),.82*(1-smooth(.25,1,f))*smooth(0,.06,p.age),0,.8,2);
+   sprite(p.x,p.y,p.z,p.s*(.7+1.6*sqrt(f)),tone(p.col,mix(.55,1,skyDay)),.82*(1-smooth(.25,1,f))*smooth(0,.06,p.age)*faceClear(p.x,p.y,p.z),0,.8,2);
    continue
   }
   if(p.type===8){
-   sprite(p.x,p.y,p.z,p.s,tone(p.col,mix(.6,1,skyDay)),.95*smooth(0,.1,p.age)*(1-smooth(2.8,4.2,p.age)),0,1,0);
+   sprite(p.x,p.y,p.z,p.s,tone(p.col,mix(.6,1,skyDay)),.95*smooth(0,.1,p.age)*(1-smooth(2.8,4.2,p.age))*faceClear(p.x,p.y,p.z),0,1,0);
    continue
   }
   if(p.type!==1&&p.type!==6)continue;
@@ -2878,13 +3003,13 @@ function motes(){
   const f=p.type===6?1-smooth(.51,2.45,p.age):0;
   const size=p.s*(p.type===6?.5+.5*smooth(0,.158,p.age):1);
   sprite(p.x,p.y,p.z,size,tone(p.col,mix(.478+.532*skyDay,1.038,f)),
-   1-smooth(1.7,2.93,p.rest),a,1.164+.456*cos(a*.92),p.type)
+   (1-smooth(1.7,2.93,p.rest))*(p.rest?1:faceClear(p.x,p.y,p.z)),a,1.164+.456*cos(a*.92),p.type)
  }
  flush(false);
  const night=1-skyDay;
  for(const p of petals)if(p.type!==1&&p.type!==6&&p.type!==7&&p.type!==8){
   const a=1.218*(t-p.rest)+p.p;
-  sprite(p.x,p.y,p.z,p.s,p.col,(.2+.8*smooth(0,.154,p.age))*(1-smooth(.45,1.15,p.age)),a,1,p.type)
+  sprite(p.x,p.y,p.z,p.s,p.col,(.2+.8*smooth(0,.154,p.age))*(1-smooth(.45,1.15,p.age))*faceClear(p.x,p.y,p.z),a,1,p.type)
  }
  for(const [x,y,z,r] of lanterns){
   // Put the glow in front of the entire eave, centered on the flame.
@@ -2926,7 +3051,7 @@ function render(){
  gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.bindTexture(gl.TEXTURE_2D,shadowMap);
  gl.viewport(0,0,canvas.width,canvas.height);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
  use(world);actors();
- gl.uniform1f(world.outline,.0021);creatures();gl.uniform1f(world.outline,0);
+ gl.uniform1f(world.outline,.0021*(1+.3*(1-skyDay)));creatures();gl.uniform1f(world.outline,0);
  draw(flowers);flight();draw(land);draw(background);
  use(sky);gl.bindVertexArray(mainVAO);gl.drawArrays(gl.TRIANGLES,0,3);
  use(grass);gl.bindVertexArray(grassVAO);gl.drawArraysInstanced(gl.TRIANGLE_STRIP,0,7,grassCount);
