@@ -80,6 +80,8 @@ uniform vec4 touch;
 uniform vec3 currentFlow;
 uniform vec4 eddies[12];
 uniform int eddyCount;
+uniform vec4 sweepPath[24];
+uniform int sweepCount;
 uniform float rest;
 uniform vec3 cursor;
 uniform float time;
@@ -108,6 +110,15 @@ void main(){
    grow=1.-hit*(.8*shut-.17*open)+hit*shut*.03*sin(time*37.+p.y);
    p=base+(p-base)*grow;
    B=hit*smoothstep(.7,1.15,a)*(1.-smoothstep(2.5,3.95,a));
+ }
+ if(k==16||k==20||k==26||k==21||k==27){
+   // Polyps open and close in slow waves that roll across the reef by themselves.
+   vec3 r1=base;
+   r1.yz=spin(angles.z)*r1.yz;r1.xy=spin(angles.y)*r1.xy;r1.xz=spin(angles.x)*r1.xz;
+   vec2 at=(r1.xy*root.w+root.xy)/(1.-(r1.z*root.w+root.z)/150.);
+   float wv=pow(.5+.5*sin(time*.5-at.x*.075+at.y*.04+.8*sin(at.x*.13+at.y*.07)),9.);
+   B=max(B,.62*wv);
+   p=base+(p-base)*(1.+.07*wv);
  }
  if(k==1||k==16||k==20||k==26){
    float phase=time*1.22+p.y*.24+root.x*.074+p.x*.16+mod(data.z,6.2831853);
@@ -159,6 +170,32 @@ void main(){
    vec3 m=vec3(lean.x,lean.y-.32*dot(lean,lean)/(hgt+1.),0.);
    m.xz=spin(-angles.x)*m.xz;m.xy=spin(-angles.y)*m.xy;m.yz=spin(-angles.z)*m.yz;
    p+=grow*m/root.w;
+   if(sweepCount>0){
+     // Everything the pointer swept past stays bent away from its path, partly
+     // along its direction of travel, and springs back over two or three seconds.
+     vec3 b0=base;
+     b0.yz=spin(angles.z)*b0.yz;b0.xy=spin(angles.y)*b0.xy;b0.xz=spin(angles.x)*b0.xz;
+     vec2 wb=(b0.xy*root.w+root.xy)/(1.-(b0.z*root.w+root.z)/150.);
+     vec2 at=mix(wb,w,.5);
+     float acc=0.,sum=0.,peak=0.;
+     for(int i=0;i<24;i++){
+       if(i>=sweepCount)break;
+       vec4 q=sweepPath[i];
+       vec2 v=at-q.xy;
+       float c=q.z*exp(-dot(v,v)*.0032);
+       acc+=c*(.8*v.x*inversesqrt(dot(v,v)+2.)+.75*q.w);
+       sum+=abs(c);peak=max(peak,abs(c));
+     }
+     float hx=clamp(acc/max(sum,1e-3)*peak,-1.,1.);
+     vec2 rel=(site.xy-b0.xy)*root.w;
+     float kf=k==1?1.:k==20?.82:.92;
+     float th=-.95*kf*hx*rel.y/(max(rel.y,0.)+.45);
+     vec2 turned=spin(th)*rel;
+     vec3 dm=vec3((turned-rel)/root.w,0.);
+     dm.xz=spin(-angles.x)*dm.xz;dm.xy=spin(-angles.y)*dm.xy;dm.yz=spin(-angles.z)*dm.yz;
+     p+=grow*dm;
+     n.xy=spin(th*.8)*n.xy;
+   }
  }
  if(k==9||k==10){
    // Each stroke propagates out from the shoulder and twists the foil on recovery.
@@ -198,6 +235,8 @@ void main(){
    p.xy=hinge+spin(action.y)*(p.xy-hinge);n.xy=spin(action.y)*n.xy;
    p.xz=vec2(9.,0.)+spin(action.z)*(p.xz-vec2(9.,0.));n.xz=spin(action.z)*n.xz;
  }
+ // A tapped clam lifts its pearl a little off the nacre.
+ if(k==15)p.y+=action.y;
  if(k==23){
    float stride=(snap.w>0.?snap.z:time*7.72+snap.z)+U.y;
    p.y+=.21*U.x*max(0.,sin(stride));
@@ -342,9 +381,10 @@ void main(){
  float surface=smoothstep(21.,54.,p.y+flow.g*7.);
  float glint=.54*swell+.36*smallWave+.10*ca;
  float glow=exp(-length((p-vec2(view.x*tide.w,52.))*vec2(.047,.096)));
- vec3 trough=palette(vec3(.024,.42,.563),vec3(.36,.165,.381),vec3(.236,.272,.55),vec3(.017,.056,.234));
- vec3 crest=palette(vec3(.42,.89,.81),vec3(.98,.5,.28),vec3(.96,.66,.52),vec3(.072,.332,.516));
- vec3 foam=palette(vec3(.486,.39,.24),vec3(.62,.38,.16),vec3(.5,.34,.25),vec3(.235,.5,.74));
+ // Dusk is a clean gold-to-rose: rose troughs, gold crests, peach foam.
+ vec3 trough=palette(vec3(.024,.42,.563),vec3(.56,.22,.42),vec3(.236,.272,.55),vec3(.017,.056,.234));
+ vec3 crest=palette(vec3(.42,.89,.81),vec3(1.,.7,.34),vec3(.96,.66,.52),vec3(.072,.332,.516));
+ vec3 foam=palette(vec3(.486,.39,.24),vec3(.62,.44,.3),vec3(.5,.34,.25),vec3(.235,.5,.74));
  vec3 reflection=mix(trough,crest,smoothstep(.21,.7,glint));
  reflection+=foam*(smoothstep(.56,.78,glint)+.354*ca);
  col=mix(col,reflection,surface*.89);
@@ -559,7 +599,7 @@ void main(){
  }
  if(k==14)col=base*(1.+.23*sin(time*4.+L.y*.77))+.13*rim;
  if((k==13||k==14)&&action.w>0.){
-   vec3 ink=action.w<1.5?vec3(.167,.865,1.):vec3(.705,.438,1.);
+   vec3 ink=action.w<1.5?vec3(.167,.865,1.):action.w<2.5?vec3(.705,.438,1.):action.w<3.5?vec3(1.,.42,.74):vec3(1.,.86,.48);
    float neon=smoothstep(.24,.98,col.b+.23*col.g);
    col=mix(ink,vec3(1.,.968,.83),neon)*(.72+.42*col.r)+.153*rim;
  }
@@ -649,20 +689,22 @@ void main(){
    // Mid-distance stone keeps a lit rim against the haze behind it.
    float mid=smoothstep(35.,55.,-P.z)*(1.-smoothstep(105.,150.,-P.z));
    col+=raysTint()*mid*(.5*pow(rim,1.2)*smoothstep(-.2,.6,n.y+.2*n.x)+.06*smoothstep(.55,.9,n.y));
+   // Stylised detail on the middle-distance boulders: inked strata lines that
+   // wander around the stone, a lit lip above each one, and a few lichen spots.
+   float sv=P.y*.2+.45*sin(P.x*.17+P.z*.13)+.22*sin(P.x*.41-P.z*.3);
+   float fw=fwidth(sv)+1e-4,dd=abs(fract(sv+.5)-.5);
+   float strata=(1.-smoothstep(.6*fw,1.6*fw+.025,dd))*(1.-smoothstep(.6,.95,abs(n.y)));
+   float lip=smoothstep(.0,.05,fract(sv))*(1.-smoothstep(.05,.16,fract(sv)));
+   col*=1.-.32*strata*mid;
+   col+=raysTint()*.07*lip*mid*(.4+.6*sun);
+   vec2 cell=P.xy*.32+vec2(.4*sin(P.z*.21),0.);
+   vec2 ci=floor(cell);float hsh=hash(ci*7.31+3.1);
+   float spot=(1.-smoothstep(.2,.2+2.*fwidth(cell.x),length(fract(cell)-.5)))*step(.72,hsh)*smoothstep(-.1,.5,n.y+.3);
+   col=mix(col,mix(vec3(.85,.42,.5),vec3(.9,.75,.35),step(.86,hsh))*(.45+.4*sun)*mix(1.,.55,fog),.55*spot*mid);
  }
  col+=shafts(q)*(.11+fog*.86);
  vec2 diff=q-cursor.xy;
- col+=vec3(.36,.79,.81)*(.18+ca*.22)*cursor.z*exp(-dot(diff,diff)*.009)*(animal?.31:1.);
- if(touch.z<1.67){
-   float r=length(q-touch.xy);
-   float arc=r-37.*touch.z;
-   float splash=exp(-.015*arc*arc)*(.56+.66*ca)*(1.-smoothstep(.39,1.67,touch.z));
-   col+=vec3(.13,.29,.28)*splash*(animal?.24:.66);
-   // Light focused by the passing swell flashes across everything inside it.
-   float inside=(1.-smoothstep(37.*touch.z-4.,37.*touch.z+2.,r))*(1.-smoothstep(.0,.6,touch.z));
-   col+=vec3(.55,.85,.7)*inside*(.15+1.6*ca*ca)*exp(-r*.02)*(animal?.25:.6);
-   col+=vec3(.48,.59,.49)*exp(-.021*r*r)*(1.-smoothstep(.0,.26,touch.z))*(animal?.26:.51);
- }
+ col+=vec3(.36,.79,.81)*(.07+ca*.1)*cursor.z*exp(-dot(diff,diff)*.012)*(animal?.2:1.);
  outColor=vec4(finish(col,q),1.);
 }`;
 // Scatter a little of the light from visible fluorescent tips into the water.
@@ -694,6 +736,48 @@ void main(){
    outColor=vec4(c*strength,1.);
  }
 }`;
+// Water bent by a tap or a passing hand: the finished frame is sampled again
+// with an offset. A tap sends out an expanding annular ripple whose leading
+// edge catches a little light; the pointer leaves a short trail of soft lens
+// blobs. Nothing is drawn: only the picture behind is displaced.
+const refractFragment=`#version 300 es
+precision highp float;
+uniform sampler2D source;
+uniform vec4 rings[4];
+uniform int ringCount;
+uniform vec4 blobs[16];
+uniform int blobCount;
+uniform float px;
+out vec4 outColor;
+void main(){
+ vec2 f=gl_FragCoord.xy,size=vec2(textureSize(source,0));
+ vec2 off=vec2(0.);
+ float glint=0.;
+ for(int i=0;i<4;i++){
+   if(i>=ringCount)break;
+   vec4 r=rings[i];
+   float u=clamp(r.z/1.1,0.,1.),grow=smoothstep(0.,.05,r.z);
+   float R=(12.+248.*(1.-pow(1.-u,1.8)))*px;
+   vec2 v=f-r.xy;
+   float d=length(v),h=(d-R)/(7.*px);
+   if(abs(h)>5.)continue;
+   float amp=10.*px*pow(1.-u,.9)*grow;
+   off+=v/max(d,1e-3)*(-h*exp(-.5*h*h)*1.6487)*amp;
+   glint=max(glint,exp(-1.4*(h-1.1)*(h-1.1))*pow(1.-u,1.1)*grow);
+ }
+ vec2 wake=vec2(0.);
+ for(int i=0;i<16;i++){
+   if(i>=blobCount)break;
+   vec4 b=blobs[i];
+   vec2 v=(f-b.xy)/b.w;
+   float g=exp(-dot(v,v));
+   wake+=(v*2.33+vec2(-v.y,v.x)*.9)*g*b.z;
+ }
+ float m=length(wake);
+ if(m>8.*px)wake*=8.*px/m;
+ vec3 c=texture(source,(f-off-wake)/size).rgb;
+ outColor=vec4(c*(1.+.1*glint)+vec3(.015,.022,.022)*glint,1.);
+}`;
 const speckVertex=`#version 300 es
 layout(location=0) in vec4 pos;
 layout(location=1) in vec3 info;
@@ -705,8 +789,23 @@ void main(){
  float d=1.-pos.z/150.;
  vec2 e=uv*pos.w;
  // Marks on the bed lie flat in perspective.
- if(info.x>9.5&&(info.x<10.5||info.x>11.5))e.y*=.3;
+ bool bed=info.x>9.5&&info.x<13.5&&(info.x<10.5||info.x>11.5);
+ if(bed)e.y*=.3;
  gl_Position=vec4((pos.xy+e)*d*2./view,d*1.05-.40,d);
+ if(bed){
+   // Lay the mark's depth on the bed plane itself so its near half is not
+   // buried in the sand; a small lift keeps it just above the grains.
+   float ys=min(pos.y+e.y,-32.3),zf=min(150.*(1.+31.95/ys)+4.,140.),df=1.-zf/150.;
+   gl_Position.z=(1.05-.4/df)*d;
+ }
+ if(info.x>13.5&&info.x<14.5){
+   // Silt keeps its own depth against creatures, but never sinks into the bed:
+   // the bed's depth is linear in screen height, so each corner is held just
+   // in front of it and the whole soft sprite stays whole.
+   float ys=pos.y+e.y;
+   float bed=ys<0.?1.05+.4*ys/31.95-.015:2.;
+   gl_Position.z=min(1.05-.4/d,bed)*d;
+ }
  style=info;
 }`;
 const speckFragment=`#version 300 es
@@ -717,50 +816,64 @@ uniform sampler2D source;
 uniform vec2 view;
 uniform vec4 focus;
 uniform float time;
+uniform vec3 silt;
 out vec4 outColor;
 void main(){
  float d=length(uv),a=style.y;
  vec3 col;
+ if(style.x>13.5){
+   // Silt: a soft translucent veil with a smooth radial falloff and no edge.
+   // Many overlap at different sizes, so the cloud reads as volume.
+   float f=1.-d*d;
+   if(f<=0.)discard;
+   a*=f*f*(.85+.15*sin(uv.x*3.1+style.z)*sin(uv.y*2.7-style.z));
+   // Lit sand, lifted towards the light it scatters, and tinted by the water.
+   vec3 sand=mix(silt*1.2,vec3(1.,.98,.93)*mix(1.,.5,focus.w),.6);
+   vec3 sea=mix(vec3(.55,.86,.86),vec3(.24,.4,.72),focus.w);
+   col=mix(sand,sea,.18)*(.92+.1*fract(style.z*3.71));
+   outColor=vec4(col*a,a);return;
+ }
  if(style.x>9.5){
    vec3 night=vec3(.3,.42,.78);
    if(style.x<10.5){
-     // A scooped crater: a shadowed pit inside a bright rim of kicked-up sand.
-     float rim=exp(-pow((d-.74)*6.5,2.));
-     float pit=1.-smoothstep(.05,.72,d);
-     col=mix(vec3(.33,.25,.16),vec3(1.,.91,.68),rim/(rim+pit+.001));
-     a*=max(pit*.8,rim*.95)*(1.-smoothstep(.92,1.,d));
+     // A shallow scooped crater: the far inner wall falls into soft shadow,
+     // the near wall catches the light and a low rim of thrown sand rings it.
+     float inner=1.-smoothstep(.45,.74,d);
+     float far=inner*smoothstep(-.5,.55,uv.y);
+     float near=inner*smoothstep(.1,-.6,uv.y)*.6;
+     float rim=exp(-pow((d-.8)*7.,2.))*(.75+.25*smoothstep(-.6,.6,-uv.y));
+     float grain=.9+.1*sin(uv.x*23.+style.z)*sin(uv.y*17.);
+     vec3 lit=silt*1.13*grain,dark=silt*.5;
+     float outer=exp(-pow((d-.95)*14.,2.))*(.5+.5*smoothstep(-.4,.6,-uv.y));
+     float sh=far*.95+outer*.45,hi=max(rim,near)*.85;
+     col=(dark*sh+lit*hi)/max(.001,sh+hi);
+     a*=min(.8,sh+hi)*(1.-smoothstep(.9,1.,d));
+     outColor=vec4(col*a,a);return;
    }else if(style.x<11.5){
-     // A tossed pebble or shell fragment, lit from above.
+     // A tossed pebble or shell fragment, lit from above with a dark edge so it reads small.
      float h=fract(style.z*.37);
-     col=h<.33?vec3(.98,.78,.72):h<.66?vec3(.6,.62,.66):vec3(1.,.94,.8);
-     col*=.7+.4*smoothstep(.7,-.7,uv.x*.3-uv.y);
-     a*=1.-smoothstep(.72,1.,d);
+     vec2 q=uv*vec2(1.,h>.66?1.35:1.);
+     float e=length(q);
+     col=h<.33?vec3(1.,.8,.74):h<.66?vec3(.96,.9,.8):vec3(1.,.9,.7);
+     col*=mix(.84,1.04,step(-.1,uv.y-.3*uv.x));
+     col=mix(col,col*.72,smoothstep(.72,.86,e));
+     col+=vec3(.22)*exp(-28.*dot(q-vec2(-.3,.35),q-vec2(-.3,.35)));
+     col=mix(col,col*vec3(.5,.68,1.05),focus.w);
+     a*=1.-smoothstep(.86,1.,e);
+     outColor=vec4(col*a,a);return;
    }else if(style.x<12.5){
      // The glistening film a snail leaves behind.
      a*=(1.-smoothstep(.25,1.,d))*(.55+.45*sin(uv.x*6.+style.z));
      col=vec3(.86,.98,1.);
    }else{
-     // A ring of sand thrown outward across the bed: a lit crest ahead of a shadowed trough.
-     float crest=exp(-pow((d-.88)*12.,2.)),trough=exp(-pow((d-.73)*10.,2.));
-     a*=max(crest,trough*.75);
-     col=mix(vec3(.36,.27,.17),vec3(1.,.96,.84),crest/(crest+trough+.001));
+     // A light ripple running out across the bed: a sunlit crest with the faintest trough.
+     float crest=exp(-pow((d-.88)*12.,2.)),trough=exp(-pow((d-.76)*11.,2.));
+     float sh=trough*.22,hi=crest*.5;
+     col=(silt*.6*sh+silt*1.15*hi)/max(.001,sh+hi);
+     a*=sh+hi;
+     outColor=vec4(col*a,a);return;
    }
    col=mix(col,col*night,focus.w);
-   outColor=vec4(col*a,a);return;
- }
- if(style.x>4.5&&style.x<5.5){
-   // A soft vortex lens follows the pointer: the reef behind twists and ripples.
-   if(d>1.)discard;
-   vec2 coord=gl_FragCoord.xy/vec2(textureSize(source,0));
-   float fall=1.-smoothstep(.3,1.,d);
-   float tw=.32*(1.-d)*(1.-d);
-   vec2 q=mat2(cos(tw),sin(tw),-sin(tw),cos(tw))*uv;
-   float wave=sin(d*13.-time*6.);
-   vec2 off=(q-uv+uv*wave*.045)*style.z*fall/view;
-   vec3 scene=textureLod(source,coord+off,0.).rgb;
-   float ring=exp(-pow((d-.62-.06*sin(time*3.))*8.,2.));
-   col=scene*(1.+.2*fall)+vec3(.5,.95,.9)*(.34*ring+.1*fall*max(0.,wave));
-   a*=fall;
    outColor=vec4(col*a,a);return;
  }
  if(style.x<.5){
@@ -781,6 +894,7 @@ void main(){
  }else if(style.x<3.5){
    a*=exp(-4.9*d*d)*(1.-smoothstep(.74,1.,d));
    col=style.x>2.5?vec3(.49,1.,1.):vec3(1.,.43,.27);
+   if(style.x>2.5&&style.z>1.5)col=style.z<2.5?vec3(.72,.55,1.):style.z<3.5?vec3(1.,.55,.8):vec3(1.,.9,.6);
  }else if(style.x>8.5){
    // Coral spawn: a buoyant bead with a bright core.
    a*=(1.-smoothstep(.55,1.,d))*(.55+.45*exp(-6.*d*d));
@@ -788,49 +902,15 @@ void main(){
    col+=vec3(.25)*exp(-30.*dot(uv-vec2(-.25,.3),uv-vec2(-.25,.3)));
  }else if(style.x>7.5){
    a*=1.-smoothstep(.25,1.,d);
-   col=mix(vec3(1.,.85,.56),vec3(.28,.58,.88),focus.w);
+   col=silt*1.15;
  }else if(style.x>5.5){
    // Sand lifted off the bed, or the pale core of a pressure burst.
    float soft=exp(-3.4*d*d)*(1.-smoothstep(.62,1.,d));
    float grain=.78+.22*sin(uv.x*9.+style.z)*sin(uv.y*7.-style.z*1.7);
    a*=soft*grain;
-   col=style.x>6.5?vec3(.86,1.,.97):mix(vec3(.8,.66,.45),vec3(1.,.96,.84),smoothstep(-.7,.6,uv.y));
-   if(style.x<6.5)col=mix(col,vec3(.2,.39,.67),focus.w);
+   col=style.x>6.5?vec3(.86,1.,.97):silt*mix(.7,1.05,smoothstep(-.7,.6,uv.y));
    outColor=vec4(col*a,a*(style.x>6.5?.39:.91));return;
- }else{
-   // A travelling shock ring. A thick refracting swell with a bright leading
-   // edge, churned water trailing behind it and a flash of caustics inside.
-   float age=style.z,radius=2.15+37.*age;
-   vec2 p=uv*(radius+18.);
-   float rho=length(p);
-   if(rho>radius+18.)discard;
-   vec2 dir=p/max(.001,rho);
-   float phase=atan(dir.y,dir.x);
-   float swell=sin(5.*phase+3.*age)+.58*sin(9.*phase-4.1*age)+.23*cos(17.*phase+age);
-   float w=1.9+2.1*age;
-   float h=rho-radius+(.3+.6*age)*swell;
-   float slope=h/w;
-   float crest=exp(-slope*slope);
-   float lead=exp(-pow((h-.62*w)/(.26*w),2.));
-   float tail=exp(-pow((h+2.4*w)/(1.7*w),2.));
-   vec2 tq=p*.32+vec2(time*1.3,-time);
-   float turb=sin(tq.x+2.*sin(tq.y*.8+age*5.))*sin(tq.y*1.1+1.7*sin(tq.x*.9-age*4.));
-   vec2 coord=gl_FragCoord.xy/vec2(textureSize(source,0));
-   float mask=smoothstep(.51,1.14,length((coord-.5)*view-focus.xy)/focus.z);
-   float glint=.35+.65*smoothstep(-.87,.83,swell+.66*dir.y+.32*sin(27.*phase));
-   float bend=7.5*slope*crest-1.6*tail*turb;
-   vec2 swirl=vec2(-dir.y,dir.x)*turb*tail*2.6;
-   vec3 scene=textureLod(source,coord+(dir*bend+swirl)/view,0.).rgb;
-   vec2 cq=p*.3;cq+=.7*vec2(sin(cq.y*1.3+time*2.),sin(cq.x*1.1-time*1.7));
-   float caus=exp(-3.2*abs(sin(cq.x)+sin(cq.y)+sin(.7*(cq.x+cq.y)+time)));
-   float inside=1.-smoothstep(radius-2.*w,radius+.5*w,rho);
-   float flash=inside*(1.-smoothstep(.0,.5,age))*(.25+.75*exp(-rho*.05))*.6;
-   float fade=1.-smoothstep(.9,1.8,age);
-   col=scene*(mix(vec3(1.),vec3(.8,.95,1.05),crest)+.28*crest)+vec3(.88,1.,.97)*(1.15*lead*glint+.2*crest)
-     +vec3(.55,1.,.86)*caus*flash+vec3(.3,.5,.5)*tail*max(0.,turb)*.35;
-   a*=min(1.,(1.2*crest+.95*lead+.75*tail*(.45+.55*abs(turb)))*fade+flash*(.3+.7*caus));
-   a*=mix(.2,1.,mask);
- }
+ }else discard;
  outColor=vec4(col*a,a);
 }`;
 
@@ -927,7 +1007,8 @@ function shellTexture(){
  }
  gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,tile)
 }
-let glowProg,glowBuffer;
+let glowProg,glowBuffer,refractProg;
+const NAMES=['root','angles','action','view','time','cursor','tide','touch','currentFlow','rest','gaze','shadowPass','shadowBox','shadows','swimmer','crawler','clam','snail','shrimp','delta','strength','focus','source','silt','eddies[0]','eddyCount','sweepPath[0]','sweepCount','pick','poke','snap','press','dye','rings[0]','ringCount','blobs[0]','blobCount','px'];
 let mainProg,skyProg,speckProg,depthTex,depthFbo,canShadow=false,speckVao,speckVbo,scene,models;
 function program(vs,fs){
  const p=gl.createProgram();
@@ -941,17 +1022,16 @@ function program(vs,fs){
  if(!gl.getProgramParameter(p,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(p));
  const l={p};
  gl.useProgram(p);
- for(const name of ['root','angles','action','view','time','cursor','tide','touch','currentFlow','rest','gaze','shadowPass','shadowBox','shadows','swimmer','crawler','clam','snail','shrimp','delta','strength','focus','source','eddies[0]','eddyCount','pick','poke','snap','press','dye'])
+ for(const name of NAMES)
    l[name]=gl.getUniformLocation(p,name);
  for(const [unit,name] of ['waterMap','lacquer','depthMap','source'].entries())
    gl.uniform1i(gl.getUniformLocation(p,name),unit);
  return l
 }
-const lensOn=()=>pointer.light>.01&&!motion.matches;
-function scatterLight(){
- const w=canvas.width,h=canvas.height,r=light.night;
- if(r<.005&&!ripples.length&&!lensOn())return;
- const a=Math.ceil(w/4),b=Math.ceil(h/4);
+// One full-resolution copy of the frame and two quarter-size maps, made once
+// per canvas size and shared by the moonlight glow and the water refraction.
+function frameMaps(){
+ const w=canvas.width,h=canvas.height,a=Math.ceil(w/4),b=Math.ceil(h/4);
  gl.activeTexture(gl.TEXTURE3);
  if(!glowBuffer||w!==glowBuffer.w||h!==glowBuffer.h){
    if(glowBuffer){
@@ -967,10 +1047,15 @@ function scatterLight(){
    });
    glowBuffer={maps,fbo:gl.createFramebuffer(),w,h}
  }
- const {maps,fbo}=glowBuffer;
+ return glowBuffer
+}
+function scatterLight(){
+ const w=canvas.width,h=canvas.height,r=light.night;
+ if(r<.005)return;
+ const a=Math.ceil(w/4),b=Math.ceil(h/4);
+ const {maps,fbo}=frameMaps();
  gl.bindTexture(gl.TEXTURE_2D,maps[0]);
  gl.copyTexSubImage2D(gl.TEXTURE_2D,0,0,0,0,0,w,h);
- if(r<.005)return;
  gl.useProgram(glowProg.p);gl.disable(gl.DEPTH_TEST);
  function pass(i,x,y,weight){
    gl.bindTexture(gl.TEXTURE_2D,maps[i]);
@@ -985,13 +1070,45 @@ function scatterLight(){
  gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.viewport(0,0,w,h);
  gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_COLOR);
  pass(2,0,blur/b,.71*r);
- gl.disable(gl.BLEND);gl.enable(gl.DEPTH_TEST);
- if(ripples.length||lensOn())gl.bindTexture(gl.TEXTURE_2D,maps[0])
+ gl.disable(gl.BLEND);gl.enable(gl.DEPTH_TEST)
+}
+const RIPPLE_LIFE=1.15,WAKE_LIFE=.8;
+// Radius of a tap ripple in CSS pixels, as the refraction pass draws it.
+const rippleRadius=age=>12+248*(1-pow(1-clamp(age/1.1),1.8));
+const ringData=new Float32Array(16),blobData=new Float32Array(64);
+function refract(){
+ const w=canvas.width,h=canvas.height,k=w/max(1,innerWidth);
+ const sx=x=>(x/W+.5)*w,sy=y=>(y/H+.5)*h;
+ let rings=0,blobs=0;
+ for(const r of ripples){
+   const age=t-r.born;
+   if(age>=RIPPLE_LIFE||rings>=4)continue;
+   ringData.set([sx(r.x),sy(r.y),age,0],4*rings++)
+ }
+ if(!motion.matches){
+   const live=wakes.filter(e=>t-e.time<WAKE_LIFE),stride=max(1,Math.ceil(live.length/16));
+   for(let i=live.length-1;i>=0&&blobs<16;i-=stride){
+     const e=live[i],u=(t-e.time)/WAKE_LIFE;
+     const strength=3.4*k*smooth(0,.07,t-e.time)*pow(1-u,1.6)*min(1,.4+e.speed*.12);
+     blobData.set([sx(e.x),sy(e.y),strength,(34+34*u)*k],4*blobs++)
+   }
+ }
+ if(!rings&&!blobs)return;
+ const {maps}=frameMaps();
+ gl.bindTexture(gl.TEXTURE_2D,maps[0]);
+ gl.copyTexSubImage2D(gl.TEXTURE_2D,0,0,0,0,0,w,h);
+ gl.useProgram(refractProg.p);gl.disable(gl.DEPTH_TEST);gl.depthMask(false);
+ gl.uniform1i(refractProg.ringCount,rings);gl.uniform1i(refractProg.blobCount,blobs);
+ if(rings)gl.uniform4fv(refractProg['rings[0]'],ringData);
+ if(blobs)gl.uniform4fv(refractProg['blobs[0]'],blobData);
+ gl.uniform1f(refractProg.px,k);
+ gl.drawArrays(gl.TRIANGLES,0,3);
+ gl.enable(gl.DEPTH_TEST);gl.depthMask(true)
 }
 const shadowSize=1536;
 function init(){
  seed=517693;
- glowBuffer=null;glowProg=program(skyVertex,glowFragment);
+ glowBuffer=null;glowProg=program(skyVertex,glowFragment);refractProg=program(skyVertex,refractFragment);
  shadowProg=program(vertex,'#version 300 es\nprecision highp float;void main(){}');
  mainProg=program(vertex,fragment);skyProg=program(skyVertex,skyFragment);speckProg=program(speckVertex,speckFragment);
  for(const [i,build] of [seaTexture,shellTexture].entries()){
@@ -1686,7 +1803,17 @@ function carapace(adult){
    const p=edge(a,.971+.051*sin(b)+scallop);
    p[1]=.25+cos(b)*.69+.08*cos(a*28);return p
  },(u,v)=>v<.25?0x743c35:v<.8?(floor(u*168)%6===0?0xb25d37:0xffcb6c):0xf29046,SCUTE,null,true);
- ball([-1.33,-.14,0],[12.06,3.32,9.21],(u,v)=>v<.33?0xffdc96:0xd39b5c,SCUTE,42,17);
+ // The plastron: a domed belly of paired plates with a midline seam, warm
+ // cream in the middle and shading to tan and olive at the front and rim, so
+ // a head-on view reads as a rounded hull rather than a flat pale disc.
+ ball([-1.33,-.14,0],[12.06,2.9,9.1],(u,v,p,n)=>{
+   if(v>=.33)return 0xd39b5c;
+   const x=p[0]+1.33,rim=clamp((abs(p[2])/9.1)**2+(x/12.06)**2),front=smooth(2,10.5,x);
+   const seam=max(smooth(.38,.12,abs(p[2])),smooth(.86,.97,cos(x*.78+.4)))*(1-rim);
+   let c=blend(0xf3d79a,0xb98a52,.25+.55*rim);
+   c=blend(c,0x6f8a55,.55*front*(.5+.5*rim));
+   return mul(c,1-.32*seam-.18*smooth(-.2,-.9,n[1])*front)
+ },SCUTE,42,17);
  for(const s of [-1,1])for(let j=0;j<5;j++){
    const x=-8.9+3.38*j;
    sweep(sample(12,u=>{
@@ -2010,6 +2137,20 @@ function flatfish(){
    ball([x,y,.31],[.12,.1,.03],0x1d3d66,FLAT,6,3)
  }
 }
+// A spotted moray, modelled along +x: a thick mottled body that tapers back
+// into its crevice, a blunt head with a gaping jaw, small eyes and nostril tubes.
+function moray(){
+ const spots=p=>{const s=sin(p[0]*3.1+p[2]*5)*sin(p[1]*4.3-p[0]*1.7)+.5*sin(p[0]*7.3+p[1]*6.1);return s>.55?0xe7d77a:s<-.8?0x2d3d1f:0x6c8a3a};
+ const body=sample(24,u=>[-9+9.6*u,.35*sin(u*5.2),.25*sin(u*3.4)]);
+ sweep(body,u=>.55+.32*sin(PI*min(1,u*1.3))*(1-.25*u),(u,i)=>spots(body[i]),EEL,12);
+ ball([1.1,.05,0],[1.35,.72,.66],(u,v,p)=>v<.36?0xd8d39a:spots(p),EEL,18,10);
+ ball([1.25,-.55,0],[1.1,.3,.55],(u,v,p)=>v>.6?0x5a2f2f:0xc9c18a,EEL,14,6);
+ for(const side of [-1,1]){
+   bead([1.75,.38,.44*side],.17,0xf5e9a0,EEL,8);
+   bead([1.84,.4,.53*side],.09,0x121212,EEL,6);
+   sweep([[2.3,.25,.24*side],[2.55,.42,.3*side]],.05,0x6c8a3a,EEL,5)
+ }
+}
 function rooted(build){
  return (origin,...rest)=>{const before=foot;foot=origin;try{return build(origin,...rest)}finally{foot=before}}
 }
@@ -2019,7 +2160,7 @@ function makeModels(){
  models={
    mother:mesh(()=>turtle(true),3883251261),baby:mesh(()=>turtle(false),1961475208),fish:[0,1,2,3,4].map(i=>mesh(()=>reefFish(i))),
    farFish:[0,1].map(i=>mesh(()=>distantFish(i))),
-   ray:mesh(skates),visitor:mesh(()=>skates(true)),silver:mesh(silverside),jelly:mesh(jellyfish,672259576),arch:mesh(arch,2232080135),cliff:mesh(dropoff,194383),
+   ray:mesh(skates),moray:mesh(moray,8812),visitor:mesh(()=>skates(true)),silver:mesh(silverside),jelly:mesh(jellyfish,672259576),arch:mesh(arch,2232080135),cliff:mesh(dropoff,194383),
    eel:[mesh(()=>gardenEel(false)),mesh(()=>gardenEel(true))],burrow:mesh(burrows,39529),
    snail:mesh(periwinkle),shrimp:mesh(cleaner),flat:mesh(flatfish),
    crab:mesh(()=>crab([0,0,0],1)),valves:[mesh(()=>clamShell(false)),mesh(()=>clamShell(true))],
@@ -2096,6 +2237,9 @@ const ripples=[],flow={x:0,y:0},bend={x:0,y:0,vx:0,vy:0},sparks=[];
 const swirls=[],currents=new Float32Array(12*4);
 // The pointer's wake: points that keep turning and spreading after it has passed.
 const wakes=[];
+// The path the pointer swept, kept a little longer for the plants to recover.
+const sweeps=[],sweepData=new Float32Array(24*4);
+function sweepStrength(a){return smooth(0,.08,a)*(1-smooth(.55,2.75,a))-.2*sin(PI*smooth(1.9,3.4,a))}
 const silver=[];
 const life={};
 // Encounters have an entrance, a visit and an exit. After the first tour the
@@ -2107,19 +2251,40 @@ function tideRandom(){
 }
 // The clam rests shut and opens by itself now and then to feed.
 const clamVisit={start:9,length:7};
-let nightJelly=0,flatNext=16;
+let nightJelly=0,flatNext=16,nightCount=0;
 const hash1=k=>{const x=sin(k*127.1+311.7)*43758.5453;return x-floor(x)};
 function schedule(){
  sunlight();
- if(light.night>.42&&t>=nightJelly){
-   // After dark a loose group of luminous bells drifts up through the cove.
-   nightJelly=t+26+14*tideRandom();
-   const k=min(1.09,W/79);
-   for(let i=0;i<4;i++){
-     const base=.62+.42*tideRandom(),s=base*k;
-     const j={startX:W*(-.4+.27*i+.07*(tideRandom()-.5)),startY:-19+14*tideRandom()-6*(i%2),age:0,s,base,
-       side:tideRandom()<.5?-1:1,rush:1,phase:tideRandom()*6,travel:(.04+.05*tideRandom())*W,dip:0,
-       z:-26+12*i-8*tideRandom(),glow:1+i%2,rise:1.1+.6*tideRandom(),pace:1.65+.4*tideRandom()};
+ const rising=sin(t*TAU/dayLength)<0;
+ if(rising&&light.night<.6){
+   // Dawn: every night bell rises away into the light and fades.
+   for(const j of jellies)if(j.kind==='night')jellyLeave(j)
+ }else if(light.night>.42&&t>=nightJelly){
+   // After dark luminous bells drift in, one by one, from the open sides.
+   const live=jellies.filter(j=>!j.leave);
+   nightJelly=t+4+5*tideRandom();
+   if(jellies.length<5){
+     const k=min(1.09,W/79),base=.62+.42*tideRandom(),from=tideRandom()<.5?-1:1;
+     // No two night bells alike: size, tint, tentacle length and beat all vary.
+     const n=nightCount++,pick=(m)=>hash1(n*7.13+m*3.7),size=.83*(.65+.7*pick(1));
+     // Enter at the height with the most open water on that side.
+     let best=-1,y0=20;
+     for(let c=0;c<6;c++){
+       const y=JELLY_FLOOR+6+(JELLY_CEIL-JELLY_FLOOR-10)*tideRandom();
+       let room=99;for(const o of jellies)room=min(room,hypot((o.x-from*W*.5)/2,o.y-y));
+       if(room>best){best=room;y0=y}
+     }
+     const j=jellyMake(from*(W*.5+8),y0,size*k,
+       {base:size,kind:'night',z:-26+34*tideRandom(),glow:1+n%4,pace:1.65+.4*tideRandom(),phase:tideRandom()*6+TAU*pick(3),
+        tent:.72+.56*pick(4),
+        enter:-from*(2.2+1.4*tideRandom()),fade:.4});
+     // Settle where the water is emptiest, so the group spreads across the cove.
+     let far=-1;
+     for(let c=0;c<7;c++){
+       const hx=W*(-.38+.76*c/6);let gap=99;
+       for(const o of jellies)gap=min(gap,abs(o.hx-hx));
+       if(gap>far){far=gap;j.hx=hx}
+     }
      jellyAt(j);jellies.push(j)
    }
  }
@@ -2137,14 +2302,16 @@ function schedule(){
    visit.sent=0
  }
  visit.u=(t-visit.start)/visit.length;
- if(visit.name==='bloom'&&visit.sent<3&&visit.u>=.103*visit.sent){
+ if(visit.name==='bloom'&&visit.sent<2&&visit.u>=.15*visit.sent&&(light.night<.3||(visit.sent=2,false))){
+   // Two wild bells cross the upper water and move on.
    const i=visit.sent++;
-   const s=[1.19,.84,.57][i]*min(1.09,W/79);
-   // Bells open in open water above the reef instead of rising through the sand.
-   const j={startX:W*visit.turn*[.34,.239,.422][i],startY:[-17,-9,-21][i]-2*s,age:0,s,
-     side:-visit.turn,rush:.74,phase:i*1.8,travel:(.065+i*.018)*W,dip:0,z:[2,9,-11][i],wild:i+1};
+   const s=[1.19,.84][i]*min(1.09,W/79);
+   const j=jellyMake(-visit.turn*(W*.5+9),[30,22][i],s,{kind:'wild',wild:i+1,z:[2,9][i],phase:i*1.8,
+     enter:visit.turn*[3,3.6][i],fade:.4,pace:2.4,until:t+16});
+   j.hx=visit.turn*W*[.18,-.05][i];
    jellyAt(j);jellies.push(j)
  }
+ for(const j of jellies)if(j.until&&t>j.until)jellyLeave(j);
  if(t>=clamVisit.start+clamVisit.length){
    clamVisit.start+=clamVisit.length+13+11*tideRandom();
    clamVisit.length=5.5+3*tideRandom()
@@ -2179,9 +2346,9 @@ function bottomLife(dive){
  const walk=smooth(.03,.4,cu);
  c.walking=smooth(0,.05,cu)*smooth(.42,.36,cu);
  c.dig=smooth(.45,.5,cu)*smooth(.8,.74,cu)*(1-smooth(0,.2,nip)*smooth(7,5,nip));
- const crab=bound(lerp(spot(seg),spot(seg+1),walk)+.71*sidestep+dash,-.181*W+1.4*c.crabS,min(edge-3.5*c.crabS,c.eels*1.02-7.4*c.crabS));
+ const crab=bound(lerp(spot(seg),spot(seg+1),walk)+.71*sidestep+dash,-.181*W+1.4*c.crabS,min(edge-3.5*c.crabS,c.eels*1.02-7.4*c.crabS))+(c.offCrab||0);
  const crawl=.97*sin(.06*t+.4)+.12*sin(.23*t);
- const snail=bound(crawl,-.149*W+2.36*c.snailS,edge-3.34*c.snailS);
+ const snail=bound(crawl,-.149*W+2.36*c.snailS,edge-3.34*c.snailS)+(c.offSnail||0);
  const graze=smooth(.23,.86,dive);
  // The cleaner shrimp hops from one cleaning station to the next.
  const SP=8.5,ss=floor(t/SP),su=t/SP-ss;
@@ -2191,15 +2358,15 @@ function bottomLife(dive){
  const ja=c.jumpAge??9,leap=sin(PI*smooth(0,.75,ja));
  c.shrimpLeap=leap;
  const shrimp=bound(lerp(station(ss),station(ss+1),hop)+(c.jumpDir||0)*.5*smooth(0,.6,ja)*smooth(3.5,1.8,ja),
-   max(-24.4,-.192*W+3.63*c.shrimpS+2.14*narrow)+7*r*graze*(1-.83*narrow),c.eels-8.52*c.shrimpS);
+   max(-24.4,-.192*W+3.63*c.shrimpS+2.14*narrow)+7*r*graze*(1-.83*narrow),c.eels-8.52*c.shrimpS)+(c.offShrimp||0);
  const close=exp(-pow((crab-snail)/(8.8*r),2));
  const pass=exp(-pow((crab-shrimp)/(10.5*r),2));
- c.crabZ=lerp(depth(seg),depth(seg+1),walk)+5.17*narrow-3.47*close+1.1*pass;
+ c.crabZ=clamp(lerp(depth(seg),depth(seg+1),walk)+5.17*narrow-3.47*close+1.1*pass+(c.offCrabZ||0),3,50);
  c.crabX=crab*distance(c.crabZ);c.crabXs=crab;
- c.snailZ=46.5+3.2*sin(.043*t+1)+1.05*close;
+ c.snailZ=clamp(46.5+3.2*sin(.043*t+1)+1.05*close+(c.offSnailZ||0),20,54);
  c.snailX=snail*distance(c.snailZ);c.snailXs=snail;
  c.snailYaw=.31+2.52*smooth(.33,-.33,cos(.06*t+.4))+.09*sin(.37*t);
- c.shrimpZ=lerp(7.63-12.2*pass-3.7*touch.alert,17.8-1.8*pass,narrow)+1.47*sin(.76*t);
+ c.shrimpZ=lerp(7.63-12.2*pass-3.7*touch.alert,17.8-1.8*pass,narrow)+1.47*sin(.76*t)+(c.offShrimpZ||0);
  c.shrimpX=shrimp*distance(c.shrimpZ);c.shrimpXs=shrimp;
  c.eelXs=c.eels/distance(W<89?5.72:2.4);
  const age=t-clamVisit.start;
@@ -2210,7 +2377,8 @@ function bottomLife(dive){
  const pop=react.clam,wide=smooth(0,.32,pop)*smooth(10.6,7.4,pop);
  const self=smooth(0,1.3,age)*smooth(clamVisit.length,clamVisit.length-2.2,age);
  const scare=near*smooth(0,.176,react.sand)*smooth(4.6,2.4,react.sand);
- c.lid=lerp(.05+(1.04+.068*sin(t*1.23))*self*(1-scare),1.52+.05*sin(t*2.7),wide);
+ c.lid=lerp(.05+(1.04+.068*sin(t*1.23))*self*(1-scare),1.78+.06*sin(t*2.7)+.12*exp(-pow((pop-.45)/.2,2)),wide);
+ c.pearlLift=.55*smooth(.25,.9,pop)*smooth(9.4,6.8,pop)*(1+.12*sin(t*2.2));
  c.flash=exp(-pow((pop-.55)/.26,2))+.4*exp(-pow((pop-1.6)/.6,2))
 }
 const holes=[[-1.47,-.58],[1.49,.39],[-4.3,1.25],[4.1,-1.05]];
@@ -2218,10 +2386,67 @@ function eelCycle(i){
  const per=57,q=(t+i*27+21)/per,n=floor(q);
  return {n,u:(q-n)*per,per}
 }
+// Floor residents give each other room. Each one's footprint on screen is a
+// box around its body; the crab, snail and shrimp sidestep out of any overlap
+// with each other or with the clam, the eel mounds, the starfish and a flatfish,
+// then drift back onto their own routes once the way is clear.
+const stars=[[-13,43,3.4],[12,36,2.4],[19,41,1.8],[-30,9,2.3],[8,-4,1.5],[4,49,1.1]];
+function floorSpacing(dt){
+ const c=life,box=(x,z,y,w,h,move)=>{const d=distance(z);return {x,y:y/d,w:w/d,h:h/d,move,dx:0,dy:0,d}};
+ const crab=box(c.crabXs,c.crabZ,-32+1.3*c.crabS,3.1*c.crabS,2.2*c.crabS,'offCrab');
+ const snail=box(c.snailXs,c.snailZ,-32+1.1*c.snailS,2.9*c.snailS,1.9*c.snailS,'offSnail');
+ const shrimp=box(c.shrimpXs,c.shrimpZ,-31+c.shrimpS,2.6*c.shrimpS,1.3*c.shrimpS,'offShrimp');
+ const list=[crab,snail,shrimp];
+ const cd=distance(c.clamZ+3*c.clamS);
+ list.push({x:c.clamX/cd,y:(c.clamY+.8*c.clamS)/cd,w:7.6*c.clamS/cd,h:4.8*c.clamS/cd});
+ const s=1.059*max(.55,scale),ez=W<89?5.72:2.4;
+ for(const h of holes){const z=ez+h[1]*s,d=distance(z);list.push({x:(c.eels+h[0]*s)/d,y:(-29.5)/d,w:2.2*s/d,h:3.4*s/d})}
+ for(const [x,z,r] of stars){const d=distance(z);list.push({x:x/d,y:-31.9/d,w:.95*r/d,h:.5*r/d})}
+ if(c.flat){const p=flatPose(c.flat),d=distance(c.flat.z),k=1.75*max(.6,scale);list.push({x:p.x,y:(-31.5+p.lift*k)/d,w:2.4*k/d,h:1.3*k/d})}
+ const gap=1.6;
+ for(let i=0;i<3;i++)for(let j=i+1;j<list.length;j++){
+   const a=list[i],b=list[j],dx=a.x-b.x,dy=a.y-b.y;
+   const ox=a.w+b.w+gap-abs(dx),oy=a.h+b.h+gap-abs(dy);
+   if(ox<=0||oy<=0)continue;
+   // A grazing overlap in height needs only a small sidestep.
+   // Step aside, or forward and back in depth, whichever is the shorter way out.
+   const share=b.move?.5:1;
+   if(b.move){
+     // Two walkers: a hard minimum, stepped apart sideways and in depth at once.
+     const wx=abs(dx)>.05?Math.sign(dx):(i%2?1:-1),wy=dy>=0?1:-1;
+     a.dx+=wx*ox*.5;b.dx-=wx*ox*.5;a.dy+=wy*oy*.25;b.dy-=wy*oy*.25;continue
+   }
+   if(oy<ox*.8){
+     const way=dy>=0?1:-1;a.dy+=way*oy*share;if(b.move)b.dy-=way*oy*share
+   }else{
+     const way=abs(dx)>.05?Math.sign(dx):(i%2?1:-1),push=ox*smooth(0,.5*(a.h+b.h),oy);
+     a.dx+=way*push*share;if(b.move)b.dx-=way*push*share
+   }
+ }
+ const k=1-exp(-dt*18),relax=exp(-dt*.25);
+ for(const a of [crab,snail,shrimp]){
+   c[a.move]=clamp((c[a.move]||0)*relax+a.dx*k,-.16*W,.16*W);
+   const zk=a.move+'Z';
+   c[zk]=clamp((c[zk]||0)*relax-a.dy*150*a.d*a.d/32*k,-18,14)
+ }
+ // Hard minimum between the crab and the snail: if they still touch, the crab
+ // scuttles sideways out of the way, even past the edge of a starfish.
+ const hx=crab.x-snail.x,hox=crab.w+snail.w+gap-abs(hx),hoy=crab.h+snail.h+gap-abs(crab.y-snail.y);
+ if(hox>0&&hoy>0){
+   const way=abs(hx)>.05?Math.sign(hx):(crab.x<0?1:-1);
+   let step=min(hox,40*dt)*way;
+   if(abs((c.offCrab||0)+step)>.16*W){
+     // No room sideways: the crab backs off up the slope instead.
+     step=0;c.offCrabZ=clamp((c.offCrabZ||0)-14*dt*(crab.y>=snail.y?1:-1),-24,14)
+   }
+   c.offCrab=(c.offCrab||0)+step
+ }
+}
 // Floor residents sense the pointer, and keep their own routines going.
 function floorSense(dt){
  const c=life;
  if(c.crabXs===undefined)return;
+ floorSpacing(dt);
  const on=motion.matches?0:pointer.light;
  const near=(x,y,r)=>on*exp(-(pow(pointer.x-x,2)+pow(pointer.y-y,2))/(r*r));
  const ease=(v,to,up,down)=>v+(to-v)*(1-exp(-dt*(to>v?up:down)));
@@ -2355,11 +2580,11 @@ function populate(){
 }
 function reframe(oldWidth){
  const factor=W/oldWidth;
- for(const group of [fish,motes,bubbles,trail,sparks,swirls,wakes])for(const o of group)o.x*=factor;
+ for(const group of [fish,motes,bubbles,trail,sparks,swirls,wakes,sweeps])for(const o of group)o.x*=factor;
  pointer.x*=factor;touch.x*=factor;
  for(const r of ripples)r.x*=factor;
  for(const j of jellies){
-   j.startX*=factor;j.travel*=factor;
+   j.x*=factor;j.hx*=factor;
    j.s=j.wild?[1.19,.84,.57][j.wild-1]*min(1.09,W/79):j.base?j.base*min(1.09,W/79):1.48*min(1,W/77);jellyAt(j)
  }
  pose()
@@ -2418,7 +2643,7 @@ function pose(){
      o.graze=r.dive;
      if(watch){
        const dx=clamp((bell.x-o.x-dir*16*o.size)/28,-1,1),dy=clamp((bell.y-o.y)/24,-1,1);
-       const flinch=smooth(.02,.24,age)*smooth(1.56,.37,age);
+       const flinch=smooth(.02,.24,age)*smooth(1.56,.37,age)*smooth(STARTLE+22,STARTLE*.5,hypot(touch.x-o.x,touch.y-o.y));
        o.x+=scale*(4.7*dx*watch-4.4*dir*flinch*(.4+.6*abs(dx)));
        o.y+=scale*(2.53*dy*watch+1.94*flinch+4*r.dive*watch);
        o.pitch+=.084*dy*watch+.096*flinch;
@@ -2435,6 +2660,7 @@ function pose(){
        o.yaw=lerp(o.yaw,toward>0?.62:PI-.62,.32*lure*abs(toward));
        o.z+=3*lure
      }
+     o.x+=o.shyX||0;o.y+=o.shyY||0;
      const joy=react.mother;
      o.clap=0;
      if(joy<3.8){
@@ -2474,7 +2700,7 @@ function pose(){
      o.yaw=atan2(.46+.114*sin(t*.42+j),cos(a));
      const facing=sin(o.yaw);
      // Head-on, a youngster levels out and holds its head up on its neck.
-     o.pitch=.086*cos(a*1.41)+.052*sin(t*1.34+j)-(high?.3:.13)*facing**3;
+     o.pitch=.086*cos(a*1.41)+.052*sin(t*1.34+j)-(high?.3:.24)*facing**3;
      o.lift=.16*facing*facing;
      o.roll=.458*cos(o.yaw)+.063*cos(t*.7+j);
      o.beat=(high?2.65:2.44)*t+j*3.16+.31*sin(t*.68)+TAU*smooth(0,5.4,age);
@@ -2491,19 +2717,21 @@ function pose(){
        o.pitch=lerp(o.pitch,m.pitch+.13*sin(visit.u*TAU+j),ride);
        o.yaw=lerp(o.yaw,m.yaw,ride);o.roll=lerp(o.roll,m.roll,ride)
      }
-     if(chase){
+     // Only a youngster already close to a new bell comes over to see it.
+     const keen=chase*smooth(STARTLE*1.6,STARTLE*.8,hypot(bell?bell.x-o.x:99,bell?bell.y-o.y:99));
+     if(keen){
        const side=(high?1:-1)*bell.flank;
-       const dx=side*lerp(high?21:20,8.4,portrait);
+       const dx=side*lerp(high?25:27,10,portrait);
        const reach=min(W*.27,24);
-       o.x+=clamp(bell.x+dx-o.x,-reach,reach)*chase*.84;
-       o.y+=clamp(bell.y+(high?16:-14)*max(.63,scale)-o.y,-11,11)*chase*.77
+       o.x+=clamp(bell.x+dx-o.x,-reach,reach)*keen*.84;
+       o.y+=clamp(bell.y+(high?16:-14)*max(.63,scale)-o.y,-11,11)*keen*.77
      }
      if(touch.from&&age<1.54){
        for(const k of ['x','y','yaw','pitch','roll'])o[k]=lerp(touch.from[j][k],o[k],smooth(0,1.54,age))
      }
      if(age<2.18){
        const dx=o.x-touch.x,dy=o.y-touch.y,d=hypot(dx,dy)+1;
-       const kick=8*scale*smooth(0,.24,age)*smooth(2.18,.41,age)*exp(-d*d/2480);
+       const kick=8*scale*smooth(0,.24,age)*smooth(2.18,.41,age)*exp(-d*d/(.6*STARTLE*STARTLE));
        o.x+=dx/d*kick;o.y+=dy/d*kick;o.roll+=.46*kick/9*dx/d;o.pitch+=.26*kick/9*dy/d
      }
      // Reserve the full reach of a downstroke and the tall canopy. In
@@ -2543,14 +2771,16 @@ function pose(){
        const clear=min(m.y-(16.7-9.1*m.rest)*m.size-9.4*o.size+1.07*gap-1.17,
          f.y-5*f.size-9*o.size+1.4*faceGap-1.2);
        const floor=-24.8+15.4*o.size;
-       o.y=max(floor-2.88-1.12*portrait,-softMax(-o.y,-clear,2.5));
+       // Over the coral banks at either side the lane lifts clear of the clumps.
+       const bank=6.5*smooth(.17*W,.3*W,abs(o.x))*(1-portrait);
+       o.y=max(floor-2.88-1.12*portrait+bank,-softMax(-o.y,-clear,2.5));
        o.rest=.73*smooth(floor+1.8,floor-3.1,o.y)
      }
-     if(chase){
+     if(keen){
        const heading=atan2(5.7,bell.x-o.x);
-       o.yaw=lerp(o.yaw,heading,chase);
-       o.pitch=lerp(o.pitch,clamp((bell.y-o.y)*.014,-.21,.23)-.26*sin(heading)**3,chase);
-       o.roll=lerp(o.roll,.43*cos(heading),chase)
+       o.yaw=lerp(o.yaw,heading,keen);
+       o.pitch=lerp(o.pitch,clamp((bell.y-o.y)*.014,-.21,.23)-.26*sin(heading)**3,keen);
+       o.roll=lerp(o.roll,.43*cos(heading),keen)
      }
      if(zip<5){
        const go=smooth(.55,1.35,zip)*smooth(5,2.8,zip);
@@ -2590,6 +2820,9 @@ function pose(){
    const reach=8.83-touch.alert*1.26;
    const hx=9+reach*cos(o.look)*cos(o.nod),hy=1.31+reach*sin(o.nod),hz=reach*sin(o.look);
    o.face=mounted(o,hx,hy,hz);
+   // The snout, chin and throat get their own keep-out volumes for passing fish.
+   o.chin=()=>mounted(o,hx+2.2*cos(o.look)*cos(o.nod),hy-2.4,hz+2.2*sin(o.look));
+   o.throat=()=>mounted(o,9+.45*reach*cos(o.look),.4*hy-1.9,.45*hz);
    if(big&&o.face.y>19){
      // Bank under the upper swimmer if a high tap would lift the nose
      // into its downstroke. The eyes keep tracking independently.
@@ -2606,7 +2839,7 @@ function bodies(){
  for(let j=0;j<3;j++){
    const o=turtles[j],s=o.size,big=j===0;
    const side=abs(cos(o.yaw)),front=abs(sin(o.yaw));
-   const shell=mounted(o,-1.4,1.4,0);
+   const shell=mounted(o,-1.4,1.4,0),n=obstacles.length;
    obstacles.push({x:shell.x,y:shell.y,z:shell.z,rx:s*(12.9*side+10.2*front),ry:s*6.8,dz:12*s});
    if(big){
      const crown=mounted(o,-1.3,9.2,0);
@@ -2615,6 +2848,11 @@ function bodies(){
    const neck=mounted(o,12.6,.7,0);
    obstacles.push({x:neck.x,y:neck.y,z:neck.z,rx:4.2*s,ry:3.9*s,dz:5*s});
    obstacles.push({x:o.face.x,y:o.face.y,z:o.face.z,rx:5.6*s,ry:5*s,dz:6*s});
+   if(o.chin){
+     const c=o.chin(),th=o.throat();
+     obstacles.push({x:c.x,y:c.y,z:c.z,rx:4.6*s,ry:3.8*s,dz:6*s});
+     obstacles.push({x:th.x,y:th.y,z:th.z,rx:4.4*s,ry:4*s,dz:6*s})
+   }
    for(const k of [-1,1]){
      // The whole arc a foreflipper sweeps through, root to tip.
      // A resting flipper folds back along the shell, as in the vertex shader.
@@ -2627,6 +2865,7 @@ function bodies(){
      const rudder=mounted(o,-15.2,-2.6,k*6.6);
      obstacles.push({x:rudder.x,y:rudder.y,z:rudder.z,rx:s*(5.8*side+3.6*front),ry:3.9*s,dz:6*s})
    }
+   for(let i=n;i<obstacles.length;i++)obstacles[i].who=j
  }
  for(let i=0;i<3;i++){
    const r=rayAt(i);
@@ -2676,24 +2915,141 @@ function spark(x,y,z,vx,vy,r,life,style=0,spin=0,delay=0){
  sparks.push(p);return p
 }
 function sandPuff(x,z,power,delay=0,drift=0){
- const d=distance(z),y=(-31.3+random(0,.8))/d;
- spark(x+random(-1,1),y,z,drift+random(-2.4,2.4)*power,random(2.2,5.6)*power,random(1.5,2.9)*(.7+.3*power),random(1.1,2),6,0,delay);
- for(let i=0;i<3;i++)spark(x+random(-1.5,1.5),y,z+.4,drift+random(-4,4)*power,random(2,8)*power,random(.12,.32),random(.56,1.31),8,0,delay)
+ // A small soft puff of sand: two overlapping veils of the same silt.
+ const d=distance(z);
+ for(let i=0;i<2;i++)siltPuff(x+random(-1,1),z,drift+random(-2.4,2.4)*power,random(2.2,5.6)*power,random(-1,1),
+   random(1.1,2.2)*(.7+.3*power),random(.3,.6),random(1.2,1.9),random(.12,.2),delay,(-31.3+random(0,.8))/d)
+}
+// One billowing puff of silt (style 14) that moves in depth as well as on screen.
+function siltPuff(x,z,vx,vy,vz,r,grow,life,alpha,delay=0,y){
+ const p=spark(x,y??-31.6/distance(z),z,vx,vy,r,life,14,0,delay);
+ p.vz=vz;p.r0=r;p.grow=grow;p.alpha=alpha;p.roll=random(-1,1);
+ return p
+}
+function siltPlume(x,y,z,power,count=100){
+ // Many overlapping soft veils of different sizes: a core thrown up and
+ // curling over, and a skirt that rolls out low along the bed.
+ for(let i=0;i<count;i++){
+   const a=random(0,TAU),core=i<count*.45,v=core?random(3,12):random(8,22);
+   const r=random(1.1,2.9)*max(.8,min(1.15,scale));
+   siltPuff(x+cos(a)*random(0,2),clamp(z+sin(a)*random(0,3),2,58),cos(a)*v*power,(core?random(7,19):random(1,4))*power,sin(a)*v*.3,
+     r,random(.3,.65),core?random(1.6,2.5):random(1.2,2.2),random(.15,.22),random(0,.2),y+random(-.4,core?1.2:.4))
+ }
+}
+// Jellies are buoyant drifters with their own state. They live only in the
+// open mid and upper water: a hard floor keeps every bell a quarter of the
+// view above the sand, they push apart from one another and from swimmers,
+// and they leave by rising and fading, never by sinking.
+const JELLY_FLOOR=4,JELLY_CEIL=40;
+// A tap startles only what is within about 260 px (at 900 px tall) of it.
+const STARTLE=29;
+// The box a tapped bell lives in: x 120-1320, y 90-420 of a 1440x900 view,
+// kept in proportion for other sizes, so the whole animal is always in frame.
+function jellySafe(x,y){
+ const e=W*(.5-120/1440);
+ return [clamp(x,-e,e),clamp(y,50-420/9,50-90/9)]
+}
+function jellyMake(x,y,s,o){
+ return Object.assign({x,y,vx:0,vy:0,s,age:0,side:x<0?1:-1,phase:random(0,TAU),pace:2.2,z:0,
+   fade:0,leave:0,flank:x<0?1:-1,hx:x,hy:clamp(y,JELLY_FLOOR+3,JELLY_CEIL-4),inside:abs(x)<W*.5,kind:'night'},o)
 }
 function jellyAt(j){
- const a=j.age,drift=j.side*(1-exp(-a*(j.escape?2.25:j.base?.16:.53)))*j.travel;
- const pace=j.pace||2.95;
- const wave=sin(pace*a+j.phase)-sin(j.phase);
- // Slow bells hover, pulsing; a tap-born one finally heads for the light.
- const leave=j.hold?4.2*pow(max(0,a-j.hold),1.5):0;
- j.x=j.startX+drift+wave*.91*j.s+(j.rise?1.6*j.s*sin(a*.31+j.phase):0);
- j.y=j.startY+(j.rise||6.64)*a+leave-.71*wave-(1-exp(-a*2.52))*j.dip;
- j.beat=pace*a+j.phase;
- // A bell folds up as it joins the surface shimmer. A fresh tap right at
- // the surface first pulls the tiny bell down into the water.
- const exit=1-smooth(32,49.25,j.y)*smooth(.12,.95,a);
- j.radius=j.s*(.09+.91*(1-exp(-a*2.35)))*exit;
- j.fold=1-(1-.88*exit)*smooth(.3,1,a)
+ const grow=1-exp(-j.age*2.35),f=j.fade;
+ j.beat=j.pace*j.age+j.phase;
+ j.radius=j.s*(.3+.7*grow)*f;
+ j.fold=1-(1-.88*f)*smooth(.3,1,j.age)
+}
+function jellyLeave(j){if(!j.leave)j.leave=1e-4}
+function jellySteer(dt){
+ const m=turtles[0];
+ m.shyX=(m.shyX||0)*exp(-dt*.5);m.shyY=(m.shyY||0)*exp(-dt*.5);
+ const rocks=[[-.39*W,2.8,.09*W,21.7],[-.2*W,-11.7,.08*W,8.4],[.163*W,-2.8,.094*W,19.5],[.347*W,21,.153*W,8],[.44*W,-3,.065*W,17]];
+ for(let i=jellies.length-1;i>=0;i--){
+   const j=jellies[i];
+   j.age+=dt;
+   if(j.leave)j.leave+=dt;
+   j.fade=j.leave?min(j.fade,1-smooth(0,j.quick?.5:3.2,j.leave)):min(1,j.fade+dt/1.6);
+   const r=max(j.s*.3,j.radius||0);
+   // Pulse: the bell contracts and is pushed up, then coasts and settles.
+   const c=max(0,sin(j.beat)),thrust=c*c;
+   let ax=0,ay=thrust*5.2-1.9;
+   // Only the wild bells rise away; every other bell fades where it is.
+   if(j.leave&&j.kind==='wild')ay+=4+6*smooth(0,2,j.leave);
+   else{
+     // Buoyancy holds each bell near its own height; the home wanders slowly.
+     j.hy=clamp(j.hy+dt*.8*sin(.07*t+j.phase*3),JELLY_FLOOR+3,JELLY_CEIL-4);
+     j.hx=clamp(j.hx+dt*1.1*sin(.05*t+j.phase*2),-W*.5+9,W*.5-9);
+     ay+=(j.hy-j.y)*.35;ax+=(j.hx-j.x)*(j.kind==='tap'?.4:.05)
+   }
+   // Keep apart: each bell with its curtain is a tall ellipse.
+   for(const o of jellies){
+     if(o===j||o.fade<.05)continue;
+     const ro=max(o.s*.3,o.radius||0);
+     const ex=(j.x-o.x)/(6.6*(r+ro)+3),ey=(j.y-o.y)/(11*(r+ro)+3),len=hypot(ex,ey);
+     if(len<1.25){const g=(1.25-len)/max(len,.05)*14;ax+=ex*g*(len<.05?0:1)+(len<.05?(j.x>=o.x?9:-9):0);ay+=ey*g*.8;
+       // Stacked bells slide apart sideways, never down onto the floor.
+       const pinned=(j.y<JELLY_FLOOR+5&&ey<0)||(j.y>JELLY_CEIL-5&&ey>0);
+       ax+=(j.x>=o.x?1:-1)*abs(ey)*g*(pinned?1.6:.5);
+       // Homes drift apart too, so bells never settle into a stack.
+       j.hx+=ex*g*dt*.6;j.hy+=ey*g*dt*.6}
+   }
+   // Swimmers and rock masses push a bell aside, mostly sideways.
+   const push=(bx,by,rx,ry,k)=>{
+     const ex=(j.x-bx)/(rx+6.3*r+2),ey=(j.y-5.6*r-by)/(ry+11.4*r+2),len=hypot(ex,ey);
+     if(len<1.15){const g=(1.15-len)/max(len,.05)*k;ax+=(len<.05?(j.x>=bx?1:-1):ex)*g;ay+=ey*g*.5}
+   };
+   if(!j.leave){
+     // A tapped bell stays near where it was tapped: swimmers only nudge it.
+     const tap=j.kind==='tap'?.35:1;
+     for(const b of obstacles)push(b.x,b.y,b.rx,b.ry,(b.who===0?16:10)*tap);
+     for(const [x,y,rx,ry] of rocks)push(x,y,rx,ry,5)
+   }
+   j.vx=(j.vx+ax*dt)*exp(-dt*1.1);
+   j.vy=(j.vy+ay*dt)*exp(-dt*1.4);
+   if(j.enter){j.vx+=(j.enter-j.vx)*(1-exp(-dt*2))*(j.inside?0:1)}
+   const v=hypot(j.vx,j.vy),cap=j.leave?14:7;
+   if(v>cap){j.vx*=cap/v;j.vy*=cap/v}
+   j.x+=j.vx*dt;j.y+=j.vy*dt;
+   // A bell never sits on the mother's head or shell: project it clear.
+   if(!j.leave)for(const b of obstacles){
+     if(b.who!==0)continue;
+     const ax=b.rx+6.3*r+1.5,ay=b.ry+11.4*r+1.5;
+     const ex=(j.x-b.x)/ax,ey=(j.y-5.6*r-b.y)/ay,len=hypot(ex,ey);
+     if(len<.92&&len>1e-3){
+       // A new tapped bell eases clear instead of jumping away from the tap.
+       const k=.92/len,ease=j.kind==='tap'?1-exp(-dt*2.5):1;
+       j.x=lerp(j.x,b.x+ex*k*ax,ease);j.y=lerp(j.y,b.y+5.6*r+ey*k*ay,ease)}
+   }
+   // Hard limits: never near the sand, never out through the sides once in.
+   if(j.y<JELLY_FLOOR){j.y=JELLY_FLOOR;j.vy=max(0,j.vy)}
+   if((!j.leave||j.kind!=='wild')&&j.y>JELLY_CEIL){j.y=JELLY_CEIL;j.vy=min(0,j.vy)}
+   if(j.kind==='tap'){
+     const [sx,sy]=jellySafe(j.x,j.y);
+     if(sx!==j.x)j.vx*=-.3;if(sy!==j.y)j.vy*=-.3;
+     j.x=sx;j.y=sy;[j.hx,j.hy]=jellySafe(j.hx,j.hy)
+   }
+   const edge=W*.5-6.3*r-1;
+   if(abs(j.x)<edge)j.inside=true;
+   if(j.inside&&!j.leave&&abs(j.x)>edge){j.x=clamp(j.x,-edge,edge);j.vx*=-.3}
+   j.side=j.vx>=0?1:-1;
+   jellyAt(j);
+   if(j.leave&&(j.fade<=0||j.y>52))jellies.splice(i,1)
+ }
+ // Hard spacing: overlapping pairs are separated directly, mostly sideways.
+ for(let n=0;n<2;n++)for(const a of jellies)for(const b of jellies){
+   if(a===b||a.leave||b.leave||a.age<.6||b.age<.6)continue;
+   const ra=max(a.s*.3,a.radius),rb=max(b.s*.3,b.radius);
+   const sx=6.6*(ra+rb)+3,sy=11*(ra+rb)+3,ex=(a.x-b.x)/sx,ey=(a.y-b.y)/sy,len=hypot(ex,ey);
+   if(len>=.95)continue;
+   const need=(.95-len)*.5,side=abs(ex)>1e-3?Math.sign(ex):(a.phase>b.phase?1:-1);
+   const hx=side*need*sx*.8,hy=(len>1e-3?ey/len:0)*need*sy*.35;
+   a.x+=hx;b.x-=hx;a.y+=hy;b.y-=hy;
+   for(const j of [a,b]){
+     j.y=clamp(j.y,JELLY_FLOOR,JELLY_CEIL);
+     const e=W*.5-6.3*max(j.s*.3,j.radius)-1;if(j.inside)j.x=clamp(j.x,-e,e);
+     jellyAt(j)
+   }
+ }
 }
 // Where did a tap land? Draw the frame once more into the tapped pixel with
 // flat ids, then read it back. Small floor residents get a generous margin.
@@ -2727,35 +3083,28 @@ function release(x,y,kind='water'){
  }
  const water=kind==='water';
  touch.bell=null;
- if(water&&jellies.length>=12){
-   // Once the water is busy, faster pulses carry the existing bells to the surface.
-   for(const j of jellies)j.rush=1.95
- }
- if(water&&jellies.length<24){
-   // Tap-born bells float on the near side of the family. Steer around
-   // the head as the bell opens. Only a tap close to the face needs a detour.
-   const mom=turtles[0],face=mom.face;
-   const dx=x-face.x,room=5.6*face.size+7*s;
-   const escape=abs(dx)<room&&y<face.y+10*s&&y>face.y-34*s;
-   const limit=max(.27*W,.5*W-8*s);
-   let side=dx<0?-1:1;
-   if(abs(face.x+side*room)>limit)side=-side;
-   const dest=clamp(escape?face.x+side*room:x*.87+sin(t*.9)*4*s,-limit,limit);
-   const j={startX:x,startY:y,s,age:0,side:dest>=x?1:-1,rush:1,phase:random(-.55,.55),
-     travel:abs(dest-x),escape,flank:dest<0?-1:1,dip:clamp(y-27,0,24)+3.4,z:68+3*(touch.count%3),
-     rise:.32,pace:2.15,hold:20};
-   // A tap leaves a lasting, softly glowing bell that hovers and pulses for a while.
+ if(water){
+   // Only one tapped bell lingers; the previous one rises away. At night the
+   // oldest bell makes room so the water never holds more than five.
+   for(const j of jellies)if(j.kind==='tap')jellyLeave(j);
+   // The pressure wave shoves nearby bells outward.
+   for(const j of jellies){const dx=j.x-x,dy=j.y-y,d=hypot(dx,dy)+.5,g=9*exp(-d/22)*smooth(STARTLE,STARTLE*.5,d);j.vx+=dx/d*g;j.vy+=dy/d*g*.6}
+   const live=jellies.filter(j=>!j.leave);
+   if(live.length>=5){const old=live.reduce((a,b)=>a.age>b.age?a:b);old.quick=1;jellyLeave(old)}
+   const [jx,jy]=jellySafe(x,y);
+   const j=jellyMake(jx,jy,s,{kind:'tap',z:68+3*(touch.count%3),pace:2.15,
+     phase:random(-.55,.55),until:t+22});
+   j.vy=2;
    j.hue=1+touch.count++%2;
    touch.bell=j;
    jellyAt(j);jellies.push(j)
  }
- const ring=water?36:10;
- for(let i=0;i<ring;i++){
-   const a=i*2.4+random(-.2,.2),r=random(.24,1.25),velocity=i<28?random(36,62):random(7,31);
-   const spread=i<28?random(1.2,3.2):random(.26,1.48);
-   emit(x+cos(a)*spread,y+sin(a)*spread,cos(a)*velocity,sin(a)*velocity+7,i<28?random(.3,.75):r,73,true)
+ // A compact burst of bubbles leaves the tapped point and rises.
+ if(kind!=='sand')for(let i=0;i<(water?26:10);i++){
+   const a=random(0,TAU),v=random(2,10),spread=random(0,1.4);
+   emit(x+cos(a)*spread,y+sin(a)*spread,cos(a)*v,sin(a)*v*.6+random(4,10),random(.18,.62),73,true)
  }
- for(let i=0;i<(water?44:18);i++){
+ for(let i=0;i<(water||kind==='sand'?0:8);i++){
    const a=i*2.4+.7,v=random(14,44);
    spark(x+cos(a),y+sin(a),66,cos(a)*v,sin(a)*v,random(.8,1.9),random(.8,1.7),0,random(-6,6))
  }
@@ -2764,11 +3113,11 @@ function release(x,y,kind='water'){
    const px=x+(i-11.5)*3.2+random(-1.9,1.9),z=random(4,49),reach=hypot(px-x,y+32/distance(z));
    if(reach<50&&abs(px)<W*.47)sandPuff(px,z,(1.6-reach/49)*(kind==='sand'?1:.6),reach/37,11*(px-x)/(reach+3))
  }
- // Guide fish dart straight away from the tap, then regroup.
+ // Guide fish close to the tap dart straight away from it, then regroup.
  for(const f of fish){
    const dx=f.x-x,dy=f.y-y,d=hypot(dx,dy)+.01;
-   if(d>52)continue;
-   const v=lerp(58,26,d/52),a=atan2(dy*.55,dx);
+   if(d>STARTLE)continue;
+   const v=lerp(44,28,d/STARTLE),a=atan2(dy*.55,dx);
    f.dartAt=t+d/48;f.dartLen=random(.5,.8);f.dvx=cos(a)*v;f.dvy=sin(a)*v*.8
  }
  const c=life;
@@ -2776,23 +3125,17 @@ function release(x,y,kind='water'){
    react.sand=0;
    touch.turn=c.crabXs>x?1:-1;
    const z=clamp(150*(1+31.3/min(y,-32.5)),3,52);
-   const d=distance(z),gy=-31.95/d;
-   // A big billowing cloud climbs off the bed, spreads, hangs and settles.
-   for(let i=0;i<40;i++){
-     const a=i*2.4,r=random(0,5),zz=clamp(z+sin(a)*r*.7,2,55),dd=distance(zz);
-     const p=spark(x+cos(a)*r*1.6,(-31.7+random(0,1.4))/dd,zz-.5,cos(a)*random(3,13),random(6,17)*(i<14?1.6:1),
-       random(3.2,6.2)*max(.8,scale),random(3.4,4.8),6,random(-.4,.4),random(0,.45));
-     p.grow=random(1.4,2.4);p.ground=-31.4/dd;p.hang=1
-   }
-   for(let i=0;i<14;i++)sandPuff(x+random(-4,4),clamp(z+random(-3,3),2,55),random(1.4,2.4),random(0,.25),random(-9,9));
-   // A scooped crater with rings of sand thrown out across the bed.
-   spark(x,gy,z+.2,0,0,9.5*max(.8,scale),7,10);
-   for(let i=0;i<3;i++)spark(x,gy,z+.3,0,0,(15+9*i)*max(.8,scale),1.7+.5*i,13,0,.06+.25*i);
-   // Pebbles and broken shell are tossed up and rain back down.
-   for(let i=0;i<16;i++){
-     const a=random(0,TAU),v=random(5,15);
-     const p=spark(x+cos(a)*.8,gy+.4,z+1,cos(a)*v,random(16,30),random(.32,.62)*max(.8,scale),random(3,4.5),11,0,random(0,.12));
-     p.ground=gy+sin(a)*random(1,3.5)
+   const d=distance(z),gy=-31.95/d,k=max(.8,scale);
+   // A plume of silt: a fast core punches up, a skirt rolls out along the bed,
+   // and the whole cloud billows, spreads, thins out and settles over ~3 s.
+   siltPlume(x,y,z,1);
+   // One faint ripple runs out through the caustics on the bed.
+   spark(x,gy,z+.3,0,0,17*k,1.5,13,0,.08);
+   // A few small pebbles are tossed up and drop back.
+   for(let i=0;i<4;i++){
+     const a=random(0,TAU),v=random(4,10);
+     const p=spark(x+cos(a)*.8,y+.4,z+2+sin(a)*2,cos(a)*v,random(12,20),random(.4,.7)*k,random(2.4,3.4),11,0,random(0,.15));
+     p.ground=min(y,gy)+sin(a)*random(.5,2)
    }
    // Something was buried here: a flatfish bursts out and darts away.
    const way=x>c.crabXs?1:-1,reach=min(15,abs(way*.45*W-x)-6);
@@ -2807,6 +3150,10 @@ function release(x,y,kind='water'){
    react.clam=0;
    const p=pearl(),d=distance(p.z);
    for(let i=0;i<14;i++)emit(p.x/d+random(-1.2,1.2),p.y/d+random(0,1.5),random(-3,3),random(6,15),random(.2,.75),p.z+2);
+   // A light ripple runs out across the sand around the shell.
+   const k=max(.8,scale),gz=c.clamZ+3*c.clamS,gd=distance(gz);
+   // Three rings of light run out across the sand from the opening shell.
+   for(let i=0;i<3;i++)spark(c.clamX/gd,-31.95/gd,gz,0,0,(22+9*i)*k,2.1+.3*i,13,0,.3+.45*i);
    for(let i=0;i<22;i++){
      const a=i*2.4,v=random(6,22);
      spark(p.x/d,p.y/d+.6,p.z+5,cos(a)*v,abs(sin(a))*v*.8+4,random(.5,1.1),random(.8,1.6),0,0,random(.25,.5))
@@ -2833,13 +3180,31 @@ function release(x,y,kind='water'){
  }
 }
 // Where the pearl sits in the open clam, in world units.
+// After a tap the clam breathes out pulses of bubbles while it gapes.
+function clamPulse(before){
+ const pop=react.clam;
+ // A twisting ribbon of bubbles streams up from the pearl while it gapes.
+ if(pop>.35&&pop<3.2&&before<pop){
+   const p=pearl(),d=distance(p.z);
+   for(let n=floor(before*14);n<floor(pop*14);n++){
+     const a=n*.9;
+     emit(p.x/d+1.3*sin(a),p.y/d+1.4,2.2*cos(a)+1,random(9,13),random(.3,.62),p.z+2)
+   }
+ }
+ for(const at of [.4,.85,1.35])if(before<at&&pop>=at){
+   const p=pearl(),d=distance(p.z);
+   for(let i=0;i<9;i++){const a=i/9*TAU;emit(p.x/d+cos(a)*1.4,p.y/d+.8+sin(a)*.4,cos(a)*5,random(7,13),random(.25,.6),p.z+2)}
+ }
+}
 function pearl(){
  const c=life;
  return {x:c.clamX-.63*c.clamS,y:c.clamY+.6*c.clamS,z:c.clamZ+3.93*c.clamS}
 }
 function advance(dt){
  t+=dt;pointer.age+=dt;touch.age+=dt;
+ const clamBefore=react.clam;
  for(const k of ['mother','crab','clam','coral','sand'])react[k]+=dt;
+ clamPulse(clamBefore);
  for(let j=0;j<3;j++)react.young[j]+=dt;
  // Attention outlasts the motion: residents keep watching a resting pointer.
  pointer.attend=exp(-max(0,pointer.age-2.6)*1.4);
@@ -2857,15 +3222,12 @@ function advance(dt){
  if(touch.age>2.22)touch.from=null;
  while(ripples.length&&t-ripples[0].born>1.9)ripples.shift();
  while(wakes.length&&t-wakes[0].time>2.4)wakes.shift();
+ while(sweeps.length&&t-sweeps[0].time>3.4)sweeps.shift();
  pointer.light=exp(-max(0,pointer.age-.47)*2.63);
  bubbleQuota=min(8,bubbleQuota+dt*14);
  const before=life.lid;
  schedule();floorSense(dt);
- for(let i=jellies.length-1;i>=0;i--){
-   const j=jellies[i];j.age+=dt*j.rush*(1+1.8*smooth(36,48,j.y)*smooth(.2,.7,j.age));jellyAt(j);
-   if(j.age>1&&j.y>49.25)jellies.splice(i,1)
- }
- pose();
+ pose();jellySteer(dt);
  if(before<.89&&life.lid>=.89){
    const x=life.clamX,y=life.clamY,z=life.clamZ+4.7*life.clamS,d=distance(z);
    for(let i=0;i<10;i++)emit(x/d+random(-.62,.62),y/d+random(.19,1.42),random(-3,2),random(5,17),random(.23,.8),z)
@@ -2903,14 +3265,21 @@ function advance(dt){
    let x=home+(sin(a)*5.94+(i-fish.length*.5)*1.51)*scale*roomX,
      y=27.7+sin(.41*t)*4.53+cos(a*1.43)*4.44*(2-roomX)+(1-roomX)*7*sin(i*2.4);
    const recent=pointer.age<2.38&&!pointer.tap;
-   const circle=bell&&bell.y<42&&(i%3!==1||!recent);
-   if(circle){
+   const circle=bell&&bell.y<42&&(i%3!==1||!recent)&&hypot(bell.x-home,bell.y-27.7)<STARTLE+14;
+   const peek=!circle&&!recent&&react.clam>.5&&react.clam<6.5&&i%3!==2;
+   if(peek){
+     // Curious fish come down and hang around the open clam to look at the pearl.
+     const p=pearl(),d=distance(p.z),q=.6*t+i*2.1,g=smooth(.5,1.6,react.clam)*smooth(6.5,5,react.clam);
+     const px=p.x/d+cos(q)*(7.5+1.4*(i%4)),py=p.y/d+7+2.2*sin(q*1.3)+1.1*(i%3);
+     x=lerp(x,px,g);y=lerp(y,py,g);
+     f.z=lerp(f.z,48,1-exp(-3*dt))
+   }else if(circle){
      const q=1.53*t+i*TAU/fish.length,r=bell.s*(9.7+1.07*sin(a)+1.34*(i%2));
      x=bell.x+cos(q)*r;y=bell.y+sin(q)*r*.71-1.72;
      f.z=lerp(f.z,58+3.1*sin(q),1-exp(-6*dt))
    }else{
      if(recent){
-       const h=trail[min(floor(i*.96),trail.length-1)]||pointer;
+       const h=trail[min(floor(i*.2),trail.length-1)]||pointer;
        const q=1.512*t+f.phase,r=(3.98+.63*i)*min(1,W/98);
        const lead=smooth(.34,.01,t-(h.time??t));
        x=lerp(pointer.x,h.x,lead)+cos(q)*r;y=lerp(pointer.y,h.y,lead)+sin(q)*r*.77
@@ -2958,12 +3327,13 @@ function advance(dt){
      const u=(t-f.dartAt)/f.dartLen,k=1-exp(-dt*22);
      f.vx=lerp(f.vx,f.dvx*(1-.55*u),k);f.vy=lerp(f.vy,f.dvy*(1-.55*u),k)
    }else{
-     const speed=recent||circle?min(12.7,(227-5*i)/(hypot(dx,dy)||1)):min(1.83,14/(hypot(dx,dy)||1));
-     const k=1-exp(-dt*(recent||circle?19:4.1));
+     const speed=recent||circle?min(12.7,(227-5*i)/(hypot(dx,dy)||1)):peek?min(9,(160-4*i)/(hypot(dx,dy)||1)):min(1.83,14/(hypot(dx,dy)||1));
+     const k=1-exp(-dt*(recent||circle?19:peek?8:4.1));
      f.vx=lerp(f.vx,dx*speed,k);f.vy=lerp(f.vy,dy*speed,k)
    }
    f.x+=dt*f.vx;f.y+=dt*f.vy;
    [f.x,f.y]=avoid(f.x,f.y,f.z,1.3*f.size,true);
+   f.x=clamp(f.x,-W*.5+2.5,W*.5-2.5);f.y=clamp(f.y,-47,47);
    // Bodies stay upright: the heading flips only on a clear horizontal course,
    // and climbs or dives are held to a fish-like angle.
    if(f.vx>1.5)f.face=1;else if(f.vx<-1.5)f.face=-1;
@@ -2978,7 +3348,7 @@ function advance(dt){
    ventClock=random(.32,.91)
  }
  // A tap shoves loose things outward at its front; a sweep drags and curls them.
- const front=touch.age<1.5?touch.age*37:-1,stir=pointer.light>.02&&!motion.matches;
+ const front=touch.age<1.5&&touch.kind!=='sand'&&touch.kind!=='crab'&&touch.kind!=='clam'?rippleRadius(touch.age)*H/max(1,innerHeight):-1,stir=pointer.light>.02&&!motion.matches;
  function shove(o,k){
    if(front>=0){
      const dx=o.x-touch.x,dy=o.y-touch.y,d=hypot(dx,dy)+.01;
@@ -2995,10 +3365,22 @@ function advance(dt){
    if(p.age<0)continue;
    if(p.age>p.life){sparks.splice(i,1);continue}
    if(p.style===10||p.style===12||p.style===13)continue;
+   if(p.style===14){
+     // Silt spreads against heavy drag, drifts upward and curls as it goes.
+     const drag=exp(-dt*1.7),c=cos(p.roll*1.3*dt),sn=sin(p.roll*1.3*dt);
+     const vx=p.vx*c-p.vy*sn;p.vy=p.vx*sn+p.vy*c;p.vx=vx;
+     p.vx*=drag;p.vy*=drag;p.vz*=drag;
+     p.vy+=dt*.9;
+     p.x+=dt*(p.vx+.7*p.roll*sin(p.age*1.9+p.phase));p.y+=dt*p.vy;p.z=clamp(p.z+dt*p.vz,1,58);
+     const g=-31.75/distance(p.z);
+     if(p.y<g){p.y=g;p.vy=max(0,p.vy)}
+     continue
+   }
    if(p.style===11){
      // Tossed grit falls fast, bounces once and lies still.
      p.vy-=dt*44;p.vx*=exp(-dt*.6);p.x+=dt*p.vx;p.y+=dt*p.vy;
      if(p.y<p.ground){p.y=p.ground;p.vy=p.vy<-6?-p.vy*.28:0;p.vx*=.45}
+     if(p.trail){p.trail.unshift(p.x,p.y);if(p.trail.length>10)p.trail.length=10}
      continue
    }
    const c=cos(p.spin*dt),s=sin(p.spin*dt),vx=p.vx*c-p.vy*s;
@@ -3041,88 +3423,68 @@ function swimDepth(x,y,z,margin){
  if(abs(dx)<12&&abs(dy)<12)z=min(z,lerp(21,78,smooth(4.4*life.clamS,9*life.clamS,hypot(dx,dy))));
  return z
 }
+const silts=[];
 function sparkles(){
- used=0;
- for(const r of ripples){
-   const age=t-r.born;
-   sprinkle(r.x,r.y,79,20.15+37*age,4,.98*smooth(1.9,.2,age),age)
- }
+ used=0;silts.length=0;
  for(const m of motes){
    const glint=sin(t*1.74+m.phase);
    sprinkle(m.x,m.y,m.z,m.r*(1.15+.23*glint+.86*light.night),0,.64+.29*glint+.27*light.night,m.phase<3?.97:.1)
  }
  for(const j of jellies){
    const glow=j.glow||j.hue?(.32+.3*light.night)*(.8+.2*sin(j.beat)):.32;
-   sprinkle(j.x,j.y+1.22*j.radius,j.z-2,13.4*j.radius*(j.glow?1.25:1),(j.hue||j.wild||j.glow)?3:2,glow,0)
- }
- for(const r of ripples){
-   const age=t-r.born,fade=smooth(1.32,.18,age);
-   const radius=2.15+age*37;
-   if(age<.32)sprinkle(r.x,r.y,66,5+age*30,7,.6*smooth(.32,0,age),0);
-   // Foam churned up in the wake of the front: bubbles and motes at
-   // irregular distances behind it, not a tidy ring of dots.
-   for(let i=0;i<40;i++){
-     const a=2.4*i+age*(.4+.3*sin(i)),lag=(1.2+3.6*((i*.618)%1))*(1+1.4*age);
-     const d=max(.5,radius-lag+1.1*sin(i*5.3+age*9));
-     const x=r.x+d*cos(a),y=r.y+d*sin(a)*.96;
-     const bubble=i%3===0;
-     sprinkle(x,y,age<.21?71:swimDepth(x,y,64,1),bubble?.42+.3*sin(i*7.9)**2:.5+.32*sin(i*7.9),bubble?1:0,
-       (bubble?.8:.7)*fade*(.55+.45*sin(i*3.7+age*6)),i%2)
-   }
+   sprinkle(j.x,j.y+1.22*j.radius,j.z-2,13.4*j.radius*(j.glow?1.25:1),(j.hue||j.wild||j.glow)?3:2,glow,j.glow||j.hue||j.wild||0)
  }
  if(life.flash>.02){
    const p=pearl(),d=distance(p.z),f=life.flash;
-   sprinkle(p.x/d,p.y/d+.4,p.z+6,9*f,7,.9*min(1,f),0);
-   sprinkle(p.x/d,p.y/d+.4,p.z+7,5.5*f,0,min(1,f),.97);
-   sprinkle(p.x/d,p.y/d+.4,p.z+5,16*f,3,.3*min(1,f),0)
+   sprinkle(p.x/d,p.y/d+.4,p.z+6,11*f,7,.9*min(1,f),0);
+   sprinkle(p.x/d,p.y/d+.4,p.z+7,9*f,0,min(1,f),.97);
+   sprinkle(p.x/d,p.y/d+.4,p.z+5,24*f,3,.42*min(1,f),0)
  }
- if(pointer.light>.003)sprinkle(pointer.x,pointer.y,73,9,3,.15*pointer.light*smooth(.21,.62,touch.age),0);
- if(lensOn()){
-   // The pointer drags a soft vortex through the water, with a swirl of motes.
-   sprinkle(pointer.x,pointer.y,74,10.5,5,.95*pointer.light,10.5);
-   for(let i=0;i<18;i++){
-     const h=trail[min(trail.length-1,i)]||pointer;
-     const a=t*(2.6+.3*(i%4))+i*2.4,r=2+.45*i+.7*sin(t*3+i);
-     sprinkle(h.x+cos(a)*r,h.y+sin(a)*r*.8,73,.5+.22*sin(i*3.1+t*5),0,.9*pointer.light*(1-i/22),i%3?.97:.1)
-   }
+ if(react.clam<9){
+   // While it gapes after a tap the pearl keeps glinting.
+   const p=pearl(),d=distance(p.z),g=smooth(.3,.8,react.clam)*smooth(9,6,react.clam)*(life.lid/1.5);
+   const tw=.5+.5*sin(t*5.3)*sin(t*3.1+1);
+   if(g>.02){sprinkle(p.x/d,p.y/d+.4,p.z+7,(2.6+3*tw)*g,0,.95*g,.97);sprinkle(p.x/d,p.y/d+.4,p.z+5,8*g,3,.22*g,0)}
  }
- // The wake keeps turning after the pointer has gone: a soft refracting
- // band of eddies with motes spiralling outward as each one spreads.
- for(let i=0;i<wakes.length;i++){
-   const w=wakes[i],age=t-w.time,u=age/2.4,fade=smooth(0,.06,age)*pow(1-u,1.4);
-   if(lensOn()&&i%2===0)sprinkle(w.x,w.y,72,4.8+5.5*age,5,.9*fade,(8+.8*w.speed)*(1-u));
-   for(let k=0;k<4;k++){
-     const a=w.spin*(t*(3.4-.5*k)+k*1.57)+w.phase,r=(.8+1.3*k)*(.55+1.7*age);
-     const px=w.x+cos(a)*r-w.dx*age*1.5,py=w.y+sin(a)*r*.8-w.dy*age*1.5+.8*age;
-     sprinkle(px,py,72,.62+.16*k+.2*sin(t*4+i+k),k===3?1:0,fade*(1-.12*k),(i+k)%3?.97:.1)
-   }
- }
+ if(pointer.light>.003)sprinkle(pointer.x,pointer.y,73,9,3,.07*pointer.light*smooth(.21,.62,touch.age),0);
  // The glistening trail behind the snail.
  for(const m of life.slime||[]){
    const u=(t-m.born)/70,d=distance(m.z);
    sprinkle(m.x,-31.97/d,m.z,1.05,12,.6*smooth(1,.3,u)*smooth(0,.02,u),m.phase)
- }
- // A fading ribbon of disturbed water behind the pointer.
- if(pointer.age<1.4)for(let i=1;i<trail.length;i+=2){
-   const h=trail[i],u=(t-h.time)/.89;
-   const gap=hypot(h.x-trail[i-1].x,h.y-trail[i-1].y);
-   sprinkle(h.x,h.y,72,4.8*(1-.6*u),3,.3*(1-u)*min(1,gap/2.5),0)
  }
  for(const p of sparks){
    if(p.age<0)continue;
    const u=p.age/p.life,fade=smooth(0,.12,u)*smooth(1,.45,u);
    if(p.style===9)sprinkle(p.x,p.y,swimDepth(p.x,p.y,p.z,1),p.r*(1+.15*sin(t*5+p.phase)),9,.95*fade,.5+.5*sin(p.phase*3));
    else if(p.style===10)sprinkle(p.x,p.y,p.z,p.r*(.35+.65*smooth(0,.05,u)),10,.85*smooth(1,.55,u),p.phase);
-   else if(p.style===13)sprinkle(p.x,p.y,p.z,p.r*(.3+.9*smooth(0,1,u)),13,.75*(1-u)*smooth(0,.04,u),p.phase);
-   else if(p.style===11)sprinkle(p.x,p.y,p.z,p.r,11,smooth(1,.78,u),p.phase);
+   else if(p.style===13)sprinkle(p.x,p.y,p.z,p.r*(.3+.9*smooth(0,1,u)),13,.4*(1-u)*smooth(0,.04,u),p.phase);
+   else if(p.style===11){
+     sprinkle(p.x,p.y,p.z,p.r,11,smooth(1,.78,u),p.phase);
+     // A faint streak of grit marks the arc while it is in the air.
+   }
+   else if(p.style===14)silts.push(p);
    else if(p.style)sprinkle(p.x,p.y,p.z,p.r*(p.style===8?1:1+(p.grow??2.6)*u),p.style,p.hang?.66*smooth(0,.05,u)*smooth(1,.4,u):.72*fade,p.phase);
    else sprinkle(p.x,p.y,swimDepth(p.x,p.y,p.z,1),p.r*(.8+.5*sin(t*7+p.phase)),0,fade,p.phase<3.1?.97:.1)
  }
+ // Silt is drawn far to near. Each veil swells as it rises and thins out
+ // to nothing; the peak opacity of any one sprite stays low.
+ silts.sort((a,b)=>a.z-b.z);
+ for(const p of silts){
+   const u=p.age/p.life,size=p.r0*(.55+.45*smooth(0,.25,u))*(1+p.grow*smooth(0,1,u));
+   const alpha=min(.22,p.alpha)*smooth(0,.1,u)*(1-smooth(.4,1,u));
+   if(alpha>.003)sprinkle(p.x,p.y,p.z,size,14,alpha,p.phase)
+ }
  for(const b of bubbles)sprinkle(b.x,b.y,t-b.burst<.145?b.z:swimDepth(b.x,b.y,b.z,b.r),b.r,1,.94,sin(b.phase+t*4));
  gl.useProgram(speckProg.p);gl.uniform2f(speckProg.view,W,H);
+ {
+   // Sand colour under the current light, shared by every grain and plume.
+   const day=[.85,.78,.6],dusk=[.86,.62,.48],dawn=[.82,.67,.58],dark=[.25,.5,.8];
+   const c=day.map((v,i)=>lerp(v+(dusk[i]-v)*light.dusk+(dawn[i]-v)*light.dawn,dark[i],light.night));
+   gl.uniform3f(speckProg.silt,c[0],c[1],c[2])
+ }
  const head=turtles[0].face;
  gl.uniform4f(speckProg.focus,head.x,head.y,5.7*head.size,light.night);
- gl.uniform1i(speckProg.source,ripples.length||lensOn()?3:0);gl.uniform1f(speckProg.time,t);
+ gl.uniform1i(speckProg.source,0);gl.uniform1f(speckProg.time,t);
  gl.bindVertexArray(speckVao);gl.bindBuffer(gl.ARRAY_BUFFER,speckVbo);
  gl.bufferSubData(gl.ARRAY_BUFFER,0,particles,0,used);
  gl.depthMask(false);gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA);
@@ -3151,6 +3513,32 @@ function orchardFish(){
    const sy=shellY(sx,sz)+2.7+.5*sin(a*1.87)+(i===2||i===3?2.6:.05);
    const p=mounted(o,sx,sy,sz);
    swimmer(models.fish[ink],p.x,p.y,p.z,p.size*(.528+.068*cos(i)),atan2(.42,cos(a))+o.yaw-.45,.22*cos(1.86*a),.12+o.roll,t*8.9+i)
+ }
+}
+// The arch keeps its own small life: little fish dart out of the shade under
+// it, hover and dart back in, and now and then a moray leans out of a crevice.
+function archLife(){
+ const r=reefScale,ad=distance(-62);
+ const foot=(.344*W*ad-37*r)/ad;
+ for(let i=0;i<4;i++){
+   const per=7+1.7*i,q=(t+i*3.1)/per,n=floor(q),u=q-n;
+   const out=smooth(.05,.2,u)*smooth(.75,.6,u),hover=sin(u*TAU*3+i);
+   const side=hash1(n*3.7+i)<.5?1:-1;
+   const hx=foot+9+2*i,hy=-12+5*i%3,hz=-74-3*i;
+   const ox=foot+16+6*hash1(n+i*1.3)+2*hover,oy=-9+3*i+4*hash1(n*1.9+i),oz=-50+4*i;
+   const x=lerp(hx,ox,out),y=lerp(hy,oy,out)+.4*hover*out,z=lerp(hz,oz,out);
+   const leaving=u>.6;
+   gl.uniform4fv(drawing.dye,i%2?[1,.55,.2,.6]:noDye);
+   swimmer(models.fish[i%2?2:4],x,y,z,(.62+.1*i)*max(scale,.6),leaving?PI-.2:.2,0,.05*side,t*16+i)
+ }
+ gl.uniform4fv(drawing.dye,noDye);
+ // The moray: out for a few seconds every half minute or so, breathing and turning its head.
+ const P=31,m=(t+9)/P,k=floor(m),v=(m-k)*P,len=6+2*hash1(k*5.1);
+ const peek=smooth(0,1.6,v)*smooth(len,len-1.4,v);
+ if(peek>.002){
+   const x=foot+13,y=-8,z=-62,d=distance(z),s=1.9*r;
+   const lean=7*peek*s;
+   draw(models.moray,(x+lean-7)*d,y*d,z,s*d,.35+.25*sin(v*.9)*peek,.08+.06*sin(v*1.7),0,0)
  }
 }
 function migration(){
@@ -3253,12 +3641,27 @@ function shoals(){
      // swims back to the shoal: the body follows its velocity and stays upright.
      if(!distant&&touch.age<4){
        const dx=px-touch.x,dy=py-touch.y,d=hypot(dx,dy)+.01;
-       const flee=(u)=>{u=max(0,u);return (1-exp(-u*9))*exp(-u*.85)};
-       const u=touch.age-d/37,g=flee(u)*smooth(48,20,d);
-       const rate=(flee(u+.02)-flee(u))/.02*smooth(48,20,d);
-       const ax=dx/d,ay=dy/d*.6;
+       const flee=(u)=>{u=max(0,u);return (1-exp(-u*9))*exp(-u*1.3)};
+       const u=touch.age-d/37,near=smooth(STARTLE,STARTLE*.45,d),g=flee(u)*near;
+       const rate=(flee(u+.02)-flee(u))/.02*near;
+       const ax=dx/d,ay=dy/d*.6,inside=abs(px)<W*.5-2;
        px+=15*g*ax;py+=15*g*ay;
+       // A startled fish stays in view.
+       if(inside)px=clamp(px,-W*.5+2.5,W*.5-2.5);py=clamp(py,-47,47);
        vx+=15*rate*ax;vy+=15*rate*ay;burst=smooth(1.5,6,abs(15*rate))
+     }
+     // Behind the pointer the shoal holds open a clear lane until the water settles.
+     if(!distant&&sweeps.length){
+       let best=1e9,bx=0,by=0,bs=0;
+       for(const e of sweeps){
+         const ex=px-e.x,ey=py-e.y,d2=ex*ex+ey*ey;
+         if(d2<best){best=d2;bx=ex;by=ey;bs=sweepStrength(t-e.time)*e.power}
+       }
+       const d=sqrt(best),lane=13*max(.8,scale);
+       if(d<lane&&bs>0){
+         const k=(lane-d)*min(1,bs*1.4)/max(d,.4);
+         px+=bx*k;py+=by*k;vx+=bx*k*2;vy+=by*k*2;burst=max(burst,.6)
+       }
      }
      if(!distant)burst=max(burst,smooth(2,8,hypot(vx-cos(q)*3.2,vy)));
      const z0=z+f.z;
@@ -3268,13 +3671,15 @@ function shoals(){
      const yaw=atan2(.24+.14*sin(f.phase+t),clamp(vx/3.2,-1,1));
      const angle=lerp(-.26*sin(q*1.29)+.11*cos(t*1.53+f.phase),clamp(atan2(vy,abs(vx)+2),-.5,.5),burst);
      gl.uniform4fv(drawing.dye,!distant&&f.dye||noDye);
-     swimmer(distant?models.farFish[which]:models.fish[which],px,py,distant?z0:swimDepth(px,py,z0,2),f.size*max(scale,.6)*(distant?1.12:1),yaw,angle,.076*cos(q),t*10+f.phase)
+     swimmer(distant?models.farFish[which]:models.fish[which],px,py,distant?z0:swimDepth(px,py,z0,2),f.size*max(scale,.6)*(distant?1.12:1-.42*smooth(16,40,py)),yaw,angle,.076*cos(q),t*10+f.phase)
    }
  }
  for(const f of fish){
    const yaw=f.yaw+.06*f.face*sin(t+f.phase);
    gl.uniform4fv(drawing.dye,f.dye||noDye);
-   swimmer(models.fish[f.type],f.x,f.y,swimDepth(f.x,f.y,f.z,f.size*1.67),f.size*max(scale,.66),yaw,f.pitch,.12*sin(f.phase+t*2.3),t*12.9+f.phase)
+   // Up near the surface the shoal is farther off and reads smaller.
+   const far=1-.42*smooth(16,40,f.y);
+   swimmer(models.fish[f.type],f.x,f.y,swimDepth(f.x,f.y,f.z,f.size*1.67),f.size*max(scale,.66)*far,yaw,f.pitch,.12*sin(f.phase+t*2.3),t*12.9+f.phase)
  }
  for(let i=0;i<3;i++){
    const r=rayAt(i);
@@ -3304,6 +3709,15 @@ function render(){
    currents[4*i+2]=k*e.dx;currents[4*i+3]=k*e.dy
  }
  gl.uniform1i(drawing.eddyCount,swirls.length);
+ {
+   const n=sweeps.length,stride=max(1,Math.ceil(n/24));let c=0;
+   for(let i=n-1;i>=0&&c<24;i-=stride){
+     const e=sweeps[i];
+     sweepData[4*c]=e.x;sweepData[4*c+1]=e.y;sweepData[4*c+2]=sweepStrength(t-e.time)*e.power;sweepData[4*c+3]=e.dx;c++
+   }
+   gl.uniform1i(drawing.sweepCount,motion.matches?0:c);
+   if(c)gl.uniform4fv(drawing['sweepPath[0]'],sweepData)
+ }
  if(swirls.length)gl.uniform4fv(drawing['eddies[0]'],currents);
  const mother=turtles[0],d=distance(mother.z);
  gl.uniform4f(drawing.swimmer,mother.x*d-.42*(32+mother.y),mother.z-.24*(32+mother.y),
@@ -3315,20 +3729,20 @@ function render(){
  tag(9);sandResidents(c);
  // The crab raises its claws at a pointer close by and snaps them when tapped.
  const crabY=(-32+1.3*c.crabS)/distance(c.crabZ);
- const wary=(pointer.attend||0)*exp(-(pow(pointer.x-c.crabXs,2)+pow(pointer.y-crabY,2))/420);
+ const wary=(pointer.attend||0)*exp(-(pow(pointer.x-c.crabXs,2)+pow(pointer.y-crabY,2))/800);
  // Claws go up at a pointer close by; while digging they scoop in turn.
  gl.uniform4f(drawing.snap,max(wary,c.snap,.35*c.dig),max(c.snap,.5*c.dig),c.stride+(c.legPhase||0),1);
  tag(4);draw(models.crab,c.crabX,-32+(.42+c.hop-.12*c.dig+.07*c.dig*abs(sin(t*8)))*c.crabS,c.crabZ,c.crabS,
    .32*sin(.66*t)*(1-c.walking)+.5*c.snap*sin(t*9)+.06*c.dig*sin(t*8),0,.2*c.dig);
  gl.uniform4f(drawing.snap,0,0,0,0);
- tag(5);gl.uniform4f(drawing.action,1,0,c.flash,0);
+ tag(5);gl.uniform4f(drawing.action,1,c.pearlLift||0,c.flash,0);
  draw(models.valves[0],c.clamX,c.clamY,c.clamZ,c.clamS,.16);
  gl.uniform4f(drawing.action,1,0,0,0);
  draw(models.valves[1],c.clamX,c.clamY,c.clamZ,c.clamS,.16,0,0,-c.lid);
  tag(6);
  for(const j of jellies){
    if(j.radius<.005)continue;
-   gl.uniform4f(drawing.action,1,j.fold,0,j.wild||j.hue||j.glow||0);
+   gl.uniform4f(drawing.action,1,j.fold*(j.tent||1),0,j.wild||j.hue||j.glow||0);
    swimmer(models.jelly,j.x,j.y,j.z,j.radius,.25*sin(j.age),-.078*j.side*cos(j.beat*.6),.12,j.beat)
  }
  for(let i=0;i<turtles.length;i++){
@@ -3344,12 +3758,12 @@ function render(){
    if(picking)tag(spec[0]===models.sand||spec[0]===models.seabed?9:spec[3]<-100?10:8);
    draw(...spec)
  }
- tag(1);orchardFish();tag(7);shoals();migration();
+ tag(1);orchardFish();tag(7);shoals();migration();archLife();
  if(picking)return;
  gl.bindVertexArray(null);gl.useProgram(skyProg.p);
  setLight(skyProg);gl.uniform2f(skyProg.view,W,H);gl.uniform1f(skyProg.time,t);
  gl.drawArrays(gl.TRIANGLES,0,3);
- scatterLight();sparkles()
+ scatterLight();sparkles();refract()
 }
 function target(e){return [(e.clientX/max(1,innerWidth)-.5)*W,(.5-e.clientY/max(1,innerHeight))*H]}
 canvas.addEventListener('pointermove',e=>{
@@ -3361,8 +3775,8 @@ canvas.addEventListener('pointermove',e=>{
  const count=min(floor(bubbleQuota),first?2:Math.ceil(hypot(dx,dy)/6));
  for(let i=0;i<count;i++){
    const u=(i+.16)/count;
-   emit(x-u*dx+random(-.74,.74),y-u*dy+random(-.77,.77),random(-2,2)+dx*.94,random(3,11)+dy*.63,
-     random(.37,1.26))
+   emit(x-u*dx+random(-.5,.5),y-u*dy+random(-.5,.5),random(-1.5,1.5)+dx*.5,random(3,8)+dy*.3,
+     random(.18,.5))
  }
  bubbleQuota-=count;
  const speed=hypot(dx,dy);
@@ -3372,25 +3786,27 @@ canvas.addEventListener('pointermove',e=>{
      swirls.push({x,y,time:t,dx:flow.x*4.74,dy:flow.y*2.13});
      if(swirls.length>12)swirls.shift()
    }
+   const lastSweep=sweeps[sweeps.length-1];
+   if(!lastSweep||hypot(x-lastSweep.x,y-lastSweep.y)>3.6){
+     sweeps.push({x,y,dx:dx/speed,time:t,power:min(1,.35+speed*.4)});
+     if(sweeps.length>60)sweeps.shift()
+   }
    const last=wakes[wakes.length-1];
    if(!last||hypot(x-last.x,y-last.y)>2.6){
      wakes.push({x,y,dx:dx/speed,dy:dy/speed,speed:min(speed,12),time:t,spin:random()<.5?-1:1,phase:random(0,TAU)});
      if(wakes.length>64)wakes.shift()
    }
-   // Eddies peel off either side of the path and curl back into it.
-   for(let i=0;i<4;i++){
-     const side=i?1:-1,k=random(2.5,6)*side;
-     spark(x+random(-1.2,1.2),y+random(-1.2,1.2),68,dx*random(1.5,4)-dy/speed*k,dy*random(1.5,4)+dx/speed*k,
-       random(.55,1.35),random(.9,2),0,side*random(3,7))
-   }
    // Close to the bed the wash of the pointer kicks up a trailing plume of sand.
    const low=smooth(-7,-22,y);
-   if(low>0)for(let k=0;k<1+floor(2*low);k++){
-     const px=x-dx*random(0,1),z=clamp(150*(1+31.3/min(y,-32))+random(-5,9),2,49),d=distance(z);
-     sandPuff(px,z,.75+.9*low+min(1,speed*.3),0,4.6*flow.x);
-     if(random()<.85*low){
-       const p=spark(px+random(-1,1),-31.5/d,z,dx*2.2+random(-1.5,1.5),random(4,9)*(.5+low),random(2.4,4.2)*max(.8,scale),random(2.6,3.6),6,random(-.4,.4));
-       p.grow=1.5;p.ground=-31.4/d;p.hang=1
+   if(low>0){
+     // A few soft veils of silt lift off the bed along the path.
+     const n=random()<.4+.6*low?(random()<.5?3:4):2;
+     for(let i=0;i<n;i++){
+       // Lifted from the bed under the pointer, or from the sand seen behind it.
+       const px=x-dx*random(0,1)+random(-1.5,1.5),z=clamp(150*(1+31.3/min(y,-32))+random(-4,8),2,49);
+       const py=max(-31.6/distance(z),y-random(1,4));
+       siltPuff(px,z,dx*random(.6,1.4)+random(-2,2),random(1.5,4.5)*(.5+low),random(-2,2),
+         random(2,4.4)*(.7+.3*low),random(.25,.55),random(1.2,1.9),random(.17,.22)*(.6+.4*low),0,py)
      }
    }
  }
