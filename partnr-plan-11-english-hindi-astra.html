@@ -1,0 +1,245 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Partnr Sales · English and Hindi on every screen</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@94,700&family=Geist:wght@400;700&family=Geist+Mono:wght@400&display=swap">
+<style>
+/* Cool near-black reading style.
+   Type: sizes divisible by 4 (12 diagrams / 16 / 20 / 24 / 28 / 32 / 40 / 60), weights 400 and 700 only.
+   Layout: content full width up to 1080px; space, not rules, between sections. */
+:root {
+  color-scheme: dark;
+  --bg: #0a0b0d;
+  --surface: #121418;
+  --surface-2: #181b21;
+  --line: #22262d;
+  --ink: #e6e9ee;
+  --body: #b9bec7;
+  --dim: #8b919b;
+  --faint: #767c87;
+  --button-line: #4b525d;
+  --accent: #7ab1ec;
+  --teal: #8fd0c4;
+  --code: #b3c8de;
+  --title: "Archivo", "Geist", ui-sans-serif, system-ui, sans-serif;
+  --font: "Geist", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --mono: "Geist Mono", ui-monospace, "SFMono-Regular", Consolas, monospace;
+  --size-small: 16px;
+  --size-body: 20px;
+  --size-large: 24px;
+  --size-h2: 32px;
+  --size-stat: 40px;
+  --size-h1: 60px;
+}
+* { box-sizing: border-box; }
+html { background: var(--bg); scroll-behavior: smooth; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+body {
+  margin: 0;
+  padding-top: env(safe-area-inset-top, 0px);
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+  background: var(--bg);
+  color: var(--body);
+  font: 400 var(--size-body)/1.6 var(--font);
+  -webkit-font-smoothing: antialiased;
+  overflow-wrap: break-word;
+}
+::selection { background: color-mix(in srgb, var(--accent) 35%, transparent); color: var(--ink); }
+a { color: var(--ink); text-decoration-color: var(--button-line); text-underline-offset: 4px; text-decoration-thickness: 1px; }
+a:hover { color: var(--accent); text-decoration-color: currentColor; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
+strong { color: var(--ink); font-weight: 700; }
+em { font-style: normal; color: var(--ink); }
+
+/* Page column */
+.page {
+  max-width: 1080px;
+  margin: 0 auto;
+  padding-left: max(20px, env(safe-area-inset-left, 0px), 5vw);
+  padding-right: max(20px, env(safe-area-inset-right, 0px), 5vw);
+}
+@media (min-width: 1240px) {
+  .page { padding-left: max(20px, env(safe-area-inset-left, 0px)); padding-right: max(20px, env(safe-area-inset-right, 0px)); }
+}
+
+/* Titles */
+h1, h2, h3 { font-family: var(--title); font-weight: 700; font-stretch: 94%; color: var(--ink); margin: 0; text-wrap: balance; }
+h1 { font-size: var(--size-h1); line-height: 1.07; letter-spacing: -0.02em; }
+h1 .accent { color: var(--accent); }
+h2 { font-size: var(--size-h2); line-height: 1.25; letter-spacing: -0.01em; }
+h3 { font-size: var(--size-large); line-height: 1.33; }
+
+/* Header */
+.hero { padding-block: 80px 40px; display: grid; gap: 24px; }
+.deck { font-size: var(--size-large); line-height: 1.5; margin: 0; }
+.meta { display: flex; flex-wrap: wrap; gap: 4px 24px; font-size: var(--size-small); color: var(--dim); margin: 0; }
+
+.contents { border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); display: flex; flex-wrap: wrap; gap: 0 4px; padding-block: 4px; }
+.contents a { font-size: var(--size-small); color: var(--body); text-decoration: none; padding: 12px; min-height: 44px; display: inline-flex; align-items: center; }
+.contents a:first-child { padding-left: 0; }
+.contents a:hover { color: var(--ink); text-decoration: underline; text-decoration-color: var(--accent); }
+
+/* Sections: separated by space only */
+section { padding-block: 48px; display: grid; grid-template-columns: minmax(0, 1fr); gap: 24px; scroll-margin-top: 16px; min-width: 0; }
+section > h2 { margin-bottom: 4px; }
+p, ul, ol { margin: 0; }
+ul, ol { padding-left: 24px; }
+li + li { margin-top: 8px; }
+li::marker { color: var(--dim); }
+.quiet { font-size: var(--size-small); color: var(--dim); }
+.success { color: var(--teal); }
+
+/* Steps: labeled rows with inner rules only */
+.rows { display: grid; border-top: 1px solid var(--line); }
+.row { display: grid; grid-template-columns: 96px minmax(0, 1fr); gap: 8px 24px; padding-block: 24px; border-bottom: 1px solid var(--line); }
+.row:last-child { border-bottom: 0; }
+.row > .step { font: 400 var(--size-small)/2 var(--mono); color: var(--accent); }
+.row > div { display: grid; gap: 4px; }
+.rows.plain .row { grid-template-columns: minmax(0, 1fr); }
+
+/* Parallel items */
+.grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 32px; }
+.grid.three { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.grid > div { display: grid; gap: 8px; align-content: start; }
+
+/* Code */
+code { font: 400 var(--size-small)/1.5 var(--mono); color: var(--code); background: var(--surface-2); padding: 2px 6px; overflow-wrap: anywhere; }
+pre { margin: 0; padding: 20px 24px; background: var(--surface); border: 1px solid var(--line); border-left: 2px solid var(--accent); overflow-x: auto; font: 400 var(--size-small)/1.75 var(--mono); color: var(--ink); }
+pre code { font: inherit; color: inherit; background: none; padding: 0; white-space: pre; overflow-wrap: normal; }
+.k { color: var(--accent); }
+.s { color: var(--teal); }
+.c { color: var(--faint); }
+
+/* Tables */
+.table-scroll { overflow-x: auto; border-top: 1px solid var(--line); }
+table { border-collapse: collapse; width: 100%; font-size: var(--size-small); line-height: 1.5; }
+th, td { text-align: left; vertical-align: top; padding: 12px 16px 12px 0; border-bottom: 1px solid var(--line); }
+tr:last-child td { border-bottom: 0; }
+th { font: 400 var(--size-small)/1.5 var(--mono); color: var(--dim); }
+td:first-child { color: var(--ink); }
+
+/* Diagrams */
+figure { margin: 0; display: grid; gap: 12px; min-width: 0; }
+.diagram { overflow-x: auto; background: var(--surface); border: 1px solid var(--line); padding: 24px; }
+.diagram svg { display: block; width: 100%; min-width: 760px; height: auto; }
+figcaption { font-size: var(--size-small); line-height: 1.5; color: var(--dim); }
+.d-box { fill: var(--surface-2); stroke: var(--line); stroke-width: 1.2; }
+.d-box.key { stroke: color-mix(in srgb, var(--accent) 70%, var(--line)); }
+.d-box.ok { stroke: color-mix(in srgb, var(--teal) 70%, var(--line)); }
+.d-title { fill: var(--ink); font: 700 16px var(--font); }
+.d-label { fill: var(--dim); font: 400 12px var(--mono); }
+.d-edge { stroke: var(--accent); stroke-width: 1.6; fill: none; }
+.d-edge.back { stroke: var(--teal); }
+.d-edge.dash { stroke: var(--faint); stroke-dasharray: 5 5; }
+.d-head { fill: var(--accent); }
+.d-head.back { fill: var(--teal); }
+.d-head.dash { fill: var(--dim); }
+
+/* Disclosures */
+details { display: grid; }
+summary { display: flex; align-items: center; gap: 12px; min-height: 44px; list-style: none; cursor: pointer; font-size: var(--size-small); font-weight: 700; color: var(--ink); }
+summary::-webkit-details-marker { display: none; }
+summary::before { content: "+"; width: 16px; text-align: center; color: var(--accent); font: 400 var(--size-large)/1 var(--font); }
+details[open] > summary::before { content: "−"; }
+.problem > summary { color: var(--dim); font-weight: 400; }
+.inset { margin-top: 8px; padding: 16px 20px; background: var(--surface); border-left: 2px solid var(--accent); display: grid; gap: 12px; }
+.evidence { padding-top: 8px; color: var(--body); display: grid; gap: 12px; }
+.source-index { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px 32px; padding-left: 24px; font-size: var(--size-small); }
+
+footer { padding-block: 8px 64px; font-size: var(--size-small); color: var(--faint); display: flex; flex-wrap: wrap; gap: 4px 20px; }
+footer a { color: var(--dim); }
+
+@media (max-width: 680px) {
+  :root { --size-h1: 40px; --size-h2: 28px; --size-stat: 32px; }
+  .hero { padding-block: 48px 32px; gap: 20px; }
+  .contents { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0; }
+  .contents a, .contents a:first-child { padding: 12px 0; }
+  section { padding-block: 32px; gap: 20px; }
+  section > h2 { margin-bottom: 0; }
+  .row { grid-template-columns: minmax(0, 1fr); gap: 4px; padding-block: 16px 20px; }
+  .row > .step { line-height: 1.5; }
+  .grid, .grid.three, .source-index { grid-template-columns: minmax(0, 1fr); gap: 24px; }
+  .diagram { padding: 16px; }
+  pre { padding: 16px; }
+}
+@media print {
+  :root { color-scheme: light; --bg: #fff; --surface: #f2f4f7; --surface-2: #e8ebf0; --line: #d0d5dc; --ink: #0a0b0d; --body: #1d2128; --dim: #4b525d; --faint: #6b717b; --accent: #1f5fa8; --teal: #1d6b5f; --code: #1d2128; }
+  .page { padding: 0; max-width: none; }
+  details::details-content { content-visibility: visible; }
+  details:not([open]) > :not(summary) { display: block; }
+  pre, pre code { white-space: pre-wrap; overflow-wrap: anywhere; }
+}
+.hero { grid-template-columns: minmax(0,1fr); }
+.table-scroll { min-width: 0; }
+table { min-width: 600px; }
+</style></head>
+<body><main class="page" id="top">
+<header class="hero">
+<h1>English and Hindi on <span class="accent">every screen</span></h1>
+<p class="deck">A sales executive can change language halfway through an order, keep the same cart and see the chosen language from the first screen on the next launch.</p>
+<p class="meta">Partnr Sales · Foundation 11 · 5.4 hours · Navigation 7 complete · Enables Profile 204</p>
+</header>
+<nav class="contents" aria-label="Contents"><a href="#copy">Messages</a><a href="#startup">Startup</a><a href="#coverage">Coverage</a><a href="#reading">Display</a><a href="#proof">Checks</a><a href="#delivery">Delivery</a></nav>
+<section id="copy"><h2>Give each language the whole sentence</h2>
+<p>I’d use two TypeScript tables in <code>src/i18n</code> and a React hook. With two fixed languages, a manual choice and bundled copy, we need neither device locale detection nor a message parser. This keeps the SDK 58 dependency list unchanged and lets a developer find a message with Go to Definition.</p>
+<p>Group messages by feature. Define a shared <code>Messages</code> type with string leaves and functions taking one named argument object. Check both fresh table literals with <code>satisfies Messages</code>. Require both entries in <code>Record&lt;Language, Messages&gt;</code>, where <code>Language</code> is <code>'en' | 'hi'</code>. A missing entry, misspelt property or wrong argument fails typecheck. Avoid arbitrary string lookups.</p>
+<div class="inset">
+<p><code>m.visits.checkInAfter({ shop })</code> returns ordered text runs. Here the shop is the emphasized value.</p>
+<p>Check in after <strong>Sharma Motors</strong></p>
+<p lang="hi"><strong>Sharma Motors</strong> के बाद चेक इन करें</p>
+<p class="quiet">Illustrative Hindi for review. The shop name comes from the visit.</p>
+</div>
+<p>Use plain strings for labels and ordinary interpolation. For rich text, let each table place plain and strong runs in reading order. One shared renderer nests text inside the same line and joins the runs for the accessible name. Keep the current shop shortening rule outside the sentence. Never split a translated sentence to find its bold part.</p>
+<p>For saved visits, pass a numeric count. Select a complete sentence with cached <code>Intl.PluralRules</code> for the active locale, then format the number for display. Require both <code>one</code> and <code>other</code> forms. Check 0, 1 and 2 in each language, especially Hindi zero. Give “tomorrow” and a specific return date separate messages.</p>
+<p>While copy is pending, use an explicit English reference for each unreviewed Hindi leaf. Track those references in the copy checklist and fail the release check if any remain. Keep English available for unknown language codes and unusable entries. A partially populated Hindi table must never pass as complete.</p>
+</section>
+<section id="startup"><h2>Restore the choice before showing a route</h2>
+<div class="rows">
+<div class="row"><span class="step">Step 1</span><div><h3>Read once per launch</h3><p>Start one asynchronous read in a language provider in <code>src/app/_layout.tsx</code>, above theme and overlays. Inject <code>appKeyValueStore</code>, already backed by SQLite on phones. Use a named device key independent of the account and server settings. Accept only en or hi. Missing, invalid or rejected reads resolve to English without overwriting storage.</p></div></div>
+<div class="row"><span class="step">Step 2</span><div><h3>Keep the native splash up</h3><p>Let session and permission checks run alongside the read. Gate the navigator and visible overlays until it settles. Keep the existing <code>preventAutoHideAsync</code> call. This covers both <code>RootNavigator</code> hiding the splash for ready or permissions and <code>LaunchSplash</code> handling sign-in. Preserve pending links until navigation is ready.</p></div></div>
+<div class="row"><span class="step">Step 3</span><div><h3>Save before confirming</h3><p>Expose <code>language</code>, <code>m</code>, <code>saving</code> and <code>setLanguage</code> through one hook. Allow one write at a time. Publish the new table after the write succeeds. On failure keep the previous choice and return a localized retry state. Plan 204 supplies the English / हिन्दी pop-up. Exercise the setter through a development harness until then.</p></div></div>
+</div>
+<p>Change context without remounting the stack. Read messages inside tab labels, list rows, sheets and alerts. Include the table in memo dependencies and pass language as list extra data where rows receive precomputed props. A frozen tab must refresh when focused. Keep search input, cart contents and selected IDs intact.</p>
+<p>Store an error code and values in state, even for a queued toast. Resolve them when rendered. Replace module-level English in <code>features/visits/visit-text.ts</code> with typed visit IDs and table entries keyed by <code>VisitType</code>. Pass the active table into pure display helpers. Keep API caches and offline records language independent. Give the root crash boundary access to the last resolved table if the provider unmounts, with English safe on bootstrap failure.</p>
+</section>
+<section id="coverage"><h2>Find copy beyond the routes</h2>
+<p>Start from local main <code>1dd66a1</code>. Refresh the route and component inventory at implementation time and again before sign-off. Several routes only forward to components. Record every visible state and its message key as each area moves.</p>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Screen inventory"><table><thead><tr><th>Area</th><th>Include in the walkthrough</th></tr></thead><tbody>
+<tr><td>Entry and shell</td><td>Sign-in, OTP validation and timers, permissions and settings guidance, tabs, headers, placeholder routes, crash and retry screens.</td></tr>
+<tr><td>Field work</td><td>Home, call cards, task and incentive states, beat plan cards, locked visits, day off, pending and failed sync.</td></tr>
+<tr><td>Ordering</td><td>Choose mechanic, mechanics list and detail, catalogue, product search, voice search, microphone failures, empty results and order actions.</td></tr>
+<tr><td>Shared UI</td><td>Buttons, inputs, accessibility labels and hints, sheets, banners, offline notes, loading and pagination. Include screens merged since this inventory.</td></tr>
+</tbody></table></div>
+<p>Extend the existing flat ESLint config for production <code>src/**/*.{ts,tsx}</code>. Reject raw JSX text and literal or template copy in display props, alert arguments and known label fields. Scan string returns, constants, conditionals and template fragments in plain TypeScript too. Review ambiguous candidates such as single words against the inventory. Follow variables and object spreads back to their source during review.</p>
+<p>Exclude message tables and test fixtures. Narrow exceptions by syntax for imports, route IDs, telemetry and protocol values. Keep the existing typography rule active. Prove the guard catches a raw button label and a sentence returned by a .ts helper, then remove the probes. Require both table entries for every later screen.</p>
+</section>
+<section id="reading"><h2>Keep Indian formats and readable Hindi</h2>
+<h3>Amounts and dates</h3>
+<p>Reuse <code>src/format/rupees.ts</code> for whole rupees. Compare the incentive helper’s rounding before consolidating it. Keep Latin digits and Indian grouping in both languages, as in 1,23,456 and ₹1,23,456. Preserve distance precision, phone masks and OTP digits. Put units in messages.</p>
+<p>Cache date formatters for <code>en-IN</code> and <code>hi-IN-u-nu-latn</code>. Keep the visit return date’s UTC calendar-day handling and weekday, day, month order. Localize weekday and month names. Verify the same day across time zones and confirm locale support on both phone builds.</p>
+<h3>Type and line height</h3>
+<p>I checked the cached Urbanist 400, 600 and 700 files with <code>fc-query</code>. None covers U+0900–U+097F. Use the system font family for Hindi first, retaining each variant’s size and weight. Remove Latin tracking and uppercase transforms for Hindi. Check mixed names, ₹ and the हिन्दी option while English is active.</p>
+<p><code>createStyles</code> precomputes styles by theme name. Give Hindi its own light theme entry and select it in <code>ThemeProvider</code>. Include navigation fonts, text inputs and direct theme users alongside <code>ThemedText</code>. Adjust named line heights only where marks clip. Allow labels to wrap and rows to grow before reducing type.</p>
+<p>If device fallback fails, evaluate bundled Noto Sans Devanagari at the same weights. Follow the Expo guide, check the SDK 58 font docs, use <code>pnpm expo install</code> for a package and rebuild both development clients after changing the font plugin. Estimate that contingency separately.</p>
+</section>
+<section id="proof"><h2>Prove the switch and restart</h2>
+<ul>
+<li>Keep existing English flows readable. Query by role and accessible name, taking changing labels such as “Send code” from the English table. Preserve independent assertions for masks, timers and money. Avoid duplicating every test in Hindi.</li>
+<li>Extend <code>root-navigator.test.tsx</code> with the existing memory store and a controllable delayed read. Assert no route appears while pending, then check an independently chosen Hindi label on the first render. Change language, remount with the same store and verify persistence. Exercise a failed save without native mocks.</li>
+<li>On a narrow Android phone and iPhone at default text size, walk the inventory in both languages. Switch with a filled search, a saved visit and an open overlay. Return to cached tabs. Capture cold starts for signed out, permissions and ready, including a fresh install. Check for English frames, clipped vowel marks, missing glyphs and hidden actions.</li>
+<li>Run app lint and typecheck, then root <code>pnpm verify</code>. Record device models, screenshots, commands and results. Keep permanent tests for behavioral regressions that types and lint miss.</li>
+</ul></section>
+<section id="delivery"><h2>Fit the work into 5.4 hours</h2>
+<p>The 18 December SE-57 change added existing screens to the original 3.6 hours. I’d split the revised budget into four reviews. These are engineering estimates assuming reviewed copy and working device builds are ready.</p>
+<div class="rows">
+<div class="row"><span class="step">PR 1</span><div><h3>1.5 h · Language and startup</h3><p>Inventory copy, define the tables and hook, connect storage and splash gating, and prove delayed restore. Run the text scan in report mode.</p></div></div>
+<div class="row"><span class="step">PR 2</span><div><h3>1.2 h · Shared UI and entry</h3><p>Move the shell, common states, sign-in and permissions. Connect Hindi typography and check the smallest labels on both platforms.</p></div></div>
+<div class="row"><span class="step">PR 3</span><div><h3>1.7 h · Field work and orders</h3><p>Move Home, calls, incentives, beat plan, mechanics, catalogue and both search modes. Replace computed copy and unify display formats. Check state survives a switch.</p></div></div>
+<div class="row"><span class="step">PR 4</span><div><h3>1.0 h · Coverage and proof</h3><p>Reconcile new screens, finish both tables, enforce lint and run device checks and verification. Hand the tested setter to Profile 204.</p></div></div>
+</div>
+<h3>Decisions needed before sign-off</h3>
+<p><strong>Who writes and approves Hindi?</strong> The design shows only the picker. Ask Product to name a writer and a Hindi-speaking field reviewer. Send full sentences with screenshots, values and plural cases after the inventory. Start English and switching immediately. Hold Hindi acceptance until the reviewer checks the real layouts.</p>
+<p><strong>What will the server localize?</strong> Agree whether notifications, nudges and AI summaries arrive as localized text or stable codes with values. Map known codes locally. Preserve names and free text as received. Track English-only server content separately. OS permission dialogs follow device settings and need separate native review.</p>
+<p><strong>Where can the estimate slip?</strong> Recheck the budget after the first scan. If the remaining screens, guard work or device fixes exceed it, report the extra hours then. Copywriting, backend changes and a new font build are outside the estimate.</p>
+</section><footer><a href="#top">Back to top</a></footer></main></body></html>
