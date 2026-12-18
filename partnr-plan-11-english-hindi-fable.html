@@ -1,0 +1,482 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Plan 11: English and Hindi text on every screen</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@94,700&family=Geist:wght@400;700&family=Geist+Mono:wght@400&display=swap">
+<style>
+/* Cool near-black reading style.
+   Type: sizes divisible by 4 (12 diagrams / 16 / 20 / 24 / 28 / 32 / 40 / 60), weights 400 and 700 only.
+   Layout: content full width up to 1080px; space, not rules, between sections. */
+:root {
+  color-scheme: dark;
+  --bg: #0a0b0d;
+  --surface: #121418;
+  --surface-2: #181b21;
+  --line: #22262d;
+  --ink: #e6e9ee;
+  --body: #b9bec7;
+  --dim: #8b919b;
+  --faint: #767c87;
+  --button-line: #4b525d;
+  --accent: #7ab1ec;
+  --teal: #8fd0c4;
+  --code: #b3c8de;
+  --title: "Archivo", "Geist", ui-sans-serif, system-ui, sans-serif;
+  --font: "Geist", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --mono: "Geist Mono", ui-monospace, "SFMono-Regular", Consolas, monospace;
+  --size-small: 16px;
+  --size-body: 20px;
+  --size-large: 24px;
+  --size-h2: 32px;
+  --size-stat: 40px;
+  --size-h1: 60px;
+}
+* { box-sizing: border-box; }
+html { background: var(--bg); scroll-behavior: smooth; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+body {
+  margin: 0;
+  padding-top: env(safe-area-inset-top, 0px);
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+  background: var(--bg);
+  color: var(--body);
+  font: 400 var(--size-body)/1.6 var(--font);
+  -webkit-font-smoothing: antialiased;
+  overflow-wrap: break-word;
+}
+::selection { background: color-mix(in srgb, var(--accent) 35%, transparent); color: var(--ink); }
+a { color: var(--ink); text-decoration-color: var(--button-line); text-underline-offset: 4px; text-decoration-thickness: 1px; }
+a:hover { color: var(--accent); text-decoration-color: currentColor; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
+strong { color: var(--ink); font-weight: 700; }
+em { font-style: normal; color: var(--ink); }
+
+/* Page column */
+.page {
+  max-width: 1080px;
+  margin: 0 auto;
+  padding-left: max(20px, env(safe-area-inset-left, 0px), 5vw);
+  padding-right: max(20px, env(safe-area-inset-right, 0px), 5vw);
+}
+@media (min-width: 1240px) {
+  .page { padding-left: max(20px, env(safe-area-inset-left, 0px)); padding-right: max(20px, env(safe-area-inset-right, 0px)); }
+}
+
+/* Titles */
+h1, h2, h3 { font-family: var(--title); font-weight: 700; font-stretch: 94%; color: var(--ink); margin: 0; text-wrap: balance; }
+h1 { font-size: var(--size-h1); line-height: 1.07; letter-spacing: -0.02em; }
+h1 .accent { color: var(--accent); }
+h2 { font-size: var(--size-h2); line-height: 1.25; letter-spacing: -0.01em; }
+h3 { font-size: var(--size-large); line-height: 1.33; }
+
+/* Header */
+.hero { padding-block: 80px 40px; display: grid; gap: 24px; }
+.deck { font-size: var(--size-large); line-height: 1.5; margin: 0; }
+.meta { display: flex; flex-wrap: wrap; gap: 4px 24px; font-size: var(--size-small); color: var(--dim); margin: 0; }
+
+.contents { border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); display: flex; flex-wrap: wrap; gap: 0 4px; padding-block: 4px; }
+.contents a { font-size: var(--size-small); color: var(--body); text-decoration: none; padding: 12px; min-height: 44px; display: inline-flex; align-items: center; }
+.contents a:first-child { padding-left: 0; }
+.contents a:hover { color: var(--ink); text-decoration: underline; text-decoration-color: var(--accent); }
+
+/* Sections: separated by space only */
+section { padding-block: 48px; display: grid; grid-template-columns: minmax(0, 1fr); gap: 24px; scroll-margin-top: 16px; min-width: 0; }
+section > h2 { margin-bottom: 4px; }
+p, ul, ol { margin: 0; }
+ul, ol { padding-left: 24px; }
+li + li { margin-top: 8px; }
+li::marker { color: var(--dim); }
+.quiet { font-size: var(--size-small); color: var(--dim); }
+.success { color: var(--teal); }
+
+/* Steps: labeled rows with inner rules only */
+.rows { display: grid; border-top: 1px solid var(--line); }
+.row { display: grid; grid-template-columns: 96px minmax(0, 1fr); gap: 8px 24px; padding-block: 24px; border-bottom: 1px solid var(--line); }
+.row:last-child { border-bottom: 0; }
+.row > .step { font: 400 var(--size-small)/2 var(--mono); color: var(--accent); }
+.row > div { display: grid; gap: 4px; }
+.rows.plain .row { grid-template-columns: minmax(0, 1fr); }
+
+/* Parallel items */
+.grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 32px; }
+.grid.three { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.grid > div { display: grid; gap: 8px; align-content: start; }
+
+/* Code */
+code { font: 400 var(--size-small)/1.5 var(--mono); color: var(--code); background: var(--surface-2); padding: 2px 6px; overflow-wrap: anywhere; }
+pre { margin: 0; padding: 20px 24px; background: var(--surface); border: 1px solid var(--line); border-left: 2px solid var(--accent); overflow-x: auto; font: 400 var(--size-small)/1.75 var(--mono); color: var(--ink); }
+pre code { font: inherit; color: inherit; background: none; padding: 0; white-space: pre; overflow-wrap: normal; }
+.k { color: var(--accent); }
+.s { color: var(--teal); }
+.c { color: var(--faint); }
+
+/* Tables */
+.table-scroll { overflow-x: auto; border-top: 1px solid var(--line); }
+table { border-collapse: collapse; width: 100%; font-size: var(--size-small); line-height: 1.5; }
+th, td { text-align: left; vertical-align: top; padding: 12px 16px 12px 0; border-bottom: 1px solid var(--line); }
+tr:last-child td { border-bottom: 0; }
+th { font: 400 var(--size-small)/1.5 var(--mono); color: var(--dim); }
+td:first-child { color: var(--ink); }
+
+/* Diagrams */
+figure { margin: 0; display: grid; gap: 12px; min-width: 0; }
+.diagram { overflow-x: auto; background: var(--surface); border: 1px solid var(--line); padding: 24px; }
+.diagram svg { display: block; width: 100%; min-width: 760px; height: auto; }
+figcaption { font-size: var(--size-small); line-height: 1.5; color: var(--dim); }
+.d-box { fill: var(--surface-2); stroke: var(--line); stroke-width: 1.2; }
+.d-box.key { stroke: color-mix(in srgb, var(--accent) 70%, var(--line)); }
+.d-box.ok { stroke: color-mix(in srgb, var(--teal) 70%, var(--line)); }
+.d-title { fill: var(--ink); font: 700 16px var(--font); }
+.d-label { fill: var(--dim); font: 400 12px var(--mono); }
+.d-edge { stroke: var(--accent); stroke-width: 1.6; fill: none; }
+.d-edge.back { stroke: var(--teal); }
+.d-edge.dash { stroke: var(--faint); stroke-dasharray: 5 5; }
+.d-head { fill: var(--accent); }
+.d-head.back { fill: var(--teal); }
+.d-head.dash { fill: var(--dim); }
+
+/* Disclosures */
+details { display: grid; }
+summary { display: flex; align-items: center; gap: 12px; min-height: 44px; list-style: none; cursor: pointer; font-size: var(--size-small); font-weight: 700; color: var(--ink); }
+summary::-webkit-details-marker { display: none; }
+summary::before { content: "+"; width: 16px; text-align: center; color: var(--accent); font: 400 var(--size-large)/1 var(--font); }
+details[open] > summary::before { content: "−"; }
+.problem > summary { color: var(--dim); font-weight: 400; }
+.inset { margin-top: 8px; padding: 16px 20px; background: var(--surface); border-left: 2px solid var(--accent); display: grid; gap: 12px; }
+.evidence { padding-top: 8px; color: var(--body); display: grid; gap: 12px; }
+.source-index { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px 32px; padding-left: 24px; font-size: var(--size-small); }
+
+footer { padding-block: 8px 64px; font-size: var(--size-small); color: var(--faint); display: flex; flex-wrap: wrap; gap: 4px 20px; }
+footer a { color: var(--dim); }
+
+@media (max-width: 680px) {
+  :root { --size-h1: 40px; --size-h2: 28px; --size-stat: 32px; }
+  .hero { padding-block: 48px 32px; gap: 20px; }
+  .contents { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0; }
+  .contents a, .contents a:first-child { padding: 12px 0; }
+  section { padding-block: 32px; gap: 20px; }
+  section > h2 { margin-bottom: 0; }
+  .row { grid-template-columns: minmax(0, 1fr); gap: 4px; padding-block: 16px 20px; }
+  .row > .step { line-height: 1.5; }
+  .grid, .grid.three, .source-index { grid-template-columns: minmax(0, 1fr); gap: 24px; }
+  .diagram { padding: 16px; }
+  pre { padding: 16px; }
+}
+@media print {
+  :root { color-scheme: light; --bg: #fff; --surface: #f2f4f7; --surface-2: #e8ebf0; --line: #d0d5dc; --ink: #0a0b0d; --body: #1d2128; --dim: #4b525d; --faint: #6b717b; --accent: #1f5fa8; --teal: #1d6b5f; --code: #1d2128; }
+  .page { padding: 0; max-width: none; }
+  details::details-content { content-visibility: visible; }
+  details:not([open]) > :not(summary) { display: block; }
+  pre, pre code { white-space: pre-wrap; overflow-wrap: anywhere; }
+}
+
+</style>
+</head>
+<body>
+
+<div class="page">
+<header class="hero">
+  <h1>Plan 11: English and Hindi text on <span class="accent">every screen</span></h1>
+  <p class="deck">How I would build it: no library, one typed table of text per language in plain TypeScript, a language store read synchronously before the first render, a lint rule that keeps text out of screens, and a Hindi type scale that relies on the phone's own Devanagari font.</p>
+  <p class="meta"><span>Partnr Sales app, Phase 0</span><span>Estimate 5.4 h, four pull requests</span><span>Depends on plan 7, blocks plan 204</span><span>Written 19 Dec 2026 from <code>main</code> at 1dd66a1</span></p>
+</header>
+
+<nav class="contents" aria-label="Contents">
+  <a href="#found">What the code has today</a>
+  <a href="#library">Library choice</a>
+  <a href="#tables">Tables and keys</a>
+  <a href="#storage">Storage and first paint</a>
+  <a href="#switching">Switching</a>
+  <a href="#checks">Lint and checks</a>
+  <a href="#formatting">Numbers and dates</a>
+  <a href="#fonts">Devanagari font</a>
+  <a href="#tests">Tests</a>
+  <a href="#prs">Pull requests</a>
+  <a href="#risks">Risks</a>
+  <a href="#questions">Open questions</a>
+</nav>
+
+<section id="found">
+  <h2>What the code has today</h2>
+  <p>Everything below was checked in the repo, not assumed.</p>
+  <div class="table-scroll"><table>
+    <thead><tr><th>Area</th><th>Finding</th><th>What it means for the plan</th></tr></thead>
+    <tbody>
+      <tr><td>Amount of text</td><td>About 260 inline strings in 43 screen and component files, plus about 15 plain <code>.ts</code> files that build text (<code>call-text.ts</code>, <code>visit-text.ts</code>, <code>task-text.ts</code>, <code>permission-texts.ts</code>, <code>sign-in-problem.ts</code>, <code>incentive-gate.ts</code>, <code>mechanic-card-content.ts</code>, <code>greeting.ts</code>, <code>routes.ts</code>).</td><td>Moving the text is most of the 5.4 hours. The design has to make each move a mechanical edit.</td></tr>
+      <tr><td>Text made outside React</td><td>Module constants hold labels (<code>TABS</code>, <code>VISIT_TYPES</code>, <code>CALL_TYPE_LABELS</code>, <code>TIER</code>, <code>KYC</code>). The data layer also makes display text: <code>'Out of stock'</code> in <code>data/catalogue/product.ts</code>, <code>'Pack of 4'</code> in <code>filter-options.ts</code>, <code>'Unnamed mechanic'</code> in <code>mechanic-book.ts</code>.</td><td>These would stay in the old language after a switch. They need a rule of their own.</td></tr>
+      <tr><td>Glued sentences</td><td>18 sentences have a bold part made of nested <code>ThemedText</code>. Many build plurals by hand: <code>`${count} more ${count === 1 ? 'call' : 'calls'}`</code>. Some glue fragments: <code>`Your plan is back ${back}.`</code></td><td>Hindi word order breaks every glued sentence. Each needs to become one whole message.</td></tr>
+      <tr><td>Formatting</td><td>Four rupee formatters (<code>rupees</code>, <code>formatRupees</code>, <code>shortRupees</code>, <code>formatRupeesCompact</code>), all pinned to <code>en-IN</code> or hand-written. One <code>Intl.DateTimeFormat('en-IN')</code>. A hand-written am/pm clock.</td><td>The Indian format is already fixed in code and does not follow the phone. Only the words around the digits need tables.</td></tr>
+      <tr><td>Font</td><td>I read the glyph table of <code>Urbanist_400Regular.ttf</code>: 491 characters, <strong>none in the Devanagari block</strong>, no danda, and no rupee sign either.</td><td>Hindi will always come from a fallback font. The rupee sign already does today.</td></tr>
+      <tr><td>Type scale</td><td>All text goes through variants in <code>theme/typography.ts</code>; lint bans raw <code>fontSize</code> elsewhere. Nine variants use letter spacing, six use uppercase. Line heights are tight (40/44, 12/16).</td><td>One place to change for Hindi. Letter spacing and tight lines both break Devanagari.</td></tr>
+      <tr><td>Storage</td><td><code>services/key-value-store</code> wraps <code>expo-sqlite/kv-store</code> with an async-only interface. The installed version (58.0.19) also exports <code>getItemSync</code> and <code>setItemSync</code>.</td><td>A synchronous read is available with no new dependency.</td></tr>
+      <tr><td>Crash screen</td><td><code>ScreenCrashed</code> is the router's error boundary and can render when a provider above it has failed.</td><td>Reading text must not throw when a provider is missing.</td></tr>
+      <tr><td>Tests</td><td>14 of 68 test files find things by English text: 106 <code>ByText</code>, 68 <code>ByRole</code>, 17 <code>ByLabelText</code>.</td><td>The design should leave these passing without edits.</td></tr>
+      <tr><td>Server text</td><td>Insight titles, offer terms, skip reasons and rejection messages come from the server (the mock sends English).</td><td>Out of reach for the tables. See the open questions.</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<section id="library">
+  <h2>Library choice: none</h2>
+  <p>The Expo guide says to prefer Expo modules over third-party libraries and to check before adding one. The only Expo module in this area is <code>expo-localization</code>, which reads the phone's language. The acceptance criteria say English when nothing was chosen, so the phone's language is never read and the module is not needed.</p>
+  <div class="table-scroll"><table>
+    <thead><tr><th>Option</th><th>Typed keys</th><th>Typed values in a sentence</th><th>Missing Hindi key</th><th>Cost</th></tr></thead>
+    <tbody>
+      <tr><td>Plain TypeScript tables (proposed)</td><td>Yes, by the compiler alone</td><td>Yes: a message with values is a function with typed parameters</td><td>Falls back to English; a script lists what is missing</td><td>About 120 lines of our own code, no parsing at run time</td></tr>
+      <tr><td>i18next with react-i18next</td><td>Only after type augmentation that new developers must keep working</td><td>No: <code>t('key', { cuont: 2 })</code> compiles</td><td>Falls back at run time</td><td>Two packages, a string parser on every call, and plural handling that depends on <code>Intl.PluralRules</code> in Hermes, which I could not confirm for this React Native version</td></tr>
+      <tr><td>Lingui or FormatJS</td><td>Partly</td><td>Partly</td><td>Run time</td><td>A Babel macro or an ICU parser plus Intl polyfills; build setup the team must own</td></tr>
+    </tbody>
+  </table></div>
+  <p>Two languages, about 260 strings and a team where two of three developers are new to React Native: a library adds more to learn than it removes. What a library would give us later is translator tooling (JSON files, a web editor). If a translation agency ever needs that, the tables can be exported; see the open questions.</p>
+</section>
+
+<section id="tables">
+  <h2>Tables and keys</h2>
+  <p>A new folder, <code>src/text/</code>, is the one place for user-facing text. English is an ordinary object. Its type is the contract for every other language.</p>
+<pre><code>src/text/
+  languages.ts          <span class="c">LANGUAGES = ['en', 'hi'], Language, DEFAULT_LANGUAGE, isLanguage()</span>
+  texts.ts              <span class="c">type Texts = typeof en; texts for each language, Hindi merged over English</span>
+  plural.ts             <span class="c">pluralEn, pluralHi</span>
+  rich.ts               <span class="c">type Rich, strong()</span>
+  rich-text.tsx         <span class="c">&lt;RichText&gt; draws a Rich message</span>
+  language-store.ts     <span class="c">current language, subscribe, set</span>
+  language-provider.tsx <span class="c">useTexts(), useLanguage(), useSetLanguage()</span>
+  en/  index.ts, common.ts, sign-in.ts, permissions.ts, home.ts, calls.ts,
+       visits.ts, mechanics.ts, catalogue.ts, order.ts, format.ts
+  hi/  the same file names</code></pre>
+  <p>One file per feature keeps three developers out of each other's merge conflicts.</p>
+
+  <h3>Three kinds of message</h3>
+<pre><code><span class="c">// src/text/en/sign-in.ts</span>
+<span class="k">export const</span> signIn = {
+  title: <span class="s">'Sign in'</span>,
+  wrongCode: (triesLeft: number) =&gt;
+    pluralEn(triesLeft, {
+      one: <span class="s">'Wrong code. 1 try left.'</span>,
+      other: <span class="s">`Wrong code. ${triesLeft} tries left.`</span>,
+    }),
+};
+
+<span class="c">// src/text/en/home.ts</span>
+<span class="k">export const</span> home = {
+  keepStreak: [<span class="s">"Hit today's goal to keep your "</span>, strong(<span class="s">'streak'</span>), <span class="s">' going.'</span>],
+  greeting: { morning: <span class="s">'Good morning'</span>, afternoon: <span class="s">'Good afternoon'</span>, evening: <span class="s">'Good evening'</span> },
+} <span class="k">satisfies</span> HomeTexts;</code></pre>
+  <div class="rows">
+    <div class="row"><span class="step">Plain</span><div><h3>A string</h3><p>Most messages. Used as <code>texts.signIn.title</code>. A misspelt key is a compile error, and go-to-definition and rename work with no plugin.</p></div></div>
+    <div class="row"><span class="step">Values</span><div><h3>A function</h3><p>Any message with a number, a name or a date in it. The parameters are typed, so a missing or wrong value is a compile error. Each language writes its own whole sentence, so the value can sit anywhere.</p></div></div>
+    <div class="row"><span class="step">Bold part</span><div><h3>A list of parts</h3><p><code>Rich</code> is a list of plain strings and <code>strong(...)</code> parts. <code>&lt;RichText parts={...} strongVariant="bodyStrong" strongColor="info" /&gt;</code> draws it. There is no tag parsing, so a shop name can never be read as markup. A <code>Rich</code> value is not a string, so passing it to the wrong component does not compile.</p></div></div>
+  </div>
+
+  <h3>Hindi word order</h3>
+  <p>The rule is one message for one whole sentence. Code never joins two messages into a sentence. The Hindi table is then free to move everything:</p>
+<pre><code><span class="c">// en</span>
+moreCalls: (count: number) =&gt; pluralEn(count, {
+  one: <span class="s">"1 more call on today's plan"</span>, other: <span class="s">`${count} more calls on today's plan`</span> }),
+
+<span class="c">// hi: the number moves to the middle</span>
+moreCalls: (count: number) =&gt; pluralHi(count, {
+  one: <span class="s">'आज की योजना में 1 और कॉल'</span>, other: <span class="s">`आज की योजना में ${count} और कॉल`</span> }),
+
+<span class="c">// hi: the bold word moves from near the end to near the start</span>
+keepStreak: [<span class="s">'अपनी '</span>, strong(<span class="s">'स्ट्रीक'</span>), <span class="s">' बनाए रखने के लिए आज का लक्ष्य पूरा करें।'</span>],</code></pre>
+  <p>Today's glued sentences are split into whole ones. <code>`Your plan is back ${back}.`</code> becomes two messages, <code>planBackTomorrow</code> and <code>planBackOn(day)</code>. Joining separate facts with a dot (<code>Called at 3:10 pm · Connected</code>) stays, because those are not one sentence.</p>
+
+  <h3>Plurals</h3>
+  <p><code>pluralEn(count, { one, other })</code> picks <code>one</code> for exactly 1. <code>pluralHi</code> picks <code>one</code> for 0 and 1, which is the Unicode rule for Hindi. Both forms are required by the type. These are two three-line functions; nothing depends on <code>Intl.PluralRules</code>.</p>
+
+  <h3>Labels for domain values</h3>
+  <p>Label maps are typed by the domain union, so a new visit type or call type does not compile until it has text: <code>types: Record&lt;VisitType, { label: string; insight: string }&gt;</code>.</p>
+
+  <h3>English as the fallback</h3>
+  <p>The Hindi table has the type <code>DeepPartial&lt;Texts&gt;</code>. At module load it is merged over English once, giving a complete <code>Texts</code>. A key that Hindi lacks shows English. A key that Hindi misspells, or a function with the wrong parameters, does not compile. A Hindi function that forgets to use its value is caught by the existing unused-parameter lint.</p>
+  <p>I chose this over a strict table because a developer who adds a screen cannot write Hindi and should not be made to invent it. <code>pnpm --filter @partnr/sales texts:missing</code> lists the keys Hindi lacks and exits with an error; it joins <code>pnpm verify</code> once someone owns the Hindi text.</p>
+
+  <h3>Reading text</h3>
+<pre><code><span class="k">const</span> texts = useTexts();
+&lt;Button label={texts.signIn.sendCode} /&gt;
+&lt;ThemedText&gt;{texts.calls.moreCalls(count)}&lt;/ThemedText&gt;</code></pre>
+  <p>Helpers that build text outside a component take the table as their first argument: <code>resultText(texts, progress)</code>. They stay pure and keep their unit tests.</p>
+</section>
+
+<section id="storage">
+  <h2>Storage and first paint</h2>
+  <figure>
+    <div class="diagram">
+      <svg viewBox="0 0 920 250" role="img" aria-label="The language is read from the phone when the store is created, before React renders. Screens read text and type scale from the store. Choosing a language writes to the phone and notifies the screens.">
+        <defs>
+          <marker id="ah" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="11" refX="10" refY="5.5" orient="auto"><path class="d-head" d="M0,0 L11,5.5 L0,11 Z"/></marker>
+          <marker id="ahb" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="11" refX="10" refY="5.5" orient="auto"><path class="d-head back" d="M0,0 L11,5.5 L0,11 Z"/></marker>
+        </defs>
+        <rect class="d-box" x="10" y="40" width="200" height="70"/>
+        <text class="d-title" x="26" y="70">Phone storage</text>
+        <text class="d-label" x="26" y="92">key: app-language</text>
+        <rect class="d-box key" x="300" y="40" width="220" height="70"/>
+        <text class="d-title" x="316" y="70">Language store</text>
+        <text class="d-label" x="316" y="92">'en' | 'hi', never loading</text>
+        <rect class="d-box" x="620" y="10" width="290" height="56"/>
+        <text class="d-title" x="636" y="34">useTexts()</text>
+        <text class="d-label" x="636" y="54">text table for the language</text>
+        <rect class="d-box" x="620" y="84" width="290" height="56"/>
+        <text class="d-title" x="636" y="108">ThemeProvider</text>
+        <text class="d-label" x="636" y="128">Latin or Devanagari type scale</text>
+        <rect class="d-box ok" x="620" y="180" width="290" height="56"/>
+        <text class="d-title" x="636" y="204">Language picker (plan 204)</text>
+        <text class="d-label" x="636" y="224">useSetLanguage()</text>
+        <path class="d-edge" d="M210,75 L298,75" marker-end="url(#ah)"/>
+        <text class="d-label" x="218" y="64">sync read</text>
+        <path class="d-edge" d="M520,62 L618,40" marker-end="url(#ah)"/>
+        <path class="d-edge" d="M520,88 L618,110" marker-end="url(#ah)"/>
+        <path class="d-edge back" d="M620,208 L410,208 L410,112" marker-end="url(#ahb)"/>
+        <text class="d-label" x="424" y="198">set('hi')</text>
+        <path class="d-edge back" d="M300,100 L250,100 L250,160 L110,160 L110,112" marker-end="url(#ahb)"/>
+        <text class="d-label" x="124" y="180">sync write</text>
+      </svg>
+    </div>
+    <figcaption>The store has a value from the moment it is created, so no component ever sees a loading state for language.</figcaption>
+  </figure>
+  <div class="rows">
+    <div class="row"><span class="step">Seam</span><div><h3>A small synchronous store in <code>services/</code></h3><p><code>SyncKeyValueStore</code> has <code>get(key): string | null</code> and <code>set(key, value): void</code>. The app version calls <code>getItemSync</code> and <code>setItemSync</code> from <code>expo-sqlite/kv-store</code>, the same database the async store already uses. A memory fake sits beside it, and the web build uses the fake, as the async store does.</p></div></div>
+    <div class="row"><span class="step">Read</span><div><h3>Once, when the store is created</h3><p><code>createLanguageStore(storage)</code> reads the key, checks it with <code>isLanguage</code>, and starts with that or with English. An unknown value or a failed read gives English and a warning. This runs at module load, before React renders anything and while the native splash is still up.</p></div></div>
+    <div class="row"><span class="step">Why sync</span><div><h3>No flash by construction</h3><p>An async read needs a gate that holds back the first screen, and every gate is something a later change can forget. A sync read of one row has no gate. The cost is one small query on the start-up path; the same database is opened moments later anyway for push registration and notification taps. I would measure the start-up time on a low-end Android phone before and after.</p></div></div>
+    <div class="row"><span class="step">Write</span><div><h3>On every change, at once</h3><p><code>set(language)</code> updates memory, notifies screens, then writes. A failed write is warned about and the language still changes for this run.</p></div></div>
+    <div class="row"><span class="step">Sign-out</span><div><h3>The choice stays</h3><p>The language belongs to the phone, not the account, because the sign-in screen needs it. It is not added to the sign-out clean-ups.</p></div></div>
+  </div>
+</section>
+
+<section id="switching">
+  <h2>Switching without a restart</h2>
+  <p><code>LanguageProvider</code> sits at the top of <code>app/_layout.tsx</code> and takes the app's language store, like the other providers there. <code>useTexts()</code> subscribes with <code>useSyncExternalStore</code>. When the language changes, the table object changes, so every component that read text renders again, including memoised list rows, because each one calls the hook itself. The React Compiler's caching is keyed on the same object, so it stays correct. Navigation state, scroll position and form input are untouched because nothing is remounted.</p>
+  <p>Without a provider the context holds English. That keeps <code>ScreenCrashed</code> safe and lets every existing test render without a wrapper.</p>
+  <h3>Text computed outside React</h3>
+  <p>One rule covers it: <strong>text is made during render, from the current table, and is never kept.</strong> Not in a module constant, state, a ref, the query cache or the database.</p>
+  <div class="table-scroll"><table>
+    <thead><tr><th>Where text lives today</th><th>Change</th></tr></thead>
+    <tbody>
+      <tr><td>Module constants with labels: <code>TABS</code>, <code>VISIT_TYPES</code>, <code>CALL_TYPE_LABELS</code>, <code>PERMISSION_TEXTS</code>, <code>TIER</code>, <code>KYC</code></td><td>The constant keeps the non-text parts (icon, tone, route). The label is looked up in render: <code>texts.tabs[tab.name]</code>. The label maps move into the tables.</td></tr>
+      <tr><td>Pure text helpers: <code>moreCallsText</code>, <code>gateText</code>, <code>sendCodeProblem</code>, <code>dayOffText</code></td><td>Take <code>texts</code> as the first argument and are called in render.</td></tr>
+      <tr><td>Data layer labels: stock label, pack label, <code>'Unnamed mechanic'</code></td><td><code>data/</code> returns facts only (<code>level: 'low'</code>, <code>quantity: 3</code>, <code>name: null</code>). The component turns the fact into text. This matters most here, because query results are cached and saved for offline use.</td></tr>
+      <tr><td><code>greetingAt()</code> returns the English sentence as its type</td><td>Returns <code>'morning' | 'afternoon' | 'evening'</code>; the screen looks up the words.</td></tr>
+      <tr><td>Tab titles passed to the router</td><td>Set in <code>AppTabs</code> render from <code>texts</code>, so they update with the rest.</td></tr>
+      <tr><td>A toast already on screen</td><td>Keeps its language for the three seconds it has left. Accepted: the only way to switch is the picker on Profile.</td></tr>
+      <tr><td>Phone-owned text: permission pop-ups, the iPhone usage strings in <code>app.json</code></td><td>Follow the phone's language, not the app's. Not changed in this plan.</td></tr>
+      <tr><td>Server text</td><td>Shown as sent. See the open questions.</td></tr>
+    </tbody>
+  </table></div>
+  <p>Remounting the whole app with a <code>key</code> on language would also update everything, but it throws away navigation and form state and restarts location and uploads. I would not do it.</p>
+  <p>Plan 204 is not built yet, so this plan adds a development-only entry in the dev menu that flips the language. It is how the acceptance checks are run and it ships in no release build.</p>
+</section>
+
+<section id="checks">
+  <h2>Finding strings and keeping them out</h2>
+  <div class="rows">
+    <div class="row"><span class="step">Find</span><div><h3>The lint rule is the search tool</h3><p>Turn the rule on for one folder, fix what it reports, move to the next folder. No separate audit is kept.</p></div></div>
+    <div class="row"><span class="step">Rule</span><div><h3><code>partnr/no-inline-text</code>, a small local ESLint rule</h3><p>It lives in <code>apps/sales/eslint-rules/</code> with its own table of cases, and is loaded as an inline plugin in <code>eslint.config.js</code>. It reports:</p>
+      <ul>
+        <li>Text between JSX tags that contains a letter.</li>
+        <li>A string or template literal given to a text prop: <code>label</code>, <code>title</code>, <code>body</code>, <code>message</code>, <code>placeholder</code>, <code>accessibilityLabel</code>, <code>accessibilityHint</code> and the like.</li>
+        <li>In any <code>.ts</code> or <code>.tsx</code> file, a string or template literal that reads like words: it starts with a capital letter followed by lower case, or has two words with a space between them.</li>
+      </ul>
+      <p>It skips <code>src/text/</code>, tests, fakes, arguments to <code>console</code> and to <code>Error</code> constructors, SQL statements, imports and type positions. A short allow-list in the config holds brand words such as <code>Partnr</code>. The message tells the developer where the text goes.</p></div></div>
+    <div class="row"><span class="step">Roll-out</span><div><h3>Folder by folder, then everywhere</h3><p>The rule starts with an explicit list of folders. Each pull request that moves text adds its folders. The last one replaces the list with all of <code>src/</code>. <code>pnpm verify</code> stays green the whole way.</p></div></div>
+    <div class="row"><span class="step">Limit</span><div><h3>What the rule cannot see</h3><p>A single lower-case word used as a label, and text joined from pieces. Review covers those, helped by a short <code>.guides/text-guide.md</code> linked from <code>apps/sales/AGENTS.md</code>. A stronger net exists: a test-only language that wraps every message in brackets, and a check that no unwrapped words are on screen. It is not in the 5.4 hours; I would add it only if strings are seen creeping back.</p></div></div>
+    <div class="row"><span class="step">Types</span><div><h3>What the compiler already does</h3><p>Misspelt keys, missing values, wrong value types, a domain value with no label, and a rich message in a plain text slot all fail <code>pnpm typecheck</code>.</p></div></div>
+  </div>
+</section>
+
+<section id="formatting">
+  <h2>Numbers, rupees and dates</h2>
+  <p>Digits and separators are the same in both languages. Only the words around them come from the tables.</p>
+  <ul>
+    <li><strong>Digits.</strong> Every number formatter stays pinned to one named constant, <code>NUMBER_LOCALE = 'en-IN'</code>: Latin digits and lakh grouping (<code>₹1,50,000</code>). No formatter is ever given <code>hi-IN</code> or the phone's locale. This is already true of the four rupee formatters; the plan does not merge them.</li>
+    <li><strong>Words.</strong> A <code>format</code> section in each table holds the unit words: the <code>k</code> and <code>L</code> suffixes, <code>km</code>, <code>m</code>, <code>am</code>, <code>pm</code>, <code>Today</code>, <code>Yesterday</code>, <code>Never</code>, and <code>daysAgo(days)</code>. Formatters that use a word take <code>texts</code>, like the other helpers.</li>
+    <li><strong>Dates.</strong> The order stays day then month in both languages: <code>Mon, 5 Jan</code>. Weekday and month names come from the tables as fixed lists of 7 and 12, not from <code>Intl</code>. Hindi names from <code>Intl</code> depend on the language data inside each Android version and differ again in Jest, so the tables are the only way to get the same text on every phone and in tests.</li>
+    <li><strong>Clock.</strong> 12-hour time stays. The digits are built in code; <code>am</code> and <code>pm</code> come from the table.</li>
+  </ul>
+  <p>Whether Hindi shows <code>₹1.5L</code> or <code>₹1.5 लाख</code>, and <code>km</code> or <code>किमी</code>, is a wording choice for whoever owns the Hindi text. The tables allow either.</p>
+</section>
+
+<section id="fonts">
+  <h2>Devanagari font and type scale</h2>
+  <p>Urbanist has no Devanagari. The phone fills in each missing character from its own font: Kohinoor Devanagari on iPhone, Noto Sans Devanagari on Android. I propose to keep that and not bundle a font.</p>
+  <div class="grid">
+    <div><h3>Why not bundle one</h3><p>React Native takes one font family per text, with no fallback list. To use a bundled Hindi font we would set it on the whole line, and then digits, the rupee sign and Latin names inside Hindi text would stop being Urbanist. Amounts would look different in the two languages. The phone's fallback works per character, so <code>₹1,50,000</code> and <code>Partnr</code> stay as they are. It also adds nothing to the download.</p></div>
+    <div><h3>What still has to change</h3><p>The fallback font is drawn with the Latin variant's metrics, and three of those are wrong for Devanagari: letter spacing breaks the joined top line, uppercase does nothing, and tight line heights clip the marks above and below the letters.</p></div>
+  </div>
+  <div class="rows">
+    <div class="row"><span class="step">Scale</span><div><h3>A second type scale with the same sizes</h3><p><code>theme/typography.ts</code> gains a Devanagari set made from the Latin one: the same variant names, font sizes and weights; letter spacing 0; no uppercase; line height raised to a named ratio of the font size where the Latin one is lower. I would start at 1.5 and settle the number on the two phones.</p></div></div>
+    <div class="row"><span class="step">Theme</span><div><h3>The theme carries it</h3><p><code>themes</code> gets a Devanagari twin of the light theme that differs only in <code>typography</code>. <code>ThemeProvider</code> picks it from the language. Every <code>createStyles</code> sheet and <code>ThemedText</code> then follows with no change at the call site. <code>createStyles</code> builds a theme's sheet on first use instead of all at start-up, so English users pay nothing for it.</p></div></div>
+    <div class="row"><span class="step">Imports</span><div><h3>Five files import <code>typography</code> directly</h3><p><code>plan-heading.tsx</code>, <code>permission-row.tsx</code>, <code>text-field.tsx</code>, <code>segmented-tabs.tsx</code> and <code>product-card.tsx</code> switch to <code>useTheme().typography</code>.</p></div></div>
+    <div class="row"><span class="step">Check</span><div><h3>Layout pass on both phones</h3><p>Every built screen in Hindi at the default text size, on one Android phone and one iPhone. Things I expect to adjust: the tab bar labels, buttons with two words, tags and chips, the 14 places with <code>numberOfLines</code>, and card heights that grow with the taller lines.</p></div></div>
+  </div>
+</section>
+
+<section id="tests">
+  <h2>Tests</h2>
+  <p>Existing tests are not edited. Without a provider the hook returns English, so the 191 queries by English text keep passing and still find things the way a user does.</p>
+  <ul>
+    <li><strong>New tests query through the table</strong>, for example <code>getByText(en.signIn.title)</code>, so a wording change does not break a test. The test guide already says wording is not something to test.</li>
+    <li><strong>Helpers moved to take <code>texts</code></strong> keep their tests and pass <code>en</code>.</li>
+    <li><strong>No test compares the two tables.</strong> The compiler does that.</li>
+  </ul>
+  <p>New tests that pass the keep bar, each at the lowest layer:</p>
+  <div class="table-scroll"><table>
+    <thead><tr><th>Test</th><th>Rows</th><th>Why it is kept</th></tr></thead>
+    <tbody>
+      <tr><td><code>language-store.test.ts</code></td><td>Stored <code>hi</code> starts in Hindi; nothing stored, an unknown value and a failing read each start in English; <code>set</code> saves and notifies; a failing write still switches.</td><td>The choice surviving a restart is an acceptance criterion and a regression every Hindi user would hit.</td></tr>
+      <tr><td><code>plural.test.ts</code></td><td>0, 1 and 2 for each language, as one <code>test.each</code> table.</td><td>Hindi treats 0 differently from English; easy to get wrong later.</td></tr>
+      <tr><td><code>language-provider.test.tsx</code></td><td>A component with typed-in state shows English, the store is set to Hindi, the text changes and the state is still there.</td><td>Proves the switch needs no remount.</td></tr>
+      <tr><td><code>no-inline-text.test.js</code></td><td>A table of code that must and must not be reported.</td><td>The rule guards the whole feature and has exclusions that are easy to break.</td></tr>
+    </tbody>
+  </table></div>
+  <p>Proof for the pull requests, as the test guide asks: the app run on an Android phone and an iPhone, the language flipped from the dev menu on each built screen, the app killed and reopened in Hindi with no English frame, and screenshots of every screen in both languages.</p>
+</section>
+
+<section id="prs">
+  <h2>Pull requests</h2>
+  <p>Four pull requests, 5.4 hours in total. After the first one merges, the second and third can be done by two people at once, and the type scale half of the fourth can start too.</p>
+  <div class="rows">
+    <div class="row"><span class="step">PR 1</span><div><h3>Foundation, 1.2 h</h3><p><code>src/text/</code> with languages, the <code>Texts</code> type, plurals, rich text, the store, the provider and hooks. The sync key-value seam and its fake. Wiring in <code>app/_layout.tsx</code>. The dev-menu switch. The lint rule, on for <code>components/screen-crashed.tsx</code> only. The text guide and its line in <code>AGENTS.md</code>. <code>ScreenCrashed</code> and the shared <code>common</code> words moved as the worked example. Store, plural, provider and rule tests.</p></div></div>
+    <div class="row"><span class="step">PR 2</span><div><h3>Move text: sign-in, permissions, tabs, Home, calls, visits, 1.6 h</h3><p>Includes the shared components and overlays, the streak and incentive gate cards, the greeting, the day-off card, and the format words for rupees, distance, clock and dates. Lint rule on for <code>features/</code>, <code>navigation/</code> and <code>app/</code>.</p></div></div>
+    <div class="row"><span class="step">PR 3</span><div><h3>Move text: mechanics list, choose mechanic, catalogue, search, voice search, 1.2 h</h3><p>Includes the three data-layer labels, which become facts. Ends by turning the lint rule on for all of <code>src/</code>, which is the check for "no user-facing string left inline".</p></div></div>
+    <div class="row"><span class="step">PR 4</span><div><h3>Hindi table, Devanagari type scale, layout pass, 1.4 h</h3><p>A draft Hindi table for every built screen, the second type scale and theme, the five direct <code>typography</code> users, and the fixes from the pass on both phones. A release flag, <code>hindi</code>, is added and stays off in release builds; plan 204 shows the picker only when it is on.</p></div></div>
+  </div>
+  <p>Each pull request passes <code>pnpm verify</code> on its own. Anything merged to <code>main</code> between PR 1 and PR 3 is caught by the lint rule as its folder is switched on.</p>
+</section>
+
+<section id="risks">
+  <h2>Risks</h2>
+  <div class="table-scroll"><table>
+    <thead><tr><th>Risk</th><th>Effect</th><th>What I would do</th></tr></thead>
+    <tbody>
+      <tr><td>Moving 260 strings takes longer than 2.8 hours</td><td>Estimate slips</td><td>The moves are mechanical and split by folder. If PR 2 runs over, hand part of it to the person on PR 3 instead of cutting the lint step.</td></tr>
+      <tr><td>The Android fallback font differs by maker and Android version</td><td>Bold or semibold Hindi may look wrong, or line heights may clip on some phones</td><td>Check on the oldest Android version we support and on one Samsung and one Xiaomi phone if available. If it cannot be made to look right, bundle one Devanagari font and accept different digits in Hindi.</td></tr>
+      <tr><td>The gradient "Your beat plan" title is drawn as SVG text with letter spacing</td><td>SVG text may not join Devanagari letters correctly on Android</td><td>Test first in PR 4. Fallback: a solid colour title in Hindi.</td></tr>
+      <tr><td>Hindi lines are longer and taller</td><td>Clipped tab labels, wrapped buttons, taller cards</td><td>The layout pass in PR 4. Shorter Hindi wording is usually the better fix than smaller type.</td></tr>
+      <tr><td>The lint rule reports things that are not user text, or misses some</td><td>Friction, or English left in Hindi screens</td><td>Rule cases live in a test table and grow with each false report. The bracket-language check is the next step if misses show up.</td></tr>
+      <tr><td>The sync read slows start-up or throws on a damaged database</td><td>Slower launch, or English after a failure</td><td>Measure before and after on a low-end phone. The read is wrapped, so a failure gives English and a warning.</td></tr>
+      <tr><td>Draft Hindi reaches users before it is reviewed</td><td>Poor or wrong wording in front of sales executives</td><td>The <code>hindi</code> release flag stays off until the text is signed off.</td></tr>
+      <tr><td>Screen readers read Hindi with an English voice</td><td>Poor TalkBack and VoiceOver output</td><td>Check on both phones in PR 4. iPhone has an <code>accessibilityLanguage</code> prop; Android follows the phone's speech settings.</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<section id="questions">
+  <h2>Open questions</h2>
+  <div class="rows">
+    <div class="row"><span class="step">Hindi</span><div><h3>Who writes and signs off the Hindi?</h3><p>My proposal: a developer drafts it in PR 4 so the layouts can be tested with real Devanagari, and a named Hindi reader at Partnr reviews it on a phone before the release flag is turned on. If the reviewer cannot read TypeScript, a short script can print key, English and Hindi as a sheet.</p></div></div>
+    <div class="row"><span class="step">Wording</span><div><h3>Which words stay in English inside Hindi?</h3><p>KYC, Partnr, tier names, <code>k</code> and <code>L</code>, <code>km</code>, <code>am</code> and <code>pm</code>. The reviewer decides; the tables allow either.</p></div></div>
+    <div class="row"><span class="step">Backend</span><div><h3>Does server text come in Hindi?</h3><p>Insights, offer terms, skip reasons, rejection messages and push notifications. If yes, the app sends the language in an <code>Accept-Language</code> header at the <code>Transport</code> in <code>packages/api</code> and refetches on switch; the language store is ready to feed that. If no, Hindi screens will show some English lines and product should know.</p></div></div>
+    <div class="row"><span class="step">Backend</span><div><h3>Should the server know the chosen language?</h3><p>Push notifications are written on the server, so it needs the choice to send Hindi. This plan keeps the choice on the phone only.</p></div></div>
+    <div class="row"><span class="step">Default</span><div><h3>English even on a phone set to Hindi?</h3><p>The criteria say English when nothing was chosen, and the plan follows that. Following the phone's language on first launch would need <code>expo-localization</code>.</p></div></div>
+    <div class="row"><span class="step">Design</span><div><h3>Is the phone's Devanagari font acceptable?</h3><p>The frozen design has no Hindi screen. Design should see the screenshots from PR 4 and say whether uppercase labels need another kind of emphasis in Hindi.</p></div></div>
+    <div class="row"><span class="step">iPhone</span><div><h3>Should the iPhone permission texts be translated?</h3><p>They follow the phone's language and are set in <code>app.json</code>. Not in this plan; the current Expo docs need checking before it is added.</p></div></div>
+  </div>
+</section>
+
+<footer><span>Plan only. No app code was written.</span><span>Independent approach, written from <code>main</code> alone.</span></footer>
+</div>
+</body>
+</html>
