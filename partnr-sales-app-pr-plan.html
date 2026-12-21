@@ -488,6 +488,22 @@ section { scroll-margin-top: 72px; }
 #wk-decisions li, #wk-past li { padding: 12px 0; border-bottom: 1px solid var(--line); color: var(--body); line-height: 1.5; }
 #wk-decisions li:last-child, #wk-past li:last-child { border-bottom: 0; }
 @media (max-width: 900px) { .wk-cols { grid-template-columns: minmax(0, 1fr); } }
+.wk-team { font-size: var(--size-h3, var(--size-large)); margin: 0 0 8px; }
+.wk-be { display: grid; gap: 24px; padding-top: 24px; border-top: 1px solid var(--line); }
+.wk-be-cols { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.wk-day { margin: 16px 0 0; padding: 0 0 4px; font: 700 16px/1.4 var(--font); color: var(--dim); }
+.wk-day:first-of-type { margin-top: 0; }
+.wk-app { grid-column: 2; color: var(--dim); }
+.wk-be-st { display: inline-block; padding: 0 8px; border: 1px solid var(--line); border-radius: 8px; font: 400 16px/1.5 var(--mono); color: var(--dim); }
+.wk-be-st.done { color: var(--teal); border-color: color-mix(in srgb, var(--teal) 50%, var(--line)); }
+.wk-be-st.hold { color: #f0a39a; }
+.wk-be-st.due { color: var(--accent); }
+.wk-st.be { color: var(--body); border-style: dashed; }
+#wk-asks li { padding: 12px 0; border-bottom: 1px solid var(--line); color: var(--body); line-height: 1.5; }
+#wk-asks { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--line); }
+@media (max-width: 900px) { .wk-be-cols { grid-template-columns: minmax(0, 1fr); } }
+.wk-col li.be { grid-template-columns: minmax(0, 1fr); }
+.wk-col li.be > * { grid-column: 1; }
 </style>
 <style>
 .graph.g-cards { background: #111318; border: 1px solid #1f232b; border-radius: 16px; max-height: 85vh; }
@@ -1017,11 +1033,26 @@ section { scroll-margin-top: 72px; }
     <p id="wk-note"></p>
   </header>
   <div class="wk-progress">
+    <h2 class="wk-team">App</h2>
     <p id="wk-sum"></p>
     <div class="wk-bar" role="img" id="wk-bar"><span class="wk-now" id="wk-now"></span><span class="wk-goal" id="wk-goal"></span></div>
     <p class="wk-key">Promised: <span class="wk-tag done">Full</span> works end to end in the test build; <span class="wk-tag partial">Partial</span> works, but part of it waits on something. The second label is where each item is now.</p>
   </div>
   <div class="wk-cols" id="wk-cols"></div>
+  <section class="wk-be" id="wk-be" aria-labelledby="wk-be-h" hidden>
+    <div class="wk-progress">
+      <h2 class="wk-team" id="wk-be-h">Backend</h2>
+      <p id="wk-be-sum"></p>
+      <div class="wk-bar" role="img" id="wk-be-bar"><span class="wk-now" id="wk-be-now"></span></div>
+      <p class="wk-key" id="wk-be-key"></p>
+    </div>
+    <div class="wk-cols wk-be-cols" id="wk-be-cols"></div>
+  </section>
+  <section class="wk-decide" id="wk-asks-s" aria-labelledby="wk-asks-h" hidden>
+    <h2 id="wk-asks-h">Backend asks</h2>
+    <p class="wk-key">What the app needs from the backend that their plan does not list yet.</p>
+    <ul id="wk-asks"></ul>
+  </section>
   <section class="wk-decide" aria-labelledby="wk-decide-h">
     <h2 id="wk-decide-h">Decisions needed</h2>
     <ul id="wk-decisions"></ul>
@@ -1461,18 +1492,657 @@ const WEEKS = [
    }
   ],
   "decisions": [
-   "Sign-out (77): should the app warn when work is still waiting to be sent?",
-   "Check-in offline (34): the backend must keep the time the phone sends, spot repeated sends, and say whether a check-in was late with the day's cut-off.",
-   "Late cut-off: the requirement sheet says after 10:30 am; the design says after 9:30 am. The backend will own the setting."
+   "Sign-out (77): should the app warn when work is still waiting to be sent?"
+  ],
+  "backend_asks": [
+   "Check-in (30, 34): keep the time the phone sends, accept a repeat key, and return whether the check-in was late with the day's cut-off. Today's status needs the same late flag and cut-off.",
+   "Selfie review (38, 169): an \"under review\" status for the day, then approved or rejected, and a way for the app to read it.",
+   "Add mechanic (40): a list of areas and an area field on the request, and why each duplicate matched (matched_on).",
+   "Calls (26, 46, 50): the call bridge and call session endpoints, and which calling vendor.",
+   "Uploads and recording (12, 42): resumable uploads, and linking a recording to its visit.",
+   "Leave (59): a repeat key on apply and cancel; confirm a weekly off can be applied for."
   ]
  }
 ];
+const BACKEND = {
+ "source": "https://claude.ai/artifact/Na5TooxNexG2r9DkQbe9Kp",
+ "read_at": "2026-12-21T10:27:59Z",
+ "start": "2026-12-21",
+ "end": "2026-12-25",
+ "features": [
+  {
+   "id": "f-login-0",
+   "day": "2026-12-21",
+   "owner": "Madhur",
+   "module": "Login",
+   "text": "Sign in with mobile number and OTP",
+   "done": true,
+   "on_hold": false,
+   "app": [19, 23]
+  },
+  {
+   "id": "f-login-1",
+   "day": "2026-12-21",
+   "owner": "Madhur",
+   "module": "Login",
+   "text": "Only active sales executives can sign in",
+   "done": true,
+   "on_hold": false,
+   "app": [19]
+  },
+  {
+   "id": "f-login-2",
+   "day": "2026-12-21",
+   "owner": "Madhur",
+   "module": "Login",
+   "text": "Resend OTP after 30 seconds",
+   "done": true,
+   "on_hold": false,
+   "app": [23]
+  },
+  {
+   "id": "f-login-3",
+   "day": "2026-12-21",
+   "owner": "Madhur",
+   "module": "Login",
+   "text": "Account locks for 15 minutes after 5 wrong OTPs",
+   "done": true,
+   "on_hold": false,
+   "app": [23]
+  },
+  {
+   "id": "f-profile-0",
+   "day": "2026-12-21",
+   "owner": "Madhur",
+   "module": "Profile and settings",
+   "text": "SE profile with manager and cluster",
+   "done": false,
+   "on_hold": false,
+   "app": [77]
+  },
+  {
+   "id": "f-profile-1",
+   "day": "2026-12-21",
+   "owner": "Madhur",
+   "module": "Profile and settings",
+   "text": "Team help numbers",
+   "done": false,
+   "on_hold": false,
+   "app": [204]
+  },
+  {
+   "id": "f-profile-2",
+   "day": "2026-12-21",
+   "owner": "Madhur",
+   "module": "Profile and settings",
+   "text": "App language: English or Hindi",
+   "done": false,
+   "on_hold": false,
+   "app": []
+  },
+  {
+   "id": "f-profile-3",
+   "day": "2026-12-21",
+   "owner": "Madhur",
+   "module": "Profile and settings",
+   "text": "App version and phone permission status",
+   "done": false,
+   "on_hold": false,
+   "app": []
+  },
+  {
+   "id": "f-clock-0",
+   "day": "2026-12-21",
+   "owner": "Prince",
+   "module": "Work clock",
+   "text": "Online / offline switch for the SE",
+   "done": false,
+   "on_hold": false,
+   "app": [118]
+  },
+  {
+   "id": "f-clock-1",
+   "day": "2026-12-21",
+   "owner": "Prince",
+   "module": "Work clock",
+   "text": "Record of every offline period in the day",
+   "done": false,
+   "on_hold": false,
+   "app": [118]
+  },
+  {
+   "id": "f-clock-2",
+   "day": "2026-12-21",
+   "owner": "Prince",
+   "module": "Work clock",
+   "text": "Live time worked against the 9-hour day, without offline time",
+   "done": false,
+   "on_hold": false,
+   "app": [166]
+  },
+  {
+   "id": "f-clock-3",
+   "day": "2026-12-21",
+   "owner": "Prince",
+   "module": "Work clock",
+   "text": "Plan and nudges paused while the SE is offline",
+   "done": false,
+   "on_hold": false,
+   "app": [118, 138]
+  },
+  {
+   "id": "f-clock-4",
+   "day": "2026-12-21",
+   "owner": "Prince",
+   "module": "Work clock",
+   "text": "Final worked and offline time saved at check-out",
+   "done": false,
+   "on_hold": false,
+   "app": [166]
+  },
+  {
+   "id": "f-checkin-0",
+   "day": "2026-12-22",
+   "owner": "Madhur",
+   "module": "Attendance",
+   "text": "Check-in with selfie and location",
+   "done": false,
+   "on_hold": false,
+   "app": [30, 34]
+  },
+  {
+   "id": "f-checkin-1",
+   "day": "2026-12-22",
+   "owner": "Madhur",
+   "module": "Attendance",
+   "text": "Blink, face and T-shirt check results saved with the selfie",
+   "done": false,
+   "on_hold": false,
+   "app": [38, 121, 169]
+  },
+  {
+   "id": "f-checkin-2",
+   "day": "2026-12-22",
+   "owner": "Madhur",
+   "module": "Attendance",
+   "text": "Failed check still starts the day; selfie goes to the manager",
+   "done": false,
+   "on_hold": false,
+   "app": [38, 169]
+  },
+  {
+   "id": "f-checkin-3",
+   "day": "2026-12-22",
+   "owner": "Madhur",
+   "module": "Attendance",
+   "text": "Late mark after 9:30",
+   "done": false,
+   "on_hold": false,
+   "app": [34]
+  },
+  {
+   "id": "f-checkin-4",
+   "day": "2026-12-22",
+   "owner": "Madhur",
+   "module": "Attendance",
+   "text": "Only one check-in a day",
+   "done": false,
+   "on_hold": false,
+   "app": [34]
+  },
+  {
+   "id": "f-checkin-5",
+   "day": "2026-12-22",
+   "owner": "Madhur",
+   "module": "Attendance",
+   "text": "Today’s status: checked in, late, on leave, weekly off or under review",
+   "done": false,
+   "on_hold": false,
+   "app": [34, 43]
+  },
+  {
+   "id": "f-apply-0",
+   "day": "2026-12-22",
+   "owner": "Prince",
+   "module": "Leave",
+   "text": "Full-day, first-half or second-half leave",
+   "done": false,
+   "on_hold": false,
+   "app": [59]
+  },
+  {
+   "id": "f-apply-1",
+   "day": "2026-12-22",
+   "owner": "Prince",
+   "module": "Leave",
+   "text": "Half day splits at 1:30 pm, and check-in follows it",
+   "done": false,
+   "on_hold": false,
+   "app": [59, 62]
+  },
+  {
+   "id": "f-apply-2",
+   "day": "2026-12-22",
+   "owner": "Prince",
+   "module": "Leave",
+   "text": "Preview of how many visits will move",
+   "done": false,
+   "on_hold": false,
+   "app": [59]
+  },
+  {
+   "id": "f-apply-3",
+   "day": "2026-12-22",
+   "owner": "Prince",
+   "module": "Leave",
+   "text": "Today’s leave card for Home",
+   "done": false,
+   "on_hold": false,
+   "app": [62]
+  },
+  {
+   "id": "f-apply-4",
+   "day": "2026-12-22",
+   "owner": "Prince",
+   "module": "Leave",
+   "text": "Leave list with status and the manager’s note",
+   "done": false,
+   "on_hold": false,
+   "app": [62]
+  },
+  {
+   "id": "f-checkout-0",
+   "day": "2026-12-23",
+   "owner": "Madhur",
+   "module": "Attendance",
+   "text": "Check-out with location",
+   "done": false,
+   "on_hold": false,
+   "app": [83]
+  },
+  {
+   "id": "f-checkout-1",
+   "day": "2026-12-23",
+   "owner": "Madhur",
+   "module": "Attendance",
+   "text": "List of visits and calls not finished today",
+   "done": false,
+   "on_hold": false,
+   "app": [83]
+  },
+  {
+   "id": "f-checkout-2",
+   "day": "2026-12-23",
+   "owner": "Madhur",
+   "module": "Attendance",
+   "text": "Reason needed for each unfinished visit or call",
+   "done": false,
+   "on_hold": false,
+   "app": [83]
+  },
+  {
+   "id": "f-checkout-3",
+   "day": "2026-12-23",
+   "owner": "Madhur",
+   "module": "Attendance",
+   "text": "List of what moves to tomorrow",
+   "done": false,
+   "on_hold": false,
+   "app": [89]
+  },
+  {
+   "id": "f-checkout-4",
+   "day": "2026-12-23",
+   "owner": "Madhur",
+   "module": "Attendance",
+   "text": "End-of-day summary for the SE",
+   "done": false,
+   "on_hold": false,
+   "app": [83]
+  },
+  {
+   "id": "f-edit-0",
+   "day": "2026-12-23",
+   "owner": "Prince",
+   "module": "Leave",
+   "text": "Edit a leave request until the day starts",
+   "done": false,
+   "on_hold": false,
+   "app": [62]
+  },
+  {
+   "id": "f-edit-1",
+   "day": "2026-12-23",
+   "owner": "Prince",
+   "module": "Leave",
+   "text": "Cancel a pending or approved leave until it starts",
+   "done": false,
+   "on_hold": false,
+   "app": [62]
+  },
+  {
+   "id": "f-filters-0",
+   "day": "2026-12-23",
+   "owner": "Prince",
+   "module": "Mechanics and KYC",
+   "text": "All, win back, first order, repeat purchase, Partnr switch, special offer and KYC pending",
+   "done": false,
+   "on_hold": false,
+   "app": [24]
+  },
+  {
+   "id": "f-filters-1",
+   "day": "2026-12-23",
+   "owner": "Prince",
+   "module": "Mechanics and KYC",
+   "text": "Mechanic count on every filter",
+   "done": false,
+   "on_hold": false,
+   "app": [24]
+  },
+  {
+   "id": "f-filters-2",
+   "day": "2026-12-23",
+   "owner": "Prince",
+   "module": "Mechanics and KYC",
+   "text": "Active, inactive or no-orders-yet label",
+   "done": false,
+   "on_hold": false,
+   "app": [20]
+  },
+  {
+   "id": "f-today-0",
+   "day": "2026-12-24",
+   "owner": "Madhur",
+   "module": "Beat plan and opportunities",
+   "text": "Today’s visits in route order with distance",
+   "done": false,
+   "on_hold": false,
+   "app": [35, 43, 114]
+  },
+  {
+   "id": "f-today-1",
+   "day": "2026-12-24",
+   "owner": "Madhur",
+   "module": "Beat plan and opportunities",
+   "text": "Next 2 visits open, the rest locked without names",
+   "done": false,
+   "on_hold": false,
+   "app": [43]
+  },
+  {
+   "id": "f-today-2",
+   "day": "2026-12-24",
+   "owner": "Madhur",
+   "module": "Beat plan and opportunities",
+   "text": "Visit type, goal and reason on every card",
+   "done": false,
+   "on_hold": false,
+   "app": [43]
+  },
+  {
+   "id": "f-today-3",
+   "day": "2026-12-24",
+   "owner": "Madhur",
+   "module": "Beat plan and opportunities",
+   "text": "Visits added by the manager marked",
+   "done": false,
+   "on_hold": false,
+   "app": [43]
+  },
+  {
+   "id": "f-today-4",
+   "day": "2026-12-24",
+   "owner": "Madhur",
+   "module": "Beat plan and opportunities",
+   "text": "Today’s call list",
+   "done": false,
+   "on_hold": false,
+   "app": [22, 51]
+  },
+  {
+   "id": "f-today-5",
+   "day": "2026-12-24",
+   "owner": "Madhur",
+   "module": "Beat plan and opportunities",
+   "text": "Progress: visits done against planned",
+   "done": false,
+   "on_hold": false,
+   "app": [43, 51]
+  },
+  {
+   "id": "f-search-0",
+   "day": "2026-12-24",
+   "owner": "Prince",
+   "module": "Mechanics and KYC",
+   "text": "Search by workshop, owner, address or phone",
+   "done": false,
+   "on_hold": false,
+   "app": [20]
+  },
+  {
+   "id": "f-search-1",
+   "day": "2026-12-24",
+   "owner": "Prince",
+   "module": "Mechanics and KYC",
+   "text": "Sort by nearest, biggest buyer, longest without order or visit",
+   "done": false,
+   "on_hold": false,
+   "app": [24]
+  },
+  {
+   "id": "f-search-2",
+   "day": "2026-12-24",
+   "owner": "Prince",
+   "module": "Mechanics and KYC",
+   "text": "Distance from the SE’s current location",
+   "done": false,
+   "on_hold": false,
+   "app": [20, 24]
+  },
+  {
+   "id": "f-search-3",
+   "day": "2026-12-24",
+   "owner": "Prince",
+   "module": "Mechanics and KYC",
+   "text": "Card with workshop, owner, KYC and transferred tag",
+   "done": false,
+   "on_hold": false,
+   "app": [20]
+  },
+  {
+   "id": "f-search-4",
+   "day": "2026-12-24",
+   "owner": "Prince",
+   "module": "Mechanics and KYC",
+   "text": "Last visit, last order and average order on the card",
+   "done": false,
+   "on_hold": false,
+   "app": [20]
+  },
+  {
+   "id": "f-changes-0",
+   "day": "2026-12-25",
+   "owner": "Madhur",
+   "module": "Beat plan and opportunities",
+   "text": "Plan updates when a mechanic’s order is placed or cancelled",
+   "done": false,
+   "on_hold": false,
+   "app": [47]
+  },
+  {
+   "id": "f-changes-1",
+   "day": "2026-12-25",
+   "owner": "Madhur",
+   "module": "Beat plan and opportunities",
+   "text": "Plan updates when the SE takes leave",
+   "done": false,
+   "on_hold": false,
+   "app": [47]
+  },
+  {
+   "id": "f-changes-2",
+   "day": "2026-12-25",
+   "owner": "Madhur",
+   "module": "Beat plan and opportunities",
+   "text": "SE sees what changed and why",
+   "done": false,
+   "on_hold": false,
+   "app": [47]
+  },
+  {
+   "id": "f-changes-3",
+   "day": "2026-12-25",
+   "owner": "Madhur",
+   "module": "Beat plan and opportunities",
+   "text": "Unfinished visits carried to the next day",
+   "done": false,
+   "on_hold": false,
+   "app": [89]
+  },
+  {
+   "id": "f-changes-4",
+   "day": "2026-12-25",
+   "owner": "Madhur",
+   "module": "Beat plan and opportunities",
+   "text": "Must-visit mark on important visits",
+   "done": false,
+   "on_hold": false,
+   "app": [43, 179]
+  },
+  {
+   "id": "f-mech-0",
+   "day": "2026-12-25",
+   "owner": "Prince",
+   "module": "Mechanics and KYC",
+   "text": "Contact, address, KYC and customer stage",
+   "done": false,
+   "on_hold": false,
+   "app": [28, 32, 36]
+  },
+  {
+   "id": "f-mech-1",
+   "day": "2026-12-25",
+   "owner": "Prince",
+   "module": "Mechanics and KYC",
+   "text": "Sales for today, yesterday, week and month",
+   "done": false,
+   "on_hold": false,
+   "app": [28]
+  },
+  {
+   "id": "f-mech-2",
+   "day": "2026-12-25",
+   "owner": "Prince",
+   "module": "Mechanics and KYC",
+   "text": "What they buy and brand share",
+   "done": false,
+   "on_hold": false,
+   "app": [32]
+  },
+  {
+   "id": "f-mech-3",
+   "day": "2026-12-25",
+   "owner": "Prince",
+   "module": "Mechanics and KYC",
+   "text": "Recent orders, offers and visits this month",
+   "done": false,
+   "on_hold": false,
+   "app": [28, 32, 36]
+  },
+  {
+   "id": "f-brief-0",
+   "day": "2026-12-25",
+   "owner": "Prince",
+   "module": "Mechanics and KYC",
+   "text": "Goal for the visit and products to pitch",
+   "done": false,
+   "on_hold": false,
+   "app": [44, 48]
+  },
+  {
+   "id": "f-brief-1",
+   "day": "2026-12-25",
+   "owner": "Prince",
+   "module": "Mechanics and KYC",
+   "text": "Offers, last notes, returns and open issues",
+   "done": false,
+   "on_hold": false,
+   "app": [48, 52]
+  },
+  {
+   "id": "f-brief-2",
+   "day": "2026-12-25",
+   "owner": "Prince",
+   "module": "Mechanics and KYC",
+   "text": "Previous SE for transferred mechanics",
+   "done": false,
+   "on_hold": false,
+   "app": [52]
+  }
+ ],
+ "later": [
+  "Visits",
+  "Home, notifications and campaigns",
+  "Cart and placing orders",
+  "Order list and tracking",
+  "Returns, battery and parts",
+  "Complaints",
+  "Targets and incentives"
+ ]
+};
 /* This week: the promise is fixed in WEEKS; each item's status is live from the tracker. */
 const WEEK_PEOPLE = ['Prateek', 'Bhumika', 'Jitesh'];
 const pct = (part, whole) => whole ? Math.round(1000 * part / whole) / 10 : 0;
 const isoToday = () => new Date().toISOString().slice(0, 10);
 const weekNow = WEEKS.find(w => w.start <= isoToday() && isoToday() <= w.end) ?? WEEKS[WEEKS.length - 1];
 const dayText = iso => new Date(iso + 'T00:00:00').toLocaleDateString('en-GB', { day: 'numeric', month: 'long' });
+const BE_DAY = iso => new Date(iso + 'T00:00:00').toLocaleDateString('en-GB', { weekday: 'short' });
+const beFeatures = () => (BACKEND && BACKEND.start === weekNow?.start ? BACKEND.features : []);
+function backendFor(n) {
+  const list = beFeatures().filter(f => f.app.includes(n) && !f.on_hold);
+  if (!list.length) return '';
+  if (list.every(f => f.done)) return 'Backend done';
+  const due = list.filter(f => !f.done).map(f => f.day).sort().pop();
+  return 'Backend due ' + BE_DAY(due);
+}
+function paintBackend() {
+  const list = beFeatures();
+  $('wk-be').hidden = !list.length;
+  const asks = weekNow?.backend_asks ?? [];
+  $('wk-asks-s').hidden = !asks.length;
+  $('wk-asks').replaceChildren(...asks.map(d => el('li', '', d)));
+  if (!list.length) return;
+  const active = list.filter(f => !f.on_hold), done = active.filter(f => f.done).length, hold = list.length - active.length;
+  $('wk-be-sum').textContent = `${done} of ${active.length} backend features done this week${hold ? `, ${hold} on hold` : ''}.`;
+  $('wk-be-now').style.width = pct(done, active.length) + '%';
+  $('wk-be-bar').setAttribute('aria-label', $('wk-be-sum').textContent);
+  const read = new Date(BACKEND.read_at);
+  $('wk-be-key').textContent = `Copied from the backend team's own plan, last read ${read.toLocaleString('en-GB', { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' })}. Numbers after an arrow are the app items each feature unblocks.`;
+  const owners = [...new Set(list.map(f => f.owner || 'No owner'))];
+  $('wk-be-cols').replaceChildren(...owners.map(who => {
+    const mine = list.filter(f => (f.owner || 'No owner') === who);
+    const col = el('div', 'wk-col'), h = el('h2', '', who);
+    h.append(el('small', '', `${mine.filter(f => f.done).length} of ${mine.length} done`));
+    col.append(h);
+    for (const day of [...new Set(mine.map(f => f.day))]) {
+      col.append(el('h3', 'wk-day', new Date(day + 'T00:00:00').toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'short' })));
+      const ul = el('ul');
+      for (const f of mine.filter(x => x.day === day)) {
+        const li = el('li', f.done ? 'be landed' : 'be');
+        const meta = el('div', 'wk-meta');
+        const late = !f.done && !f.on_hold && f.day < isoToday();
+        meta.append(el('span', 'wk-be-st ' + (f.done ? 'done' : f.on_hold ? 'hold' : late ? 'hold' : 'due'), f.done ? 'Done' : f.on_hold ? 'On hold' : late ? 'Overdue' : 'Not done'));
+        if (f.module) meta.append(el('span', 'wk-be-st', f.module));
+        li.append(el('span', 'wk-what', f.text), meta);
+        if (f.app.length) li.append(el('span', 'wk-app', '\u2192 ' + f.app.join(', ')));
+        ul.append(li);
+      }
+      col.append(ul);
+    }
+    return col;
+  }));
+}
 function paintWeek() {
   if (!weekNow) return;
   const counted = tasks.filter(t => val(t, 'status') !== 'Removed');
@@ -1504,12 +2174,15 @@ function paintWeek() {
       const meta = el('div', 'wk-meta');
       meta.append(el('span', 'wk-tag ' + (i.tag === 'Partial' ? 'partial' : 'done'), i.tag));
       const st = el('span', 'wk-st', s); st.dataset.s = s; meta.append(st);
+      const be = backendFor(t.n);
+      if (be) meta.append(el('span', 'wk-st be', be));
       li.append(el('span', 'wk-n', t.n), el('span', 'wk-what', i.what ?? t.title), meta);
       if (i.missing) li.append(el('span', 'wk-miss', i.missing));
       ul.append(li);
     }
     col.append(h, ul); return col;
   }));
+  paintBackend();
   $('wk-decisions').replaceChildren(...(weekNow.decisions ?? []).map(d => el('li', '', d)));
   const past = WEEKS.filter(w => w !== weekNow && w.end < isoToday());
   $('wk-past-s').hidden = !past.length;
