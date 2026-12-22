@@ -309,6 +309,7 @@ footer a { color: var(--dim); }
   <ul>
     <li><strong>Saved but not sent yet: how should a screen show it?</strong> The prototype has no such state. The requirements list an “offline (queued)” state for the garage data form and pickups, and an “Offline” label for video recording, but give no design.</li>
     <li><strong>Rejected action: where does a person see and fix it?</strong> The prototype covers two cases: a chat message shows “Not sent. Tap to try again”, and an order shows its error with a button to fix it. Nothing covers an action rejected later, after the person has left the screen.</li>
+    <li><strong>Phone clock set wrong: do we correct it?</strong> Left open on 22 December, until it keeps happening. A saved action keeps the phone&rsquo;s time, so a phone with automatic time turned off records it at the wrong time. One fix: send the phone&rsquo;s current time along with the action, so the server can compare it with its own.</li>
     <li><strong>Sign-out with unsent actions: should it warn?</strong> Decided on 22 December: yes. Sign-out says how many actions are not sent yet and offers Send now. Unsent actions are still kept if the person signs out anyway. Built with 77.</li>
   </ul>
   <p>None of these blocks this pull request.</p>
