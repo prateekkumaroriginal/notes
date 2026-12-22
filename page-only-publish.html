@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Re-render only the pages that changed</title>
-<meta name="description" content="Plan to reuse the last compiled build and render only the pages whose data changed.">
+<title>Re-render only changed pages</title>
+<meta name="description" content="Plan: reuse last compiled build, render only changed pages.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@94,700&amp;family=Geist:wght@400;700&amp;family=Geist+Mono:wght@400&amp;display=swap">
 <style>
 /* Cool near-black reading style.
@@ -177,8 +177,8 @@ footer a { color: var(--dim); }
 <body>
 <main class="page">
 <header class="hero">
-<h1>Re-render only the pages that changed</h1>
-<p class="deck">Publishing a data-driven page rebuilds the creator's whole site today. This plan reuses the last compiled build and renders only the pages that show the changed data.</p>
+<h1>Re-render only changed pages</h1>
+<p class="deck">Today: one page edit rebuilds creator's whole site. Plan: reuse last compiled build, render only affected pages.</p>
 <p class="meta"><span>TopFan web frontend</span><span>22 December 2026</span><span>Proposed, not implemented</span></p>
 </header>
 <nav class="contents" aria-label="Contents">
@@ -186,21 +186,25 @@ footer a { color: var(--dim); }
 </nav>
 
 <section id="today">
-<h2>What a publish costs today</h2>
-<p>A creator's publish compiles the app and renders every page. One QA publish on 22 December took <strong>1m 48s</strong> for 164 pages. The target is about 1 minute, which is an estimate until it is measured.</p>
+<h2>Publish time today</h2>
+<p>QA publish, 22 Dec: <strong>1m 48s</strong>, 164 pages. Target ~1 min (estimate, not measured).</p>
 <div class="table-scroll" tabindex="0" role="region" aria-label="Publish timings"><table>
-<thead><tr><th>Step</th><th>Now</th><th>With this plan</th></tr></thead>
+<thead><tr><th>Step</th><th>Now</th><th>Planned</th></tr></thead>
 <tbody>
-<tr><td>Start-up, source download, tools</td><td>~27s</td><td>Unchanged</td></tr>
-<tr><td>Package install</td><td>19s</td><td>Unchanged</td></tr>
-<tr><td>Compile and render all pages</td><td>40s</td><td>Download the saved build, render the changed pages</td></tr>
-<tr><td>Upload, backend tasks, CDN refresh</td><td>~17s</td><td>Backend tasks (~12s) run during the build</td></tr>
+<tr><td>Start-up, source, tools</td><td>~27s</td><td>Same</td></tr>
+<tr><td>Package install</td><td>19s</td><td>Same</td></tr>
+<tr><td>Compile + render all pages</td><td>40s</td><td>Download saved build, render changed pages</td></tr>
+<tr><td>Upload, backend tasks, CDN</td><td>~17s</td><td>Backend tasks (~12s) run during build</td></tr>
 </tbody></table></div>
-<p>Covered: cover page, sub-pages and pre-launch page on creator sites; marketing, marketing-pro and comparison pages on the main site. Posts, store, portfolio and profile pages are out of scope.</p>
+<ul>
+<li><strong>Creator sites:</strong> cover, sub-pages, pre-launch.</li>
+<li><strong>Main site:</strong> marketing, marketing-pro, comparison.</li>
+<li><strong>Out of scope:</strong> posts, store, portfolio, profile.</li>
+</ul>
 </section>
 
 <section id="creator-sites">
-<h2>Creator sites: reuse the saved build</h2>
+<h2>Creator sites: reuse saved build</h2>
 <figure><div class="diagram" tabindex="0" role="region" aria-label="Publish flow diagram"><svg viewBox="0 0 960 230" role="img" aria-labelledby="ft fd"><title id="ft">Page-only publish flow</title><desc id="fd">A publish fetches the site's data and compares it with the live record. Known changes render only the affected pages. Anything else renders all pages. Both then upload and update the live record.</desc>
 <defs><marker id="h" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="11" refX="11" refY="5.5" orient="auto"><path class="d-head" d="M0 0L11 5.5L0 11Z"/></marker><marker id="hd" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="11" refX="11" refY="5.5" orient="auto"><path class="d-head dash" d="M0 0L11 5.5L0 11Z"/></marker></defs>
 <rect class="d-box" x="10" y="80" width="180" height="70"/><text class="d-title" x="30" y="110">Fetch new data</text><text class="d-label" x="30" y="132">on publish</text>
@@ -209,74 +213,76 @@ footer a { color: var(--dim); }
 <rect class="d-box" x="510" y="145" width="200" height="70"/><text class="d-title" x="530" y="175">All pages</text><text class="d-label" x="530" y="197">fallback</text>
 <rect class="d-box" x="770" y="80" width="180" height="70"/><text class="d-title" x="790" y="110">Upload</text><text class="d-label" x="790" y="132">then save live record</text>
 <path class="d-edge" d="M190 115H250" marker-end="url(#h)"/><path class="d-edge" d="M440 115H475V50H510" marker-end="url(#h)"/><path class="d-edge dash" d="M440 115H475V180H510" marker-end="url(#hd)"/><path class="d-edge" d="M710 50H740V115H770" marker-end="url(#h)"/><path class="d-edge dash" d="M710 180H740V115" />
-</svg></div><figcaption>The build works out what changed, so the backend does not have to say.</figcaption></figure>
+</svg></div><figcaption>Build detects changes itself. No backend work.</figcaption></figure>
 <div class="rows">
-<div class="row"><span class="step">Step 1</span><div><h3>Save the compiled build</h3><p>Full deploys already compile once for all creators. Store that output privately, labelled by environment and commit. If a commit has no saved build, the first publish compiles and saves it.</p></div></div>
-<div class="row"><span class="step">Step 2</span><div><h3>Record what is live</h3><p>After each successful upload, save the site's commit, page data and routes.</p></div></div>
-<div class="row"><span class="step">Step 3</span><div><h3>Choose the pages</h3><p>Compare the new data with the live record and use the table below.</p></div></div>
-<div class="row"><span class="step">Step 4</span><div><h3>Render and upload</h3><p>Upload the changed pages, the new data script, the app shell and the service worker manifest. Keep old hashed files, because other pages still use them. Replace a removed page with the app shell.</p></div></div>
+<div class="row"><span class="step">Step 1</span><div><h3>Save compiled build</h3><p>Full deploys already compile once for all creators. Store output privately, per environment + commit. None saved: first publish compiles, saves.</p></div></div>
+<div class="row"><span class="step">Step 2</span><div><h3>Record live state</h3><p>After successful upload, save commit, page data, routes.</p></div></div>
+<div class="row"><span class="step">Step 3</span><div><h3>Pick pages</h3><p>Compare new data with live record. See table.</p></div></div>
+<div class="row"><span class="step">Step 4</span><div><h3>Render, upload</h3><p>Upload changed pages, data script, app shell, service worker manifest. Keep old hashed files; other pages use them. Removed page: replace with app shell.</p></div></div>
 </div>
 <div class="table-scroll" tabindex="0" role="region" aria-label="Pages rendered for each change"><table>
-<thead><tr><th>What changed</th><th>Pages rendered</th></tr></thead>
+<thead><tr><th>Changed</th><th>Render</th></tr></thead>
 <tbody>
-<tr><td>Cover page content or SEO</td><td><code>/</code></td></tr>
-<tr><td>Sub-page edited, added, renamed or removed</td><td>That sub-page and <code>/</code>, whose header lists sub-pages</td></tr>
-<tr><td>Pre-launch content, while it is live</td><td><code>/</code></td></tr>
-<tr><td>Pre-launch or cover page turned on or off</td><td>All pages</td></tr>
-<tr><td>Colors, site settings or site-wide SEO</td><td>All pages</td></tr>
-<tr><td>Different app version, no live record, or an unknown change</td><td>All pages</td></tr>
+<tr><td>Cover content or SEO</td><td><code>/</code></td></tr>
+<tr><td>Sub-page edited, added, renamed, removed</td><td>That page + <code>/</code> (header lists sub-pages)</td></tr>
+<tr><td>Pre-launch content, while live</td><td><code>/</code></td></tr>
+<tr><td>Pre-launch or cover on/off</td><td>All</td></tr>
+<tr><td>Colors, site settings, site-wide SEO</td><td>All</td></tr>
+<tr><td>Version mismatch, no live record, unknown change</td><td>All</td></tr>
 </tbody></table></div>
 </section>
 
 <section id="main-site">
-<h2>Main site: compile, then render the changed pages</h2>
-<p>Marketing, marketing-pro and comparison data is compiled into the app. A change still needs a compile, but not a render of every page.</p>
+<h2>Main site: compile, render changed pages</h2>
+<p>Page data compiled into app. Compile still needed, full render not.</p>
 <ul>
-<li>Compare each page's data with the last published copy.</li>
-<li>Compile with the Angular cache, then render only the changed pages.</li>
-<li>Update the sitemap when a page is added or removed.</li>
-<li>Run a normal full deploy when the version differs or there is no record.</li>
+<li>Compare each page with last published copy.</li>
+<li>Compile with Angular cache, render changed pages only.</li>
+<li>Page added or removed: update sitemap.</li>
+<li>Version mismatch or no record: normal full deploy.</li>
 </ul>
-<p><strong>Dependency:</strong> nothing starts a build when these pages are edited today. The admin or backend team must add that trigger.</p>
+<p><strong>Blocker:</strong> no build trigger on page edit today. Admin/backend team must add.</p>
 </section>
 
 <section id="risks">
 <h2>Risks</h2>
-<div class="rows plain">
-<div class="row"><div><h3>Posts and store pages refresh less often</h3><p>A cover page publish refreshes them today as a side effect. They would wait for the next all-pages publish or full deploy.</p></div></div>
-<div class="row"><div><h3>Mixed app versions</h3><p>The version check falls back to all pages.</p></div></div>
-<div class="row"><div><h3>Two publishes at once</h3><p>The older one could finish last. Re-read the live record before uploading, and start over if it changed.</p></div></div>
-<div class="row"><div><h3>Old data on pages that were not rendered</h3><p>They carry the previous cover and sub-page data. Test moving from such a page to <code>/</code> and to a sub-page inside the app.</p></div></div>
-</div>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Risks and handling"><table>
+<thead><tr><th>Risk</th><th>Handling</th></tr></thead>
+<tbody>
+<tr><td>Posts, store pages refresh less often. Cover publish refreshes them today.</td><td>Wait for next all-pages publish or full deploy. Needs OK.</td></tr>
+<tr><td>Mixed app versions</td><td>Version check, fall back to all pages</td></tr>
+<tr><td>Two publishes at once, older finishes last</td><td>Re-read live record before upload, restart if changed</td></tr>
+<tr><td>Unrendered pages carry old cover, sub-page data</td><td>Test in-app navigation from them to <code>/</code> and a sub-page</td></tr>
+</tbody></table></div>
 </section>
 
 <section id="order">
 <h2>Order of work</h2>
 <div class="rows">
-<div class="row"><span class="step">Step 1</span><div><h3>Bring in the deploy-speed commits</h3><p>The base branch, <code>release-0.0.31</code>, lacks five commits that are in <code>release-0.0.30</code>. They change the same scripts and merge without conflicts.</p></div></div>
-<div class="row"><span class="step">Step 2</span><div><h3>Creator sites on QA</h3><p>Save the build, compare, render the changed pages, upload.</p></div></div>
-<div class="row"><span class="step">Step 3</span><div><h3>Stage, then production</h3><p>Measure on QA first. Confirm each environment separately. Stage's publish build must also move off <code>release-0.0.27</code>.</p></div></div>
-<div class="row"><span class="step">Step 4</span><div><h3>Main site</h3><p>Start once the publish trigger is agreed.</p></div></div>
+<div class="row"><span class="step">Step 1</span><div><h3>Merge deploy-speed commits</h3><p><code>release-0.0.31</code> lacks five commits from <code>release-0.0.30</code>. Same scripts, no conflicts.</p></div></div>
+<div class="row"><span class="step">Step 2</span><div><h3>Creator sites, QA</h3><p>Save build, compare, render changed, upload.</p></div></div>
+<div class="row"><span class="step">Step 3</span><div><h3>Stage, then production</h3><p>Measure on QA first. Confirm each separately. Stage publish build must leave <code>release-0.0.27</code>.</p></div></div>
+<div class="row"><span class="step">Step 4</span><div><h3>Main site</h3><p>After trigger agreed.</p></div></div>
 </div>
 </section>
 
 <section id="checks">
-<h2>Completion checks</h2>
+<h2>Done when</h2>
 <ul>
-<li>For one QA site, <code>/</code>, a sub-page and the service worker manifest match a full render from the same data.</li>
-<li>Every row of the page table is tested, including the fallbacks.</li>
-<li>One changed main-site page matches a full build.</li>
-<li>A real QA publish is timed before and after.</li>
+<li>One QA site: <code>/</code>, a sub-page, service worker manifest match full render from same data.</li>
+<li>Every page-table row tested, fallbacks included.</li>
+<li>One changed main-site page matches full build.</li>
+<li>Real QA publish timed before and after.</li>
 </ul>
 </section>
 
 <section id="decisions">
 <h2>Decisions needed</h2>
 <ol>
-<li>Start with creator sites on QA only?</li>
-<li>Is it acceptable for posts and store pages to wait for the next all-pages publish or full deploy?</li>
-<li>Who adds the main-site publish trigger?</li>
-<li>Which release should stage's publish build use? Full stage deploys currently use the deploy-speed branch.</li>
+<li>Start with creator sites, QA only?</li>
+<li>OK for posts, store pages to wait for next all-pages publish or full deploy?</li>
+<li>Who adds main-site trigger?</li>
+<li>Which release for stage publish build? Full stage deploys use deploy-speed branch.</li>
 </ol>
 </section>
 </main>
