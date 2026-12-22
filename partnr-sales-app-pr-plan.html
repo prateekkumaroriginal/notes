@@ -816,7 +816,7 @@ section { scroll-margin-top: 72px; }
 <tr id="pr-74"><td class="n">74</td><td>Manager question that locks the app until answered Yes or No</td><td class="id">SE-53</td><td>Core</td><td class="num">2.7</td><td class="after">71</td></tr>
 <tr id="pr-75"><td class="n">75</td><td>Record only with consent: REC or No audio</td><td class="id">SE-16</td><td>Field</td><td class="num">2.7</td><td class="after">72</td></tr>
 <tr id="pr-76"><td class="n">76</td><td>Order service states and complaint card</td><td class="id">SE-34</td><td>Commerce</td><td class="num">2.7</td><td class="after">73</td></tr>
-<tr id="pr-77"><td class="n">77</td><td>Profile: cohort, attendance, requests, details and sign out <a href="#blocked">Open question</a></td><td class="id">SE-57</td><td>Core</td><td class="num">2.7</td><td class="after">23</td></tr>
+<tr id="pr-77"><td class="n">77</td><td>Profile: cohort, attendance, requests, details and sign out</td><td class="id">SE-57</td><td>Core</td><td class="num">2.7</td><td class="after">23</td></tr>
 <tr id="pr-78"><td class="n">78</td><td>Offline visit capture and background audio upload</td><td class="id">SE-16</td><td>Field</td><td class="num">4.5</td><td class="after">12, 75</td></tr>
 <tr id="pr-79"><td class="n">79</td><td>Order tracking timeline with exception states</td><td class="id">SE-35</td><td>Commerce</td><td class="num">5.4</td><td class="after">73</td></tr>
 <tr id="pr-80" class="removed"><td class="n">80</td><td>Settings: call translation, short-visit check and notifications<span class="tag">Removed</span></td><td class="id">SE-57</td><td>Core</td><td class="num">3.6</td><td class="after">77</td></tr>
@@ -994,7 +994,7 @@ section { scroll-margin-top: 72px; }
     <table>
       <thead><tr><th>Pull requests</th><th>Waiting on</th><th>If the decision is late</th></tr></thead>
       <tbody>
-        <tr><td>T-shirt check: 169</td><td>The prototype asks &ldquo;Why aren&rsquo;t you wearing the Partnr T-shirt?&rdquo; (not issued yet, being washed, other) before sending the selfie to the manager. The backend has no field for it and says it needs a policy decision: does a reason send the check-in to the manager as an exemption?</td><td>169 ships without the question. Without a T-shirt the executive retakes, and after three tries the selfie goes to the manager.</td></tr>
+        <tr><td>T-shirt check: 169</td><td>The prototype asks &ldquo;Why aren&rsquo;t you wearing the Partnr T-shirt?&rdquo; (not issued yet, being washed, other) before sending the selfie to the manager. The backend has no field for it and says it needs a policy decision: does a reason send the check-in to the manager as an exemption?</td><td>Decided: the question is added later, once the backend has a field for it. 169 ships without it. Without a T-shirt the executive retakes, and after three tries the selfie goes to the manager.</td></tr>
 <tr><td>In-app calling: 156, 158, 160, 164</td><td>Which calling vendor, to be decided when this work comes up. The prototype keeps a Partnr call screen with mute, speaker and recording, which the bridge cannot do. The sheet says outgoing calls only.</td><td>Calls keep working through the bridge from pull request 26. Without the call screen, 156, 158 and 160 can go.</td></tr>
         <tr><td>Blurred locked card: 22</td><td>The prototype blurs the faded card behind &ldquo;View all calls&rdquo;. A real blur needs a new native library, expo-blur: a rebuild, and on Android a slower blur on phones with Android 11 or older. Keep the fade, or add the blur?</td><td>The card fades instead of blurring. Nothing else waits on it.</td></tr>
         <tr><td>Background location: 133, 137, 145</td><td>Client policy on tracking beyond on-duty hours</td><td>On-duty location from phase 1 is unaffected.</td></tr>
@@ -1023,7 +1023,7 @@ section { scroll-margin-top: 72px; }
   <ul>
     <li><strong>43, plan cards:</strong> how an action saved on the phone but not sent yet looks, and how a rejected one is fixed.</li>
     <li><strong>65, notification centre:</strong> whether rejected actions are listed here.</li>
-    <li><strong>77, logout:</strong> whether to warn when actions are still unsent.</li>
+    <li><strong>77, logout:</strong> decided. Sign-out warns when actions are still unsent, says how many, and offers Send now.</li>
     <li><strong>81, visit photos:</strong> a photo the server refuses holds back the rest of that visit, finishing included, until someone retries or discards it. Suggestion: let the visit finish, and show the refused photo on its own.</li>
     <li><strong>107, location fix:</strong> what the executive sees if the manager rejects it. The sheet has no rejected state.</li>
   </ul>
@@ -1981,7 +1981,7 @@ paint(); arrange(); route();
 (async () => {
   const slow = setTimeout(() => note('The saved data is not answering yet. Owners and status may be out of date.', true), SAVE_TIMEOUT_MS);
   db = (await window.claude?.use?.('db')) ?? null;
-  if (!db) { clearTimeout(slow); for (const [n, v] of Object.entries(SNAPSHOT)) if (byN.has(+n)) saved.set(+n, v); paint(); arrange(); note('Read-only copy from GitHub issues and pull requests, 21 Dec 2026.'); return; }
+  if (!db) { clearTimeout(slow); for (const [n, v] of Object.entries(SNAPSHOT)) if (byN.has(+n)) saved.set(+n, v); paint(); arrange(); note('Read-only copy from GitHub issues and pull requests, 22 Dec 2026.'); return; }
   let mayWrite = true;
   (async () => { try { const user = await window.claude.use('user'); if (user && await user.can('data.write') === false) { mayWrite = false; if (canEdit) { canEdit = false; note('You can view this. Ask the owner for Contributor access to edit.'); paint(); } } } catch {} })();
   let live = false;
