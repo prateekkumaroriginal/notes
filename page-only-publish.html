@@ -1,0 +1,284 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Re-render only the pages that changed</title>
+<meta name="description" content="Plan to reuse the last compiled build and render only the pages whose data changed.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@94,700&amp;family=Geist:wght@400;700&amp;family=Geist+Mono:wght@400&amp;display=swap">
+<style>
+/* Cool near-black reading style.
+   Type: sizes divisible by 4 (12 diagrams / 16 / 20 / 24 / 28 / 32 / 40 / 60), weights 400 and 700 only.
+   Layout: content full width up to 1080px; space, not rules, between sections. */
+:root {
+  color-scheme: dark;
+  --bg: #0a0b0d;
+  --surface: #121418;
+  --surface-2: #181b21;
+  --line: #22262d;
+  --ink: #e6e9ee;
+  --body: #b9bec7;
+  --dim: #8b919b;
+  --faint: #767c87;
+  --button-line: #4b525d;
+  --accent: #7ab1ec;
+  --teal: #8fd0c4;
+  --code: #b3c8de;
+  --title: "Archivo", "Geist", ui-sans-serif, system-ui, sans-serif;
+  --font: "Geist", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --mono: "Geist Mono", ui-monospace, "SFMono-Regular", Consolas, monospace;
+  --size-small: 16px;
+  --size-body: 20px;
+  --size-large: 24px;
+  --size-h2: 32px;
+  --size-stat: 40px;
+  --size-h1: 60px;
+}
+* { box-sizing: border-box; }
+html { background: var(--bg); scroll-behavior: smooth; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+body {
+  margin: 0;
+  padding-top: env(safe-area-inset-top, 0px);
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+  background: var(--bg);
+  color: var(--body);
+  font: 400 var(--size-body)/1.6 var(--font);
+  -webkit-font-smoothing: antialiased;
+  overflow-wrap: break-word;
+}
+::selection { background: color-mix(in srgb, var(--accent) 35%, transparent); color: var(--ink); }
+a { color: var(--ink); text-decoration-color: var(--button-line); text-underline-offset: 4px; text-decoration-thickness: 1px; }
+a:hover { color: var(--accent); text-decoration-color: currentColor; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
+strong { color: var(--ink); font-weight: 700; }
+em { font-style: normal; color: var(--ink); }
+
+/* Page column */
+.page {
+  max-width: 1080px;
+  margin: 0 auto;
+  padding-left: max(20px, env(safe-area-inset-left, 0px), 5vw);
+  padding-right: max(20px, env(safe-area-inset-right, 0px), 5vw);
+}
+@media (min-width: 1240px) {
+  .page { padding-left: max(20px, env(safe-area-inset-left, 0px)); padding-right: max(20px, env(safe-area-inset-right, 0px)); }
+}
+
+/* Titles */
+h1, h2, h3 { font-family: var(--title); font-weight: 700; font-stretch: 94%; color: var(--ink); margin: 0; text-wrap: balance; }
+h1 { font-size: var(--size-h1); line-height: 1.07; letter-spacing: -0.02em; }
+h1 .accent { color: var(--accent); }
+h2 { font-size: var(--size-h2); line-height: 1.25; letter-spacing: -0.01em; }
+h3 { font-size: var(--size-large); line-height: 1.33; }
+
+/* Header */
+.hero { padding-block: 80px 40px; display: grid; gap: 24px; }
+.deck { font-size: var(--size-large); line-height: 1.5; margin: 0; }
+.meta { display: flex; flex-wrap: wrap; gap: 4px 24px; font-size: var(--size-small); color: var(--dim); margin: 0; }
+
+.contents { border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); display: flex; flex-wrap: wrap; gap: 0 4px; padding-block: 4px; }
+.contents a { font-size: var(--size-small); color: var(--body); text-decoration: none; padding: 12px; min-height: 44px; display: inline-flex; align-items: center; }
+.contents a:first-child { padding-left: 0; }
+.contents a:hover { color: var(--ink); text-decoration: underline; text-decoration-color: var(--accent); }
+
+/* Sections: separated by space only */
+section { padding-block: 48px; display: grid; grid-template-columns: minmax(0, 1fr); gap: 24px; scroll-margin-top: 16px; min-width: 0; }
+section > h2 { margin-bottom: 4px; }
+p, ul, ol { margin: 0; }
+ul, ol { padding-left: 24px; }
+li + li { margin-top: 8px; }
+li::marker { color: var(--dim); }
+.quiet { font-size: var(--size-small); color: var(--dim); }
+.success { color: var(--teal); }
+
+/* Steps: labeled rows with inner rules only */
+.rows { display: grid; border-top: 1px solid var(--line); }
+.row { display: grid; grid-template-columns: 96px minmax(0, 1fr); gap: 8px 24px; padding-block: 24px; border-bottom: 1px solid var(--line); }
+.row:last-child { border-bottom: 0; }
+.row > .step { font: 400 var(--size-small)/2 var(--mono); color: var(--accent); }
+.row > div { display: grid; gap: 4px; }
+.rows.plain .row { grid-template-columns: minmax(0, 1fr); }
+
+/* Parallel items */
+.grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 32px; }
+.grid.three { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.grid > div { display: grid; gap: 8px; align-content: start; }
+
+/* Code */
+code { font: 400 var(--size-small)/1.5 var(--mono); color: var(--code); background: var(--surface-2); padding: 2px 6px; overflow-wrap: anywhere; }
+pre { margin: 0; padding: 20px 24px; background: var(--surface); border: 1px solid var(--line); border-left: 2px solid var(--accent); overflow-x: auto; font: 400 var(--size-small)/1.75 var(--mono); color: var(--ink); }
+pre code { font: inherit; color: inherit; background: none; padding: 0; white-space: pre; overflow-wrap: normal; }
+.k { color: var(--accent); }
+.s { color: var(--teal); }
+.c { color: var(--faint); }
+
+/* Tables */
+.table-scroll { overflow-x: auto; border-top: 1px solid var(--line); }
+table { border-collapse: collapse; width: 100%; font-size: var(--size-small); line-height: 1.5; }
+th, td { text-align: left; vertical-align: top; padding: 12px 16px 12px 0; border-bottom: 1px solid var(--line); }
+tr:last-child td { border-bottom: 0; }
+th { font: 400 var(--size-small)/1.5 var(--mono); color: var(--dim); }
+td:first-child { color: var(--ink); }
+
+/* Diagrams */
+figure { margin: 0; display: grid; gap: 12px; min-width: 0; }
+.diagram { overflow-x: auto; background: var(--surface); border: 1px solid var(--line); padding: 24px; }
+.diagram svg { display: block; width: 100%; min-width: 760px; height: auto; }
+figcaption { font-size: var(--size-small); line-height: 1.5; color: var(--dim); }
+.d-box { fill: var(--surface-2); stroke: var(--line); stroke-width: 1.2; }
+.d-box.key { stroke: color-mix(in srgb, var(--accent) 70%, var(--line)); }
+.d-box.ok { stroke: color-mix(in srgb, var(--teal) 70%, var(--line)); }
+.d-title { fill: var(--ink); font: 700 16px var(--font); }
+.d-label { fill: var(--dim); font: 400 12px var(--mono); }
+.d-edge { stroke: var(--accent); stroke-width: 1.6; fill: none; }
+.d-edge.back { stroke: var(--teal); }
+.d-edge.dash { stroke: var(--faint); stroke-dasharray: 5 5; }
+.d-head { fill: var(--accent); }
+.d-head.back { fill: var(--teal); }
+.d-head.dash { fill: var(--dim); }
+
+/* Disclosures */
+details { display: grid; }
+summary { display: flex; align-items: center; gap: 12px; min-height: 44px; list-style: none; cursor: pointer; font-size: var(--size-small); font-weight: 700; color: var(--ink); }
+summary::-webkit-details-marker { display: none; }
+summary::before { content: "+"; width: 16px; text-align: center; color: var(--accent); font: 400 var(--size-large)/1 var(--font); }
+details[open] > summary::before { content: "−"; }
+.problem > summary { color: var(--dim); font-weight: 400; }
+.inset { margin-top: 8px; padding: 16px 20px; background: var(--surface); border-left: 2px solid var(--accent); display: grid; gap: 12px; }
+.evidence { padding-top: 8px; color: var(--body); display: grid; gap: 12px; }
+.source-index { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px 32px; padding-left: 24px; font-size: var(--size-small); }
+
+footer { padding-block: 8px 64px; font-size: var(--size-small); color: var(--faint); display: flex; flex-wrap: wrap; gap: 4px 20px; }
+footer a { color: var(--dim); }
+
+@media (max-width: 680px) {
+  :root { --size-h1: 40px; --size-h2: 28px; --size-stat: 32px; }
+  .hero { padding-block: 48px 32px; gap: 20px; }
+  .contents { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0; }
+  .contents a, .contents a:first-child { padding: 12px 0; }
+  section { padding-block: 32px; gap: 20px; }
+  section > h2 { margin-bottom: 0; }
+  .row { grid-template-columns: minmax(0, 1fr); gap: 4px; padding-block: 16px 20px; }
+  .row > .step { line-height: 1.5; }
+  .grid, .grid.three, .source-index { grid-template-columns: minmax(0, 1fr); gap: 24px; }
+  .diagram { padding: 16px; }
+  pre { padding: 16px; }
+}
+@media print {
+  :root { color-scheme: light; --bg: #fff; --surface: #f2f4f7; --surface-2: #e8ebf0; --line: #d0d5dc; --ink: #0a0b0d; --body: #1d2128; --dim: #4b525d; --faint: #6b717b; --accent: #1f5fa8; --teal: #1d6b5f; --code: #1d2128; }
+  .page { padding: 0; max-width: none; }
+  details::details-content { content-visibility: visible; }
+  details:not([open]) > :not(summary) { display: block; }
+  pre, pre code { white-space: pre-wrap; overflow-wrap: anywhere; }
+}
+</style>
+</head>
+<body>
+<main class="page">
+<header class="hero">
+<h1>Re-render only the pages that changed</h1>
+<p class="deck">Publishing a data-driven page rebuilds the creator's whole site today. This plan reuses the last compiled build and renders only the pages that show the changed data.</p>
+<p class="meta"><span>TopFan web frontend</span><span>22 December 2026</span><span>Proposed, not implemented</span></p>
+</header>
+<nav class="contents" aria-label="Contents">
+<a href="#today">Today</a><a href="#creator-sites">Creator sites</a><a href="#main-site">Main site</a><a href="#risks">Risks</a><a href="#order">Order</a><a href="#checks">Checks</a><a href="#decisions">Decisions</a>
+</nav>
+
+<section id="today">
+<h2>What a publish costs today</h2>
+<p>A creator's publish compiles the app and renders every page. One QA publish on 22 December took <strong>1m 48s</strong> for 164 pages. The target is about 1 minute, which is an estimate until it is measured.</p>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Publish timings"><table>
+<thead><tr><th>Step</th><th>Now</th><th>With this plan</th></tr></thead>
+<tbody>
+<tr><td>Start-up, source download, tools</td><td>~27s</td><td>Unchanged</td></tr>
+<tr><td>Package install</td><td>19s</td><td>Unchanged</td></tr>
+<tr><td>Compile and render all pages</td><td>40s</td><td>Download the saved build, render the changed pages</td></tr>
+<tr><td>Upload, backend tasks, CDN refresh</td><td>~17s</td><td>Backend tasks (~12s) run during the build</td></tr>
+</tbody></table></div>
+<p>Covered: cover page, sub-pages and pre-launch page on creator sites; marketing, marketing-pro and comparison pages on the main site. Posts, store, portfolio and profile pages are out of scope.</p>
+</section>
+
+<section id="creator-sites">
+<h2>Creator sites: reuse the saved build</h2>
+<figure><div class="diagram" tabindex="0" role="region" aria-label="Publish flow diagram"><svg viewBox="0 0 960 230" role="img" aria-labelledby="ft fd"><title id="ft">Page-only publish flow</title><desc id="fd">A publish fetches the site's data and compares it with the live record. Known changes render only the affected pages. Anything else renders all pages. Both then upload and update the live record.</desc>
+<defs><marker id="h" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="11" refX="11" refY="5.5" orient="auto"><path class="d-head" d="M0 0L11 5.5L0 11Z"/></marker><marker id="hd" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="11" refX="11" refY="5.5" orient="auto"><path class="d-head dash" d="M0 0L11 5.5L0 11Z"/></marker></defs>
+<rect class="d-box" x="10" y="80" width="180" height="70"/><text class="d-title" x="30" y="110">Fetch new data</text><text class="d-label" x="30" y="132">on publish</text>
+<rect class="d-box key" x="250" y="80" width="190" height="70"/><text class="d-title" x="270" y="110">Compare with live</text><text class="d-label" x="270" y="132">data and app version</text>
+<rect class="d-box ok" x="510" y="15" width="200" height="70"/><text class="d-title" x="530" y="45">Changed pages</text><text class="d-label" x="530" y="67">same version</text>
+<rect class="d-box" x="510" y="145" width="200" height="70"/><text class="d-title" x="530" y="175">All pages</text><text class="d-label" x="530" y="197">fallback</text>
+<rect class="d-box" x="770" y="80" width="180" height="70"/><text class="d-title" x="790" y="110">Upload</text><text class="d-label" x="790" y="132">then save live record</text>
+<path class="d-edge" d="M190 115H250" marker-end="url(#h)"/><path class="d-edge" d="M440 115H475V50H510" marker-end="url(#h)"/><path class="d-edge dash" d="M440 115H475V180H510" marker-end="url(#hd)"/><path class="d-edge" d="M710 50H740V115H770" marker-end="url(#h)"/><path class="d-edge dash" d="M710 180H740V115" />
+</svg></div><figcaption>The build works out what changed, so the backend does not have to say.</figcaption></figure>
+<div class="rows">
+<div class="row"><span class="step">Step 1</span><div><h3>Save the compiled build</h3><p>Full deploys already compile once for all creators. Store that output privately, labelled by environment and commit. If a commit has no saved build, the first publish compiles and saves it.</p></div></div>
+<div class="row"><span class="step">Step 2</span><div><h3>Record what is live</h3><p>After each successful upload, save the site's commit, page data and routes.</p></div></div>
+<div class="row"><span class="step">Step 3</span><div><h3>Choose the pages</h3><p>Compare the new data with the live record and use the table below.</p></div></div>
+<div class="row"><span class="step">Step 4</span><div><h3>Render and upload</h3><p>Upload the changed pages, the new data script, the app shell and the service worker manifest. Keep old hashed files, because other pages still use them. Replace a removed page with the app shell.</p></div></div>
+</div>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Pages rendered for each change"><table>
+<thead><tr><th>What changed</th><th>Pages rendered</th></tr></thead>
+<tbody>
+<tr><td>Cover page content or SEO</td><td><code>/</code></td></tr>
+<tr><td>Sub-page edited, added, renamed or removed</td><td>That sub-page and <code>/</code>, whose header lists sub-pages</td></tr>
+<tr><td>Pre-launch content, while it is live</td><td><code>/</code></td></tr>
+<tr><td>Pre-launch or cover page turned on or off</td><td>All pages</td></tr>
+<tr><td>Colors, site settings or site-wide SEO</td><td>All pages</td></tr>
+<tr><td>Different app version, no live record, or an unknown change</td><td>All pages</td></tr>
+</tbody></table></div>
+</section>
+
+<section id="main-site">
+<h2>Main site: compile, then render the changed pages</h2>
+<p>Marketing, marketing-pro and comparison data is compiled into the app. A change still needs a compile, but not a render of every page.</p>
+<ul>
+<li>Compare each page's data with the last published copy.</li>
+<li>Compile with the Angular cache, then render only the changed pages.</li>
+<li>Update the sitemap when a page is added or removed.</li>
+<li>Run a normal full deploy when the version differs or there is no record.</li>
+</ul>
+<p><strong>Dependency:</strong> nothing starts a build when these pages are edited today. The admin or backend team must add that trigger.</p>
+</section>
+
+<section id="risks">
+<h2>Risks</h2>
+<div class="rows plain">
+<div class="row"><div><h3>Posts and store pages refresh less often</h3><p>A cover page publish refreshes them today as a side effect. They would wait for the next all-pages publish or full deploy.</p></div></div>
+<div class="row"><div><h3>Mixed app versions</h3><p>The version check falls back to all pages.</p></div></div>
+<div class="row"><div><h3>Two publishes at once</h3><p>The older one could finish last. Re-read the live record before uploading, and start over if it changed.</p></div></div>
+<div class="row"><div><h3>Old data on pages that were not rendered</h3><p>They carry the previous cover and sub-page data. Test moving from such a page to <code>/</code> and to a sub-page inside the app.</p></div></div>
+</div>
+</section>
+
+<section id="order">
+<h2>Order of work</h2>
+<div class="rows">
+<div class="row"><span class="step">Step 1</span><div><h3>Bring in the deploy-speed commits</h3><p>The base branch, <code>release-0.0.31</code>, lacks five commits that are in <code>release-0.0.30</code>. They change the same scripts and merge without conflicts.</p></div></div>
+<div class="row"><span class="step">Step 2</span><div><h3>Creator sites on QA</h3><p>Save the build, compare, render the changed pages, upload.</p></div></div>
+<div class="row"><span class="step">Step 3</span><div><h3>Stage, then production</h3><p>Measure on QA first. Confirm each environment separately. Stage's publish build must also move off <code>release-0.0.27</code>.</p></div></div>
+<div class="row"><span class="step">Step 4</span><div><h3>Main site</h3><p>Start once the publish trigger is agreed.</p></div></div>
+</div>
+</section>
+
+<section id="checks">
+<h2>Completion checks</h2>
+<ul>
+<li>For one QA site, <code>/</code>, a sub-page and the service worker manifest match a full render from the same data.</li>
+<li>Every row of the page table is tested, including the fallbacks.</li>
+<li>One changed main-site page matches a full build.</li>
+<li>A real QA publish is timed before and after.</li>
+</ul>
+</section>
+
+<section id="decisions">
+<h2>Decisions needed</h2>
+<ol>
+<li>Start with creator sites on QA only?</li>
+<li>Is it acceptable for posts and store pages to wait for the next all-pages publish or full deploy?</li>
+<li>Who adds the main-site publish trigger?</li>
+<li>Which release should stage's publish build use? Full stage deploys currently use the deploy-speed branch.</li>
+</ol>
+</section>
+</main>
+</body>
+</html>
