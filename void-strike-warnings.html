@@ -133,26 +133,12 @@ const LUNGE = { windup: 750, speed: 900, overshoot: 220, every: 55, trail: 60 };
 const still = (x, y) => () => [x, y];
 const sway = (x, y, ax, ay, n = 1, o = 0) => (t, L) => [x + ax * Math.sin(TAU * n * t / L + o), y + ay * Math.sin(TAU * n * t / L + o + 1)];
 const CASES = [
-  { id: "spawn", name: "Enemies arriving", loop: 3600, ship: sway(500, 330, 60, 30), actors: [
+  { id: "spawn", name: "Warning: enemies", loop: 3600, ship: sway(500, 330, 60, 30), actors: [
     { type: "chaser", pos: still(300, 170), spawn: 350 }, { type: "rusher", pos: still(690, 210), spawn: 600 },
     { type: "tank", pos: still(250, 440), spawn: 850 }, { type: "rusher", pos: still(640, 480), spawn: 1100 },
     { type: "chaser", pos: still(770, 370), spawn: 1300 } ] },
-  { id: "boss", name: "Boss arriving", loop: 3900, ship: sway(480, 460, 110, 24), actors: [{ type: "warden", pos: still(480, 200), spawn: 400 }] },
-  { id: "aimed", name: "Aimed shot", loop: 3000, ship: sway(560, 400, 130, 60), actors: [{ type: "gunner", pos: sway(300, 190, 46, 20), fire: [["aimed", 700]] }] },
-  { id: "fan", name: "Fan", loop: 3200, ship: sway(500, 455, 150, 26), actors: [{ type: "warden", pos: sway(480, 160, 40, 8), fire: [["fan", 900]] }] },
-  { id: "burst", name: "Burst", loop: 3200, ship: sway(520, 455, 150, 26), actors: [{ type: "warden", pos: sway(470, 160, 40, 8), fire: [["burst", 900]] }] },
-  { id: "ring", name: "Ring", loop: 3400, ship: sway(480, 480, 120, 20), actors: [{ type: "pulsar", pos: sway(480, 260, 24, 12), fire: [["ring", 900]] }] },
-  { id: "ringGap", name: "Ring, gap at you", loop: 3400, ship: sway(480, 480, 60, 14), actors: [{ type: "pulsar", pos: sway(480, 260, 24, 12), fire: [["ringGap", 900]] }] },
-  { id: "rings", name: "Three rings", loop: 4400, ship: sway(480, 520, 170, 18), actors: [{ type: "bastion", pos: still(480, 250), fire: [["rings", 900]] }] },
-  { id: "spiral", name: "Spiral", loop: 5200, ship: sway(480, 520, 170, 18), actors: [{ type: "bastion", pos: still(480, 250), fire: [["spiral", 900]] }] },
-  { id: "sweep", name: "Moving gap", loop: 4900, ship: sway(500, 520, 90, 18), actors: [{ type: "voidheart", pos: still(480, 250), fire: [["sweep", 950]] }] },
-  { id: "lunge", name: "Lunge", loop: 3600, ship: sway(560, 330, 120, 60), actors: [{ type: "cinder", pos: still(210, 150), lunge: 1100 }] },
-  { id: "pull", name: "Pull", loop: 6200, pull: true, ship: (t, L) => { const d = 270 - 80 * span(t, 1500, 5600) + 80 * ease.inOut(span(t, 5600, L)), a = 1 + .5 * Math.sin(TAU * t / L); return [480 + Math.cos(a) * d * 1.25, 270 + Math.sin(a) * d]; }, actors: [{ type: "voidheart", pos: still(480, 260), pull: 1500 }] },
-  { id: "crowd", name: "Crowd", loop: 5600, ship: sway(480, 330, 90, 50), actors: [
-    { type: "gunner", pos: sway(170, 170, 30, 24), fire: [["aimed", 700], ["aimed", 3700]] }, { type: "gunner", pos: sway(800, 150, 34, 20, 1, 2), fire: [["aimed", 1000], ["aimed", 4000]] },
-    { type: "gunner", pos: sway(800, 480, 26, 20, 1, 4), fire: [["aimed", 1900]] }, { type: "pulsar", pos: sway(420, 130, 40, 14, 1, 1), fire: [["ring", 1500], ["ringGap", 4100]] },
-    { type: "warden", pos: sway(170, 440, 16, 20, 1, 3), fire: [["fan", 2500]] }, { type: "chaser", pos: still(640, 90), spawn: 500 }, { type: "rusher", pos: still(600, 520), spawn: 900 },
-    { type: "tank", pos: still(330, 540), spawn: 1300 }, { type: "rusher", pos: still(880, 320), spawn: 2300 }, { type: "chaser", pos: still(560, 60), spawn: 2600 } ] }
+  { id: "boss", name: "Warning: boss", loop: 3900, ship: sway(480, 460, 110, 24), actors: [{ type: "warden", pos: still(480, 200), spawn: 400 }] },
+  { id: "lunge", name: "Telegraph: dash", loop: 3600, ship: sway(560, 330, 120, 60), actors: [{ type: "cinder", pos: still(210, 150), lunge: 1100 }] }
 ];
 const TOTAL = CASES.reduce((s, c) => s + c.loop, 0);
 const CASE = Object.fromEntries(CASES.map(c => [c.id, c]));
@@ -5720,7 +5706,7 @@ function tick(now) {
   for (const c of cards) { if (c.playing) c.t = (c.t + dt * c.speed) % lengthOf(c.id); if (c.visible && (c.playing || c.dirty)) paint(c); }
   requestAnimationFrame(tick);
 }
-function thumb(d) { const v = document.createElement("canvas"); v.width = 224; v.height = 140; const g = v.getContext("2d"); g.scale(v.width / W, v.height / H); drawScene(g, d, sceneAt(CASE.fan, 780)); return v.toDataURL("image/webp", .8); }
+function thumb(d) { const v = document.createElement("canvas"); v.width = 224; v.height = 140; const g = v.getContext("2d"); g.scale(v.width / W, v.height / H); drawScene(g, d, sceneAt(CASE.lunge, 900)); return v.toDataURL("image/webp", .8); }
 
 loadArt(ART_DATA).then(() => {
   DESIGNS.sort((a, b) => a.n - b.n);
