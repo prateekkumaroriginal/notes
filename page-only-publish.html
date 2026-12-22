@@ -262,7 +262,7 @@ footer a { color: var(--dim); }
 <div class="rows">
 <div class="row"><span class="step">Step 1</span><div><h3>Merge deploy-speed commits</h3><p><code>release-0.0.31</code> lacks five commits from <code>release-0.0.30</code>. Same scripts, no conflicts.</p></div></div>
 <div class="row"><span class="step">Step 2</span><div><h3>Creator sites, QA</h3><p>Save build, compare, render changed, upload.</p></div></div>
-<div class="row"><span class="step">Step 3</span><div><h3>Stage, then production</h3><p>Measure on QA first. Confirm each separately. Stage publish build moves off <code>release-0.0.27</code> once, to get new script. After that, code comes from saved build.</p></div></div>
+<div class="row"><span class="step">Step 3</span><div><h3>Stage, then production</h3><p>Measure on QA first. Confirm each separately. Assumes publish + deploy branches in sync (fixed separately).</p></div></div>
 <div class="row"><span class="step">Step 4</span><div><h3>Main site</h3><p>After trigger agreed.</p></div></div>
 </div>
 </section>
