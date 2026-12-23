@@ -1,0 +1,215 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Partnr Sales app: test data</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@94,700&amp;family=Geist:wght@400;700&amp;family=Geist+Mono:wght@400&amp;display=swap">
+<style>
+/* Cool near-black reading style.
+   Type: sizes divisible by 4 (12 diagrams / 16 / 20 / 24 / 28 / 32 / 40 / 60), weights 400 and 700 only.
+   Layout: content full width up to 1080px; space, not rules, between sections. */
+:root {
+  color-scheme: dark;
+  --bg: #0a0b0d;
+  --surface: #121418;
+  --surface-2: #181b21;
+  --line: #22262d;
+  --ink: #e6e9ee;
+  --body: #b9bec7;
+  --dim: #8b919b;
+  --faint: #767c87;
+  --button-line: #4b525d;
+  --accent: #7ab1ec;
+  --teal: #8fd0c4;
+  --code: #b3c8de;
+  --title: "Archivo", "Geist", ui-sans-serif, system-ui, sans-serif;
+  --font: "Geist", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --mono: "Geist Mono", ui-monospace, "SFMono-Regular", Consolas, monospace;
+  --size-small: 16px;
+  --size-body: 20px;
+  --size-large: 24px;
+  --size-h2: 32px;
+  --size-stat: 40px;
+  --size-h1: 60px;
+}
+* { box-sizing: border-box; }
+html { background: var(--bg); scroll-behavior: smooth; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+body {
+  margin: 0;
+  padding-top: env(safe-area-inset-top, 0px);
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+  background: var(--bg);
+  color: var(--body);
+  font: 400 var(--size-body)/1.6 var(--font);
+  -webkit-font-smoothing: antialiased;
+  overflow-wrap: break-word;
+}
+::selection { background: color-mix(in srgb, var(--accent) 35%, transparent); color: var(--ink); }
+a { color: var(--ink); text-decoration-color: var(--button-line); text-underline-offset: 4px; text-decoration-thickness: 1px; }
+a:hover { color: var(--accent); text-decoration-color: currentColor; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
+strong { color: var(--ink); font-weight: 700; }
+em { font-style: normal; color: var(--ink); }
+
+/* Page column */
+.page {
+  max-width: 1080px;
+  margin: 0 auto;
+  padding-left: max(20px, env(safe-area-inset-left, 0px), 5vw);
+  padding-right: max(20px, env(safe-area-inset-right, 0px), 5vw);
+}
+@media (min-width: 1240px) {
+  .page { padding-left: max(20px, env(safe-area-inset-left, 0px)); padding-right: max(20px, env(safe-area-inset-right, 0px)); }
+}
+
+/* Titles */
+h1, h2, h3 { font-family: var(--title); font-weight: 700; font-stretch: 94%; color: var(--ink); margin: 0; text-wrap: balance; }
+h1 { font-size: var(--size-h1); line-height: 1.07; letter-spacing: -0.02em; }
+h1 .accent { color: var(--accent); }
+h2 { font-size: var(--size-h2); line-height: 1.25; letter-spacing: -0.01em; }
+h3 { font-size: var(--size-large); line-height: 1.33; }
+
+/* Header */
+.hero { padding-block: 80px 40px; display: grid; gap: 24px; }
+.deck { font-size: var(--size-large); line-height: 1.5; margin: 0; }
+.meta { display: flex; flex-wrap: wrap; gap: 4px 24px; font-size: var(--size-small); color: var(--dim); margin: 0; }
+
+.contents { border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); display: flex; flex-wrap: wrap; gap: 0 4px; padding-block: 4px; }
+.contents a { font-size: var(--size-small); color: var(--body); text-decoration: none; padding: 12px; min-height: 44px; display: inline-flex; align-items: center; }
+.contents a:first-child { padding-left: 0; }
+.contents a:hover { color: var(--ink); text-decoration: underline; text-decoration-color: var(--accent); }
+
+/* Sections: separated by space only */
+section { padding-block: 48px; display: grid; grid-template-columns: minmax(0, 1fr); gap: 24px; scroll-margin-top: 16px; min-width: 0; }
+section > h2 { margin-bottom: 4px; }
+p, ul, ol { margin: 0; }
+ul, ol { padding-left: 24px; }
+li + li { margin-top: 8px; }
+li::marker { color: var(--dim); }
+.quiet { font-size: var(--size-small); color: var(--dim); }
+.success { color: var(--teal); }
+
+/* Steps: labeled rows with inner rules only */
+.rows { display: grid; border-top: 1px solid var(--line); }
+.row { display: grid; grid-template-columns: 96px minmax(0, 1fr); gap: 8px 24px; padding-block: 24px; border-bottom: 1px solid var(--line); }
+.row:last-child { border-bottom: 0; }
+.row > .step { font: 400 var(--size-small)/2 var(--mono); color: var(--accent); }
+.row > div { display: grid; gap: 4px; }
+.rows.plain .row { grid-template-columns: minmax(0, 1fr); }
+
+/* Parallel items */
+.grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 32px; }
+.grid.three { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.grid > div { display: grid; gap: 8px; align-content: start; }
+
+/* Code */
+code { font: 400 var(--size-small)/1.5 var(--mono); color: var(--code); background: var(--surface-2); padding: 2px 6px; overflow-wrap: anywhere; }
+pre { margin: 0; padding: 20px 24px; background: var(--surface); border: 1px solid var(--line); border-left: 2px solid var(--accent); overflow-x: auto; font: 400 var(--size-small)/1.75 var(--mono); color: var(--ink); }
+pre code { font: inherit; color: inherit; background: none; padding: 0; white-space: pre; overflow-wrap: normal; }
+.k { color: var(--accent); }
+.s { color: var(--teal); }
+.c { color: var(--faint); }
+
+/* Tables */
+.table-scroll { overflow-x: auto; border-top: 1px solid var(--line); }
+table { border-collapse: collapse; width: 100%; font-size: var(--size-small); line-height: 1.5; }
+th, td { text-align: left; vertical-align: top; padding: 12px 16px 12px 0; border-bottom: 1px solid var(--line); }
+tr:last-child td { border-bottom: 0; }
+th { font: 400 var(--size-small)/1.5 var(--mono); color: var(--dim); }
+td:first-child { color: var(--ink); }
+
+/* Diagrams */
+figure { margin: 0; display: grid; gap: 12px; min-width: 0; }
+.diagram { overflow-x: auto; background: var(--surface); border: 1px solid var(--line); padding: 24px; }
+.diagram svg { display: block; width: 100%; min-width: 760px; height: auto; }
+figcaption { font-size: var(--size-small); line-height: 1.5; color: var(--dim); }
+.d-box { fill: var(--surface-2); stroke: var(--line); stroke-width: 1.2; }
+.d-box.key { stroke: color-mix(in srgb, var(--accent) 70%, var(--line)); }
+.d-box.ok { stroke: color-mix(in srgb, var(--teal) 70%, var(--line)); }
+.d-title { fill: var(--ink); font: 700 16px var(--font); }
+.d-label { fill: var(--dim); font: 400 12px var(--mono); }
+.d-edge { stroke: var(--accent); stroke-width: 1.6; fill: none; }
+.d-edge.back { stroke: var(--teal); }
+.d-edge.dash { stroke: var(--faint); stroke-dasharray: 5 5; }
+.d-head { fill: var(--accent); }
+.d-head.back { fill: var(--teal); }
+.d-head.dash { fill: var(--dim); }
+
+/* Disclosures */
+details { display: grid; }
+summary { display: flex; align-items: center; gap: 12px; min-height: 44px; list-style: none; cursor: pointer; font-size: var(--size-small); font-weight: 700; color: var(--ink); }
+summary::-webkit-details-marker { display: none; }
+summary::before { content: "+"; width: 16px; text-align: center; color: var(--accent); font: 400 var(--size-large)/1 var(--font); }
+details[open] > summary::before { content: "−"; }
+.problem > summary { color: var(--dim); font-weight: 400; }
+.inset { margin-top: 8px; padding: 16px 20px; background: var(--surface); border-left: 2px solid var(--accent); display: grid; gap: 12px; }
+.evidence { padding-top: 8px; color: var(--body); display: grid; gap: 12px; }
+.source-index { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px 32px; padding-left: 24px; font-size: var(--size-small); }
+
+footer { padding-block: 8px 64px; font-size: var(--size-small); color: var(--faint); display: flex; flex-wrap: wrap; gap: 4px 20px; }
+footer a { color: var(--dim); }
+
+@media (max-width: 680px) {
+  :root { --size-h1: 40px; --size-h2: 28px; --size-stat: 32px; }
+  .hero { padding-block: 48px 32px; gap: 20px; }
+  .contents { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0; }
+  .contents a, .contents a:first-child { padding: 12px 0; }
+  section { padding-block: 32px; gap: 20px; }
+  section > h2 { margin-bottom: 0; }
+  .row { grid-template-columns: minmax(0, 1fr); gap: 4px; padding-block: 16px 20px; }
+  .row > .step { line-height: 1.5; }
+  .grid, .grid.three, .source-index { grid-template-columns: minmax(0, 1fr); gap: 24px; }
+  .diagram { padding: 16px; }
+  pre { padding: 16px; }
+}
+@media print {
+  :root { color-scheme: light; --bg: #fff; --surface: #f2f4f7; --surface-2: #e8ebf0; --line: #d0d5dc; --ink: #0a0b0d; --body: #1d2128; --dim: #4b525d; --faint: #6b717b; --accent: #1f5fa8; --teal: #1d6b5f; --code: #1d2128; }
+  .page { padding: 0; max-width: none; }
+  details::details-content { content-visibility: visible; }
+  details:not([open]) > :not(summary) { display: block; }
+  pre, pre code { white-space: pre-wrap; overflow-wrap: anywhere; }
+}
+
+td { min-width: 104px; }
+td code { white-space: nowrap; }
+</style>
+</head>
+<body>
+<div class="page">
+<header class="hero">
+<h1>Partnr Sales app: test data</h1>
+<p class="deck">Numbers, mechanics, products and leave to use when testing or demoing the app with the real server.</p>
+<p class="meta"><span>All of it is made-up data</span><span>Taken on 23 December 2026, 4:45 pm</span></p>
+</header>
+<nav class="contents" aria-label="Contents"><a href="#sign-in">Sign-in</a><a href="#check-in">Check-in</a><a href="#leave">Leave</a><a href="#mechanics">Mechanics</a><a href="#products">Products</a><a href="#limits">Limits</a></nav>
+<main>
+<section id="sign-in"><h2>Sign-in</h2>
+<p>The code is <code>1234</code> for every number. Each number has its own six mechanics.</p>
+<div class="table-scroll" tabindex="0"><table><thead><tr><th scope="col">Number</th><th scope="col">Check-in</th><th scope="col">Mechanics</th></tr></thead><tbody><tr><td><code>9800000001</code></td><td>Checked in at 1:50 pm</td><td>3 due to reorder, 2 KYC pending</td></tr><tr><td><code>9800000002</code></td><td>Checked in, waiting for manager review (no blink in the selfie)</td><td>3 due to reorder, 1 stopped ordering</td></tr><tr><td><code>9800000003</code></td><td>Not checked in</td><td>3 due to reorder, 1 stopped ordering</td></tr><tr><td><code>9800000004</code></td><td>Checked in at 2:28 pm</td><td>3 stopped ordering, 2 never ordered, 3 KYC pending</td></tr><tr><td><code>9800000005</code></td><td>Not checked in</td><td>1 stopped ordering, 4 never ordered</td></tr><tr><td><code>9900000001</code></td><td>Not checked in</td><td>1 stopped ordering, 1 KYC pending</td></tr><tr><td><code>9900000002</code></td><td>Checked in, waiting for manager review (photo check always fails)</td><td>4 due to reorder, 1 KYC pending</td></tr><tr><td><code>9900000003</code></td><td>Checked in at 3:18 pm</td><td>4 due to reorder, 1 stopped ordering, 1 never ordered</td></tr><tr><td><code>9900000004</code></td><td>Not checked in</td><td>1 due to reorder, 4 stopped ordering</td></tr><tr><td><code>9900000005</code></td><td>Checked in at 4:33 pm</td><td>1 stopped ordering, 5 never ordered, 1 KYC pending</td></tr></tbody></table></div>
+<p class="quiet">Check-in changes as people test. This is how it was at 4:45 pm on 23 December.</p></section>
+<section id="check-in"><h2>Check-in</h2>
+<div class="table-scroll" tabindex="0"><table><thead><tr><th scope="col">To show</th><th scope="col">Use</th></tr></thead><tbody><tr><td>Check-in from the start</td><td><code>9800000005</code>, <code>9900000001</code>, <code>9900000004</code> or <code>9800000003</code></td></tr><tr><td>A day already started</td><td><code>9800000001</code>, <code>9800000004</code>, <code>9900000003</code> or <code>9900000005</code></td></tr><tr><td>A check-in waiting for the manager</td><td><code>9800000002</code> or <code>9900000002</code></td></tr></tbody></table></div>
+<p>A number can check in once a day. Check-in after 9:30 am counts as late.</p></section>
+<section id="leave"><h2>Leave</h2>
+<div class="table-scroll" tabindex="0"><table><thead><tr><th scope="col">To show</th><th scope="col">Use</th></tr></thead><tbody><tr><td>Apply for a full day or weekly off</td><td>Any number</td></tr><tr><td>Apply for a half day</td><td><code>9800000003</code> only</td></tr><tr><td>Cancel your own leave</td><td><code>9800000003</code> only</td></tr><tr><td>A rejected leave with a reason</td><td><code>9800000003</code>: weekly off on 31 December, “Too many people are off that day.”</td></tr></tbody></table></div>
+<p>No number has a waiting or approved leave yet. A new request stays waiting until it is approved on the server.</p></section>
+<section id="mechanics"><h2>Mechanics</h2>
+<p>Search works by shop name, owner name and address. The mechanics have no phone numbers.</p>
+<div><details open><summary>9800000001: 3 due to reorder, 2 KYC pending</summary><div class="evidence"><div class="table-scroll" tabindex="0"><table><thead><tr><th scope="col">Shop</th><th scope="col">Owner</th><th scope="col">KYC</th><th scope="col">Orders</th><th scope="col">Usual order</th><th scope="col">Store</th></tr></thead><tbody><tr><td>Verma Clutch House</td><td>Suresh Verma</td><td>Pending</td><td>Due to reorder · last order 21d ago</td><td>₹7,676</td><td><code>DS-GGN-11</code></td></tr><tr><td>Shiv Shakti Auto</td><td>Deepak Thakor</td><td>Approved</td><td>Last order 2d ago</td><td>₹6,587</td><td><code>DS-GGN-31</code></td></tr><tr><td>Ramesh Auto Works</td><td>Ramesh Kumar</td><td>Pending</td><td>Due to reorder · last order 12d ago</td><td>₹5,513</td><td><code>DS-GGN-01</code></td></tr><tr><td>Swaminarayan Auto</td><td>Hardik Patel</td><td>Approved</td><td>Last order 4d ago</td><td>₹5,327</td><td><code>DS-GGN-41</code></td></tr><tr><td>Rathore Auto Hub</td><td>Karan Rathore</td><td>Approved</td><td>Due to reorder · last order 11d ago</td><td>₹4,665</td><td><code>DS-GGN-21</code></td></tr><tr><td>Durga Auto Service</td><td>Manoj Pandey</td><td>Approved</td><td>Last order 6d ago</td><td>₹4,344</td><td><code>DS-GGN-51</code></td></tr></tbody></table></div></div></details><details><summary>9800000002: 3 due to reorder, 1 stopped ordering</summary><div class="evidence"><div class="table-scroll" tabindex="0"><table><thead><tr><th scope="col">Shop</th><th scope="col">Owner</th><th scope="col">KYC</th><th scope="col">Orders</th><th scope="col">Usual order</th><th scope="col">Store</th></tr></thead><tbody><tr><td>Bajrang Garage</td><td>Dinesh Gurjar</td><td>Approved</td><td>Due to reorder · last order 14d ago</td><td>₹8,295</td><td><code>DS-GGN-52</code></td></tr><tr><td>Chamunda Auto Works</td><td>Ramesh Bharwad</td><td>Approved</td><td>Due to reorder · last order 10d ago</td><td>₹6,678</td><td><code>DS-GGN-32</code></td></tr><tr><td>Ambica Auto Point</td><td>Kalpesh Joshi</td><td>Approved</td><td>Due to reorder · last order 12d ago</td><td>₹6,663</td><td><code>DS-GGN-42</code></td></tr><tr><td>Sharma Motors</td><td>Vikram Sharma</td><td>Approved</td><td>Last order 4d ago</td><td>₹5,518</td><td><code>DS-GGN-02</code></td></tr><tr><td>Chaudhary Diesel Works</td><td>Satish Chaudhary</td><td>Approved</td><td>No order for 83 days</td><td>₹4,203</td><td><code>DS-GGN-22</code></td></tr><tr><td>Al-Noor Auto Care</td><td>Faisal Ahmed</td><td>Approved</td><td>Last order 16d ago</td><td>₹5,849</td><td><code>DS-GGN-12</code></td></tr></tbody></table></div></div></details><details><summary>9800000003: 3 due to reorder, 1 stopped ordering</summary><div class="evidence"><div class="table-scroll" tabindex="0"><table><thead><tr><th scope="col">Shop</th><th scope="col">Owner</th><th scope="col">KYC</th><th scope="col">Orders</th><th scope="col">Usual order</th><th scope="col">Store</th></tr></thead><tbody><tr><td>Jain Battery Point</td><td>Rakesh Jain</td><td>Approved</td><td>Last order 6d ago</td><td>₹7,069</td><td><code>DS-GGN-13</code></td></tr><tr><td>Patel Auto Garage</td><td>Nilesh Patel</td><td>Approved</td><td>Due to reorder · last order 31d ago</td><td>₹6,699</td><td><code>DS-GGN-33</code></td></tr><tr><td>Star Auto Repair</td><td>Farhan Qureshi</td><td>Approved</td><td>Due to reorder · last order 35d ago</td><td>₹6,278</td><td><code>DS-GGN-53</code></td></tr><tr><td>Royal Bike Service</td><td>Imran Shaikh</td><td>Approved</td><td>Due to reorder · last order 33d ago</td><td>₹5,218</td><td><code>DS-GGN-43</code></td></tr><tr><td>Arora Brake Centre</td><td>Vineet Arora</td><td>Approved</td><td>Last order 5d ago</td><td>₹4,190</td><td><code>DS-GGN-23</code></td></tr><tr><td>Raj Auto Garage</td><td>Raj Verma</td><td>Approved</td><td>No order for 74 days</td><td>₹4,482</td><td><code>DS-GGN-03</code></td></tr></tbody></table></div></div></details><details><summary>9800000004: 3 stopped ordering, 2 never ordered, 3 KYC pending</summary><div class="evidence"><div class="table-scroll" tabindex="0"><table><thead><tr><th scope="col">Shop</th><th scope="col">Owner</th><th scope="col">KYC</th><th scope="col">Orders</th><th scope="col">Usual order</th><th scope="col">Store</th></tr></thead><tbody><tr><td>Kishan Motors</td><td>Kishan Desai</td><td>Approved</td><td>No order for 71 days</td><td>₹14,690</td><td><code>DS-GGN-34</code></td></tr><tr><td>Nagar Auto Solutions</td><td>Ashok Nagar</td><td>Pending</td><td>Last order 9d ago</td><td>₹4,440</td><td><code>DS-GGN-24</code></td></tr><tr><td>Jai Ambe Garage</td><td>Vijay Solanki</td><td>Approved</td><td>No order for 73 days</td><td>₹6,330</td><td><code>DS-GGN-44</code></td></tr><tr><td>Narmada Motors</td><td>Ashok Trivedi</td><td>Approved</td><td>No order for 75 days</td><td>₹4,520</td><td><code>DS-GGN-54</code></td></tr><tr><td>Singh Bike Point</td><td>Harpreet Singh</td><td>Pending</td><td>KYC pending with the team</td><td>None</td><td><code>DS-GGN-04</code></td></tr><tr><td>Pawan Auto Electricals</td><td>Pawan Thakur</td><td>Pending</td><td>KYC pending with the team</td><td>None</td><td><code>DS-GGN-14</code></td></tr></tbody></table></div></div></details><details><summary>9800000005: 1 stopped ordering, 4 never ordered</summary><div class="evidence"><div class="table-scroll" tabindex="0"><table><thead><tr><th scope="col">Shop</th><th scope="col">Owner</th><th scope="col">KYC</th><th scope="col">Orders</th><th scope="col">Usual order</th><th scope="col">Store</th></tr></thead><tbody><tr><td>New Delhi Two Wheelers</td><td>Anil Yadav</td><td>Approved</td><td>Last order 8d ago</td><td>₹6,278</td><td><code>DS-GGN-05</code></td></tr><tr><td>Deepak Motor Garage</td><td>Deepak Rana</td><td>Approved</td><td>No order for 85 days</td><td>₹7,702</td><td><code>DS-GGN-15</code></td></tr><tr><td>Shree Ganesh Auto Garage</td><td>Ramesh Prajapati</td><td>Approved</td><td>KYC approved · no order yet</td><td>None</td><td><code>DS-GGN-25</code></td></tr><tr><td>Hanuman Auto Service</td><td>Lalit Sharma</td><td>Approved</td><td>KYC approved · no order yet</td><td>None</td><td><code>DS-GGN-35</code></td></tr><tr><td>City Two Wheeler Care</td><td>Anil Yadav</td><td>Approved</td><td>KYC approved · no order yet</td><td>None</td><td><code>DS-GGN-45</code></td></tr><tr><td>Hari Om Auto</td><td>Pankaj Mishra</td><td>Approved</td><td>KYC approved · no order yet</td><td>None</td><td><code>DS-GGN-55</code></td></tr></tbody></table></div></div></details><details><summary>9900000001: 1 stopped ordering, 1 KYC pending</summary><div class="evidence"><div class="table-scroll" tabindex="0"><table><thead><tr><th scope="col">Shop</th><th scope="col">Owner</th><th scope="col">KYC</th><th scope="col">Orders</th><th scope="col">Usual order</th><th scope="col">Store</th></tr></thead><tbody><tr><td>Om Sai Bike Repair</td><td>Sanjay Vaghela</td><td>Approved</td><td>Last order 3d ago</td><td>₹7,513</td><td><code>DS-GGN-36</code></td></tr><tr><td>Perfect Two Wheelers</td><td>Sunil Jadhav</td><td>Approved</td><td>Last order 7d ago</td><td>₹6,678</td><td><code>DS-GGN-56</code></td></tr><tr><td>Yadav Suspension Works</td><td>Manoj Yadav</td><td>Approved</td><td>Last order 3d ago</td><td>₹5,761</td><td><code>DS-GGN-16</code></td></tr><tr><td>Momai Auto Service</td><td>Hitesh Rabari</td><td>Approved</td><td>Last order 1d ago</td><td>₹5,518</td><td><code>DS-GGN-26</code></td></tr><tr><td>Krishna Auto Repair</td><td>Mukesh Chauhan</td><td>Approved</td><td>Last order 5d ago</td><td>₹3,923</td><td><code>DS-GGN-46</code></td></tr><tr><td>Khan Service Centre</td><td>Imran Khan</td><td>Pending</td><td>No order for 85 days</td><td>₹4,871</td><td><code>DS-GGN-06</code></td></tr></tbody></table></div></div></details><details><summary>9900000002: 4 due to reorder, 1 KYC pending</summary><div class="evidence"><div class="table-scroll" tabindex="0"><table><thead><tr><th scope="col">Shop</th><th scope="col">Owner</th><th scope="col">KYC</th><th scope="col">Orders</th><th scope="col">Usual order</th><th scope="col">Store</th></tr></thead><tbody><tr><td>Balaji Bike Care</td><td>Praveen Kumar</td><td>Approved</td><td>Due to reorder · last order 11d ago</td><td>₹7,069</td><td><code>DS-GGN-37</code></td></tr><tr><td>Umiya Bike Care</td><td>Chirag Patel</td><td>Approved</td><td>Due to reorder · last order 15d ago</td><td>₹6,699</td><td><code>DS-GGN-57</code></td></tr><tr><td>Gupta Auto Spares</td><td>Sunil Gupta</td><td>Approved</td><td>Due to reorder · last order 19d ago</td><td>₹6,587</td><td><code>DS-GGN-07</code></td></tr><tr><td>Mahadev Bike Point</td><td>Jignesh Desai</td><td>Approved</td><td>Last order 9d ago</td><td>₹4,344</td><td><code>DS-GGN-27</code></td></tr><tr><td>Laxmi Motors</td><td>Suresh Rathod</td><td>Approved</td><td>Due to reorder · last order 13d ago</td><td>₹4,190</td><td><code>DS-GGN-47</code></td></tr><tr><td>Saini Auto Point</td><td>Ravi Saini</td><td>Pending</td><td>Last order 27d ago</td><td>₹5,692</td><td><code>DS-GGN-17</code></td></tr></tbody></table></div></div></details><details><summary>9900000003: 4 due to reorder, 1 stopped ordering, 1 never ordered</summary><div class="evidence"><div class="table-scroll" tabindex="0"><table><thead><tr><th scope="col">Shop</th><th scope="col">Owner</th><th scope="col">KYC</th><th scope="col">Orders</th><th scope="col">Usual order</th><th scope="col">Store</th></tr></thead><tbody><tr><td>Vishwakarma Garage</td><td>Mahesh Panchal</td><td>Approved</td><td>Due to reorder · last order 32d ago</td><td>₹9,423</td><td><code>DS-GGN-38</code></td></tr><tr><td>Guru Kripa Garage</td><td>Harjit Singh</td><td>Approved</td><td>Due to reorder · last order 30d ago</td><td>₹8,295</td><td><code>DS-GGN-28</code></td></tr><tr><td>Khodiyar Garage</td><td>Bhavesh Zala</td><td>Approved</td><td>Due to reorder · last order 36d ago</td><td>₹7,578</td><td><code>DS-GGN-58</code></td></tr><tr><td>Hari Om Motors</td><td>Girish Tiwari</td><td>Approved</td><td>No order for 61 days</td><td>₹6,663</td><td><code>DS-GGN-18</code></td></tr><tr><td>New Bharat Garage</td><td>Salim Khan</td><td>Approved</td><td>Due to reorder · last order 34d ago</td><td>₹4,856</td><td><code>DS-GGN-48</code></td></tr><tr><td>Mehra Motor Works</td><td>Dinesh Mehra</td><td>Approved</td><td>KYC approved · no order yet</td><td>None</td><td><code>DS-GGN-08</code></td></tr></tbody></table></div></div></details><details><summary>9900000004: 1 due to reorder, 4 stopped ordering</summary><div class="evidence"><div class="table-scroll" tabindex="0"><table><thead><tr><th scope="col">Shop</th><th scope="col">Owner</th><th scope="col">KYC</th><th scope="col">Orders</th><th scope="col">Usual order</th><th scope="col">Store</th></tr></thead><tbody><tr><td>Bansal Tyre &amp; Service</td><td>Mohit Bansal</td><td>Approved</td><td>Last order 2d ago</td><td>₹6,699</td><td><code>DS-GGN-09</code></td></tr><tr><td>Kapoor Car Care</td><td>Naresh Kapoor</td><td>Approved</td><td>Due to reorder · last order 14d ago</td><td>₹5,218</td><td><code>DS-GGN-19</code></td></tr><tr><td>Metro Bike Service</td><td>Naveen Reddy</td><td>Approved</td><td>No order for 76 days</td><td>₹8,990</td><td><code>DS-GGN-59</code></td></tr><tr><td>Sun Motors</td><td>Javed Ansari</td><td>Approved</td><td>No order for 72 days</td><td>₹7,940</td><td><code>DS-GGN-39</code></td></tr><tr><td>Ashapura Motors</td><td>Jayesh Gohil</td><td>Approved</td><td>No order for 70 days</td><td>₹4,820</td><td><code>DS-GGN-29</code></td></tr><tr><td>Maruti Auto Works</td><td>Bharat Parmar</td><td>Approved</td><td>No order for 74 days</td><td>₹4,140</td><td><code>DS-GGN-49</code></td></tr></tbody></table></div></div></details><details><summary>9900000005: 1 stopped ordering, 5 never ordered, 1 KYC pending</summary><div class="evidence"><div class="table-scroll" tabindex="0"><table><thead><tr><th scope="col">Shop</th><th scope="col">Owner</th><th scope="col">KYC</th><th scope="col">Orders</th><th scope="col">Usual order</th><th scope="col">Store</th></tr></thead><tbody><tr><td>Chauhan Garage</td><td>Pravin Chauhan</td><td>Approved</td><td>No order for 68 days</td><td>₹14,690</td><td><code>DS-GGN-10</code></td></tr><tr><td>Bhatia Spare House</td><td>Gurdeep Bhatia</td><td>Pending</td><td>KYC pending with the team</td><td>None</td><td><code>DS-GGN-20</code></td></tr><tr><td>Gajanan Two Wheeler</td><td>Ganesh Kadam</td><td>Approved</td><td>KYC approved · no order yet</td><td>None</td><td><code>DS-GGN-30</code></td></tr><tr><td>Siddhi Vinayak Motors</td><td>Rakesh Mali</td><td>Approved</td><td>KYC approved · no order yet</td><td>None</td><td><code>DS-GGN-40</code></td></tr><tr><td>Speed Bike Clinic</td><td>Arjun Nair</td><td>Approved</td><td>KYC approved · no order yet</td><td>None</td><td><code>DS-GGN-50</code></td></tr><tr><td>Shakti Two Wheeler Repairs and Spare Parts Centre</td><td>Chandrashekhar Venkataraman</td><td>Approved</td><td>KYC approved · no order yet</td><td>None</td><td><code>DS-GGN-60</code></td></tr></tbody></table></div></div></details></div></section>
+<section id="products"><h2>Products</h2>
+<p>16 part types with 137 products, 115 of them in stock. Most also come in packs of 4 and 10. Counts and prices are for <strong>Verma Clutch House</strong> and can differ for other mechanics.</p>
+<div class="table-scroll" tabindex="0"><table><thead><tr><th scope="col">Part type</th><th scope="col">Products</th><th scope="col">In stock</th><th scope="col">Price</th><th scope="col">Examples to search</th></tr></thead><tbody><tr><td>Engine oil</td><td>32</td><td>28</td><td>₹315 to ₹375</td><td>Gulf Engine oil Premium <code>SKU101013</code><br>Partnr Engine oil Standard <code>SKU101001</code></td></tr><tr><td>Scooter oil</td><td>6</td><td>5</td><td>₹290 to ₹350</td><td>TVS Scooter oil Plus <code>SKU102007</code><br>Partnr Scooter oil Standard <code>SKU102001</code></td></tr><tr><td>Gear oil</td><td>4</td><td>3</td><td>₹95 to ₹155</td><td>Partnr Gear oil Standard <code>SKU103001</code><br>Castrol Gear oil Plus <code>SKU103002</code></td></tr><tr><td>Chain lube</td><td>5</td><td>4</td><td>₹240 to ₹300</td><td>TVS Chain lube Plus <code>SKU104007</code><br>Partnr Chain lube Standard <code>SKU104001</code></td></tr><tr><td>Coolant</td><td>4</td><td>3</td><td>₹210 to ₹270</td><td>Partnr Coolant Standard <code>SKU105001</code><br>Castrol Coolant Plus <code>SKU105002</code></td></tr><tr><td>Oil filter</td><td>8</td><td>7</td><td>₹85 to ₹145</td><td>Partnr Oil filter Standard <code>SKU106001</code><br>TVS Oil filter Plus <code>SKU106007</code></td></tr><tr><td>Air filter</td><td>10</td><td>9</td><td>₹145 to ₹205</td><td>TVS Air filter Plus <code>SKU107007</code><br>Gulf Air filter Premium <code>SKU107013</code></td></tr><tr><td>Brake shoe</td><td>11</td><td>10</td><td>₹185 to ₹245</td><td>TVS Brake shoe Plus <code>SKU108007</code><br>Gulf Brake shoe Premium <code>SKU108013</code></td></tr><tr><td>Brake pad</td><td>15</td><td>13</td><td>₹212 to ₹272</td><td>TVS Brake pad Plus <code>SKU109007</code><br>Gulf Brake pad Premium <code>SKU109013</code></td></tr><tr><td>Chain kit</td><td>8</td><td>7</td><td>₹1,330 to ₹1,390</td><td>Partnr Chain kit Standard <code>SKU110001</code><br>TVS Chain kit Plus <code>SKU110007</code></td></tr><tr><td>Battery</td><td>6</td><td>5</td><td>₹1,645 to ₹1,705</td><td>TVS Battery Plus <code>SKU111007</code><br>Partnr Battery Standard <code>SKU111001</code></td></tr><tr><td>Spark plug</td><td>7</td><td>6</td><td>₹110 to ₹170</td><td>Partnr Spark plug Standard <code>SKU112001</code><br>TVS Spark plug Plus <code>SKU112007</code></td></tr><tr><td>Clutch plate</td><td>9</td><td>8</td><td>₹420 to ₹480</td><td>Gulf Clutch plate Premium <code>SKU113013</code><br>TVS Clutch plate Plus <code>SKU113007</code></td></tr><tr><td>Accelerator cable</td><td>6</td><td>5</td><td>₹130 to ₹190</td><td>TVS Accelerator cable Plus <code>SKU114007</code><br>Partnr Accelerator cable Standard <code>SKU114001</code></td></tr><tr><td>Horn</td><td>3</td><td>2</td><td>₹175 to ₹220</td><td>Partnr Horn Standard <code>SKU115001</code><br>Castrol Horn Plus <code>SKU115002</code></td></tr><tr><td>Side mirror</td><td>3</td><td>0</td><td>₹160 to ₹205</td><td>Partnr Side mirror Standard <code>SKU117001</code><br>Castrol Side mirror Plus <code>SKU117002</code></td></tr></tbody></table></div>
+<p><strong>Out of stock:</strong> every Side mirror. <strong>To test search:</strong> brake, oil, Castrol.</p></section>
+<section id="limits"><h2>Limits</h2>
+<ul>
+<li>The Offers filter shows no products, because the server has no offers.</li>
+<li>The rest of Home, the visit plan, and a mechanic’s orders and order totals are sample data inside the app. They don’t come from the server.</li>
+<li>Numbers left checked in may not be able to check in the next day until they are reset.</li>
+</ul></section>
+</main>
+</div>
+</body>
+</html>
