@@ -179,8 +179,8 @@ footer a { color: var(--dim); }
 <div class="page">
 <header class="hero">
   <h1>Partnr Sales Executive app: <span class="accent">review drafts</span></h1>
-  <p class="deck">The comments for five open pull requests, exactly as they would be posted. None of them is on GitHub yet.</p>
-  <p class="meta"><span>23 December 2026</span><span>Waiting for Prateek</span></p>
+  <p class="deck">The comments for five open pull requests, as posted on GitHub on 24 December.</p>
+  <p class="meta"><span>23 December 2026</span><span>Posted</span></p>
 </header>
 <nav class="contents" aria-label="Contents">
   <a href="#overview">Overview</a>
@@ -194,14 +194,14 @@ footer a { color: var(--dim); }
   <h2>Overview</h2>
   <div class="table-scroll"><table><thead><tr><th>Pull request</th><th>By</th><th>Result</th></tr></thead><tbody>
 <tr><td><a href="#pr-229">#229</a> Order history</td><td>Jitesh</td><td>Needs one fix, plus four small ones</td></tr>
-<tr><td><a href="#pr-233">#233</a> Check in at the mechanic</td><td>Bhumika</td><td>Needs one fix, and conflicts to fix</td></tr>
+<tr><td><a href="#pr-233">#233</a> Check in at the mechanic</td><td>Bhumika</td><td>Blocked by one fix, and conflicts to fix</td></tr>
 <tr><td><a href="#pr-217">#217</a> Profile</td><td>Jitesh</td><td>Code is good, conflicts to fix</td></tr>
 <tr><td><a href="#pr-221">#221</a> Leaderboard</td><td>Jitesh</td><td>Code is good, conflicts to fix, merges after #217</td></tr>
 <tr><td><a href="#pr-215">#215</a> All orders</td><td>Jitesh</td><td>Code is good, conflicts to fix</td></tr>
   </tbody></table></div>
   <ul>
     <li><strong>Merge order:</strong> #217 before #221, and #215 before #229. #233 can go at any time.</li>
-    <li><strong>When these are posted,</strong> the earlier threads that are fixed get closed too.</li>
+    <li><strong>Earlier threads</strong> that are fixed are closed.</li>
   </ul>
 </section>
 <section id="pr-229">
@@ -233,13 +233,14 @@ footer a { color: var(--dim); }
   <h2>#233 Check in at the mechanic</h2>
   <p class="quiet">Bhumika · <a href="https://github.com/Spares-Superhero/se-app/pull/233">Open on GitHub</a></p>
   <h3>Main comment</h3>
-  <div class="inset"><p>The four earlier points are fixed, except for the visit left open overnight, which was waiting for an answer. The answer is inline. It now conflicts with <code>main</code>, mostly because #216 merged.</p>
+  <div class="inset"><p><strong>One blocker: a visit left open overnight stops every later check-in.</strong> This waited for an answer, which is now in that thread. Please fix it before this merges.</p>
+<p>The other three earlier points are fixed. It now conflicts with <code>main</code>, mostly because #216 merged.</p>
 <p><strong>When you fix the conflicts:</strong></p>
 <ul><li><strong><code>migrations.ts</code>:</strong> the cart is version 5 on <code>main</code>, so <code>create the running visit</code> becomes <strong>version 6</strong>. Keep both tables, keep the cart's test, and make yours update from version 5. Then update the snapshot.</li><li><strong>Release flags in the tests:</strong> keep both <code>cart</code> and <code>locationFix</code>.</li><li><strong><code>themed-text.test.tsx</code>:</strong> keep <code>main</code>'s list and add <code>dialogTitle: 21</code>.</li><li><strong><code>palette.ts</code>:</strong> <code>red60</code> has a different value on <code>main</code>, where the leave card uses it. Keep <code>main</code>'s and give yours its own name.</li></ul></div>
   <h3>Comments on the code</h3>
   <div class="rows">
-<div class="row"><span class="step">1</span><div><p class="quiet"><code>features/visits/home-visits.tsx:66</code></p><p><strong>Must fix: forget a visit left open once its day is over.</strong> This answers the midnight question.</p>
-<p>The backend already decides it. After midnight the visit counts as not done (<code>not_finished</code>), can't be finished any more (<code>visit_day_over</code>), and doesn't block the next day. The phone still keeps it, so the next day every check-in says "Finish your visit at … first", and nothing can clear it.</p>
+<div class="row"><span class="step">1</span><div><p class="quiet"><code>features/visits/home-visits.tsx:66</code></p><p><strong>Blocker: forget a visit left open once its day is over.</strong> This answers the midnight question.</p>
+<p>The backend already decides it. After midnight the visit counts as not done (<code>not_finished</code>), can't be finished any more (<code>visit_day_over</code>), and doesn't block the next day. The phone still keeps it, because <code>useForgetClosedVisit</code> only looks at today's plan. The next day every check-in at another mechanic says "Finish your visit at … first" before the server is asked, and the user has no way to clear it.</p>
 <p>Suggested fix: when the saved visit started on an earlier day in India, ignore it and delete it.</p></div></div>
   </div>
 </section>
