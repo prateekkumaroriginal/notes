@@ -1,0 +1,320 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Partnr Sales Executive app: modules and owners</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@94,700&family=Geist:wght@400;700&family=Geist+Mono:wght@400&display=swap">
+<style>
+/* Cool near-black reading style.
+   Type: sizes divisible by 4 (12 diagrams / 16 / 20 / 24 / 28 / 32 / 40 / 60), weights 400 and 700 only.
+   Layout: content full width up to 1080px; space, not rules, between sections. */
+:root {
+  color-scheme: dark;
+  --bg: #0a0b0d;
+  --surface: #121418;
+  --surface-2: #181b21;
+  --line: #22262d;
+  --ink: #e6e9ee;
+  --body: #b9bec7;
+  --dim: #8b919b;
+  --faint: #767c87;
+  --button-line: #4b525d;
+  --accent: #7ab1ec;
+  --teal: #8fd0c4;
+  --code: #b3c8de;
+  --title: "Archivo", "Geist", ui-sans-serif, system-ui, sans-serif;
+  --font: "Geist", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --mono: "Geist Mono", ui-monospace, "SFMono-Regular", Consolas, monospace;
+  --size-small: 16px;
+  --size-body: 20px;
+  --size-large: 24px;
+  --size-h2: 32px;
+  --size-stat: 40px;
+  --size-h1: 60px;
+}
+* { box-sizing: border-box; }
+html { background: var(--bg); scroll-behavior: smooth; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+body {
+  margin: 0;
+  padding-top: env(safe-area-inset-top, 0px);
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+  background: var(--bg);
+  color: var(--body);
+  font: 400 var(--size-body)/1.6 var(--font);
+  -webkit-font-smoothing: antialiased;
+  overflow-wrap: break-word;
+}
+::selection { background: color-mix(in srgb, var(--accent) 35%, transparent); color: var(--ink); }
+/* Dashed blue underline at rest. Hover only makes it solid. */
+a { color: var(--ink); text-decoration: underline dashed 2px color-mix(in srgb, var(--accent) 65%, transparent); text-underline-offset: 4px; }
+a:hover { text-decoration-style: solid; text-decoration-color: var(--accent); }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
+strong { color: var(--ink); font-weight: 700; }
+em { font-style: normal; color: var(--ink); }
+
+/* Page column */
+.page {
+  max-width: 1080px;
+  margin: 0 auto;
+  padding-left: max(20px, env(safe-area-inset-left, 0px), 5vw);
+  padding-right: max(20px, env(safe-area-inset-right, 0px), 5vw);
+}
+@media (min-width: 1240px) {
+  .page { padding-left: max(20px, env(safe-area-inset-left, 0px)); padding-right: max(20px, env(safe-area-inset-right, 0px)); }
+}
+
+/* Titles */
+h1, h2, h3 { font-family: var(--title); font-weight: 700; font-stretch: 94%; color: var(--ink); margin: 0; text-wrap: balance; }
+h1 { font-size: var(--size-h1); line-height: 1.07; letter-spacing: -0.02em; }
+h1 .accent { color: var(--accent); }
+h2 { font-size: var(--size-h2); line-height: 1.25; letter-spacing: -0.01em; }
+h3 { font-size: var(--size-large); line-height: 1.33; }
+
+/* Header */
+.hero { padding-block: 80px 40px; display: grid; gap: 24px; }
+.deck { font-size: var(--size-large); line-height: 1.5; margin: 0; }
+.meta { display: flex; flex-wrap: wrap; gap: 4px 24px; font-size: var(--size-small); color: var(--dim); margin: 0; }
+
+.contents { border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); display: flex; flex-wrap: wrap; gap: 0; padding-block: 4px; }
+.contents a { font-size: var(--size-small); color: var(--body); padding: 12px 8px; min-height: 44px; display: inline-flex; align-items: center; }
+.contents a:first-child { padding-left: 0; }
+
+/* Sections: separated by space only */
+section { padding-block: 48px; display: grid; grid-template-columns: minmax(0, 1fr); gap: 24px; scroll-margin-top: 16px; min-width: 0; }
+section > h2 { margin-bottom: 4px; }
+p, ul, ol { margin: 0; }
+ul, ol { padding-left: 24px; }
+li + li { margin-top: 8px; }
+li::marker { color: var(--dim); }
+.quiet { font-size: var(--size-small); color: var(--dim); }
+.success { color: var(--teal); }
+
+/* Steps: labeled rows with inner rules only */
+.rows { display: grid; border-top: 1px solid var(--line); }
+.row { display: grid; grid-template-columns: 96px minmax(0, 1fr); gap: 8px 24px; padding-block: 24px; border-bottom: 1px solid var(--line); }
+.row:last-child { border-bottom: 0; }
+.row > .step { font: 400 var(--size-small)/2 var(--mono); color: var(--accent); }
+.row > div { display: grid; gap: 4px; }
+.rows.plain .row { grid-template-columns: minmax(0, 1fr); }
+
+/* Parallel items */
+.grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 32px; }
+.grid.three { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.grid > div { display: grid; gap: 8px; align-content: start; }
+
+/* Code */
+code { font: 400 var(--size-small)/1.5 var(--mono); color: var(--code); background: var(--surface-2); padding: 2px 6px; overflow-wrap: anywhere; }
+pre { margin: 0; padding: 20px 24px; background: var(--surface); border: 1px solid var(--line); border-left: 2px solid var(--accent); overflow-x: auto; font: 400 var(--size-small)/1.75 var(--mono); color: var(--ink); }
+pre code { font: inherit; color: inherit; background: none; padding: 0; white-space: pre; overflow-wrap: normal; }
+.k { color: var(--accent); }
+.s { color: var(--teal); }
+.c { color: var(--faint); }
+
+/* Tables */
+.table-scroll { overflow-x: auto; border-top: 1px solid var(--line); }
+table { border-collapse: collapse; width: 100%; font-size: var(--size-small); line-height: 1.5; }
+th, td { text-align: left; vertical-align: top; padding: 12px 16px 12px 0; border-bottom: 1px solid var(--line); }
+tr:last-child td { border-bottom: 0; }
+th { font: 400 var(--size-small)/1.5 var(--mono); color: var(--dim); }
+td:first-child { color: var(--ink); }
+
+/* Diagrams */
+figure { margin: 0; display: grid; gap: 12px; min-width: 0; }
+.diagram { overflow-x: auto; background: var(--surface); border: 1px solid var(--line); padding: 24px; }
+.diagram svg { display: block; width: 100%; min-width: 760px; height: auto; }
+figcaption { font-size: var(--size-small); line-height: 1.5; color: var(--dim); }
+.d-box { fill: var(--surface-2); stroke: var(--line); stroke-width: 1.2; }
+.d-box.key { stroke: color-mix(in srgb, var(--accent) 70%, var(--line)); }
+.d-box.ok { stroke: color-mix(in srgb, var(--teal) 70%, var(--line)); }
+.d-title { fill: var(--ink); font: 700 16px var(--font); }
+.d-label { fill: var(--dim); font: 400 12px var(--mono); }
+.d-edge { stroke: var(--accent); stroke-width: 1.6; fill: none; }
+.d-edge.back { stroke: var(--teal); }
+.d-edge.dash { stroke: var(--faint); stroke-dasharray: 5 5; }
+.d-head { fill: var(--accent); }
+.d-head.back { fill: var(--teal); }
+.d-head.dash { fill: var(--dim); }
+
+/* Disclosures */
+details { display: grid; }
+summary { display: flex; align-items: center; gap: 12px; min-height: 44px; list-style: none; cursor: pointer; font-size: var(--size-small); font-weight: 700; color: var(--ink); }
+summary::-webkit-details-marker { display: none; }
+summary::before { content: "+"; width: 16px; text-align: center; color: var(--accent); font: 400 var(--size-large)/1 var(--font); }
+details[open] > summary::before { content: "−"; }
+.problem > summary { color: var(--dim); font-weight: 400; }
+.inset { margin-top: 8px; padding: 16px 20px; background: var(--surface); border-left: 2px solid var(--accent); display: grid; gap: 12px; }
+.evidence { padding-top: 8px; color: var(--body); display: grid; gap: 12px; }
+.source-index { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px 32px; padding-left: 24px; font-size: var(--size-small); }
+
+footer { padding-block: 8px 64px; font-size: var(--size-small); color: var(--faint); display: flex; flex-wrap: wrap; gap: 4px 20px; }
+footer a { color: var(--dim); }
+
+@media (max-width: 680px) {
+  :root { --size-h1: 40px; --size-h2: 28px; --size-stat: 32px; }
+  .hero { padding-block: 48px 32px; gap: 20px; }
+  .contents { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0; }
+  .contents a, .contents a:first-child { padding: 12px 0; }
+  section { padding-block: 32px; gap: 20px; }
+  section > h2 { margin-bottom: 0; }
+  .row { grid-template-columns: minmax(0, 1fr); gap: 4px; padding-block: 16px 20px; }
+  .row > .step { line-height: 1.5; }
+  .grid, .grid.three, .source-index { grid-template-columns: minmax(0, 1fr); gap: 24px; }
+  .diagram { padding: 16px; }
+  pre { padding: 16px; }
+}
+@media print {
+  :root { color-scheme: light; --bg: #fff; --surface: #f2f4f7; --surface-2: #e8ebf0; --line: #d0d5dc; --ink: #0a0b0d; --body: #1d2128; --dim: #4b525d; --faint: #6b717b; --accent: #1f5fa8; --teal: #1d6b5f; --code: #1d2128; }
+  .page { padding: 0; max-width: none; }
+  details::details-content { content-visibility: visible; }
+  details:not([open]) > :not(summary) { display: block; }
+  pre, pre code { white-space: pre-wrap; overflow-wrap: anywhere; }
+}
+
+/* Additions for this document */
+.stat { font: 700 var(--size-stat)/1.1 var(--title); font-stretch: 94%; color: var(--ink); margin: 0; }
+.table-scroll.wide table { min-width: 680px; }
+.table-scroll.mid table { min-width: 560px; }
+td.num:not(:last-child), th.num:not(:last-child) { padding-right: 16px; }
+td.num, th.num { text-align: right; white-space: nowrap; padding-left: 16px; padding-right: 0; }
+td.n, th.n { font: 400 var(--size-small)/1.5 var(--mono); color: var(--accent); white-space: nowrap; width: 48px; }
+td.id { white-space: nowrap; }
+td.after { font: 400 var(--size-small)/1.5 var(--mono); color: var(--dim); }
+tr.total td { color: var(--ink); font-weight: 700; }
+.tag { display: inline-block; margin-left: 8px; font: 400 var(--size-small)/1.5 var(--mono); white-space: nowrap; color: var(--dim); }
+.tag.done { color: var(--teal); }
+.tag.open { color: var(--accent); }
+tr.removed td, tr.removed td.n, tr.removed td.n + td { color: var(--faint); }
+a.tag:hover { color: var(--accent); }
+td.state { white-space: nowrap; }
+td.pr { color: var(--ink); }
+td.n + td { color: var(--ink); }
+</style>
+
+</head>
+<body>
+<div class="page">
+
+<header class="hero">
+  <h1>Partnr Sales Executive app: <span class="accent">modules and owners</span></h1>
+  <p class="deck">Each module gets one owner. This starts once the pull requests already open are merged.</p>
+  <p class="meta"><span>Proposed on 23 December 2026</span><span>Not confirmed yet</span></p>
+</header>
+
+<nav class="contents" aria-label="Contents">
+  <a href="#owners">Who owns what</a>
+  <a href="#prateek">Prateek</a>
+  <a href="#bhumika">Bhumika</a>
+  <a href="#jitesh">Jitesh</a>
+  <a href="#new-owners">New owners</a>
+  <a href="#handovers">Handovers</a>
+</nav>
+
+<section id="owners">
+  <h2>Who owns what</h2>
+  <p><strong>Proposed on 23 December, not confirmed yet. Nobody changes tasks for now.</strong> Each module has one owner, who also builds everything in it. The modules are those of the requirement sheet. The items, their hours and what each one waits for stay as they are in the <a href="/partnr-sales-app-pr-plan">pull request plan</a>.</p>
+  <ul>
+    <li><strong>First, the open work.</strong> Whoever opened a change finishes it, even in another person&rsquo;s module. Nobody starts a new item outside their modules.</li>
+    <li><strong>Then, modules in the order below.</strong> Finish one before starting the next. Take an item from the next one only while the current one waits for something.</li>
+    <li><strong>Owning means all of it:</strong> screens, bug fixes, tests, Hindi, and the backend questions of that module, the parts already merged included.</li>
+    <li><strong>An item in two modules</strong> goes to the first one in its Feature column. The beat plan page (51) goes with the Beat Plan module, not Home.</li>
+  </ul>
+  <div class="table-scroll mid">
+    <table>
+      <thead><tr><th>Owner</th><th>Modules, in order</th><th class="num">Items left</th><th class="num">Hours</th></tr></thead>
+      <tbody>
+<tr><td>Prateek</td><td>End of Day, Calls, Attendance, Nudges and Messaging, Onboarding and Sign-in, Release and Foundation</td><td class="num">34</td><td class="num">135.0</td></tr>
+<tr><td>Bhumika</td><td>Placing an Order, Visits, Beat Plan</td><td class="num">38</td><td class="num">144.0</td></tr>
+<tr><td>Jitesh</td><td>Orders and Tracking, Profile, Targets and Incentives, Home, Mechanics, Sales Performance</td><td class="num">38</td><td class="num">144.0</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p class="quiet">Counted from the day the open work is merged. Left out: 18, 201, 202, 203, which are optional or on hold. They belong to Prateek, and 203 to Jitesh with Home.</p>
+</section>
+<section id="prateek">
+  <h2>Prateek</h2>
+  <p><strong>Finishing now:</strong> <a href="/partnr-sales-app-pr-plan#pr-26">26</a> Outgoing calls.</p>
+  <div class="table-scroll wide">
+    <table>
+      <thead><tr><th class="n">#</th><th>Module</th><th>Items, in build order</th><th class="num">Hours</th></tr></thead>
+      <tbody>
+<tr><td class="n">1</td><td>End of Day</td><td><a href="/partnr-sales-app-pr-plan#pr-83">83</a> End your day &rarr; <a href="/partnr-sales-app-pr-plan#pr-86">86</a> Attendance card &rarr; <a href="/partnr-sales-app-pr-plan#pr-89">89</a> Moved to tomorrow</td><td class="num">9.9</td></tr>
+<tr><td class="n">2</td><td>Calls</td><td><a href="/partnr-sales-app-pr-plan#pr-46">46</a> Call done &rarr; <a href="/partnr-sales-app-pr-plan#pr-50">50</a> Confirm the call &rarr; <a href="/partnr-sales-app-pr-plan#pr-54">54</a> AI call summary &rarr; <a href="/partnr-sales-app-pr-plan#pr-156">156</a> Calling: Android &rarr; <a href="/partnr-sales-app-pr-plan#pr-158">158</a> Calling: iOS &rarr; <a href="/partnr-sales-app-pr-plan#pr-139">139</a> Pre-call brief &rarr; <a href="/partnr-sales-app-pr-plan#pr-160">160</a> Call screen &rarr; <a href="/partnr-sales-app-pr-plan#pr-164">164</a> Call mini bar &rarr; <a href="/partnr-sales-app-pr-plan#pr-143">143</a> Best time to call &rarr; <a href="/partnr-sales-app-pr-plan#pr-183">183</a> Tier in calls</td><td class="num">40.5</td></tr>
+<tr><td class="n">3</td><td>Attendance</td><td><a href="/partnr-sales-app-pr-plan#pr-118">118</a> Online switch &rarr; <a href="/partnr-sales-app-pr-plan#pr-121">121</a> Liveness result &rarr; <a href="/partnr-sales-app-pr-plan#pr-133">133</a> Location: Android &rarr; <a href="/partnr-sales-app-pr-plan#pr-137">137</a> Location: iOS &rarr; <a href="/partnr-sales-app-pr-plan#pr-145">145</a> Offline location &rarr; <a href="/partnr-sales-app-pr-plan#pr-173">173</a> Random selfie &rarr; <a href="/partnr-sales-app-pr-plan#pr-177">177</a> Missed selfies</td><td class="num">30.6</td></tr>
+<tr><td class="n">4</td><td>Nudges and Messaging</td><td><a href="/partnr-sales-app-pr-plan#pr-65">65</a> Notifications &rarr; <a href="/partnr-sales-app-pr-plan#pr-71">71</a> Manager nudges &rarr; <a href="/partnr-sales-app-pr-plan#pr-74">74</a> Manager question &rarr; <a href="/partnr-sales-app-pr-plan#pr-126">126</a> Nudge pop-ups &rarr; <a href="/partnr-sales-app-pr-plan#pr-130">130</a> Critical nudge &rarr; <a href="/partnr-sales-app-pr-plan#pr-134">134</a> Nudge delivery &rarr; <a href="/partnr-sales-app-pr-plan#pr-138">138</a> Reminder lock &rarr; <a href="/partnr-sales-app-pr-plan#pr-142">142</a> Lock-screen push</td><td class="num">28.8</td></tr>
+<tr><td class="n">5</td><td>Onboarding and Sign-in</td><td><a href="/partnr-sales-app-pr-plan#pr-180">180</a> Tutorials: Home &rarr; <a href="/partnr-sales-app-pr-plan#pr-182">182</a> Tutorials: Visit &rarr; <a href="/partnr-sales-app-pr-plan#pr-184">184</a> Tutorials: History</td><td class="num">14.4</td></tr>
+<tr><td class="n">6</td><td>Release and Foundation</td><td><a href="/partnr-sales-app-pr-plan#pr-192">192</a> Store listings &rarr; <a href="/partnr-sales-app-pr-plan#pr-194">194</a> Signing &rarr; <a href="/partnr-sales-app-pr-plan#pr-196">196</a> Release checklist</td><td class="num">10.8</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+<section id="bhumika">
+  <h2>Bhumika</h2>
+  <p><strong>Finishing now:</strong> <a href="/partnr-sales-app-pr-plan#pr-56">56</a> Check-in.</p>
+  <div class="table-scroll wide">
+    <table>
+      <thead><tr><th class="n">#</th><th>Module</th><th>Items, in build order</th><th class="num">Hours</th></tr></thead>
+      <tbody>
+<tr><td class="n">1</td><td>Placing an Order</td><td><a href="/partnr-sales-app-pr-plan#pr-53">53</a> Delivery, payment &rarr; <a href="/partnr-sales-app-pr-plan#pr-57">57</a> Cart offers &rarr; <a href="/partnr-sales-app-pr-plan#pr-61">61</a> Checkout errors &rarr; <a href="/partnr-sales-app-pr-plan#pr-64">64</a> Order placed &rarr; <a href="/partnr-sales-app-pr-plan#pr-172">172</a> Today's offer</td><td class="num">21.6</td></tr>
+<tr><td class="n">2</td><td>Visits</td><td><a href="/partnr-sales-app-pr-plan#pr-42">42</a> Audio recording &rarr; <a href="/partnr-sales-app-pr-plan#pr-48">48</a> Pitch these list &rarr; <a href="/partnr-sales-app-pr-plan#pr-52">52</a> Service recovery &rarr; <a href="/partnr-sales-app-pr-plan#pr-60">60</a> Moved after a fix &rarr; <a href="/partnr-sales-app-pr-plan#pr-66">66</a> Can't check in &rarr; <a href="/partnr-sales-app-pr-plan#pr-69">69</a> Check-in AI check &rarr; <a href="/partnr-sales-app-pr-plan#pr-72">72</a> Visit in progress &rarr; <a href="/partnr-sales-app-pr-plan#pr-75">75</a> Record consent &rarr; <a href="/partnr-sales-app-pr-plan#pr-78">78</a> Offline visits &rarr; <a href="/partnr-sales-app-pr-plan#pr-81">81</a> Workshop photo &rarr; <a href="/partnr-sales-app-pr-plan#pr-84">84</a> Finish visit &rarr; <a href="/partnr-sales-app-pr-plan#pr-87">87</a> AI visit summary &rarr; <a href="/partnr-sales-app-pr-plan#pr-93">93</a> Visit saved &rarr; <a href="/partnr-sales-app-pr-plan#pr-107">107</a> Fix location &rarr; <a href="/partnr-sales-app-pr-plan#pr-111">111</a> Short visit &rarr; <a href="/partnr-sales-app-pr-plan#pr-115">115</a> Pitch in the visit &rarr; <a href="/partnr-sales-app-pr-plan#pr-119">119</a> Not in stock &rarr; <a href="/partnr-sales-app-pr-plan#pr-123">123</a> Parts requests &rarr; <a href="/partnr-sales-app-pr-plan#pr-127">127</a> Report issue &rarr; <a href="/partnr-sales-app-pr-plan#pr-185">185</a> Several photos &rarr; <a href="/partnr-sales-app-pr-plan#pr-187">187</a> Garage details &rarr; <a href="/partnr-sales-app-pr-plan#pr-189">189</a> Photo AI results &rarr; <a href="/partnr-sales-app-pr-plan#pr-193">193</a> Visit rating &rarr; <a href="/partnr-sales-app-pr-plan#pr-197">197</a> Complaints page &rarr; <a href="/partnr-sales-app-pr-plan#pr-131">131</a> Follow-ups &rarr; <a href="/partnr-sales-app-pr-plan#pr-135">135</a> New follow-up &rarr; <a href="/partnr-sales-app-pr-plan#pr-181">181</a> Tier on the brief</td><td class="num">99.0</td></tr>
+<tr><td class="n">3</td><td>Beat Plan</td><td><a href="/partnr-sales-app-pr-plan#pr-47">47</a> Plan pop-ups &rarr; <a href="/partnr-sales-app-pr-plan#pr-51">51</a> Beat plan page &rarr; <a href="/partnr-sales-app-pr-plan#pr-104">104</a> More to earn: map &rarr; <a href="/partnr-sales-app-pr-plan#pr-105">105</a> More to earn: list &rarr; <a href="/partnr-sales-app-pr-plan#pr-114">114</a> Route order &rarr; <a href="/partnr-sales-app-pr-plan#pr-174">174</a> Extra activities</td><td class="num">23.4</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+<section id="jitesh">
+  <h2>Jitesh</h2>
+  <p><strong>Finishing now:</strong> <a href="/partnr-sales-app-pr-plan#pr-67">67</a> All orders, <a href="/partnr-sales-app-pr-plan#pr-70">70</a> Order history, <a href="/partnr-sales-app-pr-plan#pr-77">77</a> My profile, <a href="/partnr-sales-app-pr-plan#pr-110">110</a> Leaderboard.</p>
+  <div class="table-scroll wide">
+    <table>
+      <thead><tr><th class="n">#</th><th>Module</th><th>Items, in build order</th><th class="num">Hours</th></tr></thead>
+      <tbody>
+<tr><td class="n">1</td><td>Orders and Tracking</td><td><a href="/partnr-sales-app-pr-plan#pr-73">73</a> Order details &rarr; <a href="/partnr-sales-app-pr-plan#pr-76">76</a> Order complaints &rarr; <a href="/partnr-sales-app-pr-plan#pr-79">79</a> Order tracking &rarr; <a href="/partnr-sales-app-pr-plan#pr-108">108</a> Order problem &rarr; <a href="/partnr-sales-app-pr-plan#pr-116">116</a> Return request &rarr; <a href="/partnr-sales-app-pr-plan#pr-120">120</a> Returns list &rarr; <a href="/partnr-sales-app-pr-plan#pr-124">124</a> Collect returns &rarr; <a href="/partnr-sales-app-pr-plan#pr-128">128</a> Buy again &rarr; <a href="/partnr-sales-app-pr-plan#pr-132">132</a> Battery form &rarr; <a href="/partnr-sales-app-pr-plan#pr-136">136</a> Battery list</td><td class="num">38.7</td></tr>
+<tr><td class="n">2</td><td>Profile</td><td><a href="/partnr-sales-app-pr-plan#pr-204">204</a> Language and help</td><td class="num">2.7</td></tr>
+<tr><td class="n">3</td><td>Targets and Incentives</td><td><a href="/partnr-sales-app-pr-plan#pr-82">82</a> Your targets &rarr; <a href="/partnr-sales-app-pr-plan#pr-85">85</a> How you worked &rarr; <a href="/partnr-sales-app-pr-plan#pr-91">91</a> Earnings tab &rarr; <a href="/partnr-sales-app-pr-plan#pr-94">94</a> Incentive gate &rarr; <a href="/partnr-sales-app-pr-plan#pr-97">97</a> Scheme cards &rarr; <a href="/partnr-sales-app-pr-plan#pr-140">140</a> Fair workday &rarr; <a href="/partnr-sales-app-pr-plan#pr-144">144</a> Earnings history &rarr; <a href="/partnr-sales-app-pr-plan#pr-147">147</a> Raise a query &rarr; <a href="/partnr-sales-app-pr-plan#pr-150">150</a> Your queries</td><td class="num">36.0</td></tr>
+<tr><td class="n">4</td><td>Home</td><td><a href="/partnr-sales-app-pr-plan#pr-35">35</a> Home states &rarr; <a href="/partnr-sales-app-pr-plan#pr-39">39</a> Tip of the day &rarr; <a href="/partnr-sales-app-pr-plan#pr-55">55</a> Focus day &rarr; <a href="/partnr-sales-app-pr-plan#pr-112">112</a> Home nudge cards &rarr; <a href="/partnr-sales-app-pr-plan#pr-170">170</a> Today's targets &rarr; <a href="/partnr-sales-app-pr-plan#pr-166">166</a> Time worked</td><td class="num">22.5</td></tr>
+<tr><td class="n">5</td><td>Mechanics</td><td><a href="/partnr-sales-app-pr-plan#pr-96">96</a> Map and address &rarr; <a href="/partnr-sales-app-pr-plan#pr-98">98</a> Add mechanic 2 &rarr; <a href="/partnr-sales-app-pr-plan#pr-100">100</a> New requests &rarr; <a href="/partnr-sales-app-pr-plan#pr-102">102</a> Fix and resend &rarr; <a href="/partnr-sales-app-pr-plan#pr-205">205</a> Mechanics voice &rarr; <a href="/partnr-sales-app-pr-plan#pr-200">200</a> Quick actions &rarr; <a href="/partnr-sales-app-pr-plan#pr-167">167</a> Engagement type &rarr; <a href="/partnr-sales-app-pr-plan#pr-175">175</a> Tier on cards &rarr; <a href="/partnr-sales-app-pr-plan#pr-179">179</a> No-order tasks</td><td class="num">29.7</td></tr>
+<tr><td class="n">6</td><td>Sales Performance</td><td><a href="/partnr-sales-app-pr-plan#pr-101">101</a> Targets: week &rarr; <a href="/partnr-sales-app-pr-plan#pr-103">103</a> Targets: month &rarr; <a href="/partnr-sales-app-pr-plan#pr-152">152</a> Sales by brand</td><td class="num">14.4</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+<section id="new-owners">
+  <h2>Items that would get a new owner</h2>
+  <p>None of these is started.</p>
+  <div class="table-scroll mid">
+    <table>
+      <thead><tr><th>To</th><th>Items</th></tr></thead>
+      <tbody>
+<tr><td>Prateek</td><td><a href="/partnr-sales-app-pr-plan#pr-86">86</a> Attendance card, <a href="/partnr-sales-app-pr-plan#pr-89">89</a> Moved to tomorrow, <a href="/partnr-sales-app-pr-plan#pr-126">126</a> Nudge pop-ups, <a href="/partnr-sales-app-pr-plan#pr-130">130</a> Critical nudge, <a href="/partnr-sales-app-pr-plan#pr-138">138</a> Reminder lock, <a href="/partnr-sales-app-pr-plan#pr-139">139</a> Pre-call brief, <a href="/partnr-sales-app-pr-plan#pr-143">143</a> Best time to call, <a href="/partnr-sales-app-pr-plan#pr-182">182</a> Tutorials: Visit, <a href="/partnr-sales-app-pr-plan#pr-184">184</a> Tutorials: History</td></tr>
+<tr><td>Bhumika</td><td><a href="/partnr-sales-app-pr-plan#pr-42">42</a> Audio recording, <a href="/partnr-sales-app-pr-plan#pr-47">47</a> Plan pop-ups, <a href="/partnr-sales-app-pr-plan#pr-51">51</a> Beat plan page, <a href="/partnr-sales-app-pr-plan#pr-78">78</a> Offline visits, <a href="/partnr-sales-app-pr-plan#pr-114">114</a> Route order, <a href="/partnr-sales-app-pr-plan#pr-123">123</a> Parts requests, <a href="/partnr-sales-app-pr-plan#pr-127">127</a> Report issue, <a href="/partnr-sales-app-pr-plan#pr-172">172</a> Today's offer, <a href="/partnr-sales-app-pr-plan#pr-181">181</a> Tier on the brief, <a href="/partnr-sales-app-pr-plan#pr-193">193</a> Visit rating, <a href="/partnr-sales-app-pr-plan#pr-197">197</a> Complaints page</td></tr>
+<tr><td>Jitesh</td><td><a href="/partnr-sales-app-pr-plan#pr-205">205</a> Mechanics voice, <a href="/partnr-sales-app-pr-plan#pr-35">35</a> Home states, <a href="/partnr-sales-app-pr-plan#pr-55">55</a> Focus day, <a href="/partnr-sales-app-pr-plan#pr-204">204</a> Language and help, <a href="/partnr-sales-app-pr-plan#pr-96">96</a> Map and address, <a href="/partnr-sales-app-pr-plan#pr-98">98</a> Add mechanic 2, <a href="/partnr-sales-app-pr-plan#pr-166">166</a> Time worked, <a href="/partnr-sales-app-pr-plan#pr-179">179</a> No-order tasks</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+<section id="handovers">
+  <h2>Where one owner needs another</h2>
+  <div class="table-scroll mid">
+    <table>
+      <thead><tr><th>Item</th><th>Owner</th><th>Needed for</th></tr></thead>
+      <tbody>
+<tr><td><a href="/partnr-sales-app-pr-plan#pr-118">118</a> Online switch</td><td>Prateek</td><td><a href="/partnr-sales-app-pr-plan#pr-166">166</a> Time worked (Jitesh)</td></tr>
+<tr><td><a href="/partnr-sales-app-pr-plan#pr-48">48</a> Pitch these list</td><td>Bhumika</td><td><a href="/partnr-sales-app-pr-plan#pr-139">139</a> Pre-call brief (Prateek)</td></tr>
+<tr><td><a href="/partnr-sales-app-pr-plan#pr-131">131</a> Follow-ups</td><td>Bhumika</td><td><a href="/partnr-sales-app-pr-plan#pr-143">143</a> Best time to call (Prateek)</td></tr>
+<tr><td><a href="/partnr-sales-app-pr-plan#pr-72">72</a> Visit in progress</td><td>Bhumika</td><td><a href="/partnr-sales-app-pr-plan#pr-182">182</a> Tutorials: Visit (Prateek)</td></tr>
+<tr><td><a href="/partnr-sales-app-pr-plan#pr-96">96</a> Map and address</td><td>Jitesh</td><td><a href="/partnr-sales-app-pr-plan#pr-104">104</a> More to earn: map (Bhumika)</td></tr>
+<tr><td><a href="/partnr-sales-app-pr-plan#pr-170">170</a> Today's targets</td><td>Jitesh</td><td><a href="/partnr-sales-app-pr-plan#pr-180">180</a> Tutorials: Home (Prateek)</td></tr>
+<tr><td><a href="/partnr-sales-app-pr-plan#pr-175">175</a> Tier on cards</td><td>Jitesh</td><td><a href="/partnr-sales-app-pr-plan#pr-181">181</a> Tier on the brief (Bhumika), <a href="/partnr-sales-app-pr-plan#pr-183">183</a> Tier in calls (Prateek)</td></tr>
+<tr><td><a href="/partnr-sales-app-pr-plan#pr-97">97</a> Scheme cards</td><td>Jitesh</td><td><a href="/partnr-sales-app-pr-plan#pr-184">184</a> Tutorials: History (Prateek)</td></tr>
+<tr><td><a href="/partnr-sales-app-pr-plan#pr-108">108</a> Order problem</td><td>Jitesh</td><td><a href="/partnr-sales-app-pr-plan#pr-197">197</a> Complaints page (Bhumika)</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p class="quiet">The order above allows for this: an item that would wait comes later, so nobody runs out of work.</p>
+</section>
+
+</div>
+</body>
+</html>
