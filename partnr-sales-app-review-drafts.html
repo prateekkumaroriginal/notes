@@ -193,8 +193,8 @@ footer a { color: var(--dim); }
 <section id="overview">
   <h2>Overview</h2>
   <div class="table-scroll"><table><thead><tr><th>Pull request</th><th>By</th><th>Result</th></tr></thead><tbody>
-<tr><td><a href="#pr-229">#229</a> Order history</td><td>Jitesh</td><td>Needs one fix, plus four small ones</td></tr>
-<tr><td><a href="#pr-233">#233</a> Check in at the mechanic</td><td>Bhumika</td><td>Code is good, conflicts to fix</td></tr>
+<tr><td><a href="#pr-229">#229</a> Order history</td><td>Jitesh</td><td>Needs one fix, plus three small ones</td></tr>
+<tr><td><a href="#pr-233">#233</a> Check in at the mechanic</td><td>Bhumika</td><td>Needs one fix, and conflicts to fix</td></tr>
 <tr><td><a href="#pr-217">#217</a> Profile</td><td>Jitesh</td><td>Code is good, conflicts to fix</td></tr>
 <tr><td><a href="#pr-221">#221</a> Leaderboard</td><td>Jitesh</td><td>Code is good, conflicts to fix, merges after #217</td></tr>
 <tr><td><a href="#pr-215">#215</a> All orders</td><td>Jitesh</td><td>Code is good, conflicts to fix</td></tr>
@@ -202,14 +202,14 @@ footer a { color: var(--dim); }
   <ul>
     <li><strong>Merge order:</strong> #217 before #221, and #215 before #229. #233 can go at any time.</li>
     <li><strong>When these are posted,</strong> the earlier threads that are fixed get closed too.</li>
-    <li><strong>Not in the drafts:</strong> the two questions on #229 and the midnight question on #233. They go in once Prateek decides.</li>
+    <li><strong>Not in the drafts:</strong> the two open questions on #229. They go in once Prateek decides.</li>
   </ul>
 </section>
 <section id="pr-229">
   <h2>#229 Order history</h2>
   <p class="quiet">Jitesh · <a href="https://github.com/Spares-Superhero/se-app/pull/229">Open on GitHub</a></p>
   <h3>Main comment</h3>
-  <div class="inset"><p>One must-fix and four small ones, all inline. The rest works, and the Hindi reads well.</p>
+  <div class="inset"><p>One must-fix and three small ones, all inline. The rest works.</p>
 <p><strong>When you update it:</strong> #215 merges first. Then keep <code>main</code>'s <code>joinedLettersLineHeight</code> and its test, and drop <code>joinedLineHeightOf</code>. Otherwise large Hindi text is cut at the top again.</p>
 <p>#72 stays open until the unfinished cart card is in.</p></div>
   <h3>Comments on the code</h3>
@@ -224,17 +224,21 @@ footer a { color: var(--dim); }
 <p>Suggested fix: show the shared <code>LoadMore</code> as the last card, and stop <code>onEndReached</code> after a failure, as <code>orders-list.tsx:91</code> does.</p></div></div>
 <div class="row"><span class="step">4</span><div><p class="quiet"><code>data/orders/order-history.ts:16</code></p><p><strong>Offline on a new day, the tiles fail while the other sections show saved orders.</strong> Reproduced. The saved counts belong to yesterday's period, so nothing is found for today.</p>
 <p>Suggested fix: say that the counts need internet, or show the last saved counts with their date.</p></div></div>
-<div class="row"><span class="step">5</span><div><p class="quiet"><code>text/hi/orders.ts:129</code></p><p><strong>The Hindi is plural when only one order failed.</strong> Use <code>pluralHi</code>, with this for one:</p>
-<p><code lang="hi">कुल ऑर्डर · 1 नहीं पहुँचा</code></p></div></div>
   </div>
 </section>
 <section id="pr-233">
   <h2>#233 Check in at the mechanic</h2>
   <p class="quiet">Bhumika · <a href="https://github.com/Spares-Superhero/se-app/pull/233">Open on GitHub</a></p>
   <h3>Main comment</h3>
-  <div class="inset"><p>All four earlier points are fixed. No new bugs. It now conflicts with <code>main</code>, mostly because #216 merged.</p>
+  <div class="inset"><p>The four earlier points are fixed, except for the visit left open overnight, which was waiting for an answer. The answer is inline. It now conflicts with <code>main</code>, mostly because #216 merged.</p>
 <p><strong>When you fix the conflicts:</strong></p>
 <ul><li><strong><code>migrations.ts</code>:</strong> the cart is version 5 on <code>main</code>, so <code>create the running visit</code> becomes <strong>version 6</strong>. Keep both tables, keep the cart's test, and make yours update from version 5. Then update the snapshot.</li><li><strong>Release flags in the tests:</strong> keep both <code>cart</code> and <code>locationFix</code>.</li><li><strong><code>themed-text.test.tsx</code>:</strong> keep <code>main</code>'s list and add <code>dialogTitle: 21</code>.</li><li><strong><code>palette.ts</code>:</strong> <code>red60</code> has a different value on <code>main</code>, where the leave card uses it. Keep <code>main</code>'s and give yours its own name.</li></ul></div>
+  <h3>Comments on the code</h3>
+  <div class="rows">
+<div class="row"><span class="step">1</span><div><p class="quiet"><code>features/visits/home-visits.tsx:66</code></p><p><strong>Must fix: forget a visit left open once its day is over.</strong> This answers the midnight question.</p>
+<p>The backend already decides it. After midnight the visit counts as not done (<code>not_finished</code>), can't be finished any more (<code>visit_day_over</code>), and doesn't block the next day. The phone still keeps it, so the next day every check-in says "Finish your visit at … first", and nothing can clear it.</p>
+<p>Suggested fix: when the saved visit started on an earlier day in India, ignore it and delete it.</p></div></div>
+  </div>
 </section>
 <section id="pr-217">
   <h2>#217 Profile</h2>
@@ -242,10 +246,7 @@ footer a { color: var(--dim); }
   <h3>Main comment</h3>
   <div class="inset"><p>All earlier points are fixed. No new bugs. Three files conflict with <code>main</code>.</p>
 <p><strong>When you fix the conflicts:</strong></p>
-<ul><li><strong><code>root-navigator.tsx</code>:</strong> keep <code>main</code>'s <code>options={POP_UP}</code> for <code>selfie</code> and add your <code>profile</code> line.</li><li><strong><code>routes.ts</code>:</strong> keep all three paths.</li><li><strong><code>home-screen.tsx</code>:</strong> keep <code>main</code>'s <code>LeaveCard</code> and <code>dayOffText</code> imports. Leave <code>useDevSignOut</code> out, as you did.</li></ul>
-<p><strong>Hindi, checked by Prateek.</strong> Please change these in <code>text/hi/profile.ts</code>:</p>
-<div class="table-scroll"><table><thead><tr><th>Text</th><th>New Hindi</th></tr></thead><tbody><tr><td><code>withPartnrSince</code></td><td><code lang="hi">Partnr में कब से</code></td></tr><tr><td><code>unsent.message</code>, one</td><td><code lang="hi">1 काम अभी भेजा नहीं गया है। अभी भेजें, नहीं तो अगली बार साइन इन करने तक इसी फ़ोन में रहेगा।</code></td></tr><tr><td><code>unsent.message</code>, many</td><td><code lang="hi">{n} काम अभी भेजे नहीं गए हैं। अभी भेजें, नहीं तो अगली बार साइन इन करने तक इसी फ़ोन में रहेंगे।</code></td></tr><tr><td><code>unsent.offline</code></td><td><code lang="hi">भेजा नहीं जा सका। इंटरनेट देखकर फिर कोशिश करें।</code></td></tr><tr><td><code>unsent.refusedEarlier</code></td><td><code lang="hi">भेजा नहीं जा सका। इससे पहले वाला काम स्वीकार नहीं हुआ।</code></td></tr></tbody></table></div>
-<p>The rest is fine as it is.</p></div>
+<ul><li><strong><code>root-navigator.tsx</code>:</strong> keep <code>main</code>'s <code>options={POP_UP}</code> for <code>selfie</code> and add your <code>profile</code> line.</li><li><strong><code>routes.ts</code>:</strong> keep all three paths.</li><li><strong><code>home-screen.tsx</code>:</strong> keep <code>main</code>'s <code>LeaveCard</code> and <code>dayOffText</code> imports. Leave <code>useDevSignOut</code> out, as you did.</li></ul></div>
 </section>
 <section id="pr-221">
   <h2>#221 Leaderboard</h2>
@@ -254,10 +255,7 @@ footer a { color: var(--dim); }
   <div class="inset"><p>All earlier points are fixed. No new bugs. It merges after #217.</p>
 <p><strong>When you fix the conflicts:</strong></p>
 <ul><li><strong><code>typography.ts</code> and <code>themed-text.tsx</code>:</strong> keep <code>main</code>'s <code>joinedLettersLineHeight</code> and its test, and drop <code>joinedLineHeightOf</code>. Otherwise large Hindi text is cut at the top again.</li><li><strong><code>home-screen.tsx</code>:</strong> keep <code>main</code>'s leave card and its rule for a day off, and add the leaderboard.</li><li><strong><code>handlers.ts</code> in the mock:</strong> keep <code>main</code>'s <code>getToday</code> and <code>getPlan</code>, and add <code>home.getLeaderboard</code>.</li><li><strong>The other files:</strong> keep both sides.</li></ul>
-<p>Please run all tests again after that, because Home changed on both sides.</p>
-<p><strong>Hindi, checked by Prateek.</strong> Please change these in <code>text/hi/leaderboard.ts</code>:</p>
-<div class="table-scroll"><table><thead><tr><th>Text</th><th>New Hindi</th></tr></thead><tbody><tr><td><code>heading</code></td><td><code lang="hi">इस हफ़्ते आपकी रैंक</code></td></tr><tr><td><code>rankBy</code></td><td><code lang="hi">रैंक किस हिसाब से</code></td></tr><tr><td><code>rankByLabel</code></td><td><code lang="hi">रैंक: {metric} के हिसाब से</code></td></tr><tr><td><code>values.newCustomers</code>, one</td><td><code lang="hi">1 नया</code></td></tr><tr><td><code>actions.partnrGmv</code></td><td><code lang="hi">Partnr पर स्विच वाले मैकेनिक देखें</code></td></tr><tr><td><code>actions.qualifyingOrders</code></td><td><code lang="hi">ऑर्डर कर सकने वाले मैकेनिक देखें</code></td></tr></tbody></table></div>
-<p>The rest is fine as it is.</p></div>
+<p>Please run all tests again after that, because Home changed on both sides.</p></div>
 </section>
 <section id="pr-215">
   <h2>#215 All orders</h2>
@@ -265,8 +263,7 @@ footer a { color: var(--dim); }
   <h3>Main comment</h3>
   <div class="inset"><p>All earlier points are fixed. No new bugs. Six files conflict with <code>main</code>.</p>
 <p><strong>When you fix the conflicts:</strong></p>
-<ul><li><strong><code>root-navigator.tsx</code>:</strong> keep <code>main</code>'s <code>options={POP_UP}</code> for <code>selfie</code> and add your <code>orders</code> line.</li><li><strong><code>db.ts</code> in the mock:</strong> keep <code>main</code>'s <code>carts</code> and your <code>buildOrderSeeds</code>.</li><li><strong>The other files:</strong> keep both sides, the cart's and yours.</li></ul>
-<p><strong>Hindi, checked by Prateek.</strong> In <code>text/hi/orders.ts</code>, <code>empty.showAllTime</code> becomes <code lang="hi">अब तक के सभी दिखाएँ</code>.</p></div>
+<ul><li><strong><code>root-navigator.tsx</code>:</strong> keep <code>main</code>'s <code>options={POP_UP}</code> for <code>selfie</code> and add your <code>orders</code> line.</li><li><strong><code>db.ts</code> in the mock:</strong> keep <code>main</code>'s <code>carts</code> and your <code>buildOrderSeeds</code>.</li><li><strong>The other files:</strong> keep both sides, the cart's and yours.</li></ul></div>
 </section>
 </div>
 </body>
