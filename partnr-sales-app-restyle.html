@@ -3,10 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Partnr Sales app: restyle to the new prototype</title>
+<title>Partnr Sales app: restyle to the new design</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@94,700&family=Geist:wght@400;700&family=Geist+Mono:wght@400&family=Urbanist:wght@400;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@94,700&family=Geist:wght@400;700&family=Geist+Mono:wght@400&display=swap">
 <style>
 /* Cool near-black reading style.
    Type: sizes divisible by 4 (12 diagrams / 16 / 20 / 24 / 28 / 32 / 40 / 60), weights 400 and 700 only.
@@ -179,8 +179,6 @@ footer a { color: var(--dim); }
 .wide code { white-space: nowrap; overflow-wrap: normal; }
 /* App samples: drawn at the app's own sizes, so they do not follow the page's type scale. */
 .compare { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; }
-.phone { background: #fff; color: #111318; padding: 20px 16px; border-radius: 12px; display: grid; gap: 20px; align-content: start; font: 400 14px/20px Urbanist, system-ui, sans-serif; }
-.phone p { font: 400 12px/16px Urbanist, system-ui, sans-serif; color: #6b7280; margin-bottom: 8px; }
 .ui { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
 .b { display: inline-flex; align-items: center; justify-content: center; border: 1px solid transparent; font-weight: 700; }
 .now .b { min-height: 44px; padding: 0 20px; border-radius: 10px; font-size: 14px; }
@@ -216,84 +214,49 @@ footer a { color: var(--dim); }
 <body>
 <main class="page">
 <header class="hero">
-  <h1>Partnr Sales app: <span class="accent">restyle to the new prototype</span></h1>
-  <p class="deck">Update the shared theme and components to match the new prototype. On hold: the design team is still working on it. Plan item 201.</p>
-  <p class="meta"><span>Status: on hold until the design team finishes</span><span>4.5 hours planned</span><span>15 Dec 2026</span></p>
+  <h1>Partnr Sales app: <span class="accent">restyle to the new design</span></h1>
+  <p class="deck">Move the app to the design of 24 December. Shared parts change first, in three pull requests. Then each person updates the screens they built. Plan item 201.</p>
+  <p class="meta"><span>Status: in progress</span><span>24 Dec 2026</span></p>
   <nav class="contents" aria-label="Contents">
-    <a href="#why">Why it waits</a><a href="#compare">Now and after</a><a href="#stays">What stays</a><a href="#values">Exact values</a><a href="#type">Text sizes</a><a href="#steps">Steps</a><a href="#outside">Not included</a><a href="#done">Done when</a><a href="#later">Open points</a>
+    <a href="#reference">Reference</a><a href="#order">Order of work</a><a href="#rules">Rules</a><a href="#outside">Not included</a><a href="#done">Done when</a>
   </nav>
 </header>
 
-<section id="why">
-  <h2>Why it waits</h2>
-  <p>The merged components were measured from the old prototype. The new one changes their shape, height and spacing. That design is still in progress, so restyling now could mean doing it twice. The values below are as of 15 December and will be measured again.</p>
-  <p>Screens are built with the current components and do not wait. They take their look from these components, so the restyle changes it in one place. Finished screens then need a visual check on both platforms.</p>
+<section id="reference">
+  <h2>Reference</h2>
+  <p>The design of 24 December replaces the one frozen on 16 December. The page <a href="/partnr-sales-app-design-changes">design changes, old and new</a> has the pictures, sizes, colours and text styles.</p>
+  <p>Where the Figma design system and the prototype differ, Figma decides shared parts and the prototype decides screens. The toast, loading placeholders, checkbox and bottom menu follow the prototype.</p>
 </section>
 
-<section id="compare">
-  <h2>Now and after</h2>
-  <div class="compare"><figure class="now"><figcaption>Now</figcaption><div class="phone">
-      <div><p>Main and secondary</p><div class="ui"><span class="b p">Check in</span><span class="b q">Call</span></div></div>
-      <div><p>Inside a card, destructive, text</p><div class="ui"><span class="b p s">Navigate</span><span class="b d s">Cancel leave</span><span class="b t">View all</span></div></div>
-      <div><p>Tabs</p><div class="seg"><span class="on">Today</span><span>Week</span><span>Month</span></div></div>
-      <div><p>Search</p><div class="f">Search parts</div></div>
-      <div><p>Chips and tag</p><div class="ui"><span class="ch on">Fast moving</span><span class="ch">Engine</span><span class="g">KYC done</span></div></div>
-      <div><p>Card</p><div class="cd"><b>Sharma Auto Works</b><span>Last order 12 days ago</span></div></div>
-      <div><p>Toast</p><div class="to"><i>&#10003;</i>Follow-up saved</div></div>
-    </div></figure><figure class="new"><figcaption>After 201</figcaption><div class="phone">
-      <div><p>Main and secondary</p><div class="ui"><span class="b p">Check in</span><span class="b q">Call</span></div></div>
-      <div><p>Inside a card, destructive, text</p><div class="ui"><span class="b p s">Navigate</span><span class="b d s">Cancel leave</span><span class="b t">View all</span></div></div>
-      <div><p>Tabs</p><div class="seg"><span class="on">Today</span><span>Week</span><span>Month</span></div></div>
-      <div><p>Search</p><div class="f">Search parts</div></div>
-      <div><p>Chips and tag</p><div class="ui"><span class="ch on">Fast moving</span><span class="ch">Engine</span><span class="g">KYC done</span></div></div>
-      <div><p>Card</p><div class="cd"><b>Sharma Auto Works</b><span>Last order 12 days ago</span></div></div>
-      <div><p>Toast</p><div class="to"><i>&#10003;</i>Follow-up saved</div></div>
-    </div></figure></div>
-  <p class="quiet">Drawn in HTML from the code&#x27;s values and the prototype&#x27;s computed values. Not app screenshots.</p>
+<section id="order">
+  <h2>Order of work</h2>
+  <div class="table-scroll" tabindex="0" role="region" aria-label="Order of work"><table>
+    <thead><tr><th>Step</th><th>What changes</th><th>Who</th></tr></thead>
+    <tbody>
+    <tr><td>1. Theme</td><td>Font, text styles, colours and corners. The old style names stay and point to the new values, so every screen gets most of the new look at once.</td><td>Prateek</td></tr>
+    <tr><td>2. Existing shared parts</td><td>Buttons, fields, tags, chips, tabs, cards, toast, placeholders, checkbox and bottom menu.</td><td>Prateek</td></tr>
+    <tr><td>3. New shared parts</td><td>Page header, section heading and pop-up.</td><td>Prateek</td></tr>
+    <tr><td>4. Screens</td><td>Each screen moves to the new parts and the new style names.</td><td>Whoever built it</td></tr>
+    <tr><td>5. Clean-up</td><td>The old style names are deleted.</td><td>Prateek</td></tr>
+    </tbody>
+  </table></div>
 </section>
 
-<section id="stays">
-  <h2>What stays</h2>
-  <div class="inset"><p><strong>The main button stays black and the font stays Urbanist.</strong> The prototype file begins with a list that says blue buttons and the system font, but styles further down override it, so neither shows.</p></div>
+<section id="rules">
+  <h2>Rules</h2>
   <ul>
-    <li>Main button colours, the black gradient and its thin border.</li>
-    <li>The blue Place order button, the tab bar, its order and its notch.</li>
-    <li>Urbanist, two weights, even sizes.</li>
-    <li>Text colours, status colours, spacing scale, icons, spinner and loading placeholders.</li>
+    <li>Shared parts have one owner. A screen that needs a change to one asks for it instead of making its own copy.</li>
+    <li>Changes in look and changes in behaviour go in separate pull requests.</li>
+    <li>New and restyled code uses the new style names only.</li>
+    <li>Hindi lines are at least 1.8 times the text size, so no letter is cut. English matches Figma exactly.</li>
   </ul>
-</section>
-
-<section id="values">
-  <h2>Exact values</h2>
-  <div class="table-scroll wide" tabindex="0" role="region" aria-label="Exact values"><table><thead><tr><th>Component</th><th>Now</th><th>After</th><th>File</th></tr></thead><tbody><tr><td>Button height</td><td>48, 44, 40 and 34</td><td>48 everywhere, 40 inside cards</td><td><code>theme/sizes.ts</code>, <code>ui/button.tsx</code></td></tr><tr><td>Button corners</td><td>10, or 12 when large</td><td>12</td><td><code>ui/button.tsx</code></td></tr><tr><td>Secondary button</td><td>White gradient with a border</td><td>Fill <code>rgba(17,19,24,.06)</code>, black text, no border</td><td><code>theme/colors.ts</code></td></tr><tr><td>Text button</td><td>Dark blue <code>#163A7F</code></td><td>Action blue <code>#2450A3</code>, no arrow at the end</td><td><code>ui/button.tsx</code></td></tr><tr><td>Destructive button</td><td>CAPITALS, spaced out</td><td>Sentence case, same red on pale red</td><td><code>ui/button.tsx</code></td></tr><tr><td>Tabs</td><td>Track 36, segment 30, text 12, selected text blue</td><td>Track 44, segment 36, text 14, selected text black. Track <code>#E9ECF2</code></td><td><code>ui/segmented-tabs.tsx</code></td></tr><tr><td>Search field</td><td>Grey fill, uses the form field</td><td>White fill, border <code>#DCE1EA</code>, blue border when focused</td><td>New <code>ui/search-field.tsx</code></td></tr><tr><td>Form field</td><td>Grey fill, 48 high, corners 12</td><td>No change</td><td>None</td></tr><tr><td>Selected chip</td><td>Solid dark blue, white text</td><td>Pale blue <code>#EAF0FC</code>, border <code>#C9D6F2</code>, dark blue text</td><td><code>ui/chip.tsx</code></td></tr><tr><td>Tag</td><td>Bold</td><td>Regular weight. Height 24, corners 6 as now</td><td><code>ui/tag.tsx</code></td></tr><tr><td>Card</td><td>Corners 8</td><td>Corners 16, inner panels 12</td><td><code>theme/radii.ts</code>, <code>ui/card.tsx</code></td></tr><tr><td>Bottom sheet</td><td>Corners 24, title 20</td><td>Corners 20, title 18</td><td><code>overlays/bottom-sheet.tsx</code></td></tr><tr><td>Dialog</td><td>Corners 22</td><td>Corners 20</td><td><code>overlays/dialog.tsx</code></td></tr><tr><td>Toast</td><td>Dark, at the top, corners 18</td><td>White, near the bottom, corners 12, stronger shadow</td><td><code>overlays/toast.tsx</code></td></tr><tr><td>Page title</td><td>24</td><td>20, beside a 24 back arrow in a 40 tap area</td><td><code>theme/typography.ts</code></td></tr></tbody></table></div>
-  <p class="quiet">Sizes are in points. Files are under <code>apps/sales/src</code>, components under <code>components</code>.</p>
-  <h3>Toast position</h3>
-  <p>A toast sits 150 above the bottom on pages with the tab bar, so it clears the cart button, and 96 on other pages. It never covers an open sheet or dialog: it waits and shows when that closes. The prototype hides it instead, which could lose an error message.</p>
-</section>
-
-<section id="type">
-  <h2>Text sizes</h2>
-  <p>The prototype uses odd sizes and four weights. The restyle keeps the app&#x27;s rule, even sizes and two weights, and maps them.</p>
-  <div class="table-scroll"><table><thead><tr><th>Prototype</th><th>App</th><th>Used for</th></tr></thead><tbody><tr><td>13, weight 600</td><td>14 bold</td><td>Section headings, the only text in capitals</td></tr><tr><td>15, weight 600</td><td>16 bold, or 14 bold in 40-high buttons</td><td>Buttons</td></tr><tr><td>15, weight 400</td><td>16 regular</td><td>Fields, as now</td></tr><tr><td>17, weight 600</td><td>18 bold</td><td>Sheet titles</td></tr><tr><td>20, weight 600</td><td>20 bold</td><td>Page titles</td></tr><tr><td>12, weight 500</td><td>12 regular</td><td>Tags</td></tr></tbody></table></div>
-</section>
-
-<section id="steps">
-  <h2>Steps</h2>
-  <div class="rows">
-    <div class="row"><span class="step">Step 1</span><div><h3>Confirm the values on screen</h3><p>Compare the table above with the running prototype: buttons, tabs, search, chips, cards, sheets, toasts. Any difference is settled before code changes.</p></div></div>
-    <div class="row"><span class="step">Step 2</span><div><h3>Change the theme</h3><p>Update sizes, corners, colours, shadows and text styles. Remove values nothing uses any more, such as the capitals style for buttons.</p></div></div>
-    <div class="row"><span class="step">Step 3</span><div><h3>Simplify the button sizes</h3><p>Go from four sizes to two: <code>large</code> (48, the default) and <code>small</code> (40). The type checker then flags every place using a removed size. Today that is the retry button in the error state.</p></div></div>
-    <div class="row"><span class="step">Step 4</span><div><h3>Update the other components</h3><p>Tabs, chips, tags, cards, sheets and dialogs, plus the new search field. Voice search stays in item 33; the field leaves room for its mic button.</p></div></div>
-    <div class="row"><span class="step">Step 5</span><div><h3>Move the toasts</h3><p>New position, entry from the bottom, and waiting behind open sheets. This is the only change in behaviour, so it gets a test.</p></div></div>
-    <div class="row"><span class="step">Step 6</span><div><h3>Check on devices and open the pull request</h3><p>Before and after screenshots on iOS and Android, at normal and largest text size.</p></div></div>
-  </div>
 </section>
 
 <section id="outside">
   <h2>Not included</h2>
   <ul>
-    <li>Sign-in wording and POC ID (19), hiding the tab bar while ordering (21), and the first offline action (34).</li>
-    <li>New screens, or parts that belong to one screen, such as the payment list or calendar.</li>
+    <li>New screens, such as earnings details.</li>
+    <li>The offline check-in card, because check-in needs internet.</li>
     <li>Dark theme.</li>
   </ul>
 </section>
@@ -301,19 +264,10 @@ footer a { color: var(--dim); }
 <section id="done">
   <h2>Done when</h2>
   <ul>
-    <li>Every row in the values table matches on iOS and Android.</li>
-    <li>Nothing is cut off at the largest text size, and every control is at least 44 points to tap.</li>
-    <li>A toast clears the tab bar and cart button, and waits while a sheet is open.</li>
-    <li>Type check, lint and all existing tests pass. Navigation, sign-in and the offline queue behave as before.</li>
-  </ul>
-</section>
-
-<section id="later">
-  <h2>Open points</h2>
-  <ul>
-    <li><strong>Font sizes and weights, decided on 16 December:</strong> keep even sizes and two weights. The prototype&#x27;s 13, 15 and 17 and its in-between weights are not used.</li>
-    <li><strong>Prototype is still changing:</strong> it was edited again today. Step 1 uses the version live on the day work starts.</li>
-    <li><strong>One part not read:</strong> about 1,900 lines of early fixes in the prototype file. Later styles usually override them, and step 1 covers the risk.</li>
+    <li>Every screen matches the new design in English and Hindi.</li>
+    <li>Nothing is cut off at large text sizes, and every control is at least 44 points to tap.</li>
+    <li>No old style name is left in the code.</li>
+    <li>Type check, lint and all tests pass.</li>
   </ul>
 </section>
 
