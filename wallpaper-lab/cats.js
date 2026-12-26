@@ -1,5 +1,5 @@
 /* 3. Rooftop cats: an anime rooftop at dusk. The pointer is a laser dot and every cat wants it. */
-SCENES.push({name:'Rooftop cats',cursor:1,bed:[['lowpass',300,.4,.12,.05],['bandpass',1800,.5,.014,.11]],make(E){
+SCENES.push({name:'Rooftop cats',n:3,cursor:1,bed:[['lowpass',300,.4,.12,.05],['bandpass',1800,.5,.014,.11]],make(E){
 const X=GLX(E.canvas()),gl=X.gl,cv=E.stage.lastChild,fg=E.canvas(),c=fg.getContext('2d');
 const pSky=X.prog(VS,HEAD+NOISE+`in vec2 uv;out vec4 o;uniform vec2 R,sun;uniform float T,N,seed;uniform vec3 top,mid,low,lit,shd;
  float bil(vec2 p){float a=.5,s=0.;for(int i=0;i<6;i++){float n=vn(p);s+=a*(1.-abs(n*2.-1.));p=mat2(1.62,1.18,-1.18,1.62)*p+3.7;a*=.5;}return s;}

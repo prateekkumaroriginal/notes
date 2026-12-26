@@ -1,5 +1,5 @@
 /* 2. Ink dragon: a sumi-e scroll over a real fluid simulation. The pointer is the pearl. */
-SCENES.push({name:'Ink dragon',cursor:1,bed:[['lowpass',420,.4,.14,.09],['bandpass',900,.8,.03,.17]],make(E){
+SCENES.push({name:'Ink dragon',n:2,cursor:1,bed:[['lowpass',420,.4,.14,.09],['bandpass',900,.8,.03,.17]],make(E){
 const X=GLX(E.canvas()),gl=X.gl,cv=E.stage.lastChild,fg=E.canvas(),c=fg.getContext('2d');
 const H1=HEAD+'in vec2 uv;out vec4 o;uniform vec2 px;',P={
  splat:X.prog(VS,H1+'uniform sampler2D t;uniform vec4 s;uniform vec4 col;uniform float asp;uniform vec2 q;void main(){vec2 d=uv-s.xy,b=q-s.xy;d.x*=asp;b.x*=asp;float h=clamp(dot(d,b)/max(dot(b,b),1e-7),0.,1.);d-=b*h;o=texture(t,uv)+col*exp(-dot(d,d)/s.z);}'),

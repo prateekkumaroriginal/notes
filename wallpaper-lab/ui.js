@@ -1,4 +1,4 @@
-const INLINE=document.documentElement.dataset.mode==='inline',SITE='https://notes.prateekkumar.site/interactive-wallpapers';
+const INLINE=document.documentElement.dataset.mode==='inline',SITE='https://notes.prateekkumar.site/'+SLUG;
 const fit=(cv,d)=>{const r=cv.parentElement;cv.width=max(2,round(r.clientWidth*d));cv.height=max(2,round(r.clientHeight*d))};
 const IC={pause:'M8 5v14M16 5v14',play:'M7 4.5v15l12-7.5z',restart:'M4 12a8 8 0 1 0 2.6-5.9M4 4v5h5',sound:'M4 9.5v5h3.5L12 18.5v-13L7.500 9.500zM15.500 9a4.200 4.200 0 0 1 0 6M18 6.500a8 8 0 0 1 0 11',mute:'M4 9.5v5h3.5L12 18.5v-13L7.500 9.500zM16 9.500l5 5M21 9.500l-5 5',full:'M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5',exit:'M9 4v5H4M20 9h-5V4M15 20v-5h5M4 15h5v5',clock:'M12 7v5l3.5 2M12 3.500a8.500 8.500 0 1 0 0 17 8.500 8.500 0 0 0 0-17'};
 const icon=n=>`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${IC[n]}"/></svg>`;
@@ -12,7 +12,6 @@ function controls(host,st,on,full){host.innerHTML=`<button data-a="play"></butto
   host.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const a=b.dataset.a;if(a==='play')on('play',!st.play);if(a==='sound')on('sound',!st.sound);if(a==='restart')on('restart');if(a==='clock')on('hour',null);if(a==='full')on('full')});
   host.addEventListener('input',e=>on(e.target.dataset.r,+e.target.value));draw();return draw}
 const list=document.getElementById('list'),W5=[];
-SCENES.forEach((S,i)=>S.n=S.n||i+1);SCENES.sort((a,b)=>(b.n>5)-(a.n>5)||a.n-b.n);
 SCENES.forEach((S,i)=>{const el=document.createElement('section');el.className='w';el.id='w'+S.n;el.innerHTML=`<header><h2><b>${S.n}</b>${S.name}</h2><div class="ctl" role="group" aria-label="${S.name} controls"></div></header><div class="stage" role="img" aria-label="${S.name}, an interactive scene"></div>`;list.append(el);
   const stage=el.querySelector('.stage'),st={play:!RM,speed:1,hour:null,sound:false,full:false},P={x:0,y:0,in:false,down:false,vx:0,vy:0,moved:false,still:0,sp:0},timers=[];
   const E={get W(){return stage.clientWidth},get H(){return stage.clientHeight},D:min(devicePixelRatio||1,2),hour:clockHour(),ptr:P,stage,snd:Sound(),canvas(){const c=document.createElement('canvas');stage.append(c);return c},later(s,f){timers.push([s,f])}};
