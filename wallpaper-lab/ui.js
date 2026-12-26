@@ -12,12 +12,13 @@ function controls(host,st,on,full){host.innerHTML=`<button data-a="play"></butto
   host.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const a=b.dataset.a;if(a==='play')on('play',!st.play);if(a==='sound')on('sound',!st.sound);if(a==='restart')on('restart');if(a==='clock')on('hour',null);if(a==='full')on('full')});
   host.addEventListener('input',e=>on(e.target.dataset.r,+e.target.value));draw();return draw}
 const list=document.getElementById('list'),W5=[];
-SCENES.forEach((S,i)=>{const el=document.createElement('section');el.className='w';el.id='w'+(i+1);el.innerHTML=`<header><h2><b>${i+1}</b>${S.name}</h2><div class="ctl" role="group" aria-label="${S.name} controls"></div></header><div class="stage" role="img" aria-label="${S.name}, an interactive scene"></div>`;list.append(el);
+SCENES.forEach((S,i)=>S.n=S.n||i+1);SCENES.sort((a,b)=>(b.n>5)-(a.n>5)||a.n-b.n);
+SCENES.forEach((S,i)=>{const el=document.createElement('section');el.className='w';el.id='w'+S.n;el.innerHTML=`<header><h2><b>${S.n}</b>${S.name}</h2><div class="ctl" role="group" aria-label="${S.name} controls"></div></header><div class="stage" role="img" aria-label="${S.name}, an interactive scene"></div>`;list.append(el);
   const stage=el.querySelector('.stage'),st={play:!RM,speed:1,hour:null,sound:false,full:false},P={x:0,y:0,in:false,down:false,vx:0,vy:0,moved:false,still:0,sp:0},timers=[];
   const E={get W(){return stage.clientWidth},get H(){return stage.clientHeight},D:min(devicePixelRatio||1,2),hour:clockHour(),ptr:P,stage,snd:Sound(),canvas(){const c=document.createElement('canvas');stage.append(c);return c},later(s,f){timers.push([s,f])}};
   const o={S,E,st,el,stage,vis:false,t:0,sc:null,last:0,err:null};W5.push(o);
   const set=(k,v)=>{if(k==='restart'){timers.length=0;o.sc&&o.sc.restart();if(!st.play&&o.sc)o.sc.frame(o.t,1e-4);return}if(k==='full')return goFull(st.full?null:o);st[k]=v;if(k==='play')stage.classList.toggle('live',v);if(k==='sound')E.snd.set(v,S.bed);if(k==='hour'&&!st.play&&o.sc){E.hour=v===null?clockHour():v;o.sc.frame(o.t,1e-4)}o.draw()};
-  if(S.cursor)stage.classList.add('own');o.set=set;o.draw=controls(el.querySelector('.ctl'),st,set,i+1);
+  if(S.cursor)stage.classList.add('own');o.set=set;o.draw=controls(el.querySelector('.ctl'),st,set,S.n);
   let px=0,py=0,sx=0,sy=0,far=0;const at=e=>{const r=stage.getBoundingClientRect();return[e.clientX-r.left,e.clientY-r.top]};
   stage.addEventListener('pointermove',e=>{[P.x,P.y]=at(e);if(!P.in){px=P.x;py=P.y}P.in=true;P.moved=true;if(P.down)far=max(far,hypot(P.x-sx,P.y-sy))});
   stage.addEventListener('pointerdown',e=>{if(e.button)return;[P.x,P.y]=at(e);if(!P.in){px=P.x;py=P.y}P.in=P.down=true;P.still=0;P.t0=o.t;sx=P.x;sy=P.y;far=0;try{stage.setPointerCapture(e.pointerId)}catch(_){}o.sc&&o.sc.down&&o.sc.down(P.x,P.y)});
@@ -29,10 +30,10 @@ SCENES.forEach((S,i)=>{const el=document.createElement('section');el.className='
 let fullOne=null,wake=()=>{};
 const G={play:!RM,speed:1,hour:null,sound:false};
 const drawG=controls(document.getElementById('all'),G,(k,v)=>{if(k!=='restart')G[k]=v;W5.forEach(o=>o.set(k,v));drawG()});
-function goFull(o){if(fullOne){fullOne.el.classList.remove('full');fullOne.st.full=false;fullOne.draw()}const was=fullOne;fullOne=o;document.documentElement.classList.toggle('locked',!!o);if(o){o.el.classList.add('full');o.st.full=true;o.draw();o.boot();if(!document.fullscreenElement&&document.documentElement.requestFullscreen)document.documentElement.requestFullscreen().catch(()=>{});history.replaceState(null,'','#'+(W5.indexOf(o)+1));wake()}else{if(document.fullscreenElement)document.exitFullscreen().catch(()=>{});history.replaceState(null,'',location.pathname+location.search);was&&was.el.scrollIntoView({block:'center'})}}
+function goFull(o){if(fullOne){fullOne.el.classList.remove('full');fullOne.st.full=false;fullOne.draw()}const was=fullOne;fullOne=o;document.documentElement.classList.toggle('locked',!!o);if(o){o.el.classList.add('full');o.st.full=true;o.draw();o.boot();if(!document.fullscreenElement&&document.documentElement.requestFullscreen)document.documentElement.requestFullscreen().catch(()=>{});history.replaceState(null,'','#'+o.S.n);wake()}else{if(document.fullscreenElement)document.exitFullscreen().catch(()=>{});history.replaceState(null,'',location.pathname+location.search);was&&was.el.scrollIntoView({block:'center'})}}
 if(!INLINE){document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement&&fullOne)goFull(null)});
   addEventListener('keydown',e=>{if(!fullOne||e.target.matches('input'))return;if(e.key==='Escape')goFull(null);const i=W5.indexOf(fullOne);if(e.key==='ArrowRight')goFull(W5[(i+1)%W5.length]);if(e.key==='ArrowLeft')goFull(W5[(i+W5.length-1)%W5.length])});
   let hide;wake=()=>{document.documentElement.classList.remove('idle');clearTimeout(hide);hide=setTimeout(()=>document.documentElement.classList.add('idle'),2200)};addEventListener('pointermove',wake)}
 const io=new IntersectionObserver(es=>es.forEach(e=>{const o=W5.find(o=>o.stage===e.target);o.vis=e.isIntersecting;o.E.snd.live=o.vis;o.E.snd.fade()}),{threshold:.08});W5.forEach(o=>io.observe(o.stage));
 let lt=0,mn=0;requestAnimationFrame(function loop(n){requestAnimationFrame(loop);const dt=min(.05,(n-lt)/1000);lt=n;for(const o of W5){if(fullOne?o!==fullOne:!o.vis)continue;o.boot();if(o.sc&&o.st.play)try{o.tick(dt)}catch(e){o.st.play=false;o.draw();console.error(o.S.name,e)}}if(n-mn>20000){mn=n;W5.forEach(o=>o.st.hour===null&&o.draw());G.hour===null&&drawG()}});
-{const i=+location.hash.slice(1)-1;if(!INLINE&&W5[i])goFull(W5[i])}
+{const o=W5.find(o=>o.S.n===+location.hash.slice(1));if(!INLINE&&o)goFull(o)}
