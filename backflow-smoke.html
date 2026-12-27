@@ -386,18 +386,13 @@ if(!INLINE){document.addEventListener('fullscreenchange',()=>{if(SOLO){fullOne.s
   addEventListener('keydown',e=>{if(!fullOne||e.target.matches('input')||e.metaKey||e.ctrlKey||e.altKey||e.shiftKey)return;if(SOLO){const i=['ArrowLeft','ArrowRight'].indexOf(e.key);if(i>=0){e.preventDefault();location.href='/'+SOLO[i][0]}return}if(e.key==='Escape')goFull(null);const i=W5.indexOf(fullOne);if(e.key==='ArrowRight')goFull(W5[(i+1)%W5.length]);if(e.key==='ArrowLeft')goFull(W5[(i+W5.length-1)%W5.length])});
   let hide;wake=()=>{document.documentElement.classList.remove('idle');clearTimeout(hide);hide=setTimeout(()=>document.documentElement.classList.add('idle'),2200)};addEventListener('pointermove',wake)}
 const io=new IntersectionObserver(es=>es.forEach(e=>{const o=W5.find(o=>o.stage===e.target);o.vis=e.isIntersecting;o.E.snd.live=o.vis;o.E.snd.fade()}),{threshold:.08});W5.forEach(o=>io.observe(o.stage));
-/* Frame pacing. A 120 Hz screen allows 8 ms a frame; a scene that needs 9 would come out at an uneven mix of 120 and 60, which looks like
-   lag. So every scene is drawn on an even beat near 60 fps, and on every refresh only while its GPU time leaves plenty to spare. */
-const Pace={vs:1000/60,div:1,gaps:[],cost:[],qs:[],n:0,
-  see(d){if(d<3||d>40)return;this.gaps.push(d);if(this.gaps.length<50)return;const g=this.gaps.sort((a,b)=>a-b);this.vs=clamp(g[g.length*.3|0],1000/240,1000/50);this.gaps=[];if(!this.fast)this.div=max(1,round(1000/this.vs/60))},
-  /* GPU time of one frame in twelve, where the browser tells */
-  time(o,f){const g=o.gl===undefined?(o.gl=o.stage.querySelector('canvas')?.getContext('webgl2')||null):o.gl;if(this.vs>14||++this.n%12||!g)return f();const x=o.tq===undefined?(o.tq=g.getExtension('EXT_disjoint_timer_query_webgl2')):o.tq;if(!x)return f();
-    const q=g.createQuery();g.beginQuery(x.TIME_ELAPSED_EXT,q);try{f()}finally{g.endQuery(x.TIME_ELAPSED_EXT)}this.qs.push([g,q]);
-    while(this.qs.length&&this.qs[0][0].getQueryParameter(this.qs[0][1],g.QUERY_RESULT_AVAILABLE)){const[h,p]=this.qs.shift();this.cost.push(h.getQueryParameter(p,g.QUERY_RESULT)/1e6);h.deleteQuery(p)}
-    if(this.cost.length>=10){const c=this.cost.sort((a,b)=>a-b)[7];this.cost=[];const was=this.fast;this.fast=c<this.vs*(was?.72:.5);if(this.fast!==was)this.div=this.fast?1:max(1,round(1000/this.vs/60))}}};
+/* Frame pacing: every scene is drawn at 60 fps, on an even beat. On a 120 Hz screen that is every second refresh; chasing all of them
+   came out as an uneven mix of 120 and 60, which looks like lag. */
+const Pace={vs:1000/60,div:1,gaps:[],
+  see(d){if(d<3||d>40)return;this.gaps.push(d);if(this.gaps.length<50)return;const g=this.gaps.sort((a,b)=>a-b);this.vs=clamp(g[g.length*.3|0],1000/240,1000/50);this.gaps=[];this.div=max(1,round(1000/this.vs/60))}};
 let lt=0,mn=0,pt=0;requestAnimationFrame(function loop(n){requestAnimationFrame(loop);Pace.see(n-pt);pt=n;if(SOLO&&mn===0){mn=n;return} /* paint the name before the scene's long start */
   if(n-lt<(Pace.div-.5)*Pace.vs)return;const dt=min(.05,max(1,round((n-lt)/Pace.vs))*Pace.vs/1000);lt=n;
-  for(const o of W5){if(fullOne?o!==fullOne:!o.vis)continue;o.boot();if(o.sc&&o.st.play)try{Pace.time(o,()=>o.tick(dt))}catch(e){o.st.play=false;o.draw();console.error(o.S.name,e)}}if(n-mn>20000){mn=n;W5.forEach(o=>o.st.hour===null&&o.draw());G.hour===null&&drawG()}});
+  for(const o of W5){if(fullOne?o!==fullOne:!o.vis)continue;o.boot();if(o.sc&&o.st.play)try{o.tick(dt)}catch(e){o.st.play=false;o.draw();console.error(o.S.name,e)}}if(n-mn>20000){mn=n;W5.forEach(o=>o.st.hour===null&&o.draw());G.hour===null&&drawG()}});
 if(SOLO){fullOne=W5[0];fullOne.el.classList.add('full');document.documentElement.classList.add('locked');wake()}
 else{const o=W5.find(o=>o.S.n===+location.hash.slice(1));if(!INLINE&&o)goFull(o)}
 
