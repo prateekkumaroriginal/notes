@@ -14,7 +14,7 @@ body{margin:0;padding:3rem 1rem 5rem}
 main{width:min(1280px,100%);margin-inline:auto}
 h1,h2,p{margin:0}
 h1{font-size:2rem;letter-spacing:-.02em;padding-bottom:.75rem}
-#all{position:sticky;top:.75rem;z-index:5;width:fit-content;max-width:100%;background:color-mix(in srgb,var(--surface) 88%,transparent);backdrop-filter:blur(14px);border-radius:16px;padding:6px 10px}
+#all{position:sticky;top:.75rem;z-index:5;width:fit-content;max-width:100%;background:var(--surface);border-radius:16px;padding:6px 10px}
 .w{padding-top:2.5rem}
 .w header{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px 16px;padding-bottom:10px}
 h2{font-size:1.125rem;font-weight:600;letter-spacing:-.01em}
@@ -39,14 +39,14 @@ h2 b{color:var(--hot);padding-right:.6em;font-weight:700}
 html[data-mode=solo] #all{display:none}
 .w.full{position:fixed;inset:0;z-index:20;padding:0;background:#000}
 .w.full .stage{position:absolute;inset:0;aspect-ratio:auto;border-radius:0;touch-action:none}
-.w.full header{position:absolute;z-index:2;left:50%;bottom:16px;translate:-50% 0;width:max-content;max-width:calc(100% - 24px);padding:6px 10px 6px 16px;border-radius:16px;background:rgba(10,14,20,.66);backdrop-filter:blur(16px);transition:opacity .4s}
+.w.full header{position:absolute;z-index:2;left:50%;bottom:16px;translate:-50% 0;width:max-content;max-width:calc(100% - 24px);padding:6px 10px 6px 16px;border-radius:16px;background:rgba(12,17,24,.86);transition:opacity .4s}
 .w.full .ctl{color:#c9d2dc}
 .idle .w.full header:not(:hover):not(:focus-within){opacity:0}
 .idle .w.full .stage{cursor:default}
 @media(max-width:560px){.ctl input{width:64px}body{padding-top:2rem}#all{position:static}}
 html[data-mode=inline]{background:none}
 html[data-mode=inline] body{padding:0}
-html[data-mode=inline] #all{position:static;background:none;backdrop-filter:none;padding:0}
+html[data-mode=inline] #all{position:static;background:none;padding:0}
 html[data-mode=inline] .w{padding-top:24px}
 .stage.own.live{cursor:none}
 </style>
@@ -177,8 +177,12 @@ function GLXX(cv){const X=GLX(cv),gl=X.gl;gl.getExtension('EXT_float_blend');
   X.mesh=(attrs,idx)=>{const va=gl.createVertexArray();gl.bindVertexArray(va);const bufs=attrs.map(([n,d,div],i)=>{const b=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.bufferData(gl.ARRAY_BUFFER,d,div===2?gl.DYNAMIC_DRAW:gl.STATIC_DRAW);gl.enableVertexAttribArray(i);gl.vertexAttribPointer(i,n,gl.FLOAT,false,0,0);if(div)gl.vertexAttribDivisor(i,1);return b});let ib=null,cnt=attrs[0][1].length/attrs[0][0];if(idx){ib=gl.createBuffer();gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,ib);gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,idx,gl.STATIC_DRAW);cnt=idx.length}gl.bindVertexArray(null);
     const ty=idx instanceof Uint32Array?gl.UNSIGNED_INT:gl.UNSIGNED_SHORT;return{put(i,d){gl.bindBuffer(gl.ARRAY_BUFFER,bufs[i]);gl.bufferSubData(gl.ARRAY_BUFFER,0,d)},draw(n,mode=gl.TRIANGLES){gl.bindVertexArray(va);if(n===undefined)idx?gl.drawElements(mode,cnt,ty,0):gl.drawArrays(mode,0,cnt);else if(n>0)idx?gl.drawElementsInstanced(mode,cnt,ty,0,n):gl.drawArraysInstanced(mode,0,cnt,n);gl.bindVertexArray(null)}}};
   return X}
-/* picks a render scale for a pixel budget (in megapixels) and lowers it when this machine cannot keep up */
-function Governor(E,mp,onDrop){let last=0,acc=0,n=0,b=mp;return{get k(){return min(E.D,sqrt(b*1e6/max(1,E.W*E.H)))},tick(){const t=performance.now(),d=t-last;last=t;if(d>120)return;acc+=d;if(++n<110)return;const a=acc/n;acc=n=0;if(a>22&&b>mp*.4){b*=.78;onDrop()}}}}
+/* picks a render scale for a pixel budget (in megapixels). A change rebuilds every buffer, which itself stutters, so it takes two slow
+   spells in a row to lower it, it goes back up if lowering did not help (another app has the GPU), and it is tried again after a calm while */
+function Governor(E,mp,onDrop){let last=0,acc=0,n=0,b=mp,slow=0,before=0,calm=0,hold=0,wait=60;const set=v=>{b=v;slow=calm=0;onDrop()};
+  return{get k(){return min(E.D,sqrt(b*1e6/max(1,E.W*E.H)))},tick(){const t=performance.now(),d=t-last;last=t;if(d>250){acc=n=0;return}acc+=d;if(++n<150)return;const a=acc/n,s=acc/1000;acc=n=0;
+    if(before){const helped=a<before*.86;before=0;if(!helped){hold=t+12e4;return set(mp)}}
+    if(a>21){calm=0;if(++slow>1&&t>hold&&b>mp*.5){before=a;if(wait<900)wait*=2;set(max(mp*.5,b*.78))}}else{slow=0;calm+=s;if(b<mp&&calm>wait)set(min(mp,b/.78))}}}}
 /* runs the costly geometry samples: the first whole, later ones in tiles so no frame stalls */
 function Tiler(gl,samples,tiles){let n=0,k=0;return{reset(){n=k=0},get n(){return n},get k(){return k},get busy(){return n<samples},run(W,H,f){const a=n?k/tiles:0,b=n?(k+1)/tiles:1,x=floor(W*a),w=ceil(W*b)-x;gl.enable(gl.SCISSOR_TEST);gl.scissor(x,0,w,H);f(n,!n);gl.disable(gl.SCISSOR_TEST);if(!n||++k>=tiles){k=0;n++}}}}
 
@@ -386,7 +390,18 @@ if(!INLINE){document.addEventListener('fullscreenchange',()=>{if(SOLO){fullOne.s
   addEventListener('keydown',e=>{if(!fullOne||e.target.matches('input')||e.metaKey||e.ctrlKey||e.altKey||e.shiftKey)return;if(SOLO){const i=['ArrowLeft','ArrowRight'].indexOf(e.key);if(i>=0){e.preventDefault();location.href='/'+SOLO[i][0]}return}if(e.key==='Escape')goFull(null);const i=W5.indexOf(fullOne);if(e.key==='ArrowRight')goFull(W5[(i+1)%W5.length]);if(e.key==='ArrowLeft')goFull(W5[(i+W5.length-1)%W5.length])});
   let hide;wake=()=>{document.documentElement.classList.remove('idle');clearTimeout(hide);hide=setTimeout(()=>document.documentElement.classList.add('idle'),2200)};addEventListener('pointermove',wake)}
 const io=new IntersectionObserver(es=>es.forEach(e=>{const o=W5.find(o=>o.stage===e.target);o.vis=e.isIntersecting;o.E.snd.live=o.vis;o.E.snd.fade()}),{threshold:.08});W5.forEach(o=>io.observe(o.stage));
-let lt=0,mn=0;requestAnimationFrame(function loop(n){requestAnimationFrame(loop);const dt=min(.05,(n-lt)/1000);lt=n;if(SOLO&&mn===0){mn=n;return} /* paint the name before the scene's long start */for(const o of W5){if(fullOne?o!==fullOne:!o.vis)continue;o.boot();if(o.sc&&o.st.play)try{o.tick(dt)}catch(e){o.st.play=false;o.draw();console.error(o.S.name,e)}}if(n-mn>20000){mn=n;W5.forEach(o=>o.st.hour===null&&o.draw());G.hour===null&&drawG()}});
+/* Frame pacing. A 120 Hz screen allows 8 ms a frame; a scene that needs 9 would come out at an uneven mix of 120 and 60, which looks like
+   lag. So every scene is drawn on an even beat near 60 fps, and on every refresh only while its GPU time leaves plenty to spare. */
+const Pace={vs:1000/60,div:1,gaps:[],cost:[],qs:[],n:0,
+  see(d){if(d<3||d>40)return;this.gaps.push(d);if(this.gaps.length<50)return;const g=this.gaps.sort((a,b)=>a-b);this.vs=clamp(g[g.length*.3|0],1000/240,1000/50);this.gaps=[];if(!this.fast)this.div=max(1,round(1000/this.vs/60))},
+  /* GPU time of one frame in twelve, where the browser tells */
+  time(o,f){const g=o.gl===undefined?(o.gl=o.stage.querySelector('canvas')?.getContext('webgl2')||null):o.gl;if(this.vs>14||++this.n%12||!g)return f();const x=o.tq===undefined?(o.tq=g.getExtension('EXT_disjoint_timer_query_webgl2')):o.tq;if(!x)return f();
+    const q=g.createQuery();g.beginQuery(x.TIME_ELAPSED_EXT,q);try{f()}finally{g.endQuery(x.TIME_ELAPSED_EXT)}this.qs.push([g,q]);
+    while(this.qs.length&&this.qs[0][0].getQueryParameter(this.qs[0][1],g.QUERY_RESULT_AVAILABLE)){const[h,p]=this.qs.shift();this.cost.push(h.getQueryParameter(p,g.QUERY_RESULT)/1e6);h.deleteQuery(p)}
+    if(this.cost.length>=10){const c=this.cost.sort((a,b)=>a-b)[7];this.cost=[];const was=this.fast;this.fast=c<this.vs*(was?.72:.5);if(this.fast!==was)this.div=this.fast?1:max(1,round(1000/this.vs/60))}}};
+let lt=0,mn=0,pt=0;requestAnimationFrame(function loop(n){requestAnimationFrame(loop);Pace.see(n-pt);pt=n;if(SOLO&&mn===0){mn=n;return} /* paint the name before the scene's long start */
+  if(n-lt<(Pace.div-.5)*Pace.vs)return;const dt=min(.05,max(1,round((n-lt)/Pace.vs))*Pace.vs/1000);lt=n;
+  for(const o of W5){if(fullOne?o!==fullOne:!o.vis)continue;o.boot();if(o.sc&&o.st.play)try{Pace.time(o,()=>o.tick(dt))}catch(e){o.st.play=false;o.draw();console.error(o.S.name,e)}}if(n-mn>20000){mn=n;W5.forEach(o=>o.st.hour===null&&o.draw());G.hour===null&&drawG()}});
 if(SOLO){fullOne=W5[0];fullOne.el.classList.add('full');document.documentElement.classList.add('locked');wake()}
 else{const o=W5.find(o=>o.S.n===+location.hash.slice(1));if(!INLINE&&o)goFull(o)}
 

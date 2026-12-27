@@ -4,7 +4,7 @@ body{margin:0;padding:3rem 1rem 5rem}
 main{width:min(1280px,100%);margin-inline:auto}
 h1,h2,p{margin:0}
 h1{font-size:2rem;letter-spacing:-.02em;padding-bottom:.75rem}
-#all{position:sticky;top:.75rem;z-index:5;width:fit-content;max-width:100%;background:color-mix(in srgb,var(--surface) 88%,transparent);backdrop-filter:blur(14px);border-radius:16px;padding:6px 10px}
+#all{position:sticky;top:.75rem;z-index:5;width:fit-content;max-width:100%;background:var(--surface);border-radius:16px;padding:6px 10px}
 .w{padding-top:2.5rem}
 .w header{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px 16px;padding-bottom:10px}
 h2{font-size:1.125rem;font-weight:600;letter-spacing:-.01em}
@@ -29,13 +29,13 @@ h2 b{color:var(--hot);padding-right:.6em;font-weight:700}
 html[data-mode=solo] #all{display:none}
 .w.full{position:fixed;inset:0;z-index:20;padding:0;background:#000}
 .w.full .stage{position:absolute;inset:0;aspect-ratio:auto;border-radius:0;touch-action:none}
-.w.full header{position:absolute;z-index:2;left:50%;bottom:16px;translate:-50% 0;width:max-content;max-width:calc(100% - 24px);padding:6px 10px 6px 16px;border-radius:16px;background:rgba(10,14,20,.66);backdrop-filter:blur(16px);transition:opacity .4s}
+.w.full header{position:absolute;z-index:2;left:50%;bottom:16px;translate:-50% 0;width:max-content;max-width:calc(100% - 24px);padding:6px 10px 6px 16px;border-radius:16px;background:rgba(12,17,24,.86);transition:opacity .4s}
 .w.full .ctl{color:#c9d2dc}
 .idle .w.full header:not(:hover):not(:focus-within){opacity:0}
 .idle .w.full .stage{cursor:default}
 @media(max-width:560px){.ctl input{width:64px}body{padding-top:2rem}#all{position:static}}
 html[data-mode=inline]{background:none}
 html[data-mode=inline] body{padding:0}
-html[data-mode=inline] #all{position:static;background:none;backdrop-filter:none;padding:0}
+html[data-mode=inline] #all{position:static;background:none;padding:0}
 html[data-mode=inline] .w{padding-top:24px}
 .stage.own.live{cursor:none}

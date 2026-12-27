@@ -61,7 +61,11 @@ function GLXX(cv){const X=GLX(cv),gl=X.gl;gl.getExtension('EXT_float_blend');
   X.mesh=(attrs,idx)=>{const va=gl.createVertexArray();gl.bindVertexArray(va);const bufs=attrs.map(([n,d,div],i)=>{const b=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.bufferData(gl.ARRAY_BUFFER,d,div===2?gl.DYNAMIC_DRAW:gl.STATIC_DRAW);gl.enableVertexAttribArray(i);gl.vertexAttribPointer(i,n,gl.FLOAT,false,0,0);if(div)gl.vertexAttribDivisor(i,1);return b});let ib=null,cnt=attrs[0][1].length/attrs[0][0];if(idx){ib=gl.createBuffer();gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,ib);gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,idx,gl.STATIC_DRAW);cnt=idx.length}gl.bindVertexArray(null);
     const ty=idx instanceof Uint32Array?gl.UNSIGNED_INT:gl.UNSIGNED_SHORT;return{put(i,d){gl.bindBuffer(gl.ARRAY_BUFFER,bufs[i]);gl.bufferSubData(gl.ARRAY_BUFFER,0,d)},draw(n,mode=gl.TRIANGLES){gl.bindVertexArray(va);if(n===undefined)idx?gl.drawElements(mode,cnt,ty,0):gl.drawArrays(mode,0,cnt);else if(n>0)idx?gl.drawElementsInstanced(mode,cnt,ty,0,n):gl.drawArraysInstanced(mode,0,cnt,n);gl.bindVertexArray(null)}}};
   return X}
-/* picks a render scale for a pixel budget (in megapixels) and lowers it when this machine cannot keep up */
-function Governor(E,mp,onDrop){let last=0,acc=0,n=0,b=mp;return{get k(){return min(E.D,sqrt(b*1e6/max(1,E.W*E.H)))},tick(){const t=performance.now(),d=t-last;last=t;if(d>120)return;acc+=d;if(++n<110)return;const a=acc/n;acc=n=0;if(a>22&&b>mp*.4){b*=.78;onDrop()}}}}
+/* picks a render scale for a pixel budget (in megapixels). A change rebuilds every buffer, which itself stutters, so it takes two slow
+   spells in a row to lower it, it goes back up if lowering did not help (another app has the GPU), and it is tried again after a calm while */
+function Governor(E,mp,onDrop){let last=0,acc=0,n=0,b=mp,slow=0,before=0,calm=0,hold=0,wait=60;const set=v=>{b=v;slow=calm=0;onDrop()};
+  return{get k(){return min(E.D,sqrt(b*1e6/max(1,E.W*E.H)))},tick(){const t=performance.now(),d=t-last;last=t;if(d>250){acc=n=0;return}acc+=d;if(++n<150)return;const a=acc/n,s=acc/1000;acc=n=0;
+    if(before){const helped=a<before*.86;before=0;if(!helped){hold=t+12e4;return set(mp)}}
+    if(a>21){calm=0;if(++slow>1&&t>hold&&b>mp*.5){before=a;if(wait<900)wait*=2;set(max(mp*.5,b*.78))}}else{slow=0;calm+=s;if(b<mp&&calm>wait)set(min(mp,b/.78))}}}}
 /* runs the costly geometry samples: the first whole, later ones in tiles so no frame stalls */
 function Tiler(gl,samples,tiles){let n=0,k=0;return{reset(){n=k=0},get n(){return n},get k(){return k},get busy(){return n<samples},run(W,H,f){const a=n?k/tiles:0,b=n?(k+1)/tiles:1,x=floor(W*a),w=ceil(W*b)-x;gl.enable(gl.SCISSOR_TEST);gl.scissor(x,0,w,H);f(n,!n);gl.disable(gl.SCISSOR_TEST);if(!n||++k>=tiles){k=0;n++}}}}
