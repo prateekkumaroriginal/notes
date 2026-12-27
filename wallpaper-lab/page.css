@@ -33,7 +33,25 @@ html[data-mode=solo] #all{display:none}
 .w.full .ctl{color:#c9d2dc}
 .idle .w.full header:not(:hover):not(:focus-within){opacity:0}
 .idle .w.full .stage{cursor:default}
-@media(max-width:560px){.ctl input{width:64px}body{padding-top:2rem}#all{position:static}}
+/* info panel: beside the scene when it fills the window, above it in a list */
+.info{display:block;color:#c9d2dc;font-size:.875rem;line-height:1.45;outline:0;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#3a4757 transparent}
+.info[hidden]{display:none}
+.info .top{display:flex;align-items:center;justify-content:space-between;gap:12px;position:sticky;top:0;background:inherit;padding:14px 12px 8px 20px;z-index:1}
+.info h3{margin:0;font-size:1.125rem;letter-spacing:-.01em;color:#fff}
+.info p{padding:0 20px 4px;max-width:60ch;text-wrap:pretty}
+.info section{padding:18px 20px 0}
+.info section:last-child{padding-bottom:20px}
+.info h4{margin:0;padding-bottom:4px;font-size:.875rem;font-weight:700;color:var(--hot)}
+.info dl{margin:0}
+.info dl div{display:grid;grid-template-columns:minmax(0,9.5rem) minmax(0,1fr);gap:14px;padding:6px 0}
+.info dt{color:#fff;font-weight:600}
+.info dd{margin:0}
+.w.full .info{position:absolute;z-index:3;top:16px;right:16px;bottom:78px;width:min(440px,calc(100% - 32px));border-radius:16px;background:#0f151d}
+.idle .w.full.open header{opacity:1}
+.w:not(.full) .info{background:var(--surface);border-radius:16px;margin-bottom:12px;max-height:60vh}
+html[data-mode=inline] .w:not(.full) .info,html[data-mode=inline] .w:not(.full) .info :is(h3,dt){color:var(--text)}
+@media(min-width:900px){.w:not(.full) .info dl{columns:2;column-gap:40px}.w:not(.full) .info dl div{break-inside:avoid}}
+@media(max-width:560px){.info dl div{grid-template-columns:minmax(0,7.5rem) minmax(0,1fr);gap:10px}.w.full .info{top:auto;max-height:62%;bottom:164px}.ctl input{width:64px}body{padding-top:2rem}#all{position:static}}
 html[data-mode=inline]{background:none}
 html[data-mode=inline] body{padding:0}
 html[data-mode=inline] #all{position:static;background:none;padding:0}

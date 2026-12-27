@@ -43,7 +43,25 @@ html[data-mode=solo] #all{display:none}
 .w.full .ctl{color:#c9d2dc}
 .idle .w.full header:not(:hover):not(:focus-within){opacity:0}
 .idle .w.full .stage{cursor:default}
-@media(max-width:560px){.ctl input{width:64px}body{padding-top:2rem}#all{position:static}}
+/* info panel: beside the scene when it fills the window, above it in a list */
+.info{display:block;color:#c9d2dc;font-size:.875rem;line-height:1.45;outline:0;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#3a4757 transparent}
+.info[hidden]{display:none}
+.info .top{display:flex;align-items:center;justify-content:space-between;gap:12px;position:sticky;top:0;background:inherit;padding:14px 12px 8px 20px;z-index:1}
+.info h3{margin:0;font-size:1.125rem;letter-spacing:-.01em;color:#fff}
+.info p{padding:0 20px 4px;max-width:60ch;text-wrap:pretty}
+.info section{padding:18px 20px 0}
+.info section:last-child{padding-bottom:20px}
+.info h4{margin:0;padding-bottom:4px;font-size:.875rem;font-weight:700;color:var(--hot)}
+.info dl{margin:0}
+.info dl div{display:grid;grid-template-columns:minmax(0,9.5rem) minmax(0,1fr);gap:14px;padding:6px 0}
+.info dt{color:#fff;font-weight:600}
+.info dd{margin:0}
+.w.full .info{position:absolute;z-index:3;top:16px;right:16px;bottom:78px;width:min(440px,calc(100% - 32px));border-radius:16px;background:#0f151d}
+.idle .w.full.open header{opacity:1}
+.w:not(.full) .info{background:var(--surface);border-radius:16px;margin-bottom:12px;max-height:60vh}
+html[data-mode=inline] .w:not(.full) .info,html[data-mode=inline] .w:not(.full) .info :is(h3,dt){color:var(--text)}
+@media(min-width:900px){.w:not(.full) .info dl{columns:2;column-gap:40px}.w:not(.full) .info dl div{break-inside:avoid}}
+@media(max-width:560px){.info dl div{grid-template-columns:minmax(0,7.5rem) minmax(0,1fr);gap:10px}.w.full .info{top:auto;max-height:62%;bottom:164px}.ctl input{width:64px}body{padding-top:2rem}#all{position:static}}
 html[data-mode=inline]{background:none}
 html[data-mode=inline] body{padding:0}
 html[data-mode=inline] #all{position:static;background:none;padding:0}
@@ -329,29 +347,484 @@ return{resize(){const first=!W;W=E.W;H=E.H;U=H/720;fit(cv,min(E.D,1.5));fit(fg,E
   if(petals.length>70)petals.shift()},
  click(x,y){for(let i=0;i<14;i++){const a=i*TAU/14+rnd(.4),q=rnd(4,46)*U,v=rnd(40,130)*U;splat(x+cos(a)*q,y+sin(a)*q,cos(a)*v,sin(a)*v,rnd(.006,.018),i%3?[rnd(.2,.5),0,0]:[0,.4,0])}for(let i=0;i<3;i++)bough(x,y,-PI/2+(i-1)*1.15+rnd(-.35,.35),H*rnd(.12,.2),0,30,4.6);const live=trees.filter(o=>o.life<1e8);if(live.length>18)live.slice(0,live.length-18).forEach(o=>o.life=min(o.life,o.t+3));roar=1;E.snd.hiss(140,1.4,.6,'lowpass');E.snd.tone(82,1.5,.22,'sawtooth',46);[0,4,7,12].forEach((n,i)=>E.later(.12*i+.2,()=>E.snd.tone(293*pow(2,n/12),1.4,.07,'triangle')))}}}});
 
+/* The words in each page's info panel, keyed by scene number. Every row is something the scene's code does. */
+const INFO={
+1:{about:'A warm windowsill with a cat, looking out on a city street in the rain.',
+ parts:[
+  ['Things to do',[
+   ['Move over the glass','A finger wipes the fog, drops run down and the street gets sharper'],
+   ['Drag on the glass','Wipes a wider path'],
+   ['Press and hold still','Your breath fogs a growing patch'],
+   ['Click the glass','A knock; drops nearby start to run'],
+   ['Click the upper glass','Lightning strikes outside'],
+   ['Click the string lights','Turns them off or on'],
+   ['Brush the string lights','The bulbs swing'],
+   ['Click the bottom rail','Opens the window; it closes by itself after 16 seconds'],
+   ['Click the mug','A clink and a puff of steam'],
+   ['Click the plant','The leaves rustle and a few drops fall']]],
+  ['The cat',[
+   ['Click the cat','It meows and flicks its ears'],
+   ['Stroke the cat','It purrs while the pointer moves over it'],
+   ['Move over the glass','The cat watches the pointer'],
+   ['Rest beside the cat','Hold the pointer still on the glass there and it paws at it'],
+   ['Left alone','It bats at running drops and watches passing trains']]],
+  ['The candle',[
+   ['Click the candle','Puts it out with a wisp of smoke, or lights it again'],
+   ['Move past it','The flame leans'],
+   ['Sweep past very fast','Blows it out'],
+   ['Open window','The wind bends the flame and may blow it out']]],
+  ['Happens by itself',[
+   ['Lightning','Every 18 to 40 seconds, with thunder just after'],
+   ['Train','Crosses the bridge 14 to 30 seconds after the last one'],
+   ['Traffic lights','Change about every 17 seconds; the cars stop and go'],
+   ['People','Walk by under umbrellas'],
+   ['Moth','Circles the lit candle at night, and the cat watches it'],
+   ['Fog','Slowly creeps back over the places you wiped']]],
+  ['Time of day',[
+   ['Day','Grey and rainy'],
+   ['Dawn and dusk','An orange glow low in the sky'],
+   ['Night','Street lamps, signs, bulbs and the candle look brighter']]]
+ ]},
+2:{about:'An ink painting on paper, where a dragon chases a pearl.',
+ parts:[
+  ['Things to do',[
+   ['Move the pointer','You hold the pearl; the dragon chases and circles it'],
+   ['Move far away','The dragon flies faster to catch up'],
+   ['Drag','Paints with ink'],
+   ['Press and hold still','Ink wells out and spreads'],
+   ['Click','Ink bursts, three plum branches grow, and the dragon roars'],
+   ['Sweep through petals','They scatter'],
+   ['Sweep past the boat','It gets pushed along']]],
+  ['Happens by itself',[
+   ['Plum branches','Yours bloom, then dissolve after about 30 seconds; up to 18 stay'],
+   ['Cranes','Flocks of 2 to 4 fly by and rise when the dragon is near'],
+   ['Fisherman','Drifts on the water with a rod and a lantern'],
+   ['Petals','Fall all the time; the passing dragon stirs them'],
+   ['Ink clouds','Soft ones appear now and then'],
+   ['Pointer away','The pearl wanders alone and the dragon follows it']]],
+  ['Time of day',[
+   ['Day','Cream paper, black ink and a red sun that crosses the sky'],
+   ['Night','Dark blue paper, gold ink, a pale moon and stars'],
+   ['Boat lantern','Glows at night']]]
+ ]},
+3:{about:'City rooftops where six cats play, nap and jump between the roofs.',
+ parts:[
+  ['Things to do',[
+   ['Move the pointer','It is a red laser dot; the cats chase and leap at it'],
+   ['Stay out of reach','They sit, watch and sometimes meow'],
+   ['Approach a sleeping cat','It wakes when the dot is very close'],
+   ['Click a cat','Hearts and a meow; each cat has its own voice'],
+   ['Click anywhere else','Drops three fish, up to 15 at a time'],
+   ['Drag fast, let go','Throws a ball of yarn that trails a thread'],
+   ['Sweep the laundry','It swings on the line'],
+   ['Sweep the air','Pushes floating seeds by day and fireflies by night']]],
+  ['Good to know',[
+   ['Fish or laser','The cats prefer fish, and a fish nearby wakes a sleeper'],
+   ['Fish bones','They eat the fish to the bones, then show hearts'],
+   ['Yarn','Up to 4 balls, 40 seconds each; the cats bat them around']]],
+  ['Happens by itself',[
+   ['The cats','Wander, run, groom, nap and jump from roof to roof'],
+   ['Train','Crosses the city again and again'],
+   ['Hot air balloon','Drifts slowly across the sky, its burner glowing on and off'],
+   ['Fireworks','After dark, about every 6 seconds'],
+   ['Fish sign','The neon flickers, and it is brighter at night']]],
+  ['Who lives here',[
+   ['Six cats','Orange tabby, black, calico, grey tabby, dark-faced cream, and black and white']]],
+  ['Time of day',[
+   ['Dawn','Pink sky'],
+   ['Day','Blue sky'],
+   ['Dusk','Orange sky, around 18:00'],
+   ['Night','Stars, a crescent moon and lit windows']]]
+ ]},
+4:{about:'A tiny living planet with towns, trains, ships and its own weather.',
+ parts:[
+  ['Things to do',[
+   ['Move the pointer','Pushes the clouds along'],
+   ['Drag','Turns the planet; it keeps spinning a little after you let go'],
+   ['Click a cloud','A storm with rain and lightning, then a rainbow'],
+   ['Click deep sea','A whale leaps'],
+   ['Click shallow water','A splash'],
+   ['Click a high mountain','It erupts with lava; so does the volcano'],
+   ['Click a town','Fireworks'],
+   ['Click a pole','Northern lights and a puff of snow'],
+   ['Click desert','A dust devil spins for about 7 seconds'],
+   ['Click forest','Birds fly up and new trees grow'],
+   ['Click open land','A balloon lifts off and animals nearby run'],
+   ['Click empty space','A shooting star']]],
+  ['Press and hold still',[
+   ['On land','The ground rises into a mountain, up to a limit'],
+   ['On the sea','The water whirls and throws up spray'],
+   ['On empty space','A comet flies past for about 9 seconds and lifts the sea'],
+   ['Buildings','Houses on ground you raise may disappear']]],
+  ['Happens by itself',[
+   ['Small events','Every 5 to 9 seconds: a whale, storm, eruption, birds and more'],
+   ['Volcano','Always smokes'],
+   ['Turning','The planet turns slowly when you leave it alone']]],
+  ['Who lives here',[
+   ['Towns','Up to 11, joined by roads with up to 70 cars'],
+   ['Steam train','Pulls 7 coaches round a line with bridges and tunnels'],
+   ['On the sea','10 cargo ships and 6 sailboats'],
+   ['In the air','4 planes with trails, and balloons'],
+   ['Animals','Up to 9 herds of 12'],
+   ['Coast and hills','Up to 5 lighthouses and 22 wind turbines'],
+   ['Moons','Two circle the planet']]],
+  ['Time of day',[
+   ['Noon','The sunny side faces you'],
+   ['Midnight','The dark side faces you, with northern lights at the poles'],
+   ['On the dark side','Town windows, roads and lighthouse beams glow']]]
+ ]},
+5:{about:'An old forest with a stream, lit by the paper lantern you carry.',
+ parts:[
+  ['Things to do',[
+   ['Move the pointer','Carries the lantern; it swings, and shadows move with it'],
+   ['Press and hold still','The lantern dims, mushrooms glow and all the spirits come out'],
+   ['Keep holding','After about 2 seconds a great glowing stag walks through'],
+   ['Hold light near mushrooms','They light up one after another, each with a note'],
+   ['Click mushrooms','Lights them the same way'],
+   ['Click water','Sets a floating candle on the stream, up to 8'],
+   ['Click high up','A sky lantern rises from yours, up to 6 at once'],
+   ['Click the ground','Leaves scatter from the lantern'],
+   ['Click a big tree','A knock; leaves fall and spirits hiding close by peek out'],
+   ['Click the stone lantern','Lights it or puts it out'],
+   ['Click the owl','It hoots, blinks and drops a few leaves'],
+   ['Click a spirit','It tilts its head and rattles, and its neighbours answer'],
+   ['Dip to the stream','Moving the lantern low over the water makes ripples']]],
+  ['Who lives here',[
+   ['Tree spirits','14 of them; slow light draws them out, quick moves scare them'],
+   ['Owl','Turns its head to follow your lantern'],
+   ['Deer','Walks and stops far back; it bolts if you swing past fast'],
+   ['Great stag','At night it also comes by itself, every 80 to 130 seconds'],
+   ['Moths','7 circle the lantern at night'],
+   ['Fireflies','70 at night; they slowly start to blink together']]],
+  ['Happens by itself',[
+   ['Gust of wind','Every 22 to 40 seconds, bringing down leaves'],
+   ['Owl call','Every 16 to 30 seconds at night'],
+   ['Mushrooms','A patch lights up every 18 to 34 seconds at night'],
+   ['Floating candles','A new one drifts down every 14 to 26 seconds at night'],
+   ['Pointer away','The lantern wanders alone; at night sky lanterns rise by the gate']]],
+  ['Time of day',[
+   ['Day','Sunbeams through the mist; the owl dozes unless your lantern is close'],
+   ['Morning and evening','Warm low light, with the thickest mist near 7:00 and 19:00'],
+   ['Night','Blue moonlight; eyes shine back at your lantern']]]
+ ]},
+6:{about:'A mountain lake where red deer graze, big cats hunt and the slopes let go.',
+ parts:[
+  ['Things to do',[
+   ['Click a snowy slope','A slab cracks, breaks up and runs down as an avalanche'],
+   ['Click the water','A splash; trout scatter, and deer close by run off'],
+   ['Click a deer','The whole herd bolts'],
+   ['Click the grass','The deer raise their heads'],
+   ['Click the forest','Birds burst out of the trees'],
+   ['Click the sky by day','Seven geese fly over'],
+   ['Click the sky at night','A shooting star'],
+   ['Hold on grass or forest','A tiger or a lioness comes out to hunt'],
+   ['Hold on water or sky','Mist gathers over the lake; a held slope does the same'],
+   ['Move over the water','Leaves a wake'],
+   ['Rest over the water','Trout come and circle the pointer'],
+   ['Sweep past the deer','They look up; sweep fast and they run'],
+   ['Move over the reeds','They bend aside']]],
+  ['Avalanche',[
+   ['Release','A jagged crack runs along the slope and the slab breaks into blocks'],
+   ['Flow','Blocks follow the real gullies and stir up a growing powder cloud'],
+   ['Below','Birds flush, deer look up and wind ruffles the lake'],
+   ['After','Rubble stays for about a minute; the scar fades slowly']]],
+  ['Who lives here',[
+   ['Red deer','A stag, two hinds and a calf graze, drink and move on'],
+   ['Tiger and lioness','Stalk through the grass, chase the herd, then drink'],
+   ['Geese','Cross in V formation by day'],
+   ['Osprey','Soars by day, then dives and carries off a fish'],
+   ['Barn owl','Glides past at night'],
+   ['Trout','Swim near the shore and sometimes jump']]],
+  ['Happens by itself',[
+   ['Avalanche','First after about 26 seconds, then every 80 to 130'],
+   ['Hunt','First after about 38 seconds, then every 95 to 160'],
+   ['Geese or owl','Every 20 to 34 seconds'],
+   ['Herd','Stays 75 to 110 seconds; a new one arrives soon after']]],
+  ['Time and weather',[
+   ['Early morning','Mist lies on the lake, thickest around 06:30'],
+   ['Day','Sun, drifting clouds and their shadows on the slopes'],
+   ['Dusk','Pink clouds and a low red sun'],
+   ['Night','Moon, Milky Way and northern lights; animal eyes shine'],
+   ['Wind','Rises and falls; it moves grass, reeds and water']]]
+ ]},
+7:{about:'A black hole with a glowing disc of gas, far out in space.',
+ parts:[
+  ['Things to do',[
+   ['Move the pointer','Tilts the view'],
+   ['Sweep over the disc','Stirs up bright streaks'],
+   ['Drag','Flies you around, over or under the black hole'],
+   ['Click','Throws in a star; click the disc to choose where it starts'],
+   ['Press and hold still','Blue jets shoot out of both poles and fade after you let go']]],
+  ['Happens by itself',[
+   ['Falling star','The first within 10 seconds, then one every 22 to 34 seconds'],
+   ['A star is swallowed','It stretches into a streak, then a flash and a short jet'],
+   ['Planet','A striped planet circles the black hole'],
+   ['The view','Slowly circles all the time'],
+   ['Bent light','The Milky Way behind looks warped around the hole']]],
+  ['Time of day',[
+   ['Around 1:00','The disc is orange-red'],
+   ['Around 13:00','The disc is white-blue']]]
+ ]},
+8:{about:'A coral reef full of fish, with open water behind it.',
+ parts:[
+  ['Things to do',[
+   ['Move the pointer','Fish part around it; sea grass, fans and anemone arms bend'],
+   ['Press sand or rock','A coral grows with a note; 6 shapes, up to 20'],
+   ['Press and drag','Plants a line of corals along the reef'],
+   ['Press open water','A young jellyfish appears in your hand'],
+   ['Drag an animal','Carry and throw the octopus, pufferfish, turtle, jellyfish or small fish']]],
+  ['Click an animal',[
+   ['Octopus','A quick click: it squirts ink and jets to another spot'],
+   ['Giant clam','Snaps shut for 3 to 5 seconds'],
+   ['Pufferfish','Puffs up for about 5 seconds'],
+   ['Turtle','Speeds off in a trail of bubbles'],
+   ['Moray eel','Lunges, then hides for a few seconds'],
+   ['Jellyfish','A pulse passes through all of them, with a chime'],
+   ['Anemone','Clownfish hide, then the big one comes out to face you'],
+   ['Blue-spotted ray','Hides under the sand; bursts out and settles somewhere else'],
+   ['Shark','Darts away']]],
+  ['Move near them',[
+   ['Garden eels','Sink into the sand'],
+   ['Tube worms','Snap shut and open again after a few seconds'],
+   ['Moray eel','Come slowly and it leans out; come fast and it lunges'],
+   ['Clownfish','Come slowly and the big one meets you; come fast and all hide'],
+   ['Octopus','Rest near it and it shows its colour and waves its arms']]],
+  ['Happens by itself',[
+   ['Manta ray','First after 16 seconds, then every 45 to 70 seconds'],
+   ['Shark hunt','Every 38 to 55 seconds; the orange fish pack into a ball'],
+   ['Turtle','Comes back 14 to 26 seconds after leaving'],
+   ['Octopus','Moves to a new spot every 28 to 46 seconds'],
+   ['Ray','Moves every 26 to 44 seconds'],
+   ['New corals','Blue and yellow fish come to visit them'],
+   ['Bubbles','Rise from the reef; big ones ripple the surface']]],
+  ['Who lives here',[
+   ['Small orange fish','About 330'],
+   ['Blue tangs','26'],
+   ['Yellow butterflyfish','14'],
+   ['Clownfish','6, around the anemone'],
+   ['Garden eels','46'],
+   ['Jellyfish','5 to begin with'],
+   ['Sharks','2'],
+   ['One of each','Octopus, turtle, giant clam, pufferfish, moray eel and ray']]],
+  ['Time of day',[
+   ['Day','Sunbeams and moving patches of light'],
+   ['Dawn and dusk','Warm, low light around 6:15 and 18:15'],
+   ['Night','Dark blue; corals, jellyfish, clam and ray spots glow faintly']]]
+ ]},
+10:{about:'Incense smoke pouring down over black stones, in a dark room by a window.',
+ parts:[
+  ['Things to do',[
+   ['Move the pointer','Pushes the smoke; the pointer is also a warm lamp'],
+   ['Press','The lamp shines more than twice as bright'],
+   ['Click','A puff of smoke and a gust that pushes smoke away']]],
+  ['Smoke',[
+   ['Colours','Each click is white, red, blue or violet, by chance'],
+   ['The stream','Flows without end from the glowing ember at the top'],
+   ['The ledges','Spread the smoke as it falls to the table']]],
+  ['Happens by itself',[
+   ['Ember','Glows brighter and dimmer'],
+   ['Dust','Floats in the light'],
+   ['Pointer away','The lamp dims and drifts around by itself']]],
+  ['Time of day',[
+   ['Day','Clear light from the window'],
+   ['Morning and evening','Golden light, near 6:30 and 18:00'],
+   ['Night','Blue moonlight, a stronger lamp and brighter lights in the background']]]
+ ]},
+11:{about:'A temple courtyard where a dragon made of smoke flies.',
+ parts:[
+  ['Things to do',[
+   ['Move the pointer','The dragon follows it and circles when it is close'],
+   ['Flick near its head','It dodges away'],
+   ['Press and hold still','It breathes in, then breathes fire until you let go'],
+   ['Sweep the smoke','Pushes smoke and sparks around'],
+   ['Click the sky','Lightning strikes and leaves a glowing pearl'],
+   ['Click the bell','It rings and sends waves through the smoke'],
+   ['Click the incense burner','It flares up with sparks and more smoke'],
+   ['Click a lantern','Turns it off or on; there are 9'],
+   ['Click anywhere else','A ring of air spreads through the smoke']]],
+  ['The pearl',[
+   ['The chase','The dragon goes after it for up to 9 seconds'],
+   ['When it catches it','A chime, then a burst of fire']]],
+  ['Happens by itself',[
+   ['Lightning','At night only, every 24 to 46 seconds, with thunder'],
+   ['Dragon','Flies its own route when the pointer is away'],
+   ['Incense burner','Always smokes and gives off sparks']]],
+  ['Time of day',[
+   ['Day','Sunlight, turning orange when the sun is low'],
+   ['Night','Moon and stars; the lanterns look brighter']]]
+ ]},
+12:{about:"A sailor's study where pipe smoke turns into ships, whales and castles.",
+ parts:[
+  ['Things to do',[
+   ['Move the pointer','A breeze; the smoke picture drifts toward it'],
+   ['Sweep fast','Blows the smoke about'],
+   ['Click anywhere else','Blows a smoke ring, up to 4 at once'],
+   ['Click the open book','Turns to the next story'],
+   ['Click the pipe','A big puff with sparks'],
+   ['Click the candle','Puts it out or lights it'],
+   ['Click the fireplace','The fire flares up with sparks'],
+   ['Press and hold still','The pipe glows and pours out more smoke'],
+   ['Keep holding','After about 1.5 seconds a storm story begins']]],
+  ['Stories in the smoke',[
+   ['Voyage','A sailing ship on the waves, with birds'],
+   ['Whale','Leaps from the sea beside a small ship'],
+   ['Horses','Three gallop over the waves'],
+   ['Castle','Floats in the air while a small ship circles it'],
+   ['Storm','Giant tentacles rise around the ship; only comes when you hold']]],
+  ['Happens by itself',[
+   ['Next story','Each lasts about 15 seconds, then turns back to smoke'],
+   ['Smoke ring','One drifts through every 15 to 24 seconds'],
+   ['Lightning','Flashes with thunder during the storm']]],
+  ['Time of day',[
+   ['Day','Daylight and the sea outside the window'],
+   ['Evening','An orange sky outside'],
+   ['Night','Moonlit sea; the candle and fire light the room']]]
+ ]},
+13:{about:'An erupting volcano above a bay with a small town, boats and a lighthouse.',
+ parts:[
+  ['Things to do',[
+   ['Move the pointer','The wind blows the ash cloud away from the pointer side'],
+   ['Press and hold still','Pressure builds; let go and the volcano erupts'],
+   ['Hold for longer','A bigger eruption; full strength takes about 4 seconds'],
+   ['Click the mountain','Opens a crack that pours lava for about 9 seconds'],
+   ['Click the water','A splash; the nearest boat sounds its horn and sails there'],
+   ['Click the ash cloud','Lightning strikes at that spot'],
+   ['Click open sky','Lightning somewhere in the ash cloud'],
+   ['Click the near shore','A bell rings and the gulls scatter'],
+   ['Sweep the air','Pushes the falling ash']]],
+  ['In a big eruption',[
+   ['Lava bombs','Fly out, bounce down the slope and splash into the sea'],
+   ['Boats','Flee to the sides of the bay'],
+   ['Gulls','Rise and fly wider circles'],
+   ['Ash avalanche','The strongest ones often send an ash cloud down the slope']]],
+  ['Happens by itself',[
+   ['Eruption','First after 26 seconds, then every 28 to 55 seconds'],
+   ['Great eruption','First after 70 seconds, then about every 2 to 3 minutes'],
+   ['Lightning','Every 7 to 16 seconds, more often after an eruption'],
+   ['Lava','Always runs from the top and cools to dark rock'],
+   ['Crack near the sea','Every 70 to 110 seconds; lava makes steam in the water']]],
+  ['Who lives here',[
+   ['Boats','5 fishing boats wander the bay'],
+   ['Gulls','16'],
+   ['Town','Up to 150 houses on the near shore'],
+   ['Hamlets','Small groups of houses at the foot of the mountain']]],
+  ['Time of day',[
+   ['Day','Blue sky and sunlit slopes'],
+   ['Sunrise and sunset','Orange light and thicker haze'],
+   ['Night','Moon, stars, town windows, boat lights and the lighthouse beam']]]
+ ]},
+14:{about:'A snowy mountain station where a steam train comes and goes.',
+ parts:[
+  ['Things to do',[
+   ['Click the engine','Blows the whistle, and people turn to look'],
+   ['Click the signal','Changes it between red and green; the train obeys'],
+   ['Click a lamp','Turns it off or on; there are 7'],
+   ['Click anywhere else','Kicks up snow, and people nearby look at it'],
+   ['Press and hold still','Stokes the fire: dark smoke, sparks and a faster train'],
+   ['Sweep the air','Pushes smoke, steam and snowflakes']]],
+  ['The signal',[
+   ['Train at the platform','Green sends it off at once; red keeps it longer'],
+   ['Train arriving','Green lets it run through without stopping'],
+   ['Train leaving','Red makes it brake and stop'],
+   ['No train','Calls the next one right away']]],
+  ['Happens by itself',[
+   ['Trains','A new one about every minute; each waits about 17 seconds'],
+   ['Leaving','The signal turns green, then the train whistles and goes'],
+   ['Passengers','Walk to the doors and get on, while others get off'],
+   ['People waiting','Turn their heads to follow the train; their breath shows'],
+   ['Braking','Sparks fly from the wheels'],
+   ['Snow','Falls all the time and whirls around the moving train']]],
+  ['Small details',[
+   ['Station clock','Shows the scene time'],
+   ['Engine number','147, in brass on the coal car'],
+   ['One lamp','The right-hand one across the tracks flickers']]],
+  ['Time of day',[
+   ['Day','Bright snow, with the lamps off'],
+   ['Sunrise and sunset','Orange light'],
+   ['Night','Moon, stars, station lamps, lit windows and a strong headlamp']]]
+ ]},
+15:{about:'A wind tunnel where lines of smoke show how air flows around a model.',
+ parts:[
+  ['Things to do',[
+   ['Click the model','Swaps it for the next one'],
+   ['Drag the model','Moves it; the smoke bends around it'],
+   ['Drag one end','Tilts it; the car tilts only a little'],
+   ['Click the air','A puff of coloured smoke'],
+   ['Press and hold still','Off the model, the wind builds up until you let go'],
+   ['Move through the smoke','Stirs the lines']]],
+  ['Models',[
+   ['Red sports car','Falls back to the floor when you let go'],
+   ['Fighter jet','Stays where you leave it; its engines glow in strong wind'],
+   ['Aircraft wing','Tilt it to change the flow behind it'],
+   ['Golf ball','A big one, with dimples']]],
+  ['Smoke',[
+   ['Lines','17 thin lines, lit by a green sheet of laser light'],
+   ['Strong wind','Colours show air speed, from blue for slow to red for fast'],
+   ['Puffs','Pink, blue and amber, in turn']]],
+  ['In the room',[
+   ['Dial and chart','Show how much the model slows the air behind it'],
+   ['Fan and floor belt','Run faster as the wind builds'],
+   ['Control room','Two engineers behind the window']]],
+  ['Time of day',[
+   ['Day','The ceiling lights are bright'],
+   ['Night','The room is dark and the laser stands out']]]
+ ]},
+16:{about:'A giant ringed planet, seen from just above its icy rings.',
+ parts:[
+  ['Things to do',[
+   ['Move over the planet','Stirs its clouds'],
+   ['Sweep the near ring','Pushes chunks of ice aside'],
+   ['Drag sideways','Flies you around the ring'],
+   ['Drag up or down','Raises or lowers the view'],
+   ['Press and hold still','You skim fast along the ring, with a rumble'],
+   ['Click the planet','Comet pieces hit it and leave dark scars'],
+   ['Click a moon','It throws up ice, lava or dust'],
+   ['Click the near ring','A burst of ice breaks a boulder'],
+   ['Click the far ring','A small puff of ice'],
+   ['Click the sky','A shooting star']]],
+  ['Happens by itself',[
+   ['Comet','First after 14 seconds, then every 45 to 80 seconds'],
+   ['Space probe','Crosses every 38 to 70 seconds'],
+   ['Lightning','Flashes on the dark side about every second'],
+   ['Storms','One great red storm and four small white ones drift']]],
+  ['Moons',[
+   ['Icy moon','Sprays jets of ice'],
+   ['Volcano moon','Has glowing spots and a plume'],
+   ['Orange moon','Big and hazy'],
+   ['Tiny moon','Moves in a gap in the ring and makes waves in it']]],
+  ['Time of day',[
+   ['Noon','The planet is fully lit'],
+   ['Midnight','The sun is right behind the planet and its edge glows'],
+   ['Dark side','Green and violet lights ring the poles']]]
+ ]}
+};
+
 /* LINKS: on a page of its own, the scene's neighbours [slug, name] before and after it */
 const SOLO=typeof LINKS==='undefined'?null:LINKS,INLINE=document.documentElement.dataset.mode==='inline',SITE='https://notes.prateekkumar.site/'+SLUG;
 const fit=(cv,d)=>{const r=cv.parentElement;cv.width=max(2,round(r.clientWidth*d));cv.height=max(2,round(r.clientHeight*d))};
-const IC={prev:'M15 5l-7 7 7 7',next:'M9 5l7 7-7 7',pause:'M8 5v14M16 5v14',play:'M7 4.5v15l12-7.5z',restart:'M4 12a8 8 0 1 0 2.6-5.9M4 4v5h5',sound:'M4 9.5v5h3.5L12 18.5v-13L7.500 9.500zM15.500 9a4.200 4.200 0 0 1 0 6M18 6.500a8 8 0 0 1 0 11',mute:'M4 9.5v5h3.5L12 18.5v-13L7.500 9.500zM16 9.500l5 5M21 9.500l-5 5',full:'M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5',exit:'M9 4v5H4M20 9h-5V4M15 20v-5h5M4 15h5v5',clock:'M12 7v5l3.5 2M12 3.500a8.500 8.500 0 1 0 0 17 8.500 8.500 0 0 0 0-17'};
+const IC={prev:'M15 5l-7 7 7 7',next:'M9 5l7 7-7 7',pause:'M8 5v14M16 5v14',play:'M7 4.5v15l12-7.5z',restart:'M4 12a8 8 0 1 0 2.6-5.9M4 4v5h5',sound:'M4 9.5v5h3.5L12 18.5v-13L7.500 9.500zM15.500 9a4.200 4.200 0 0 1 0 6M18 6.500a8 8 0 0 1 0 11',mute:'M4 9.5v5h3.5L12 18.5v-13L7.500 9.500zM16 9.500l5 5M21 9.500l-5 5',full:'M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5',exit:'M9 4v5H4M20 9h-5V4M15 20v-5h5M4 15h5v5',info:'M12 11v5.500M12 7.500v.01M12 3.500a8.500 8.500 0 1 0 0 17 8.500 8.500 0 0 0 0-17',close:'M6 6l12 12M18 6L6 18',clock:'M12 7v5l3.5 2M12 3.500a8.500 8.500 0 1 0 0 17 8.500 8.500 0 0 0 0-17'};
 const icon=n=>`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${IC[n]}"/></svg>`;
 const clockHour=()=>{const d=new Date();return d.getHours()+d.getMinutes()/60};
 const fmt=h=>{h=(h+24)%24;return String(floor(h)).padStart(2,'0')+':'+String(floor(h%1*60)).padStart(2,'0')};
 const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const step=i=>SOLO?`<a class="b" href="/${SOLO[i][0]}" title="${SOLO[i][1]} (${i?'right':'left'} arrow)" aria-label="${i?'Next':'Previous'}: ${SOLO[i][1]}">${icon(i?'next':'prev')}</a>`:'';
-function controls(host,st,on,full){host.innerHTML=`${step(0)}${step(1)}<button data-a="play"></button><button data-a="restart" title="Restart" aria-label="Restart">${icon('restart')}</button><button data-a="sound"></button><label>Speed<input type="range" data-r="speed" min="0" max="3" step="0.1"><output></output></label><label>Time<input type="range" data-r="hour" min="0" max="24" step="0.1"><output></output></label><button data-a="clock" title="Follow my clock" aria-label="Follow my clock">${icon('clock')}</button>${full?(INLINE?`<a class="b" href="${SITE}#${full}" target="_blank" rel="noopener" title="Full screen" aria-label="Full screen">${icon('full')}</a>`:`<button data-a="full"></button>`):''}`;
+function controls(host,st,on,full){host.innerHTML=`${step(0)}${step(1)}<button data-a="play"></button><button data-a="restart" title="Restart" aria-label="Restart">${icon('restart')}</button><button data-a="sound"></button><label>Speed<input type="range" data-r="speed" min="0" max="3" step="0.1"><output></output></label><label>Time<input type="range" data-r="hour" min="0" max="24" step="0.1"><output></output></label><button data-a="clock" title="Follow my clock" aria-label="Follow my clock">${icon('clock')}</button>${full?`<button data-a="info"></button>`:''}${full?(INLINE?`<a class="b" href="${SITE}#${full}" target="_blank" rel="noopener" title="Full screen" aria-label="Full screen">${icon('full')}</a>`:`<button data-a="full"></button>`):''}`;
   const q=s=>host.querySelector(s),set=(b,n,l,p)=>{if(!b)return;b.innerHTML=icon(n);b.title=l;b.setAttribute('aria-label',l);if(p!==undefined)b.setAttribute('aria-pressed',p)};
-  const draw=()=>{set(q('[data-a=play]'),st.play?'pause':'play',st.play?'Pause':'Play');set(q('[data-a=sound]'),st.sound?'sound':'mute',st.sound?'Turn sound off':'Turn sound on',!!st.sound);set(q('[data-a=full]'),st.full?'exit':'full',st.full?'Exit full screen':'Full screen');q('[data-a=clock]').setAttribute('aria-pressed',st.hour===null);
+  const draw=()=>{set(q('[data-a=play]'),st.play?'pause':'play',st.play?'Pause':'Play');set(q('[data-a=sound]'),st.sound?'sound':'mute',st.sound?'Turn sound off':'Turn sound on',!!st.sound);set(q('[data-a=info]'),'info',st.info?'Close info':'Info',!!st.info);q('[data-a=info]')?.setAttribute('aria-expanded',!!st.info);set(q('[data-a=full]'),st.full?'exit':'full',st.full?'Exit full screen':'Full screen');q('[data-a=clock]').setAttribute('aria-pressed',st.hour===null);
     const[s,h]=host.querySelectorAll('input'),[so,ho]=host.querySelectorAll('output');s.value=st.speed;so.textContent=(+st.speed).toFixed(1)+'×';h.value=st.hour===null?clockHour():st.hour;ho.textContent=fmt(+h.value);for(const i of[s,h])i.style.setProperty('--p',i.value/i.max*100+'%')};
-  host.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const a=b.dataset.a;if(a==='play')on('play',!st.play);if(a==='sound')on('sound',!st.sound);if(a==='restart')on('restart');if(a==='clock')on('hour',null);if(a==='full')on('full')});
+  host.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const a=b.dataset.a;if(a==='play')on('play',!st.play);if(a==='sound')on('sound',!st.sound);if(a==='restart')on('restart');if(a==='clock')on('hour',null);if(a==='full')on('full');if(a==='info')on('info',!st.info)});
   host.addEventListener('input',e=>on(e.target.dataset.r,+e.target.value));host.addEventListener('pointerup',e=>e.target.matches('input')&&e.target.blur()); /* a dragged slider must not keep the arrow keys */
   draw();return draw}
+/* the info panel: what the scene holds, then what the toolbar does */
+const BAR=[...(SOLO?[['Arrows','Previous or next wallpaper; the arrow keys do the same']]:[]),['Pause','Stops everything; press again to go on'],['Restart','Starts the scene over'],['Sound','Off until you turn it on'],['Speed','From standstill to three times as fast'],['Time','Sets the hour of the day; 12:00 is noon'],['Clock','Follows your own clock again'],['Full screen',INLINE?'Opens the full page':'Esc leaves it'],...(INLINE?[]:[['I key',SOLO?'Opens and closes this panel':'Opens and closes this panel in full screen']])];
+const infoHtml=S=>{const I=INFO[S.n]||{about:'',parts:[]};return`<div class="top"><h3>${S.name}</h3><button data-x title="Close info" aria-label="Close info">${icon('close')}</button></div><p>${I.about}</p>${[...I.parts,['Toolbar',BAR]].map(([h,r])=>`<section><h4>${h}</h4><dl>${r.map(([a,b])=>`<div><dt>${a}</dt><dd>${b}</dd></div>`).join('')}</dl></section>`).join('')}`};
 const list=document.getElementById('list'),W5=[];
-SCENES.forEach((S,i)=>{const el=document.createElement('section');el.className='w';el.id='w'+S.n;el.innerHTML=`<header><h2><b>${S.n}</b>${S.name}</h2><div class="ctl" role="group" aria-label="${S.name} controls"></div></header><div class="stage" role="img" aria-label="${S.name}, an interactive scene"></div>`;list.append(el);
+SCENES.forEach((S,i)=>{const el=document.createElement('section');el.className='w';el.id='w'+S.n;el.innerHTML=`<header><h2><b>${S.n}</b>${S.name}</h2><div class="ctl" role="group" aria-label="${S.name} controls"></div></header><aside class="info ctl" aria-label="About ${S.name}" tabindex="-1" hidden></aside><div class="stage" role="img" aria-label="${S.name}, an interactive scene"></div>`;list.append(el);
   const stage=el.querySelector('.stage'),st={play:!RM,speed:1,hour:null,sound:false,full:false},P={x:0,y:0,in:false,down:false,vx:0,vy:0,moved:false,still:0,sp:0},timers=[];
   const E={get W(){return stage.clientWidth},get H(){return stage.clientHeight},D:min(devicePixelRatio||1,2),hour:clockHour(),ptr:P,stage,snd:Sound(),canvas(){const c=document.createElement('canvas');stage.append(c);return c},later(s,f){timers.push([s,f])}};
   const o={S,E,st,el,stage,vis:false,t:0,sc:null,last:0,err:null};W5.push(o);
-  const set=(k,v)=>{if(k==='restart'){timers.length=0;o.sc&&o.sc.restart();if(!st.play&&o.sc)o.sc.frame(o.t,1e-4);return}if(k==='full')return SOLO?document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen().catch(()=>{}):goFull(st.full?null:o);st[k]=v;if(k==='play')stage.classList.toggle('live',v);if(k==='sound')E.snd.set(v,S.bed);if(k==='hour'&&!st.play&&o.sc){E.hour=v===null?clockHour():v;o.sc.frame(o.t,1e-4)}o.draw()};
-  if(S.cursor)stage.classList.add('own');o.set=set;o.draw=controls(el.querySelector('.ctl'),st,set,S.n);
+  const set=(k,v)=>{if(k==='restart'){timers.length=0;o.sc&&o.sc.restart();if(!st.play&&o.sc)o.sc.frame(o.t,1e-4);return}if(k==='full')return SOLO?document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen().catch(()=>{}):goFull(st.full?null:o);st[k]=v;if(k==='info'){const p=el.querySelector('.info');if(v&&!p.firstChild)p.innerHTML=infoHtml(S);p.hidden=!v;el.classList.toggle('open',v);if(v)p.focus({preventScroll:true});else if(p.contains(document.activeElement)||document.activeElement===document.body)el.querySelector('[data-a=info]').focus({preventScroll:true});}if(k==='play')stage.classList.toggle('live',v);if(k==='sound')E.snd.set(v,S.bed);if(k==='hour'&&!st.play&&o.sc){E.hour=v===null?clockHour():v;o.sc.frame(o.t,1e-4)}o.draw()};
+  if(S.cursor)stage.classList.add('own');el.querySelector('.info').addEventListener('click',e=>e.target.closest('[data-x]')&&set('info',false));o.set=set;o.draw=controls(el.querySelector('.ctl'),st,set,S.n);
   let px=0,py=0,sx=0,sy=0,far=0;const at=e=>{const r=stage.getBoundingClientRect();return[e.clientX-r.left,e.clientY-r.top]};
   stage.addEventListener('pointermove',e=>{[P.x,P.y]=at(e);if(!P.in){px=P.x;py=P.y}P.in=true;P.moved=true;if(P.down)far=max(far,hypot(P.x-sx,P.y-sy))});
   stage.addEventListener('pointerdown',e=>{if(e.button)return;[P.x,P.y]=at(e);if(!P.in){px=P.x;py=P.y}P.in=P.down=true;P.still=0;P.t0=o.t;sx=P.x;sy=P.y;far=0;try{stage.setPointerCapture(e.pointerId)}catch(_){}o.sc&&o.sc.down&&o.sc.down(P.x,P.y)});
@@ -365,7 +838,7 @@ const G={play:!RM,speed:1,hour:null,sound:false};
 const drawG=controls(document.getElementById('all'),G,(k,v)=>{if(k!=='restart')G[k]=v;W5.forEach(o=>o.set(k,v));drawG()});
 function goFull(o){if(fullOne){fullOne.el.classList.remove('full');fullOne.st.full=false;fullOne.draw()}const was=fullOne;fullOne=o;document.documentElement.classList.toggle('locked',!!o);if(o){o.el.classList.add('full');o.st.full=true;o.draw();o.boot();if(!document.fullscreenElement&&document.documentElement.requestFullscreen)document.documentElement.requestFullscreen().catch(()=>{});history.replaceState(null,'','#'+o.S.n);wake()}else{if(document.fullscreenElement)document.exitFullscreen().catch(()=>{});history.replaceState(null,'',location.pathname+location.search);was&&was.el.scrollIntoView({block:'center'})}}
 if(!INLINE){document.addEventListener('fullscreenchange',()=>{if(SOLO){fullOne.st.full=!!document.fullscreenElement;fullOne.draw()}else if(!document.fullscreenElement&&fullOne)goFull(null)});
-  addEventListener('keydown',e=>{if(!fullOne||e.target.matches('input')||e.metaKey||e.ctrlKey||e.altKey||e.shiftKey)return;if(SOLO){const i=['ArrowLeft','ArrowRight'].indexOf(e.key);if(i>=0){e.preventDefault();location.href='/'+SOLO[i][0]}return}if(e.key==='Escape')goFull(null);const i=W5.indexOf(fullOne);if(e.key==='ArrowRight')goFull(W5[(i+1)%W5.length]);if(e.key==='ArrowLeft')goFull(W5[(i+W5.length-1)%W5.length])});
+  addEventListener('keydown',e=>{if(!fullOne||e.target.matches('input')||e.metaKey||e.ctrlKey||e.altKey||e.shiftKey)return;if(e.key==='i'||(e.key==='Escape'&&fullOne.st.info)){fullOne.set('info',!fullOne.st.info);return}if(SOLO){const i=['ArrowLeft','ArrowRight'].indexOf(e.key);if(i>=0){e.preventDefault();location.href='/'+SOLO[i][0]}return}if(e.key==='Escape')goFull(null);const i=W5.indexOf(fullOne);if(e.key==='ArrowRight')goFull(W5[(i+1)%W5.length]);if(e.key==='ArrowLeft')goFull(W5[(i+W5.length-1)%W5.length])});
   let hide;wake=()=>{document.documentElement.classList.remove('idle');clearTimeout(hide);hide=setTimeout(()=>document.documentElement.classList.add('idle'),2200)};addEventListener('pointermove',wake)}
 const io=new IntersectionObserver(es=>es.forEach(e=>{const o=W5.find(o=>o.stage===e.target);o.vis=e.isIntersecting;o.E.snd.live=o.vis;o.E.snd.fade()}),{threshold:.08});W5.forEach(o=>io.observe(o.stage));
 /* Frame pacing: every scene is drawn at 60 fps, on an even beat. On a 120 Hz screen that is every second refresh; chasing all of them

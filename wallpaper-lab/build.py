@@ -13,7 +13,7 @@ SOLO = {'lake': 'mountain-lake', 'reef': 'coral-reef', 'giant': 'ringed-giant', 
         'wood': 'lantern-wood', 'hole': 'black-hole', 'smoke': 'backflow-smoke', 'ink': 'ink-dragon', 'cats': 'rooftop-cats',
         'dragon': 'smoke-dragon', 'pipe': 'pipe-dreams', 'volcano': 'volcano', 'train': 'night-train', 'tunnel': 'wind-tunnel'}
 def bundle(files, slug, extra=''): return '\n'.join([f"const SLUG='{slug}';" + extra, *((d / f).read_text() for f in
-    ['core.js', 'gfx.js', 'fluid.js', *(f + '.js' for f in files if (d / (f + '.js')).exists()), 'ui.js'])])
+    ['core.js', 'gfx.js', 'fluid.js', *(f + '.js' for f in files if (d / (f + '.js')).exists()), 'info.js', 'ui.js'])])
 css = (d / 'page.css').read_text()
 NOTES = ':root{--bg:#0c1015;--surface:#121923;--text:#e8edf3;--muted:#99a6b5;--line:#2b3745;--hot:#68d7ff}'
 INLINE = ':root{--bg:transparent;--surface:var(--card);--text:var(--foreground);--muted:var(--muted-foreground);--line:var(--border);--hot:var(--info,#4aa8e0)}'
