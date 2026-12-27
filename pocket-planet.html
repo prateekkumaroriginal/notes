@@ -481,8 +481,8 @@ const railN=(c,ro,a)=>{const[x,y]=tang(c);return V.norm(V.add(V.add(V.mul(c,cos(
 function inst(pos,up,fw,s,tint=[1,1,1],sd=0,sy=1){const f=perp(fw,up),x=V.cross(up,f);const m00=x[0],m11=up[1],m22=f[2],tr=m00+m11+m22;let q;if(tr>0){const S=sqrt(tr+1)*2;q=[(up[2]-f[1])/S,(f[0]-x[2])/S,(x[1]-up[0])/S,S/4]}else if(m00>m11&&m00>m22){const S=sqrt(1+m00-m11-m22)*2;q=[S/4,(up[0]+x[1])/S,(f[0]+x[2])/S,(up[2]-f[1])/S]}else if(m11>m22){const S=sqrt(1+m11-m00-m22)*2;q=[(up[0]+x[1])/S,S/4,(f[1]+up[2])/S,(f[0]-x[2])/S]}else{const S=sqrt(1+m22-m00-m11)*2;q=[(f[0]+x[2])/S,(f[1]+up[2])/S,S/4,(x[1]-up[0])/S]}const e=sqrt(sy);return{p:pos,s,q:q.map(v=>v*e),c:[...tint,sd]}}
 let lights=[],turb=[],W=2,H=2,ms=null,gp=null,gc=null,cl=null,hc=null,skyT=null,asp=1.6,D=5.4,ready=false,Rm,om,spin,drag=null,hold=null,Ts=0,camW,Pj,fx=[],parts=[],rings=[],lava=[],storms=[],moons,ships=[],whales=[],planes=[],balls=[],cars=[],herds=[],flocks=[],grow=[],met={l:0,x:0,y:0,d:1},comet=null,tide=0,flash=0,flP=[0,0,1],nextE=6,aur=0,devils=[],bows=[],bumps=0,wxInit=1,wxA=[],hush=0,rumble=0;const FOV=2*Math.tan(.25);
 const gov=Governor(E,2.3,()=>api.resize());
-/* bind a target that is about to be covered whole: its old pixels need not be loaded */
-const to=f=>{X.to(f);gl.invalidateFramebuffer(gl.FRAMEBUFFER,[gl.COLOR_ATTACHMENT0])};
+/* bind a target that is about to be covered whole: clearing saves loading its old pixels. Not invalidateFramebuffer: WebKit then fills the texture from the CPU, 30 ms a frame */
+const to=f=>{X.to(f);gl.clear(gl.COLOR_BUFFER_BIT)};
 const toP=v=>m3t(Rm,v),toW=v=>m3v(Rm,v);
 const surf=(n,h)=>V.mul(n,1+(h===undefined?max(0,samp(n)):h));
 function ray(x,y){const d=V.norm([(x/E.W-.5)*FOV*asp,(.5-y/E.H)*FOV,-1]);return[toP([0,0,D]),toP(d)]}

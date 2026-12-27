@@ -443,8 +443,8 @@ const pDeer=cre(`uniform float A5;vec3 hp(){return vec3(-.78,1.42+.10*A2,0.);}ve
 let W=2,H=2,gb=null,a0=null,a1=null,a2=null,vol=null,vol2=null,bk=null,ms=null,cam,asp=1.6,acc=0,volK=1,lastSun=[9,9,9];const NA=16;
 const cubeT=X.mrt(1536,1024,['16'],true),sunT=X.mrt(1024,1024,['16'],true),gov=Governor(E,1.65,()=>api.resize());
 const L={p:[.4,1.3,5],v:[0,0,0],sx:0,sz:0,wx:0,wz:0,I:1,sp:0},FF2=[],spores=[],fall=[],rips=[],skyL=[],boats=[];let flies=[],moths=[],spirits=[],owl,deer,great,stoneI=0,stoneT=0,bio=0,ev={leaf:3,rip:2,boat:5,sky:9,deer:6,gust:8,mush:4,great:46},sync=0,wander=0,idle=9;
-/* bind a target that is about to be covered whole: its old pixels need not be loaded */
-const all=(f,n=1)=>{X.to(f);gl.invalidateFramebuffer(gl.FRAMEBUFFER,[0,1,2,3,4].slice(0,n).map(i=>gl.COLOR_ATTACHMENT0+i))};
+/* bind a target that is about to be covered whole: clearing saves loading its old pixels. Not invalidateFramebuffer: WebKit then fills the texture from the CPU, 30 ms a frame */
+const all=f=>{X.to(f);gl.clear(gl.COLOR_BUFFER_BIT)};
 const ray=(x,y)=>V.norm(V.add(V.add(V.mul(cam.r,(x/E.W-.5)*asp*fov),cam.up,(.5-y/E.H)*fov),cam.f));
 const scr=p=>{const d=V.sub(p,cam.e),z=V.dot(d,cam.f);return[(V.dot(d,cam.r)/z/fov/asp+.5)*E.W,(.5-V.dot(d,cam.up)/z/fov)*E.H,z]};
 const water=(x,y)=>{const d=ray(x,y);if(d[1]>-.01)return null;const t=(WL-cam.e[1])/d[1],p=V.add(cam.e,d,t);return p[2]<26&&gh(p[0],p[2])<WL-.01?p:null};
@@ -488,7 +488,7 @@ const api={resize(){const k=gov.k;W=round(E.W*k);H=round(E.H*k);asp=W/H;fit(E.st
   if(act>.02)flies.forEach((f,i)=>{let e=(mp-f.ph+1.5)%1-.5;f.ph=(f.ph+dt*(f.f+e*.55*sync)+1)%1;const b=pow(max(0,sin(f.ph*PI)),7);f.b=b;f.v[0]+=(sin(t*.7+f.s)*.12-f.v[0]*.8)*dt;f.v[1]+=(sin(t*.9+f.s*2)*.10-f.v[1]*.8-(f.p[1]-max(gh(f.p[0],f.p[2]),WL)-.9)*.05)*dt;f.v[2]+=(cos(t*.6+f.s)*.10-f.v[2]*.8)*dt;const q=V.sub(f.p,L.p),d=V.len(q);if(d<1.1)f.v=V.add(f.v,V.add(V.mul(q,1/d),L.v,.4),dt*(1.1-d)*2.2);f.p=V.add(f.p,f.v,dt);if(f.p[2]<1.6)f.v[2]+=dt*.3;if(f.p[2]>17)f.v[2]-=dt*.3;if(abs(f.p[0])>f.p[2]*.75)f.v[0]-=sign(f.p[0])*dt*.3;glow(f.p,.075,[1.0*b*act+.02,1.15*b*act+.02,.16*b*act]);if(b>.12&&LP.length<64&&f.p[2]<9)lamp(f.p,[.26*b*act,.32*b*act,.03*b*act],1.9)});
   /* ---- fog and surfaces ---- */while(LP.length<80){LP.push(0,-99,0,.01);LC.push(0,0,0)}const NL=min(20,LP.filter((_,i)=>i%4===1&&LP[i]>-90).length);
   const U={R,Rf:R,J:[0,0],B,eye:cam.e,cub:cubeT.t[0],smp:sunT.t[0],lp,lc,sun,sunC,ambU,ambD,mistC,zen,so,sF,Lp:LP,Lc:LC,NL,T:t,bio:bio*(.35+.65*ng),dayk:day,l2:latT.t2,g0:a0.t[0],g1:a1.t[0],g2:a1.t[1],g3:a1.t[2],g4:a2.t[0],hT};
-  all(vol2,5);gl.activeTexture(gl.TEXTURE15);gl.bindTexture(gl.TEXTURE_3D,latT.t3);pVol.use({...U,p0:vol.t[0],p1:vol.t[1],p2:vol.t[2],p3:vol.t[3],p4:vol.t[4],k:volK,dens});X.tri();[vol,vol2]=[vol2,vol];volK=max(.22,volK*.6);Object.assign(U,{v0:vol.t[0],v1:vol.t[1],v2:vol.t[2],v3:vol.t[3],v4:vol.t[4]});
+  all(vol2);gl.activeTexture(gl.TEXTURE15);gl.bindTexture(gl.TEXTURE_3D,latT.t3);pVol.use({...U,p0:vol.t[0],p1:vol.t[1],p2:vol.t[2],p3:vol.t[3],p4:vol.t[4],k:volK,dens});X.tri();[vol,vol2]=[vol2,vol];volK=max(.22,volK*.6);Object.assign(U,{v0:vol.t[0],v1:vol.t[1],v2:vol.t[2],v3:vol.t[3],v4:vol.t[4]});
   all(bk);pLand.use(U);X.tri();
   const rp=[];for(let i=rips.length;i--;){rips[i].t+=dt;if(rips[i].t>3.2)rips.splice(i,1)}for(let i=0;i<10;i++){const o=rips[i];o?rp.push(o.x,o.z,o.t*.55,o.a*exp(-o.t*1.1)*min(1,o.t*9)):rp.push(0,0,0,0)}
   gl.bindFramebuffer(gl.FRAMEBUFFER,ms.fb);gl.viewport(0,0,W,H);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);gl.enable(gl.DEPTH_TEST);gl.depthFunc(gl.ALWAYS);pBase.use({...U,bk,rip:rp});X.tri();gl.depthFunc(gl.LEQUAL);
