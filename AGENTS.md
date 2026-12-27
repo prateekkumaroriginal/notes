@@ -13,3 +13,6 @@ It is a repo of notes as HTML pages.
 ## Live world prototypes
 - `sand-garden.html`, `hillside-town.html`, `true-sky.html` and `void-strike-orbit.html` are generated. Edit the sources in `live-worlds/`, then run `python3 live-worlds/build.py`. Never edit the pages by hand.
 - `live-worlds/README.md` describes the contract between the shared shell and a scene.
+
+## Wallpaper lab
+- `interactive-wallpapers.html`, `smoke-wallpapers.html` and the page of each scene (listed in `SOLO` in `wallpaper-lab/build.py`) are generated. Edit the sources in `wallpaper-lab/`, then run `python3 wallpaper-lab/build.py`. Never edit the pages by hand.

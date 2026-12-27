@@ -1,14 +1,18 @@
 #!/usr/bin/env python3
-"""Builds ../interactive-wallpapers.html and ../smoke-wallpapers.html from this folder. Edit the sources here, never the pages.
+"""Builds ../interactive-wallpapers.html, ../smoke-wallpapers.html and a page for each scene (SOLO) from this folder. Edit the sources here, never the pages.
    build.py [output folder] [inline output folder]"""
-import sys, pathlib
+import sys, pathlib, json, re
 d = pathlib.Path(__file__).parent
 # scene files in display order; scenes keep the number written in their own file
 PAGES = {
     'interactive-wallpapers': ('Interactive wallpapers', ['lake', 'reef', 'giant', 'rain', 'planet', 'wood', 'hole', 'smoke', 'ink', 'cats']),
     'smoke-wallpapers': ('Smoke wallpapers', ['dragon', 'pipe', 'volcano', 'train', 'tunnel']),
 }
-def bundle(files, slug): return '\n'.join([f"const SLUG='{slug}';", *((d / f).read_text() for f in
+# each scene's own page, in the order the arrow keys go through them: file -> page name
+SOLO = {'lake': 'mountain-lake', 'reef': 'coral-reef', 'giant': 'ringed-giant', 'rain': 'rain-window', 'planet': 'pocket-planet',
+        'wood': 'lantern-wood', 'hole': 'black-hole', 'smoke': 'backflow-smoke', 'ink': 'ink-dragon', 'cats': 'rooftop-cats',
+        'dragon': 'smoke-dragon', 'pipe': 'pipe-dreams', 'volcano': 'volcano', 'train': 'night-train', 'tunnel': 'wind-tunnel'}
+def bundle(files, slug, extra=''): return '\n'.join([f"const SLUG='{slug}';" + extra, *((d / f).read_text() for f in
     ['core.js', 'gfx.js', 'fluid.js', *(f + '.js' for f in files if (d / (f + '.js')).exists()), 'ui.js'])])
 css = (d / 'page.css').read_text()
 NOTES = ':root{--bg:#0c1015;--surface:#121923;--text:#e8edf3;--muted:#99a6b5;--line:#2b3745;--hot:#68d7ff}'
@@ -36,3 +40,11 @@ for slug, (name, files) in PAGES.items():
     (out / f'{slug}.html').write_text(page('notes', NOTES, font, f'<h1>{name}</h1>', name, js))
     if len(sys.argv) > 2: pathlib.Path(sys.argv[2], f'inline_{slug}.html').write_text(page('inline', INLINE, '', '', name, js))
     print(slug, len(js), 'chars')
+names = {f: re.search(r"SCENES\.push\(\{name:'([^']+)'", (d / f'{f}.js').read_text())[1] for f in SOLO}
+order = list(SOLO)
+for i, f in enumerate(order):
+    near = [[SOLO[g], names[g]] for g in (order[i - 1], order[(i + 1) % len(order)])]
+    js = bundle([f], SOLO[f], f'const LINKS={json.dumps(near)};')
+    head = font + ''.join(f'\n<link rel="prefetch" href="/{slug}">' for slug, _ in near)
+    (out / f'{SOLO[f]}.html').write_text(page('solo', NOTES, head, '', names[f], js))
+print(len(order), 'scene pages')
