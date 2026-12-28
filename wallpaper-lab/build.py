@@ -48,3 +48,24 @@ for i, f in enumerate(order):
     head = font + ''.join(f'\n<link rel="prefetch" href="/{slug}">' for slug, _ in near)
     (out / f'{SOLO[f]}.html').write_text(page('solo', NOTES, head, '', names[f], js))
 print(len(order), 'scene pages')
+
+# the asset viewer: whole scene files with studio/<scene>.js placed inside each, so it can reach the scene's own models. Above /*----*/ a studio file only lists its assets.
+import subprocess
+ST = d / 'studio'
+STUDIO = [f for f in SOLO if (ST / f'{f}.js').exists() and f in __import__('os').environ.get('STUDIO', f).split(',')]  # STUDIO=lake,reef builds only those
+END = 'return api}});'
+parts, cat = [], []
+for f in STUDIO:
+    src, own = (d / f'{f}.js').read_text(), (ST / f'{f}.js').read_text()
+    assert src.count(END) == 1, f
+    cuts = re.search(r'^/\*cut (.*?)\*/$', own, re.M | re.S)  # [[from, to], ...]: parts of the scene the viewer has no use for
+    for a, b in (json.loads(cuts[1]) if cuts else []):
+        assert src.count(a) == 1, (f, a[:60], src.count(a)); src = src.replace(a, b)
+    parts.append(src.replace(END, 'api.studio=(()=>{' + own + '})();return api}});'))
+    L = json.loads(subprocess.run(['node', '-e', own.split('/*----*/')[0] + ';console.log(JSON.stringify(assets.map(({id,name,motions,ground,note})=>({id,name,motions,ground,note}))))'], capture_output=True, text=True, check=True).stdout)
+    cat.append([names[f], L])
+th = json.loads((ST / 'thumbs.json').read_text()) if (ST / 'thumbs.json').exists() else []
+js = '\n'.join([(d / f).read_text() for f in ['core.js', 'gfx.js', 'fluid.js']] + parts + [f'const CATALOG={json.dumps(cat)},THUMBS={json.dumps({a: i for i, a in enumerate(th)})},ROWS={-(-len(th) // 10)},FIT={(ST / "fit.json").read_text() if (ST / "fit.json").exists() else "{}"};', (ST / 'shell.js').read_text()])
+html = (ST / 'page.html').read_text().replace('{{TOKENS}}', NOTES).replace('{{CSS}}', (ST / 'page.css').read_text()).replace('{{THUMB}}', 'data:image/webp;base64,' + __import__('base64').b64encode((ST / 'thumbs.webp').read_bytes()).decode() if (ST / 'thumbs.webp').exists() else '').replace('{{JS}}', js)
+(out / 'animated-assets.html').write_text(html)
+print('animated-assets', len(js), 'chars,', sum(len(l) for _, l in cat), 'assets')
