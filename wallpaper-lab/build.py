@@ -57,12 +57,14 @@ END = 'return api}});'
 parts, cat = [], []
 for f in STUDIO:
     src, own = (d / f'{f}.js').read_text(), (ST / f'{f}.js').read_text()
+    sub = [p.read_text() for p in sorted(ST.glob(f'{f}-*.js'))]  # a scene's viewer file may be split: <scene>-1-name.js ... go in at /*parts*/
+    own = own.replace('/*parts*/', ',\n'.join('(()=>{' + p + '})()' for p in sub))
     assert src.count(END) == 1, f
     cuts = re.search(r'^/\*cut (.*?)\*/$', own, re.M | re.S)  # [[from, to], ...]: parts of the scene the viewer has no use for
     for a, b in (json.loads(cuts[1]) if cuts else []):
         assert src.count(a) == 1, (f, a[:60], src.count(a)); src = src.replace(a, b)
     parts.append(src.replace(END, 'api.studio=(()=>{' + own + '})();return api}});'))
-    L = json.loads(subprocess.run(['node', '-e', own.split('/*----*/')[0] + ';console.log(JSON.stringify(assets.map(({id,name,motions,ground,note})=>({id,name,motions,ground,note}))))'], capture_output=True, text=True, check=True).stdout)
+    L = sum((json.loads(subprocess.run(['node', '-e', o.split('/*----*/')[0] + ';console.log(JSON.stringify(assets.map(({id,name,motions,ground,note})=>({id,name,motions,ground,note}))))'], capture_output=True, text=True, check=True).stdout) for o in sub or [own]), [])
     cat.append([names[f], L])
 th = json.loads((ST / 'thumbs.json').read_text()) if (ST / 'thumbs.json').exists() else []
 js = '\n'.join([(d / f).read_text() for f in ['core.js', 'gfx.js', 'fluid.js']] + parts + [f'const CATALOG={json.dumps(cat)},THUMBS={json.dumps({a: i for i, a in enumerate(th)})},ROWS={-(-len(th) // 10)},FIT={(ST / "fit.json").read_text() if (ST / "fit.json").exists() else "{}"};', (ST / 'shell.js').read_text()])
