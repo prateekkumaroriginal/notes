@@ -3,175 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="description" content="Five interactive ways to paste many screenshots at once from Clipboard Deck.">
-<title>Clipboard Deck: paste many screenshots at once</title>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@94,700&family=Geist:wght@400;700&family=Geist+Mono:wght@400&display=swap">
-<style>/* Cool near-black reading style.
-   Type: sizes divisible by 4 (12 diagrams / 16 / 20 / 24 / 28 / 32 / 40 / 60), weights 400 and 700 only.
-   Layout: content full width up to 1080px; space, not rules, between sections. */
-:root {
-  color-scheme: dark;
-  --bg: #0a0b0d;
-  --surface: #121418;
-  --surface-2: #181b21;
-  --line: #22262d;
-  --ink: #e6e9ee;
-  --body: #b9bec7;
-  --dim: #8b919b;
-  --faint: #767c87;
-  --button-line: #4b525d;
-  --accent: #7ab1ec;
-  --teal: #8fd0c4;
-  --code: #b3c8de;
-  --title: "Archivo", "Geist", ui-sans-serif, system-ui, sans-serif;
-  --font: "Geist", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
-  --mono: "Geist Mono", ui-monospace, "SFMono-Regular", Consolas, monospace;
-  --size-small: 16px;
-  --size-body: 20px;
-  --size-large: 24px;
-  --size-h2: 32px;
-  --size-stat: 40px;
-  --size-h1: 60px;
-}
-* { box-sizing: border-box; }
-html { background: var(--bg); scroll-behavior: smooth; }
-@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
-body {
-  margin: 0;
-  padding-top: env(safe-area-inset-top, 0px);
-  padding-bottom: env(safe-area-inset-bottom, 0px);
-  background: var(--bg);
-  color: var(--body);
-  font: 400 var(--size-body)/1.6 var(--font);
-  -webkit-font-smoothing: antialiased;
-  overflow-wrap: break-word;
-}
-::selection { background: color-mix(in srgb, var(--accent) 35%, transparent); color: var(--ink); }
-a { color: var(--ink); text-decoration-color: var(--button-line); text-underline-offset: 4px; text-decoration-thickness: 1px; }
-a:hover { color: var(--accent); text-decoration-color: currentColor; }
-:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
-strong { color: var(--ink); font-weight: 700; }
-em { font-style: normal; color: var(--ink); }
-
-/* Page column */
-.page {
-  max-width: 1080px;
-  margin: 0 auto;
-  padding-left: max(20px, env(safe-area-inset-left, 0px), 5vw);
-  padding-right: max(20px, env(safe-area-inset-right, 0px), 5vw);
-}
-@media (min-width: 1240px) {
-  .page { padding-left: max(20px, env(safe-area-inset-left, 0px)); padding-right: max(20px, env(safe-area-inset-right, 0px)); }
-}
-
-/* Titles */
-h1, h2, h3 { font-family: var(--title); font-weight: 700; font-stretch: 94%; color: var(--ink); margin: 0; text-wrap: balance; }
-h1 { font-size: var(--size-h1); line-height: 1.07; letter-spacing: -0.02em; }
-h1 .accent { color: var(--accent); }
-h2 { font-size: var(--size-h2); line-height: 1.25; letter-spacing: -0.01em; }
-h3 { font-size: var(--size-large); line-height: 1.33; }
-
-/* Header */
-.hero { padding-block: 80px 40px; display: grid; gap: 24px; }
-.deck { font-size: var(--size-large); line-height: 1.5; margin: 0; }
-.meta { display: flex; flex-wrap: wrap; gap: 4px 24px; font-size: var(--size-small); color: var(--dim); margin: 0; }
-
-.contents { border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); display: flex; flex-wrap: wrap; gap: 0 4px; padding-block: 4px; }
-.contents a { font-size: var(--size-small); color: var(--body); text-decoration: none; padding: 12px; min-height: 44px; display: inline-flex; align-items: center; }
-.contents a:first-child { padding-left: 0; }
-.contents a:hover { color: var(--ink); text-decoration: underline; text-decoration-color: var(--accent); }
-
-/* Sections: separated by space only */
-section { padding-block: 48px; display: grid; grid-template-columns: minmax(0, 1fr); gap: 24px; scroll-margin-top: 16px; min-width: 0; }
-section > h2 { margin-bottom: 4px; }
-p, ul, ol { margin: 0; }
-ul, ol { padding-left: 24px; }
-li + li { margin-top: 8px; }
-li::marker { color: var(--dim); }
-.quiet { font-size: var(--size-small); color: var(--dim); }
-.success { color: var(--teal); }
-
-/* Steps: labeled rows with inner rules only */
-.rows { display: grid; border-top: 1px solid var(--line); }
-.row { display: grid; grid-template-columns: 96px minmax(0, 1fr); gap: 8px 24px; padding-block: 24px; border-bottom: 1px solid var(--line); }
-.row:last-child { border-bottom: 0; }
-.row > .step { font: 400 var(--size-small)/2 var(--mono); color: var(--accent); }
-.row > div { display: grid; gap: 4px; }
-.rows.plain .row { grid-template-columns: minmax(0, 1fr); }
-
-/* Parallel items */
-.grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 32px; }
-.grid.three { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-.grid > div { display: grid; gap: 8px; align-content: start; }
-
-/* Code */
-code { font: 400 var(--size-small)/1.5 var(--mono); color: var(--code); background: var(--surface-2); padding: 2px 6px; overflow-wrap: anywhere; }
-pre { margin: 0; padding: 20px 24px; background: var(--surface); border: 1px solid var(--line); border-left: 2px solid var(--accent); overflow-x: auto; font: 400 var(--size-small)/1.75 var(--mono); color: var(--ink); }
-pre code { font: inherit; color: inherit; background: none; padding: 0; white-space: pre; overflow-wrap: normal; }
-.k { color: var(--accent); }
-.s { color: var(--teal); }
-.c { color: var(--faint); }
-
-/* Tables */
-.table-scroll { overflow-x: auto; border-top: 1px solid var(--line); }
-table { border-collapse: collapse; width: 100%; font-size: var(--size-small); line-height: 1.5; }
-th, td { text-align: left; vertical-align: top; padding: 12px 16px 12px 0; border-bottom: 1px solid var(--line); }
-tr:last-child td { border-bottom: 0; }
-th { font: 400 var(--size-small)/1.5 var(--mono); color: var(--dim); }
-td:first-child { color: var(--ink); }
-
-/* Diagrams */
-figure { margin: 0; display: grid; gap: 12px; min-width: 0; }
-.diagram { overflow-x: auto; background: var(--surface); border: 1px solid var(--line); padding: 24px; }
-.diagram svg { display: block; width: 100%; min-width: 760px; height: auto; }
-figcaption { font-size: var(--size-small); line-height: 1.5; color: var(--dim); }
-.d-box { fill: var(--surface-2); stroke: var(--line); stroke-width: 1.2; }
-.d-box.key { stroke: color-mix(in srgb, var(--accent) 70%, var(--line)); }
-.d-box.ok { stroke: color-mix(in srgb, var(--teal) 70%, var(--line)); }
-.d-title { fill: var(--ink); font: 700 16px var(--font); }
-.d-label { fill: var(--dim); font: 400 12px var(--mono); }
-.d-edge { stroke: var(--accent); stroke-width: 1.6; fill: none; }
-.d-edge.back { stroke: var(--teal); }
-.d-edge.dash { stroke: var(--faint); stroke-dasharray: 5 5; }
-.d-head { fill: var(--accent); }
-.d-head.back { fill: var(--teal); }
-.d-head.dash { fill: var(--dim); }
-
-/* Disclosures */
-details { display: grid; }
-summary { display: flex; align-items: center; gap: 12px; min-height: 44px; list-style: none; cursor: pointer; font-size: var(--size-small); font-weight: 700; color: var(--ink); }
-summary::-webkit-details-marker { display: none; }
-summary::before { content: "+"; width: 16px; text-align: center; color: var(--accent); font: 400 var(--size-large)/1 var(--font); }
-details[open] > summary::before { content: "−"; }
-.problem > summary { color: var(--dim); font-weight: 400; }
-.inset { margin-top: 8px; padding: 16px 20px; background: var(--surface); border-left: 2px solid var(--accent); display: grid; gap: 12px; }
-.evidence { padding-top: 8px; color: var(--body); display: grid; gap: 12px; }
-.source-index { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px 32px; padding-left: 24px; font-size: var(--size-small); }
-
-footer { padding-block: 8px 64px; font-size: var(--size-small); color: var(--faint); display: flex; flex-wrap: wrap; gap: 4px 20px; }
-footer a { color: var(--dim); }
-
-@media (max-width: 680px) {
-  :root { --size-h1: 40px; --size-h2: 28px; --size-stat: 32px; }
-  .hero { padding-block: 48px 32px; gap: 20px; }
-  .contents { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0; }
-  .contents a, .contents a:first-child { padding: 12px 0; }
-  section { padding-block: 32px; gap: 20px; }
-  section > h2 { margin-bottom: 0; }
-  .row { grid-template-columns: minmax(0, 1fr); gap: 4px; padding-block: 16px 20px; }
-  .row > .step { line-height: 1.5; }
-  .grid, .grid.three, .source-index { grid-template-columns: minmax(0, 1fr); gap: 24px; }
-  .diagram { padding: 16px; }
-  pre { padding: 16px; }
-}
-@media print {
-  :root { color-scheme: light; --bg: #fff; --surface: #f2f4f7; --surface-2: #e8ebf0; --line: #d0d5dc; --ink: #0a0b0d; --body: #1d2128; --dim: #4b525d; --faint: #6b717b; --accent: #1f5fa8; --teal: #1d6b5f; --code: #1d2128; }
-  .page { padding: 0; max-width: none; }
-  details::details-content { content-visibility: visible; }
-  details:not([open]) > :not(summary) { display: block; }
-  pre, pre code { white-space: pre-wrap; overflow-wrap: anywhere; }
-}
-
+<title>Clipboard Deck: paste many screenshots</title>
+<style>:root{color-scheme:dark}body{margin:0;background:#0a0b0d;color:#e6e9ee;-webkit-font-smoothing:antialiased}main{max-width:1080px;margin:0 auto;padding:24px max(16px,3vw) 64px}h1{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 .g{--gold:#e7aa3d;--gold2:#f2bc58;--on:#211a0e;--gi:#f2f2f6;--gm:#abadb7;--pop:#1c1e25;--rs:#2b2e37;font:400 14px/1.35 -apple-system,BlinkMacSystemFont,"SF Pro Text",system-ui,sans-serif;display:grid;gap:36px;min-width:0}
 .g *{box-sizing:border-box}
 .g button{font:inherit;color:inherit;background:none;border:0;padding:0;margin:0;cursor:pointer}
@@ -267,53 +100,30 @@ footer a { color: var(--dim); }
 .g .kh{position:absolute;right:16px;top:16px;display:flex;gap:5px;opacity:0;transition:opacity .15s;pointer-events:none;z-index:6}.g .kh.on{opacity:1}
 .g .kh kbd{font:600 15px/1 inherit;font-family:inherit;min-width:34px;height:34px;padding:0 9px;border-radius:8px;background:#f2f2f6;color:#1c1e25;display:grid;place-items:center;box-shadow:0 2px 0 #9a9ca5,0 4px 12px #0007}
 .g .cur{position:absolute;z-index:9;left:0;top:0;width:20px;pointer-events:none;opacity:0;filter:drop-shadow(0 1px 2px #000a)}
-@container (max-width:640px){.g .stage{grid-template-columns:minmax(0,1fr);padding:10px}.g .popup{height:500px}.g .hd{gap:2px}.g .kh{top:auto;bottom:10px;right:10px}.g .hr{flex-wrap:wrap}.g .hr span{flex-basis:50%}.g .stage.q{height:440px}}
+/* tiles */
+.g .tiles{flex:none;display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.g .tiles .gc{transition:none}.g .gc.sel::after{box-shadow:inset 0 0 0 2.5px var(--gold)}.g .gc.foc::after{box-shadow:inset 0 0 0 3px var(--gold),inset 0 0 0 4.5px #fff}
+.g .gc em{position:absolute;left:0;right:0;bottom:0;padding:8px 7px 4px;font:600 11px/1.2 inherit;font-family:inherit;font-style:normal;font-size:11px;color:#ffd58a;background:linear-gradient(#0000,#000c);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.g .gc:hover .bd:empty,.g .gc.sel .bd:empty{opacity:0}.g .rw .bd:empty{opacity:0!important}
+.g .bd.in{position:static;display:none;flex:none}.g .pk .bd.in{display:grid}
+.g .ta{display:flex;gap:3px;visibility:hidden;z-index:2}.g .gc .ta{position:absolute;right:4px;top:4px}
+.g .ta i{width:20px;height:20px;border-radius:5px;display:grid;place-items:center;color:#d7d8df}.g .gc .ta i{background:#1c1e25e0}
+.g .ta i:hover{background:#403a2e;color:var(--gold)}.g [data-i]:hover .ta,.g .rw.sel .ta{visibility:visible}
+.g .pin .ta i.on{visibility:visible;color:var(--gold)}.g .ta i.on path{fill:currentColor}
+.g .dv{flex:none;display:flex;align-items:center;gap:10px;height:26px;color:var(--gm);font-size:12px}.g .dv::before,.g .dv::after{content:"";height:1px;background:#4a4d58;flex:1}.g .dv::before{flex:0 0 12px}.g .dv button{order:3;color:var(--gold);font-size:12px;font-weight:600;padding:4px 8px;border-radius:6px}.g .dv button:hover{background:#403a2e}
+.g .emp{color:var(--gm);text-align:center;padding:70px 20px}
+.g .til .t p{margin:0;padding:4px;font-size:7px;line-height:1.25;color:#f2f2f6;background:#3b3d45;height:100%;overflow:hidden}
+.g .col{display:flex;flex-direction:column;justify-content:space-between;gap:12px;min-width:0;height:528px}.g .col .comp{align-self:stretch}
+.g .big{aspect-ratio:1.5;border-radius:12px;overflow:hidden;background:var(--pop);box-shadow:0 12px 30px #0007,inset 0 0 0 1px #fff2;flex:0 1 auto;min-height:0}.g .big svg{width:100%;height:100%}.g .big p{margin:0;padding:16px;font-size:16px;color:var(--gi);user-select:text}
+.g .pv .kh{top:auto;bottom:84px}
+@container (max-width:640px){.g .stage{grid-template-columns:minmax(0,1fr);padding:10px}.g .popup{height:500px}.g .hd{gap:2px}.g .col{height:auto}.g .kh{top:auto;bottom:10px;right:10px}.g .hr{flex-wrap:wrap}.g .hr span{flex-basis:50%}.g .stage.q{height:440px}}
 @container (max-width:460px){.g .stk,.g .cnt{flex-wrap:wrap}.g .stk .tx,.g .cnt .tx{flex:1 1 110px}.g .stk .go,.g .cnt .go{flex:1 1 90px;justify-content:center}.g .hd b{font-size:16px}.g .hb{width:27px}}
 @media (max-width:600px){.g .gbar{position:static}}
 @media (prefers-reduced-motion:reduce){.g *{animation-duration:.01ms!important;transition-duration:.01ms!important}}
-
-.table-scroll table{min-width:860px}
-@media(max-width:680px){.contents{grid-template-columns:repeat(2,minmax(0,1fr))}}</style>
+</style>
 </head>
 <body>
-<div class="page">
-<header class="hero">
-<h1>Paste many screenshots at once</h1>
-<p class="deck">Pasting 20 screenshots from Clipboard Deck means opening it 20 times today. Here are five ways to do it in one go. Nothing is built yet.</p>
-<nav class="contents" aria-label="Contents"><a href="#variations">Variations</a><a href="#compare">Comparison</a><a href="#delivery">How the images arrive</a><a href="#recommendation">Recommendation</a><a href="#today">Without any change</a></nav>
-</header>
-<main>
-<section id="variations"><h2>Variations</h2><div id="g" class="g"></div></section>
-<section id="compare"><h2>Comparison</h2>
-<div class="table-scroll" tabindex="0"><table>
-<thead><tr><th>Option</th><th>Steps for 20 screenshots</th><th>Best for</th><th>Weak point</th></tr></thead>
-<tbody>
-<tr><td>1. Tick rows</td><td>Open, hold <code>⇧↓</code> (or press <code>⌘A</code>), <code>Return</code></td><td>Any mix of screenshots, including ones far apart</td><td>Only a few rows fit on screen, so long selections scroll</td></tr>
-<tr><td>2. Auto stack</td><td>Open, <code>Return</code></td><td>A run of screenshots taken together</td><td>The app guesses where a run starts and ends</td></tr>
-<tr><td>3. Contact sheet</td><td>Open, switch to the grid, drag, <code>Return</code></td><td>Choosing by eye, with all 20 visible</td><td>Mostly a pointer action, and a second view to maintain</td></tr>
-<tr><td>4. Type a count</td><td>Open, type <code>20</code>, <code>Return</code></td><td>When you know how many you took</td><td>Has to be the latest ones, and you have to count</td></tr>
-<tr><td>5. Paste queue</td><td>Start the queue, then <code>⌘V</code> 20 times</td><td>Typing a note between images, or apps that take one image at a time</td><td>Still 20 key presses, and it takes over <code>⌘V</code> while it runs</td></tr>
-</tbody></table></div>
-<p>Every option pastes oldest first, so the page reads top to bottom in the chat.</p>
-</section>
-<section id="delivery"><h2>How the images arrive</h2>
-<p>This is separate from the design above, and it decides which apps work.</p>
-<div class="rows plain">
-<div class="row"><div><h3>All in one paste</h3><p>The clipboard holds 20 image files, as if they were copied in Finder. It is instant, but the app has to accept several pasted files.</p></div></div>
-<div class="row"><div><h3>One after another</h3><p>Clipboard Deck pastes the first image, waits a moment, then pastes the next. This should work wherever pasting one screenshot works today. It is slower, and it must stop if you switch apps.</p></div></div>
-<div class="row"><div><h3>File paths in terminals</h3><p>Terminals already get a file path for one screenshot. They would get all 20 paths in one paste.</p></div></div>
-</div>
-<p>Neither image method has been tested with 20 screenshots yet. Some chat apps also limit how many images one message can hold, and Clipboard Deck cannot change that.</p>
-</section>
-<section id="recommendation"><h2>Recommendation</h2>
-<p><strong>Build 2 and 1 together.</strong> Auto stack covers 20 screenshots of one page with a single <code>Return</code>. Tick rows covers everything the stack guesses wrong.</p>
-<p>Use one paste where the app accepts it, and one after another where it does not. Test both in the chat apps you use before building the design.</p>
-</section>
-<section id="today"><h2>Without any change</h2>
-<p>Screenshots that macOS saved as files are still in your screenshot folder, which is the Desktop unless you changed it. Select them in Finder and drag them into the chat. Many chat apps accept several files this way.</p>
-</section>
-</main>
-</div>
+<main><h1>Paste many screenshots at once</h1><div id="g" class="g"></div></main>
 <script>(()=>{
 const N=20,root=document.getElementById('g');
 // One long web page; every screenshot is a different slice of it.
@@ -344,9 +154,14 @@ const S=[
 ()=>R(0,0,W,H,'#a8502f')+T(16,76,20,'Letters from the hut','#fff',700)+T(16,96,9,'One short email a month.','#f7dcd0')+R(16,112,176,26,'#fff',5)+R(198,112,64,26,'#f4c665',5)+T(212,129,9,'Join',undefined,700),
 ()=>R(0,0,W,H,'#0d2e2c')+T(16,34,12,'Fernway','#fff',700)+[0,1,2,3].map(i=>T(16+i*70,66,8,['Trails','Huts','Help','About'][i],'#f4c665',700)+lines(16+i*70,78,46,6,'#3d6461')).join('')+R(16,160,268,1,'#3d6461')+T(16,180,7,'Closed in January','#8fb0ac')
 ];
+S.push(()=>hill(0,0,W,H,'#d2c5ea','#7b68a8','#43346b')+T(16,36,17,'Alpine lakes','#2a2146',700),()=>R(0,0,W,H,'#101317')+T(16,30,11,'build passed','#8ee6a2',700)+lines(16,46,240,12,'#39424e'),()=>R(0,0,W,H,'#fff')+R(0,0,70,H,'#eef0f4')+lines(12,24,46,9)+T(86,34,14,'Invoices',undefined,700)+lines(86,52,196,13),()=>hill(0,0,W,H,'#bfe0ee','#5b9a68','#2b5a38'));
+const HD=['Install','Set the region','Add a route','Hut capacity','Seasons','Permissions','Webhooks','Rate limits','Errors','Testing','Exports','Changelog'];
+let doc=R(0,0,W,3000,'#fff');for(let i=0,y=44;y<2900;i++){doc+=T(84,y,12,HD[i%12],undefined,700)+lines(84,y+12,200,4+i%3);y+=30+(4+i%3)*9;if(i%2){doc+=R(84,y,200,46,'#f1f3f6',4)+lines(94,y+10,90+i%4*20,4,'#8fa0b5');y+=66}}
+for(let n=1;n<=24;n++)art+=`<symbol id="al${n}" viewBox="0 0 300 200" preserveAspectRatio="xMidYMid slice"><svg width="300" height="200" viewBox="0 ${(n-1)*112} 300 200">${n==1?`<g id="doc">${doc}</g>`:'<use href="#doc"/>'}</svg>${R(0,0,W,22,'#1d2733')+T(12,15,9,'Fernway docs','#fff',700)+R(0,22,68,178,'#f7f8fa')+lines(12,38,44,12,'#c9d0d8')+R(10,33+Math.floor(n/2)*9,3,12,'#2f8f7f')}</symbol>`;
+const M={v:'sh'};
 S.forEach((f,i)=>art+=`<symbol id="sh${i+1}" viewBox="0 0 300 200" preserveAspectRatio="xMidYMid slice">${f()}</symbol>`);
 root.insertAdjacentHTML('beforebegin',`<svg width="0" height="0" style="position:absolute" aria-hidden="true">${art}</svg>`);
-const shot=n=>`<svg viewBox="0 0 300 200" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Screenshot ${n}"><use href="#sh${n}"/></svg>`;
+const shot=n=>`<svg viewBox="0 0 300 200" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Screenshot ${n}"><use href="#${M.v}${n}"/></svg>`;
 const ic=(d,s=16,st=0)=>`<svg width="${s}" height="${s}" viewBox="0 0 16 16" ${st?`fill="none" stroke="currentColor" stroke-width="${st}" stroke-linecap="round" stroke-linejoin="round"`:'fill="currentColor"'}>${d}</svg>`;
 const p=d=>`<path d="${d}"/>`;
 const I={help:ic(p('M8 1.5a6.5 6.5 0 1 1 0 13 6.5 6.5 0 0 1 0-13Zm-1.8 4.7A1.9 1.9 0 0 1 9.9 7c0 1.5-1.9 1.7-1.9 3.1m0 2.1h.01'),16,1.4),
@@ -364,8 +179,8 @@ const G={speed:1,target:'chat'},all=[];
 const mkEl=h=>{const t=document.createElement('template');t.innerHTML=h.trim();return t.content.firstChild};
 const desc=[...Array(N)].map((_,i)=>N-i);
 const plural=n=>n+' screenshot'+(n==1?'':'s');
-const bar=(c)=>`<button class="ctl" data-c="play">Play</button><button class="ctl" data-c="reset">Reset</button><span class="seg" role="group" aria-label="Paste into"><button data-t="chat">Chat</button><button data-t="term">Terminal</button></span><span class="seg" role="group" aria-label="Speed"><button data-s="0.5">0.5×</button><button data-s="1">1×</button><button data-s="2">2×</button></span>`;
-const paint=(b,o)=>{b.querySelectorAll('[data-t]').forEach(x=>{x.classList.toggle('on',x.dataset.t==o.target);x.setAttribute('aria-pressed',x.dataset.t==o.target)});b.querySelectorAll('[data-s]').forEach(x=>{x.classList.toggle('on',+x.dataset.s==o.speed);x.setAttribute('aria-pressed',+x.dataset.s==o.speed)})};
+const bar=(c)=>`<button class="ctl" data-c="play">Play</button><button class="ctl" data-c="reset">Reset</button><span class="seg" role="group" aria-label="Paste into"><button data-t="chat">Chat</button><button data-t="term">Terminal</button></span><span class="seg" role="group" aria-label="Screenshots"><button data-m="sh">Varied</button><button data-m="al">Alike</button></span><span class="seg" role="group" aria-label="Speed"><button data-s="0.5">0.5×</button><button data-s="1">1×</button><button data-s="2">2×</button></span>`;
+const paint=(b,o)=>{b.querySelectorAll('[data-m]').forEach(x=>{x.classList.toggle('on',x.dataset.m==M.v);x.setAttribute('aria-pressed',x.dataset.m==M.v)});b.querySelectorAll('[data-t]').forEach(x=>{x.classList.toggle('on',x.dataset.t==o.target);x.setAttribute('aria-pressed',x.dataset.t==o.target)});b.querySelectorAll('[data-s]').forEach(x=>{x.classList.toggle('on',+x.dataset.s==o.speed);x.setAttribute('aria-pressed',+x.dataset.s==o.speed)})};
 
 class V{
  constructor(n,name,q){this.n=n;this.speed=1;this.target='chat';this.run=0;
@@ -382,7 +197,7 @@ class V{
  async press(k,fn,ms=420){this.kh(k);await this.wait(ms*.5);fn&&fn();await this.wait(ms*.5);this.kh([])}
  setT(t){this.target=t;const ids=this.ids||[];this.comp.classList.toggle('term',t=='term');this.comp.querySelector('.cl span').textContent=t=='term'?'~ ❯':'Ask anything';this.clearC();this.put(ids,0)}
  clearC(){this.ids=[];this.comp.querySelector('.til').innerHTML='';this.comp.classList.remove('has2')}
- put(ids,gap=35){const t=this.comp.querySelector('.til');ids.forEach((n,i)=>{const x=mkEl('<div class="t"></div>');x.innerHTML=this.target=='term'?`images/${(n*2654435761%4294967296).toString(16).padStart(8,'0')}.png `:shot(n);x.style.animationDelay=i*gap/this.speed+'ms';t.append(x)});this.ids=[...(this.ids||[]),...ids];this.comp.classList.toggle('has2',!!this.ids.length);t.scrollTop=1e5}
+ put(ids,gap=35){const t=this.comp.querySelector('.til');ids.forEach((n,i)=>{const x=mkEl('<div class="t"></div>');x.innerHTML=typeof n=='string'?(this.target=='term'?n+' ':'<p>'+n+'</p>'):this.target=='term'?`images/${(n*2654435761%4294967296).toString(16).padStart(8,'0')}.png `:shot(n);x.style.animationDelay=i*gap/this.speed+'ms';t.append(x)});this.ids=[...(this.ids||[]),...ids];this.comp.classList.toggle('has2',!!this.ids.length);t.scrollTop=1e5}
  popup(x=''){this.p=mkEl(`<div class="popup"><div class="hd"><b>Clipboard Deck</b>${x}${['help','pause','clear','bin','gear'].map(k=>`<button class="hb" tabindex="-1" aria-label="${k}">${I[k]}</button>`).join('')}</div><input class="se" placeholder="Search copied items or nicknames" aria-label="Search" autocomplete="off" spellcheck="false"><div class="ls"></div><div class="ft"><span></span><button class="gh" data-x>Clear</button><button class="go"></button></div></div>`);
   this.st.append(this.p,this.comp);this.ls=this.p.querySelector('.ls');this.se=this.p.querySelector('.se');this.ft=this.p.querySelector('.ft');
   this.p.addEventListener('click',e=>{if(e.detail&&!e.target.closest('.ft'))this.se.focus({preventScroll:true})})}
@@ -395,85 +210,62 @@ class V{
  async play(){this.reset();try{await this.demo()}catch(e){if(e!==0)throw e}}
  key(){return false}
 }
-// 1: tick rows in the list
-class Tick extends V{
- constructor(){super(1,'Tick rows');this.popup();this.items=[TXT[0],...desc,TXT[1],TXT[2]];this.ls.innerHTML=this.items.map(i=>this.row(i)).join('');this.rows=[...this.ls.children];
-  this.ls.onclick=e=>{const r=e.target.closest('.rw');if(!r)return;const i=this.rows.indexOf(r),n=+r.dataset.n;
-   if(n&&(e.metaKey||e.ctrlKey||e.target.closest('.bd')||e.target.closest('.th')||this.pk.size)&&!e.shiftKey){this.pk.has(n)?this.pk.delete(n):this.pk.add(n);this.sel=this.anc=i}
-   else if(e.shiftKey){this.range(this.anc??this.sel,i);this.sel=i}
-   else if(n){this.paste([n]);return}else this.sel=this.anc=i;this.sync()};
-  this.ft.querySelector('.go').onclick=()=>this.paste([...this.pk]);this.ft.querySelector('[data-x]').onclick=()=>{this.pk.clear();this.sync()};this.home();[20,19,18,17].forEach(n=>this.pk.add(n));this.sel=4;this.sync()}
- home(){this.pk=new Set;this.sel=0;this.anc=null;this.ls.scrollTop=0;this.sync()}
- range(a,b){this.pk.clear();for(let i=Math.min(a,b);i<=Math.max(a,b);i++)if(typeof this.items[i]=='number')this.pk.add(this.items[i])}
- sync(){const o=[...this.pk].sort((a,b)=>a-b);this.rows.forEach((r,i)=>{const n=+r.dataset.n,k=o.indexOf(n);r.classList.toggle('sel',i==this.sel);r.classList.toggle('pk',k>=0);const b=r.querySelector('.bd');if(b)b.textContent=k>=0?k+1:''});this.foot(o.length)}
- move(d,s){if(s&&this.anc==null)this.anc=this.sel;this.sel=Math.max(0,Math.min(this.items.length-1,this.sel+d));if(s)this.range(this.anc,this.sel);else this.anc=null;this.sync();this.show(this.rows[this.sel])}
- key(e){if(e.target.closest('button'))return;const k=e.key;if(k=='ArrowDown'||k=='ArrowUp')this.move(k=='ArrowDown'?1:-1,e.shiftKey);else if(k=='Enter')this.pk.size?this.paste([...this.pk]):typeof this.items[this.sel]=='number'&&this.paste([this.items[this.sel]]);else if(k=='a'&&(e.metaKey||e.ctrlKey)&&!this.se.value){desc.forEach(n=>this.pk.add(n));this.sync()}else if(k=='Escape'&&this.pk.size){this.pk.clear();this.sync()}else return;return true}
- async demo(){await this.wait(500);await this.press(['↓'],()=>this.move(1));this.kh(['⇧','↓']);for(let i=0;i<19;i++){await this.wait(i<3?260:80);this.move(1,true)}await this.wait(500);await this.press(['↩'],()=>this.paste([...this.pk]),600)}
-}
-// 2: screenshots taken together become one row
-class Stack extends V{
- constructor(){super(2,'Auto stack');this.popup();
-  this.ls.onclick=e=>{const c=e.target.closest('.gc');if(c){const n=+c.dataset.n;this.off.has(n)?this.off.delete(n):this.off.add(n);this.draw();return}if(e.target.closest('.chv')){this.open=!this.open;this.draw();return}const r=e.target.closest('.rw');if(!r)return;this.sel=+r.dataset.i;this.draw();if(r.matches('.stk'))this.paste(this.ids2())};this.home()}
- ids2(){return desc.filter(n=>!this.off.has(n))}
- home(){this.off=new Set;this.open=false;this.sel=0;this.draw();this.ls.scrollTop=0}
- draw(){const n=this.ids2().length;const list=['stack',...TXT,'git log --oneline','Trail map colours: #2f8f7f, #e08a3c'];const y=this.ls.scrollTop;
-  this.ls.innerHTML=list.map((t,i)=>t=='stack'?`<div class="rw stk ${this.sel==0?'sel':''} ${this.open?'open':''}" data-i="0"><div class="fan">${[18,19,20].map(k=>`<div class="th">${shot(k)}</div>`).join('')}</div><div class="tx">${plural(n)}</div><button class="chv" tabindex="-1" aria-label="Show screenshots" aria-expanded="${this.open}">${I.chev}</button><button class="go" tabindex="-1">Paste <kbd>↩</kbd></button></div>${this.open?`<div class="kids">${desc.slice().reverse().map(k=>{const o=this.off.has(k);return`<div class="gc ${o?'off':'pk'}" data-n="${k}">${shot(k)}<span class="bd">${o?'':this.ids2().reverse().indexOf(k)+1}</span></div>`}).join('')}</div>`:''}`:this.row(t,this.sel==i?'sel':'').replace('data-txt',`data-i="${i}"`)).join('');this.ls.scrollTop=y}
- key(e){if(e.target.closest('button'))return;const k=e.key;if(k=='ArrowDown'||k=='ArrowUp'){this.sel=Math.max(0,Math.min(5,this.sel+(k=='ArrowDown'?1:-1)));this.draw()}else if((k=='ArrowRight'||k=='ArrowLeft')&&!this.se.value&&this.sel==0){this.open=k=='ArrowRight';this.draw()}else if(k=='Enter'){if(this.sel==0)this.paste(this.ids2())}else return;return true}
- async demo(){await this.wait(700);await this.press(['→'],()=>{this.open=true;this.draw()},700);await this.wait(900);await this.press(['←'],()=>{this.open=false;this.draw()},600);await this.press(['↩'],()=>this.paste(this.ids2()),600)}
-}
-// 3: all screenshots at once, drag across them
-class Sheet extends V{
- constructor(){super(3,'Contact sheet');this.popup(`<button class="hb gt on" tabindex="-1" aria-label="Screenshot grid" aria-pressed="true">${I.grid}</button>`);this.se.placeholder='Search screenshots by nickname';
-  this.gridOn=true;this.p.querySelector('.gt').onclick=()=>{this.gridOn=!this.gridOn;this.build()};
-  this.ft.querySelector('.go').onclick=()=>this.paste([...this.pk]);this.ft.querySelector('[data-x]').onclick=()=>{this.pk.clear();this.sync()};
-  this.cur=mkEl('<svg class="cur" viewBox="0 0 20 24"><path d="M3 2v17l4.4-4 2.8 6.6 3-1.3L10.400 14H16Z" fill="#111" stroke="#fff" stroke-width="1.5"/></svg>');this.st.append(this.cur);
-  this.ls.onpointerdown=e=>{if(!this.gridOn||e.button)return;const q=this.pt(e);this.d={q,base:e.shiftKey||e.metaKey?new Set(this.pk):new Set,n:+e.target.closest('.gc')?.dataset.n,m:false,add:e.metaKey};this.ls.setPointerCapture(e.pointerId)};
-  this.ls.onpointermove=e=>{if(!this.d)return;const q=this.pt(e);if(!this.d.m&&Math.hypot(q.x-this.d.q.x,q.y-this.d.q.y)<5)return;this.d.m=true;this.lasso(this.d.q,q,this.d.base)};
-  this.ls.onpointerup=()=>{const d=this.d;this.d=null;this.unl();if(d&&!d.m&&d.n){this.pk.has(d.n)?this.pk.delete(d.n):this.pk.add(d.n);this.sel=d.n-1;this.sync()}};this.ls.onpointercancel=()=>{this.d=null;this.unl()};
-  this.ls.onclick=e=>{if(this.gridOn)return;const n=+e.target.closest('.rw')?.dataset.n;if(n)this.paste([n])};
-  this.home();[6,7,8,10,11,12].forEach(n=>this.pk.add(n));this.sync()}
- pt(e){const r=this.ls.getBoundingClientRect();return{x:e.clientX-r.left,y:e.clientY-r.top+this.ls.scrollTop}}
- build(){const b=this.p.querySelector('.gt');b.classList.toggle('on',this.gridOn);b.setAttribute('aria-pressed',this.gridOn);this.ls.classList.toggle('gr',this.gridOn);this.ls.style.display=this.gridOn?'grid':'';this.ls.innerHTML=this.gridOn?desc.slice().reverse().map(n=>`<div class="gc" data-n="${n}">${shot(n)}<span class="bd"></span></div>`).join(''):[TXT[0],...desc].map(i=>this.row(i)).join('');this.cs=this.gridOn?[...this.ls.children]:[];this.pk.clear();this.sync()}
- home(){this.pk=new Set;this.sel=0;this.anc=null;this.gridOn=true;this.build();this.ls.scrollTop=0}
- lasso(a,b,base){const x=Math.min(a.x,b.x),y=Math.min(a.y,b.y),w=Math.abs(a.x-b.x),h=Math.abs(a.y-b.y);if(!this.lz){this.lz=mkEl('<div class="las"></div>');this.ls.append(this.lz)}Object.assign(this.lz.style,{left:x+'px',top:y+'px',width:w+'px',height:h+'px'});this.pk=new Set(base);this.cs.forEach((c,i)=>{if(c.offsetLeft<x+w&&c.offsetLeft+c.offsetWidth>x&&c.offsetTop<y+h&&c.offsetTop+c.offsetHeight>y)this.pk.add(i+1)});this.sync()}
- unl(){this.lz?.remove();this.lz=null}
- stop(){super.stop();if(this.ls)this.unl()}
- sync(){const o=[...this.pk].sort((a,b)=>a-b);this.cs.forEach((c,i)=>{const k=o.indexOf(i+1);c.classList.toggle('pk',k>=0);c.classList.toggle('sel',i==this.sel&&this.kb);c.querySelector('.bd').textContent=k>=0?k+1:''});this.foot(o.length)}
- key(e){if(e.target.closest('button')||!this.gridOn)return;const d={ArrowRight:1,ArrowLeft:-1,ArrowDown:4,ArrowUp:-4}[e.key];if(d&&!this.se.value){this.kb=true;if(e.shiftKey&&this.anc==null)this.anc=this.sel;this.sel=Math.max(0,Math.min(N-1,this.sel+d));if(e.shiftKey){this.pk.clear();for(let i=Math.min(this.anc,this.sel);i<=Math.max(this.anc,this.sel);i++)this.pk.add(i+1)}else this.anc=null;this.sync();this.show(this.cs[this.sel])}else if(e.key=='Enter')this.paste(this.pk.size?[...this.pk]:[this.sel+1]);else if(e.key=='a'&&(e.metaKey||e.ctrlKey)&&!this.se.value){desc.forEach(n=>this.pk.add(n));this.sync()}else if(e.key=='Escape'&&this.pk.size){this.pk.clear();this.sync()}else return;return true}
- async demo(){await this.wait(500);const s=this.st.getBoundingClientRect(),l=this.ls.getBoundingClientRect(),ox=l.left-s.left,oy=l.top-s.top;const last=this.cs[N-1],a={x:3,y:3},b={x:last.offsetLeft+last.offsetWidth-14,y:Math.min(last.offsetTop+last.offsetHeight-14,l.height-6)};const at=q=>{this.cur.style.opacity=1;this.cur.style.transform=`translate(${ox+q.x}px,${oy+q.y}px)`};at(a);await this.wait(400);for(let i=1;i<=45;i++){const t=i/45,k=t*t*(3-2*t),q={x:a.x+(b.x-a.x)*Math.min(1,k*1.25),y:a.y+(b.y-a.y)*k};at(q);this.lasso(a,q,new Set);await this.wait(26)}await this.wait(350);this.unl();this.cur.style.opacity=0;await this.press(['↩'],()=>this.paste([...this.pk]),700)}
-}
-// 4: type how many you want
-class Count extends V{
- constructor(){super(4,'Type a count');this.popup();this.se.oninput=()=>{this.stop();this.draw()};
-  this.ls.onclick=e=>{const s=e.target.closest('[data-d]');if(s){this.set(this.num()+ +s.dataset.d);return}if(e.target.closest('.cnt')){this.paste(this.last());return}const n=+e.target.closest('.rw')?.dataset.n;if(n)this.paste([n])};this.home();this.set(6)}
- num(){const m=/^\s*(\d{1,2})\s*$/.exec(this.se.value);return m?Math.min(N,+m[1]):0}
- last(){return desc.slice(0,this.num())}
- set(n){this.se.value=Math.max(1,Math.min(N,n));this.draw()}
- home(){this.se.value='';this.sel=0;this.draw();this.ls.scrollTop=0}
- draw(){const n=this.num(),had=!!this.ls.querySelector('.cnt'),y=this.ls.scrollTop,f=desc.slice(0,n).slice(0,3).reverse();const q=this.se.value.trim().toLowerCase();
-  let it=[TXT[0],...desc,TXT[1],TXT[2]];if(q&&!n)it=it.filter(i=>typeof i=='string'?i.toLowerCase().includes(q):'screenshot'.includes(q));this.items=it;this.sel=Math.min(this.sel,Math.max(0,it.length-1));
-  this.ls.innerHTML=(n?`<div class="rw cnt" ${had?'style="animation:none"':''}><div class="fan">${f.map(k=>`<div class="th">${shot(k)}</div>`).join('')}</div><div class="tx">Last ${n==1?'screenshot':plural(n)}</div><div class="stp"><button data-d="-1" tabindex="-1" aria-label="One fewer">−</button><button data-d="1" tabindex="-1" aria-label="One more">+</button></div><button class="go" tabindex="-1">Paste <kbd>↩</kbd></button></div>`:'')+it.map((i,x)=>this.row(i,n?(typeof i=='number'&&i>N-n?'inr':'dim'):x==this.sel?'sel':'')).join('');this.ls.scrollTop=y}
- key(e){if(e.target.closest('button'))return;const n=this.num(),k=e.key;if(k=='ArrowUp'||k=='ArrowDown'){const d=k=='ArrowDown'?1:-1;if(n)this.set(n+d);else{this.sel=Math.max(0,Math.min(this.items.length-1,this.sel+d));this.draw();this.show(this.ls.children[this.sel])}}else if(k=='Enter')n?this.paste(this.last()):typeof this.items[this.sel]=='number'&&this.paste([this.items[this.sel]]);else if(k=='Escape'&&this.se.value){this.se.value='';this.draw()}else return;return true}
- async demo(){await this.wait(700);await this.press(['2'],()=>{this.se.value='2';this.draw()},600);await this.press(['0'],()=>{this.se.value='20';this.draw()},600);await this.wait(700);await this.press(['↩'],()=>this.paste(this.last()),600)}
-}
-// 5: popup is gone; every ⌘V pastes the next one
-class Queue extends V{
- constructor(){super(5,'Paste queue',true);this.hud=mkEl(`<div class="hud"><div class="film"><div class="trk">${desc.slice().reverse().map(n=>`<div class="th" data-n="${n}">${shot(n)}</div>`).join('')}</div></div><div class="hr"><b></b><span>⌘V pastes the next one</span><button class="gh" data-k>Skip</button><button class="gh" data-e>Stop</button><button class="go">Paste the rest</button></div></div>`);
-  this.st.append(this.hud,this.comp);this.trk=this.hud.querySelector('.trk');this.trk.onclick=e=>{const n=+e.target.closest('.th')?.dataset.n;if(n){this.i=n-1;this.sync()}};
-  this.hud.querySelector('[data-k]').onclick=()=>{this.i++;this.sync()};this.hud.querySelector('[data-e]').onclick=()=>{this.i=N;this.sync()};this.hud.querySelector('.go').onclick=()=>this.play2();this.home();this.put([1,2,3],0);this.i=3;this.sync()}
- home(){this.i=0;clearTimeout(this.ro);this.sync()}
- sync(){[...this.trk.children].forEach((c,i)=>{c.classList.toggle('now',i==this.i);c.classList.toggle('done',i<this.i)});this.trk.style.transform=`translateX(${-(Math.min(this.i,N-1)*84+38)}px)`;this.hud.querySelector('b').textContent=`${Math.min(this.i+1,N)} of ${N}`;const end=this.i>=N;this.hud.classList.toggle('shut',end);clearTimeout(this.ro);if(end)this.ro=setTimeout(()=>{this.clearC();this.home()},2600/this.speed)}
- next(){if(this.i>=N)return;this.put([this.i+1],0);this.i++;this.sync()}
- async play2(){this.stop();try{while(this.i<N){this.next();await this.wait(110)}}catch(e){if(e!==0)throw e}}
- key(e){if((e.metaKey||e.ctrlKey)&&e.key.toLowerCase()=='v'){this.next();return true}if(e.key=='Escape'){this.i=N;this.sync();return true}}
- async demo(){await this.wait(600);for(let i=0;i<N;i++)await this.press(['⌘','V'],()=>this.next(),i<4?520:200)}
-}
 function ctl(e,vs,b){const x=e.target.closest('button');if(!x)return;const d=x.dataset;
  if(d.t)vs.forEach(v=>{v.target=d.t;v.setT(d.t);paint(v.b,v)});if(d.s)vs.forEach(v=>{v.speed=+d.s;paint(v.b,v)});
+ if(d.m){M.v=d.m;document.querySelectorAll('.g use').forEach(u=>u.setAttribute('href',u.getAttribute('href').replace(/#(sh|al)/,'#'+d.m)));all.forEach(v=>paint(v.b,v));paint(gb,G)}
  if(b==gb){if(d.t)G.target=d.t;if(d.s)G.speed=+d.s;paint(gb,G)}
  if(d.c=='play')vs.forEach(v=>v.play());if(d.c=='reset')vs.forEach(v=>v.reset())}
 const gb=mkEl(`<div class="bar gbar">${bar().replace('>Play<','>Play all<').replace('>Reset<','>Reset all<')}</div>`);root.append(gb);gb.onclick=e=>ctl(e,all,gb);
-[Tick,Stack,Sheet,Count,Queue].forEach(C=>new C);paint(gb,G);all.forEach(v=>paint(v.b,v));
+// Screenshots sit four across inside the normal list.
+const NICK={8:'pricing'};
+class Tiles extends V{
+ constructor(n,name,o={}){super(n,name);this.o=o;this.popup();this.p.querySelector('.ft').insertAdjacentHTML('beforebegin','');
+  if(o.preview){this.st.classList.add('pv');const c=mkEl('<div class="col"><div class="big"></div></div>');this.st.append(c);c.append(this.comp);this.big=c.firstChild}
+  this.cur=mkEl('<svg class="cur" viewBox="0 0 20 24"><path d="M3 2v17l4.4-4 2.8 6.6 3-1.3L10.4 14H16Z" fill="#111" stroke="#fff" stroke-width="1.5"/></svg>');this.st.append(this.cur);
+  this.ft.querySelector('.go').onclick=()=>this.go();this.ft.querySelector('[data-x]').onclick=()=>{this.pk.clear();this.anc=null;this.sync()};
+  this.se.oninput=()=>{this.stop();this.pk.clear();this.at=0;this.anc=null;this.draw()};
+  const L=this.ls,hit=e=>e.target.closest('[data-i]');
+  L.addEventListener('click',e=>{if(this.ate){this.ate=false;return}const b=e.target.closest('[data-upto]'),a=e.target.closest('[data-a]'),h=hit(e);
+   if(b){this.range(0,+b.dataset.upto);this.at=0;this.anc=0;this.sync();return}if(!h)return;const i=+h.dataset.i;
+   if(a){const it=this.en[i];if(a.dataset.a=='pin')it.pin=!it.pin;else it.gone=true;this.pk.clear();this.draw();return}
+   if(e.shiftKey){this.range(this.anc??0,i);this.anc=this.anc??0}
+   else if(e.metaKey||e.ctrlKey||(this.pk.size&&!o.drag)){this.pk.has(i)?this.pk.delete(i):this.pk.add(i);this.at=this.anc=i}
+   else if(o.drag){this.pk.clear();this.at=this.anc=i}
+   else{this.paste2([i]);return}
+   this.sync()});
+  if(o.drag){L.addEventListener('dblclick',e=>{const h=hit(e);if(h)this.paste2([+h.dataset.i])});
+   L.addEventListener('pointerdown',e=>{const h=hit(e);if(!h||e.button||e.shiftKey||e.metaKey||e.ctrlKey||e.pointerType=='touch'||e.target.closest('[data-a]'))return;this.d={i:+h.dataset.i,x:e.clientX,y:e.clientY,on:false}});
+   const mv=e=>{const d=this.d;if(!d)return;if(!d.on){if(Math.hypot(e.clientX-d.x,e.clientY-d.y)<5)return;d.on=true}const r=L.getBoundingClientRect();if(e.clientY>r.bottom-58)L.scrollTop+=12;else if(e.clientY<r.top+16)L.scrollTop-=12;const t=document.elementFromPoint(e.clientX,e.clientY)?.closest('[data-i]');if(t&&L.contains(t)){this.range(d.i,+t.dataset.i);this.at=+t.dataset.i;this.sync()}};
+   const up=()=>{if(this.d?.on){this.anc=this.d.i;this.ate=true;setTimeout(()=>this.ate=false)}this.d=null};addEventListener('pointermove',mv);addEventListener('pointerup',up);addEventListener('pointercancel',up)}
+  if(o.preview){L.addEventListener('pointermove',e=>{const h=hit(e);this.look(h?+h.dataset.i:this.at)});L.addEventListener('pointerleave',()=>this.look(this.at))}
+  this.home();if(o.start)o.start(this)}
+ fresh(){return [...desc.map(n=>({n})),{d:'Last paste'},{t:'Check the spacing on each of these sections'},{t:'https://fernway.example/huts'},{d:'25 min earlier'},{n:21},{n:22},{n:23},{t:'npm run build'},{n:24}]}
+ home(){this.src=this.fresh();this.pk=new Set;this.at=0;this.anc=null;this.se.value='';this.draw();this.ls.scrollTop=0}
+ range(a,b){this.pk.clear();for(let i=Math.min(a,b);i<=Math.max(a,b);i++)this.pk.add(i)}
+ acts(it){return`<div class="ta"><i data-a="pin" class="${it.pin?'on':''}">${I.pin}</i><i data-a="arch">${I.arch}</i></div>`}
+ draw(){const q=this.se.value.trim().toLowerCase(),list=this.src.filter(x=>!x.gone&&(!q||x.d||(x.t||NICK[x.n]||'').toLowerCase().includes(q)));
+  this.en=[];let h='',run=[];const flush=()=>{if(run.length>1)h+=`<div class="tiles">${run.map(([it,i])=>`<div class="gc" data-i="${i}">${shot(it.n)}<span class="bd"></span>${NICK[it.n]?`<em>${NICK[it.n]}</em>`:''}${this.acts(it)}</div>`).join('')}</div>`;else run.forEach(([it,i])=>h+=`<div class="rw" data-i="${i}"><div class="th">${shot(it.n)}<span class="bd"></span></div><div class="tx">${NICK[it.n]||'Screenshot'}</div>${this.acts(it)}</div>`);run=[]};
+  list.forEach((it,x)=>{if(it.d){flush();if(this.en.length&&list[x+1]&&!list[x+1].d)h+=`<div class="dv"><span>${it.d}</span><button data-upto="${this.en.length-1}" tabindex="-1">Select these</button></div>`;return}const i=this.en.push(it)-1;if(it.n)run.push([it,i]);else{flush();h+=`<div class="rw" data-i="${i}"><span class="bd in"></span><div class="tx">${it.t}</div>${this.acts(it)}</div>`}});flush();
+  this.ls.innerHTML=h||'<div class="emp">No copied items match this search.</div>';this.el2=[...this.ls.querySelectorAll('[data-i]')];this.at=Math.max(0,Math.min(this.at,this.en.length-1));this.sync()}
+ sync(){const o=[...this.pk].sort((a,b)=>b-a);this.el2.forEach((c,i)=>{const k=o.indexOf(i);c.classList.toggle('pk',k>=0);c.classList.toggle('sel',i==this.at&&!o.length);c.classList.toggle('foc',i==this.at&&o.length>0);c.classList.toggle('pin',!!this.en[i].pin);c.querySelector('.bd').textContent=k>=0?k+1:''});this.foot(o.length);this.look(this.at)}
+ look(i){if(!this.big||this.lk===i+M.v+this.en.length)return;this.lk=i+M.v+this.en.length;const it=this.en[i];this.big.innerHTML=it?.n?shot(it.n):`<p>${it?it.t:''}</p>`}
+ go(){this.paste2(this.pk.size?[...this.pk]:[this.at])}
+ paste2(ix){ix=ix.filter(i=>this.en[i]);if(!ix.length)return;this.p.classList.add('shut');this.clearC();this.put(ix.sort((a,b)=>b-a).map(i=>this.en[i].n||this.en[i].t),45);clearTimeout(this.ro);this.ro=setTimeout(()=>{this.p.classList.remove('shut');this.home()},2800/this.speed)}
+ move(k){const c=this.el2[this.at];if(!c)return;if(k=='ArrowLeft'||k=='ArrowRight')this.at=Math.max(0,Math.min(this.en.length-1,this.at+(k=='ArrowRight'?1:-1)));else{const dn=k=='ArrowDown',r=c.getBoundingClientRect(),cx=r.left+Math.min(r.width/2,50);let best=null;this.el2.forEach((x,i)=>{const s=x.getBoundingClientRect();if(dn?s.top<r.top+5:s.top>r.top-5)return;const dy=Math.abs(s.top-r.top),dx=Math.abs(s.left+Math.min(s.width/2,50)-cx),v=dy*1000+dx;if(!best||v<best[0])best=[v,i]});if(best)this.at=best[1]}}
+ key(e){if(e.target.closest('button'))return;const k=e.key;if(/^Arrow/.test(k)){if((k=='ArrowLeft'||k=='ArrowRight')&&this.se.value)return;if(e.metaKey||e.altKey||e.ctrlKey)return;const f=this.at;this.move(k);if(e.shiftKey){this.anc=this.anc??f;this.range(this.anc,this.at)}else{this.pk.clear();this.anc=this.at}this.sync();this.show(this.el2[this.at]);return true}
+  if(k=='Enter'){this.go();return true}if(k=='Escape'&&(this.pk.size||this.se.value)){if(this.pk.size)this.pk.clear();else{this.se.value='';this.draw()}this.anc=null;this.sync();return true}}
+ show(el){if(!el)return;const l=this.ls,r=el.getBoundingClientRect(),b=l.getBoundingClientRect(),pad=this.pk.size?60:4;if(r.top<b.top)l.scrollTop-=b.top-r.top+4;else if(r.bottom>b.bottom-pad)l.scrollTop+=r.bottom-b.bottom+pad}
+ mouse(el,fx=.55,fy=.6){const s=this.st.getBoundingClientRect(),r=el.getBoundingClientRect();this.cur.style.opacity=1;this.cur.style.transition=`transform ${.5/this.speed}s cubic-bezier(.3,.7,.2,1)`;this.cur.style.transform=`translate(${r.left-s.left+r.width*fx}px,${r.top-s.top+r.height*fy}px)`}
+ async demo(){const o=this.o;this.mouse(this.el2[2]);await this.wait(500);
+  if(o.drag){this.mouse(this.el2[0]);await this.wait(650);for(const i of [1,2,3,7,11,15,19]){this.mouse(this.el2[i]);await this.wait(230);this.range(0,i);this.at=i;this.sync()}await this.wait(300)}
+  else if(o.preview){for(const i of [0,6,11,12]){this.mouse(this.el2[i]);await this.wait(450);this.look(i);await this.wait(350)}const b=this.ls.querySelector('[data-upto]');this.mouse(b);await this.wait(650);this.range(0,+b.dataset.upto);this.sync();await this.wait(300)}
+  else{this.mouse(this.el2[19]);await this.wait(650);await this.press(['⇧','Click'],()=>{this.range(0,19);this.sync()},700)}
+  await this.wait(700);this.cur.style.opacity=0;await this.press(['↩'],()=>this.go(),600)}
+}
+new Tiles(6,'Shift-click',{start(v){v.range(0,11);v.at=11;v.sync()}});
+new Tiles(7,'Drag across',{drag:true,start(v){v.range(4,14);v.at=14;v.sync()}});
+new Tiles(8,'Large preview',{preview:true});
+paint(gb,G);all.forEach(v=>paint(v.b,v));
 window.__all=all;
 })();
 </script>
