@@ -260,7 +260,9 @@ const ease=(o,k,to,w,dt)=>{const v=k+'_v',e=(o[k]??to)-to,u=o[v]||0,E=exp(-w*dt)
 const aside=(o,a,lim=1.9)=>{let d=angd(a,o.hb??o.hd);if(abs(d)>2&&(o.sd||0)*d<0)d=-d;if(abs(d)>.2)o.sd=sign(d);return clamp(d,-lim,lim)};
 /* o.hd is only where it wants to face; the body comes round in its own time */
 function turn(o,a){o.hd=a;return abs(angd(a,o.hb??a))}
-function walkTo(o,x,z,v,dt){const dx=x-o.x,dz=z-o.z,d=hypot(dx,dz);if(d>.03){const e=turn(o,atan2(dz,dx)+(o.av||0));o.vt=v*mix(1,.10,smooth(.38,1.6,e))*min(1,d*4+.25)}return d}
+/* comes round in a tight curve, walking, wherever there is dry and empty ground ahead; else on the spot */
+const roomy=(o,d)=>{const h=o.hb??o.hd,c=cos(h),n=sin(h),r=.62*(o.s||.4);if(min(nt(o.x+c*r*1.5,o.z+n*r*1.5),nt(o.x+c*r*2.2,o.z+n*r*2.2))<.035)return 0;let k=smooth(.40,.85,d);for(const q of[...herd,cat])if(q&&q!==o){const x=q.x-o.x-c*r,z=q.z-o.z-n*r;k=min(k,smooth(.45,.85,hypot(x,z)))}return k};
+function walkTo(o,x,z,v,dt){const dx=x-o.x,dz=z-o.z,d=hypot(dx,dz);if(d>.03){const e=turn(o,atan2(dz,dx)+(o.av||0));o.rm=(o.rm||0)+((e>.4?roomy(o,d):o.rm||0)-(o.rm||0))*(1-exp(-dt*5));o.vt=v*mix(1,mix(.10,.56,o.rm),smooth(.38,1.6,e))*min(1,d*4+.25)}return d}
 /* walks to a place in a curve that ends facing the right way, steps round for what is left; true once it stands there */
 function arrive(o,s,v,dt){if(o.at!==s||hypot(s.x-o.x,s.z-o.z)>.45)o.at=null;const d=hypot(s.x-o.x,s.z-o.z);if(!o.at){const l=clamp(d*.42-.05,0,.36);walkTo(o,s.x-cos(s.a)*l,s.z-sin(s.a)*l,v*min(1,d*3+.3),dt);/* Blend out the bearing to the point before it swings past the nose. */
  const da=angd(s.a,o.hd);o.hd+=da*smooth(.30,.09,d)*smooth(1.3,.55,abs(da));if(d<.09)o.at=s;return false}o.vt=0;if(d>1e-4){const k=min(d,dt*min(.10,d*2))/d;o.x+=(s.x-o.x)*k;o.z+=(s.z-o.z)*k}return turn(o,s.a)<.16&&d<(s.act==='drink'?.012:.05)}
