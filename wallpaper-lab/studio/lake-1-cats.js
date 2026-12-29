@@ -364,12 +364,20 @@ function skeleton(c,q,dt){const J=c.J,M=c.M,S=c.sg||0;
   const al=max(e[0],asin(clamp((.026-p[1])/l,-1,.9))),yy=e[2],o=[J.tb[0]-i*l,J.tb[1],0],m=M4.mul(ry([0,0,0],yy+(q.bw||0)),rz([0,0,0],-al)),qv=mdir(m,o);m[12]=p[0]-qv[0];m[13]=p[1]-qv[1];m[14]=p[2]-qv[2];M[TL+i]=m;p=mP(m,[o[0]-l,o[1],0]);}
  /* to rows, turned to the heading */const W=c.pit?mm(ry([0,0,0],c.hd),rz([0,0,0],c.pit)):ry([0,0,0],c.hd),out=c.out;for(let i=0;i<BN;i++){const m=M4.mul(W,M[i]);for(let r=0;r<3;r++)for(let k=0;k<4;k++)out[i*12+r*4+k]=m[k*4+r]}c.W=W}
 /* ---------- feet: each stays where it was set down until the stride, or an uncomfortable stance, lifts it. Kept in the body's own frame, so the ground slides and turns under it */
-function feet(c,q,dt){const J=c.J,v=c.v,wv=c.wv,w=wv*dt,mv=p=>{const x=p[0]-v*dt,z=p[2];p[0]=x-z*w;p[2]=z+x*w},fq=c.fq=v/max(.2,q.st),go=v>.12;c.ph=(c.ph+dt*fq)%1;let air=0;for(const f of c.ft)air+=f.u>=0?1:0;
+function feet(c,q,dt,H){const J=c.J,v=c.v,wv=c.wv,w=wv*dt,C=cos(w),N=sin(w),dx=v*dt+(H?H.lx:0),dz=H?H.lz:0;
+ /* Carry both the support and the start of a swing through the inverse body motion. */
+ const s0=c.W?c.W[1]:0,c0=sqrt(1-s0*s0),s1=sin(c.pit||0),c1=cos(c.pit||0);
+ const mv=p=>{const x=p[0]*c0-p[1]*s0,z=p[2];p[0]=(x*C-z*N-dx+p[1]*s1)/c1;p[2]=z*C+x*N-dz},fq=c.fq=max(v/max(.2,q.st),min(1.65,abs(wv)*1.25)),go=v>.12||abs(wv)>.14;
+ if(go&&!c.walking&&abs(wv)>.12){const i=wv<0?0:1;c.ph=(c.of[i]+q.du)%1;c.ft[i].pp=0}
+ c.walking=go;c.ph=(c.ph+dt*fq)%1;let air=0;for(const f of c.ft)air+=f.u>=0?1:0;
  for(let i=0;i<4;i++){const f=c.ft[i],fr=i<2,s=i%2?-1:1,L=fr?J.F:J.H,hx=L[3][0]+(fr?q.fx+s*q.fs:q.hx+s*q.hs),hz=s*L[3][2]*(fr?q.fw:q.hw)-(fr?.40:-.36)*clamp(c.wv,-1,1)*.19;mv(f.p);if(f.u>=0){if(!f.d)mv(f.a);else if(f.u<.12)f.a[0]-=v*dt*.8}
   const pp=((c.ph-c.of[i])%1+1)%1,sw=1-q.du,ds=hypot(f.p[0]-hx,f.p[2]-hz);
-  if(f.u<0){const st=f.str>(go&&v>3?.10:.012)?!q.lock:go?pp>=q.du&&(f.pp<q.du||ds>.12)&&pp<q.du+sw*.5:ds>.055&&air<(q.quick>.5?2:1)&&c.rest>.05;if((st&&!c.jump)||f.kick){f.u=0;f.a=[...f.p];f.d=f.kick||0;f.kick=0;f.go=go||f.d?1:0;f.hv=0;f.nw=1;air++;c.rest=0}}
-  f.pp=pp;if(f.u>=0){f.u+=f.d?dt/f.d:go?dt*fq/sw:q.freeze>.5?0:dt/.40;const u=min(1,f.u),left=f.d?(1-u)*f.d:go?(1-u)*sw/fq:0,h0=go&&!f.d?q.du/fq*.5*smooth(.1,.4,v):0,hv=f.hv=f.nw?h0:q.freeze>.5?f.hv:f.hv+(h0-f.hv)*min(1,dt*9),tx=hx+(f.d?f.dx||0:v*hv+hz*wv*hv),tz=hz-hx*wv*hv,e=(f.nw=0,1)&&f.d&&fr?smooth(0,.62,u):smooth(.04,.97,u);f.p[0]=mix(f.a[0],tx,e)+(f.d?(fr?.22:-.26*(1-smooth(.35,.75,u)))*bump(u):0);f.p[2]=mix(f.a[2],tz,e)-s*q.tuckz*bump(u);
-   const lift=(f.go?(fr?q.lf:q.lh):.055)*pow(max(0,sin(PI*pow(u,.80))),1.15);f.p[1]=.035+lift+(f.d?c.hop*smooth(0,.12,u)*smooth(1,.9,u):0);const fo=bump(pow(u,.72)*1.02);f.cu=(f.go?(fr?q.cf:q.ch):.45)*fo-.22*smooth(.62,.86,u)*(1-smooth(.9,1,u));f.toe=mix(-.9*fo,.38,smooth(.55,.85,u))*(1-smooth(.93,1,u)*.6);f.ld+=(0-f.ld)*min(1,dt*(f.go?22:14));f.sp+=(.12*smooth(.6,.9,u)-f.sp)*min(1,dt*14);
+  if(f.u<0){const st=f.str>(go&&v>3?.10:.012)&&!q.lock||(go?pp>=q.du&&(f.pp<q.du||ds>.12)&&pp<q.du+sw*.5:ds>.055&&air<(q.quick>.5?2:1)&&c.rest>.05);
+   /* Give the other paw a chance to recover before lifting this one again. */
+   if((st&&!c.jump&&(v>2.7||air<2&&c.ft[i^1].u<0&&f.hit<.32))||f.kick){f.u=0;f.a=[...f.p];f.d=f.kick||0;f.kick=0;f.go=go||f.d?1:0;f.hv=0;f.nw=1;air++;c.rest=0}}
+  f.pp=pp;if(f.u>=0){f.u+=f.d?dt/f.d:go?dt*max(2.15,fq/sw):q.freeze>.5?0:dt/.40;const u=min(1,f.u),h0=go&&!f.d?min(.42,q.du/fq*.5)*smooth(.1,.4,max(v,abs(wv))):0,hv=f.hv=f.nw?h0:q.freeze>.5?f.hv:f.hv+(h0-f.hv)*min(1,dt*9),tx=hx+(f.d?f.dx||0:v*hv+hz*wv*hv),tz=hz+(dz/max(dt,1e-6)-hx*wv)*hv,mate=c.ft[i^1],land=mate.u<0&&!f.d&&v<2.7&&abs(wv)>.04?mate.p[2]+s*max(.16,s*(tz-mate.p[2])):tz,e=(f.nw=0,1)&&f.d&&fr?smooth(0,.62,u):smooth(.04,.97,u);f.p[0]=mix(f.a[0],tx,e)+(f.d?(fr?.22:-.26*(1-smooth(.35,.75,u)))*bump(u):0);f.p[2]=mix(f.a[2],land,e)-s*q.tuckz*bump(u);
+   /* Unload and fold gradually. A fractional power here kicks the hock on the first frame. */
+   const fold=smooth(0,.42,u)*smooth(1,.42,u),lift=(f.go?(fr?q.lf:q.lh):.055)*fold;f.p[1]=.035+lift+(f.d?c.hop*smooth(0,.12,u)*smooth(1,.9,u):0);const fo=fold;f.cu=(f.go?(fr?q.cf:q.ch):.45)*fo-.22*smooth(.62,.86,u)*(1-smooth(.9,1,u));f.toe=mix(-.9*fo,.38,smooth(.55,.85,u))*(1-smooth(.93,1,u)*.6);f.ld+=(0-f.ld)*min(1,dt*(f.go?22:14));f.sp+=(.12*smooth(.6,.9,u)-f.sp)*min(1,dt*14);
    if(f.u>=1){f.u=-1;f.d=0;f.hit=1;f.p[1]=.035}}
   else{f.p[1]=.035;f.cu*=exp(-dt*26);f.ld+=(1-f.ld)*min(1,dt*(go?20+v*4:11));f.toe*=exp(-dt*26);f.hit*=exp(-dt*7);f.sp+=((.04+.16*f.hit)-f.sp)*min(1,dt*16)}}
  c.rest=(c.rest||0)+dt}
@@ -404,7 +412,7 @@ function move(m,t,dt,H){const c=o,q=c.q;if(m!==cur){cur=m;mt=0;c.kid=[]}mt+=dt;i
  const vt=q.v,back=m==='Turn'?0:clamp(-angd(c.hd,0)*1.5,-1,1);c.v+=(vt-c.v)*min(1,dt*(m==='Leap'||m==='Stalk'?18:5));if(c.v<.01)c.v=0;c.wv+=(q.w+back-c.wv)*min(1,dt*4);if(abs(back)>.05)q.quick=1;c.hd+=c.wv*dt;if(H){c.v=H.v;c.wv=-H.w;c.hd=-H.hb}c.reach+=((m==='Drink'?1:0)-c.reach)*min(1,dt*2.2);q.reach=c.reach;
  const s=c.sp||(c.sp=[0,0,0,0]);/* belly: hangs behind what the trunk does */const ay=clamp((c.v-(c.v0??c.v))/dt*.002,-.02,.02);c.v0=c.v;let r=dt;while(r>1e-6){const h=min(r,1/120);s[1]+=((q.bs-s[0])*260-s[1]*14)*h;s[0]+=s[1]*h;s[3]+=((q.bu-ay-s[2])*300-s[3]*13)*h;s[2]+=s[3]*h;r-=h}
  const fb=3.0+c.v*1.2;c.bph=(c.bph||0)+dt*fb;q.br1=(m==='Roar'?q.brt+.01*sin(c.bph)*(1-c.wt.Roar/sum):q.brt*(.5+1.2*sin(c.bph)))+0;
- feet(c,q,dt);skeleton(c,q,dt);if(c.k){/* the mane swings after the bones, a little springy */const o=c.out,l=c.lg||(c.lg=o.slice()),u=c.lu||(c.lu=new Float32Array(o.length));let r=dt;while(r>1e-6){const h=min(r,1/120);for(let i=0;i<o.length;i++){u[i]+=((o[i]-l[i])*210-u[i]*11)*h;l[i]+=u[i]*h}r-=h}}const d=c.v*dt;scroll[0]+=cos(c.hd)*d;scroll[1]-=sin(c.hd)*d}
+ feet(c,q,dt,H);skeleton(c,q,dt);if(c.k){/* the mane swings after the bones, a little springy */const o=c.out,l=c.lg||(c.lg=o.slice()),u=c.lu||(c.lu=new Float32Array(o.length));let r=dt;while(r>1e-6){const h=min(r,1/120);for(let i=0;i<o.length;i++){u[i]+=((o[i]-l[i])*210-u[i]*11)*h;l[i]+=u[i]*h}r-=h}}const d=c.v*dt;scroll[0]+=cos(c.hd)*d;scroll[1]-=sin(c.hd)*d}
 let o=null,A=null,out=null,sm=null,feetQ=null,drops=null;const cats=[];
 const slow=function*(k){if(!pH)programs();if(!cats[k]){const B=yield*body(k);yield;const M=parts(B),J=M.J;yield;const m=paint(J);yield;M.cu={...m,lio:k,hs:J.hs,tl:J.tl,nx:J.n,hd:J.h,tb:J.tb,eyC:J.Hd(J.eye),eyR:J.er};if(X.thin)M.lod=X.thin(M.mesh,M.at[0],4,M.at[5],M.idx,[.0075,.014]);yield;yield*fur(M);cats[k]=M}return cats[k]},model=k=>run(slow(k));
 function start(a){A=a;const k=a.k;if(!sm)sm=slim(2048,2048,'R32F','RED',true);model(k);
@@ -424,7 +432,7 @@ function frame(S){move(S.motion,S.t,max(S.dt,1e-5));if(!out||out.w!==S.W||out.h!
 const feetInst=()=>feetQ.draw(5,gl.TRIANGLE_STRIP);
 /* ---------- in the lake scene. w: a cat there; g: the light and the camera seen from its own frame (see WX in ../lake.js) ---------- */
 const wild={load:[()=>programs(),()=>slow(0),()=>slow(1)],ready:k=>!!cats[k],born:k=>{const c=newCat(k,cats[k].J);c.cur='';c.mt=0;return c},
- step(c,m,H,dt){o=c;cur=c.cur;mt=c.mt;c.pit=H.pit;for(const f of c.ft)if(f.u<0){f.p[0]-=H.lx;f.p[2]-=H.lz}c.t=(c.t||rnd(50))+dt;const u=c.ft.map(f=>f.u);move(m,c.t,dt,H);c.cur=cur;c.mt=mt;c.down=c.ft.filter((f,i)=>u[i]>=0&&f.u<0).map(f=>mP(c.W,f.p))},
+ step(c,m,H,dt){o=c;cur=c.cur;mt=c.mt;c.pit=H.pit;c.t=(c.t||rnd(50))+dt;const u=c.ft.map(f=>f.u);move(m,c.t,dt,H);c.cur=cur;c.mt=mt;c.down=c.ft.filter((f,i)=>u[i]>=0&&f.u<0).map(f=>mP(c.W,f.p))},
  at:(c,b,p)=>mP(c.W,mP(c.M[b],p)),mouth:c=>wild.at(c,HD,c.J.Hd([.31,-.10,0])),
  hull:c=>{const J=c.J,m=c.k?1.18:1;return[[...wild.at(c,PEL,[J.tb[0]+.10,J.tb[1],0]),.13],[...wild.at(c,RIB,[J.s1[0],J.s1[1],0]),.14],[...wild.at(c,CH,[J.n0[0]-.05,J.n0[1],0]),.155*m],[...wild.at(c,HD,J.h),.12*m],[...wild.mouth(c),.06]]},
  draw(c,g,pass,px){const M=cats[c.k],q=c.q,u={...M.cu,...g,M:c.out,sf:[q.snl,q.br1,c.sp[0],c.sp[2]],shk:[q.skx,q.skp,3.4,q.nk],pw:c.ft.map(f=>f.sp),claw:q.claw,mo:q.jaw,roll:0,cas:0,wet:q.wet},LG=V.mul([-cos(c.hd),.12,sin(c.hd)],.62*smooth(.6,7,c.v));
