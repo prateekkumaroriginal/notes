@@ -367,12 +367,12 @@ function skeleton(c,q,dt){const J=c.J,M=c.M,S=c.sg||0;
 function feet(c,q,dt,H){const J=c.J,v=c.v,wv=c.wv,w=wv*dt,C=cos(w),N=sin(w),dx=v*dt+(H?H.lx:0),dz=H?H.lz:0;
  /* Carry both the support and the start of a swing through the inverse body motion. */
  const s0=c.W?c.W[1]:0,c0=sqrt(1-s0*s0),s1=sin(c.pit||0),c1=cos(c.pit||0);
- const mv=p=>{const x=p[0]*c0-p[1]*s0,z=p[2];p[0]=(x*C-z*N-dx+p[1]*s1)/c1;p[2]=z*C+x*N-dz},fq=c.fq=max(v/max(.2,q.st),min(1.65,abs(wv)*1.25)),go=v>.12||abs(wv)>.14;
+ const mv=p=>{const x=p[0]*c0-p[1]*s0,z=p[2];p[0]=(x*C-z*N-dx+p[1]*s1)/c1;p[2]=z*C+x*N-dz},fq=c.fq=max(v/max(.2,q.st),min(1.65,abs(wv)*1.02)),go=v>.12||abs(wv)>.14;
  if(go&&!c.walking&&abs(wv)>.12){const i=wv<0?0:1;c.ph=(c.of[i]+q.du)%1;c.ft[i].pp=0}
  c.walking=go;c.ph=(c.ph+dt*fq)%1;let air=0;for(const f of c.ft)air+=f.u>=0?1:0;
  for(let i=0;i<4;i++){const f=c.ft[i],fr=i<2,s=i%2?-1:1,L=fr?J.F:J.H,hx=L[3][0]+(fr?q.fx+s*q.fs:q.hx+s*q.hs),hz=s*L[3][2]*(fr?q.fw:q.hw)-(fr?.40:-.36)*clamp(c.wv,-1,1)*.19;mv(f.p);if(f.u>=0){if(!f.d)mv(f.a);else if(f.u<.12)f.a[0]-=v*dt*.8}
   const pp=((c.ph-c.of[i])%1+1)%1,sw=1-q.du,ds=hypot(f.p[0]-hx,f.p[2]-hz);
-  if(f.u<0){const st=f.str>(go&&v>3?.10:.012)&&!q.lock||(go?pp>=q.du&&(f.pp<q.du||ds>.12)&&pp<q.du+sw*.5:ds>.055&&air<(q.quick>.5?2:1)&&c.rest>.05);
+  if(f.u<0){const st=f.str>(go&&v>3?.10:.012)&&!q.lock||(go?pp>=q.du&&(f.pp<q.du||ds>.12)&&pp<q.du+sw*.5:ds>(c.reach>.2?.11:.055)&&air<(q.quick>.5?2:1)&&c.rest>.05);
    /* Give the other paw a chance to recover before lifting this one again. */
    if((st&&!c.jump&&(v>2.7||air<2&&c.ft[i^1].u<0&&f.hit<.32))||f.kick){f.u=0;f.a=[...f.p];f.d=f.kick||0;f.kick=0;f.go=go||f.d?1:0;f.hv=0;f.nw=1;air++;c.rest=0}}
   f.pp=pp;if(f.u>=0){f.u+=f.d?dt/f.d:go?dt*max(2.15,fq/sw):q.freeze>.5?0:dt/.40;const u=min(1,f.u),h0=go&&!f.d?min(.42,q.du/fq*.5)*smooth(.1,.4,max(v,abs(wv))):0,hv=f.hv=f.nw?h0:q.freeze>.5?f.hv:f.hv+(h0-f.hv)*min(1,dt*9),tx=hx+(f.d?f.dx||0:v*hv+hz*wv*hv),tz=hz+(dz/max(dt,1e-6)-hx*wv)*hv,mate=c.ft[i^1],land=mate.u<0&&!f.d&&v<2.7&&abs(wv)>.04?mate.p[2]+s*max(.16,s*(tz-mate.p[2])):tz,e=(f.nw=0,1)&&f.d&&fr?smooth(0,.62,u):smooth(.04,.97,u);f.p[0]=mix(f.a[0],tx,e)+(f.d?(fr?.22:-.26*(1-smooth(.35,.75,u)))*bump(u):0);f.p[2]=mix(f.a[2],land,e)-s*q.tuckz*bump(u);
@@ -409,7 +409,7 @@ function move(m,t,dt,H){const c=o,q=c.q;if(m!==cur){cur=m;mt=0;c.kid=[]}mt+=dt;i
  for(const n of NUM)q[n]=0;for(const n in ACT){const w=c.wt[n]/sum;if(!w)continue;const e={...BASE},h=c.hop,j=c.jump;ACT[n](e,t,c.st[n],c);if(n!==m&&n==='Leap'){c.hop*=w;c.jump=false}else if(n!=='Leap'){c.hop=h;c.jump=j}for(const k of NUM)q[k]+=e[k]*w}if(m==='Leap'){const w=c.wt.Leap/sum;if(w<.6){c.jump=false}}q.freeze=m==='Stalk'?q.freeze:0;
  if(H)H.f(q,c);/* blinks */const b1=ev(t,3.4,.20,51,.8),b2=ev(t+.31,7.9,.20,52,.5);q.lid*=1-.98*max(pow(bump(b1),.6),pow(bump(b2),.6));q.lid=clamp(q.lid,0,1);
  const g=c.v>3.6?GO.run:GO.walk;for(let i=0;i<4;i++){let d=g[i]-c.of[i];d-=round(d);c.of[i]+=d*min(1,dt*6)}
- const vt=q.v,back=m==='Turn'?0:clamp(-angd(c.hd,0)*1.5,-1,1);c.v+=(vt-c.v)*min(1,dt*(m==='Leap'||m==='Stalk'?18:5));if(c.v<.01)c.v=0;c.wv+=(q.w+back-c.wv)*min(1,dt*4);if(abs(back)>.05)q.quick=1;c.hd+=c.wv*dt;if(H){c.v=H.v;c.wv=-H.w;c.hd=-H.hb}c.reach+=((m==='Drink'?1:0)-c.reach)*min(1,dt*2.2);q.reach=c.reach;
+ const vt=q.v,back=m==='Turn'?0:clamp(-angd(c.hd,0)*1.5,-1,1);c.v+=(vt-c.v)*min(1,dt*(m==='Leap'||m==='Stalk'?18:5));if(c.v<.01)c.v=0;c.wv+=(q.w+back-c.wv)*min(1,dt*4);if(abs(back)>.05)q.quick=1;c.hd+=c.wv*dt;if(H){c.v=H.v;c.wv=-H.w;c.hd=-H.hb}{const to=m==='Drink'?1:0,w=3.6,e=c.reach-to,v=c.rv||0,E=exp(-w*dt),k=(v+w*e)*dt;c.rv=(v-w*k)*E;c.reach=clamp(to+(e+k)*E)}q.reach=c.reach;
  const s=c.sp||(c.sp=[0,0,0,0]);/* belly: hangs behind what the trunk does */const ay=clamp((c.v-(c.v0??c.v))/dt*.002,-.02,.02);c.v0=c.v;let r=dt;while(r>1e-6){const h=min(r,1/120);s[1]+=((q.bs-s[0])*260-s[1]*14)*h;s[0]+=s[1]*h;s[3]+=((q.bu-ay-s[2])*300-s[3]*13)*h;s[2]+=s[3]*h;r-=h}
  const fb=3.0+c.v*1.2;c.bph=(c.bph||0)+dt*fb;q.br1=(m==='Roar'?q.brt+.01*sin(c.bph)*(1-c.wt.Roar/sum):q.brt*(.5+1.2*sin(c.bph)))+0;
  feet(c,q,dt,H);skeleton(c,q,dt);if(c.k){/* the mane swings after the bones, a little springy */const o=c.out,l=c.lg||(c.lg=o.slice()),u=c.lu||(c.lu=new Float32Array(o.length));let r=dt;while(r>1e-6){const h=min(r,1/120);for(let i=0;i<o.length;i++){u[i]+=((o[i]-l[i])*210-u[i]*11)*h;l[i]+=u[i]*h}r-=h}}const d=c.v*dt;scroll[0]+=cos(c.hd)*d;scroll[1]-=sin(c.hd)*d}
