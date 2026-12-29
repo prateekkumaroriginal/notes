@@ -168,7 +168,7 @@ const INFO={
    ['Click the forest','Birds burst out of the trees'],
    ['Click the sky by day','Seven geese fly over'],
    ['Click the sky at night','A shooting star'],
-   ['Hold on grass or forest','A tiger or a lioness comes out to hunt'],
+   ['Hold on grass or forest','A tiger or a lion comes out to hunt'],
    ['Hold on water or sky','Mist gathers over the lake; a held slope does the same'],
    ['Move over the water','Leaves a wake'],
    ['Rest over the water','Trout come and circle the pointer'],
@@ -181,7 +181,7 @@ const INFO={
    ['After','Rubble stays for about a minute; the scar fades slowly']]],
   ['Who lives here',[
    ['Red deer','A stag, two hinds and a calf; they graze, drink, chew and look at each other'],
-   ['Tiger and lioness','Big cats that come one at a time, never together'],
+   ['Tiger and lion','Big cats that come one at a time, never together'],
    ['Geese','Cross in V formation by day'],
    ['Osprey','Soars by day, then dives and carries off a fish'],
    ['Barn owl','Glides past at night'],

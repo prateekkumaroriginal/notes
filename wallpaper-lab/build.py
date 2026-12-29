@@ -12,8 +12,13 @@ PAGES = {
 SOLO = {'lake': 'mountain-lake', 'reef': 'coral-reef', 'giant': 'ringed-giant', 'rain': 'rain-window', 'planet': 'pocket-planet',
         'wood': 'lantern-wood', 'hole': 'black-hole', 'smoke': 'backflow-smoke', 'ink': 'ink-dragon', 'cats': 'rooftop-cats',
         'dragon': 'smoke-dragon', 'pipe': 'pipe-dreams', 'volcano': 'volcano', 'train': 'night-train', 'tunnel': 'wind-tunnel'}
-def bundle(files, slug, extra=''): return '\n'.join([f"const SLUG='{slug}';" + extra, *((d / f).read_text() for f in
-    ['core.js', 'gfx.js', 'fluid.js', *(f + '.js' for f in files if (d / (f + '.js')).exists()), 'info.js', 'ui.js'])])
+def scene(f):
+    # a scene may use its viewer models too: /*wild*/ takes the parts, their shaders going through the scene's own WX
+    s = (d / f'{f}.js').read_text()
+    if '/*wild*/' in s: s = s.replace('/*wild*/', ',\n'.join('(()=>{' + p.read_text().replace('X.prog(', 'WX(') + '})()' for p in sorted((d / 'studio').glob(f'{f}-*.js'))))
+    return s
+def bundle(files, slug, extra=''): return '\n'.join([f"const SLUG='{slug}';" + extra, *((d / f).read_text() for f in ['core.js', 'gfx.js', 'fluid.js']),
+    *(scene(f) for f in files if (d / (f + '.js')).exists()), *((d / f).read_text() for f in ['info.js', 'ui.js'])])
 css = (d / 'page.css').read_text()
 NOTES = ':root{--bg:#0c1015;--surface:#121923;--text:#e8edf3;--muted:#99a6b5;--line:#2b3745;--hot:#68d7ff}'
 INLINE = ':root{--bg:transparent;--surface:var(--card);--text:var(--foreground);--muted:var(--muted-foreground);--line:var(--border);--hot:var(--info,#4aa8e0)}'
