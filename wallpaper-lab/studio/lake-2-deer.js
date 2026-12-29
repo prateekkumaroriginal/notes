@@ -90,8 +90,18 @@ const noseM=(h,z)=>max(S(.3265,.3335,h[0]+.25*max(0,h[1]))*S(-.0175,-.0095,h[1])
 function lie(q,n,k){const[x,y,z]=q,az=abs(z),sz=sign(z),st=k===1,h=HI(x,y),[s,sd]=ns(x,y),hd=S(-.05,.03,h[0])*S(.35,.5,s),nk=S(.0,.24,s)*(1-hd)*S(.15,.30,x),bl=S(-.35,-.85,n[1])*S(.50,.56,y)*(1-hd)*(1-nk),lg=S(.62,.50,y),f=S(.05,.34,x)*(1-nk),hq=S(-.30,-.48,x);
  let d=[-1,-.30-.55*S(1.0,.62,y),0],L=.0185,lf=.11,w=.00080,dn=1,j=.09,dr=.10;const to=(e,a)=>{d=V.mix(V.norm(d),V.norm(e),a)};to([-.55,-1,0],f*S(1.05,.80,y));to([-.62,-1,0],hq*S(1.02,.85,y));const rp=S(-.35,-.8,n[0])*S(-.5,-.57,x);to([-.12,-1,.10*sz],rp);to([-1,-.1,0],bl);to([-.10,-1,0],lg);lf=mix(lf,.075,lg);
  L=mix(L,.027,bl);L=mix(L,.030,rp);lf=mix(lf,.17,max(bl,rp));L=mix(L,.0095,lg);w=mix(w,.00042,lg);dn=mix(dn,3.4,lg);dr=mix(dr,.03,lg);if(y<.075){L=mix(.0100,L,S(.05,.075,y));lf=.09}
- if(nk>0){const vn=S(.35,-.75,n[0]*NY[0]+n[1]*NY[1]),dv=S(.25,.95,n[0]*NY[0]+n[1]*NY[1]);to([-NX[0]-.30*(1-vn),-NX[1],0],nk);if(st){const m=S(.60,.40,s)*S(-.02,.16,s);L=mix(L,mix(.034,.150,vn*m+.42*m*(1-vn)*(1-dv)),nk);lf=mix(lf,.20,nk);j=mix(j,.20,nk);w=mix(w,.00080,nk*m);dn=mix(dn,.95+.9*m*(1-dv),nk);dr=mix(dr,.62,nk*m)}else{L=mix(L,k===2?.022:.024+.012*vn,nk);lf=mix(lf,.15,nk);j=mix(j,.11,nk)}}
- if(st&&x>.24&&y<.95&&y>.56){const m=S(.27,.42,x)*S(.58,.70,y)*(1-nk);L=mix(L,.080,m);dr=mix(dr,.55,m);lf=mix(lf,.2,m)}
+ if(nk>0){const vn=S(.35,-.75,n[0]*NY[0]+n[1]*NY[1]),dv=S(.25,.95,n[0]*NY[0]+n[1]*NY[1]);to([-NX[0]-.30*(1-vn),-NX[1],0],nk);if(st){const m=S(.60,.40,s)*S(-.02,.16,s);
+  // Sweep down and back over the neck. Only the throat fringe hangs freely.
+  to([-.98+.52*vn,-.56-.43*vn,0],nk*m);L=mix(L,mix(.026,.083,vn*m+.46*m*(1-vn)*(1-dv)),nk);lf=mix(lf,.20,nk);j=mix(j,.20,nk);w=mix(w,.00080,nk*m);dn=mix(dn,.95+.9*m*(1-dv),nk);dr=mix(dr,.23+.37*vn*vn,nk*m)}else{L=mix(L,k===2?.022:.024+.012*vn,nk);lf=mix(lf,.15,nk);j=mix(j,.11,nk)}}
+ if(st&&x>.24&&y<.95&&y>.56){const m=S(.27,.42,x)*S(.58,.70,y)*(1-nk);to([-.58,-1,0],m);L=mix(L,.041,m);dr=mix(dr,.36,m);lf=mix(lf,.2,m)}
+ if(st&&dr>.1){
+  // Two scales of growth variation keep neighbouring roots in loose locks.
+  const a=S(.10,.23,dr)*S(.75,.10,n[0]*NY[0]+n[1]*NY[1]),r=sin(74*s+19*z+1.8*sin(43*sd+73*z)),b=sin(112*z-61*sd+1.6*sin(38*s-41*z)),c=sin(173*s+83*sd+2*b);
+  // Narrow the longer locks across the breast and leave short hairs between.
+  const fringe=a*S(.30,.03,s)*S(.03,-.72,n[1] * NY[1]+n[0] * NY[0]),phase=132*z+1.6*sin(46*s+29*z)+b;
+  L=min(.094,L*(1+a*(.22*r+.23*b+.17*c)+fringe*(.32*cos(phase)-.06)));lf+=a*(.13+.20*b+.12*c);
+  to([d[0]+.42*b+.15*c,d[1]-.49*r,d[2]+.40*c-.22*fringe*sin(phase)],a);j=mix(j,.14,a)
+ }
  if(hd>0){const X=h[0],ck=S(.18,.05,X)*S(.02,-.05,h[1]);to([-HC+.45*HS*-1*ck-.25*S(.02,-.03,h[1]),-HS-.30*S(.02,-.03,h[1])-.8*ck,.12*sz*S(.05,.02,az)],hd);let l=mix(.0036,.0085,S(.33,.16,X));l=mix(l,.0125,S(.10,.0,X));l=mix(l,.016,ck*S(.12,.0,X));if(h[1]<-.04&&X>.24)l=mix(.0062,.0036,S(.28,.32,X));L=mix(L,l,hd);lf=mix(lf,.13,hd);w=mix(w,mix(.00036,.00050,S(.3,.1,X)),hd);dn=mix(dn,mix(8.5,5,S(.26,.10,X)),hd);j=mix(j,.09,hd);dr=mix(dr,.03,hd)}
  if(x<-.605&&y<.945&&az<.035){const t=S(.95,.90,y);to([-.28,-1,0],t);L=mix(L,.042,t);lf=mix(lf,.16,t);dn=mix(dn,2.5,t)}
  const c=k===2?.72:st?1.05:1;return{d,L:L*c,lf,w:w*(k===2?.80:1),dn,j,dr}}
@@ -142,7 +152,7 @@ function*grow(k){const c=KD[k],stag=k===1,calf=k===2,fw=warp(k),id=k===0,P=[],N=
  const nt=skinEnd/3,cum=new Float64Array(nt),R=rng(7+k),v3=(A,i)=>[A[i*3],A[i*3+1],A[i*3+2]];let A=0;const lies=new Array(P.length/3);for(let t=0;t<nt;t++){if(!(t&511))yield;const a=ix[t*3],b=ix[t*3+1],c2=ix[t*3+2],pa=v3(P,a),u=V.sub(v3(P,b),pa),v=V.sub(v3(P,c2),pa);if(U[a*4+3]>.35||U[b*4+3]>.35){const l=lies[a]||(lies[a]=lie(v3(Q,a),v3(N,a),k));A+=V.len(V.cross(u,v))*l.dn}cum[t]=A}
  const cnt=stag?100000:calf?74000:90000,um=A/cnt;let t=0;for(let i=0;i<cnt;i++){if(!(i&127))yield;const q0=(i+R())*um;while(t<nt-1&&cum[t]<q0)t++;let u=R(),v=R();if(u+v>1){u=1-u;v=1-v}const w=1-u-v,K=[ix[t*3],ix[t*3+1],ix[t*3+2]],B=[w,u,v],at=(X,z,c)=>X[K[0]*z+c]*w+X[K[1]*z+c]*u+X[K[2]*z+c]*v;if(at(U,4,3)<.35+.5*R())continue;
   const q=[at(Q,3,0),at(Q,3,1),at(Q,3,2)],p=[at(P,3,0),at(P,3,1),at(P,3,2)],n=V.norm([at(N,3,0),at(N,3,1),at(N,3,2)]),l=lie(q,n,k),f=[l.d[0]+(R()-.5)*2*l.j,l.d[1]+(R()-.5)*2*l.j,l.d[2]+(R()-.5)*2*l.j],g=V.norm(V.add(f,n,-V.dot(f,n)));const m=new Map();for(let a=0;a<3;a++)for(let j=0;j<4;j++){const x=W[K[a]*4+j]*B[a];if(x>0){const b=I[K[a]*4+j];m.set(b,(m.get(b)||0)+x)}}const bw=[...m].sort((a,b)=>b[1]-a[1]);let s=0;for(let j=0;j<4;j++)s+=bw[j]?bw[j][1]:0;
-  const sp=sqrt(um/l.dn);G6[0].push(...p,l.L*(l.dr>.2?.42+.86*R():.75+.5*R()));G6[1].push(...n,l.w);G6[2].push(...q,sp*1.15);G6[3].push(...g,l.lf);for(let j=0;j<4;j++){G6[4].push(bw[j]?bw[j][0]:0);G6[5].push(bw[j]?bw[j][1]/s:0)}G6[6].push(at(U,4,1),l.dr,0,0)}
+  const sp=sqrt(um/l.dn);G6[0].push(...p,l.L*(l.dr>.2?.60+.54*R():.75+.5*R()));G6[1].push(...n,l.w);G6[2].push(...q,sp*1.15);G6[3].push(...g,l.lf);for(let j=0;j<4;j++){G6[4].push(bw[j]?bw[j][0]:0);G6[5].push(bw[j]?bw[j][1]/s:0)}G6[6].push(at(U,4,1),l.dr,0,0)}
  const n=G6[0].length/4,od=new Uint32Array(n);for(let i=0;i<n;i++){const j=floor(R()*(i+1));od[i]=od[j];od[j]=i}{/* the first part of the list is what is drawn from afar: long hair comes three times as early */const a=[],b=[];for(const i of od)(G6[6][i*4+1]>.2?a:b).push(i);const r=min(1,3*a.length/n);let x=0,y=0;for(let i=0;i<n;i++)od[i]=x<a.length&&(y>=b.length||x<r*(i+1))?a[x++]:b[y++]}const H=[];for(const x of G6){yield;const f=new Float32Array(x.length);for(let i=0;i<n;i++)for(let c=0;c<4;c++)f[i*4+c]=x[od[i]*4+c];H.push(f)}yield;
  const sp=[],si=[];for(let c=0;c<KID;c++){const b=c*7;for(const[x,t]of[[-1,0],[1,0],[-.9,.36],[.9,.36],[-.65,.72],[.65,.72],[0,1]])sp.push(x,t,c);si.push(b,b+1,b+2,b+1,b+3,b+2,b+2,b+3,b+4,b+3,b+5,b+4,b+4,b+5,b+6)}
  const f=x=>new Float32Array(x),m=X.mesh([[3,f(P)],[3,f(N)],[3,f(Q)],[3,f(T)],[4,f(I)],[4,f(W)],[4,f(U)]],new Uint32Array(ix));m.nv=P.length/3;m.nh=n;m.hair=X.mesh([[3,f(sp)],...H.map(d=>[4,d,1])],new Uint16Array(si));/* the colour of every strand is worked out once */const cw=1024,ch2=ceil(n*KID/cw),ct=X.fbo(cw,ch2,'8',false);gl.disable(gl.DEPTH_TEST);gl.disable(gl.BLEND);X.to(ct);PG.root.use({kind:k,sz:[cw,ch2]});m.hair.draw(n,gl.POINTS);m.ct=ct.tex;yield;if(X.thin)m.lod=X.thin(m,P,3,U,ix,[.008,.015]);return m}
@@ -182,7 +192,11 @@ const COATS=`uniform int kind;
   /* legs: darker down the front, pale inside */if(r.y<.70){float l=smoothstep(.66,.50,r.y);vec3 c=lg*(.86+.28*w2);float zl=(az-.086);float inn=smoothstep(-.1,-.75,n.z*sign(r.z));c=mix(c,mix(lg,pl,.72),inn*smoothstep(.16,.42,r.y)*.85);c=mix(c,lg*.55,smoothstep(.35,.95,n.x)*.55*smoothstep(.06,.2,r.y));c=mix(c,mix(lg,pl,.35),smoothstep(-.4,-.95,n.x)*.6*smoothstep(.42,.25,r.y));c=mix(c,dk,smoothstep(.10,.045,r.y)*.55);al=mix(al,c,l);al=mix(al,mix(sd,pl,.8),inn*smoothstep(.50,.62,r.y)*smoothstep(.12,.06,az)*.8);}
   /* rump patch, edged dark; tail */float rp=smoothstep(-.558,-.590,r.x-.030*w-.10*smoothstep(.80,.66,r.y))*smoothstep(.62,.72,r.y)*smoothstep(.115,.085,az+.02*w);float re=smoothstep(-.530,-.556,r.x-.030*w)*smoothstep(.62,.72,r.y)*smoothstep(.13,.10,az);al=mix(al,dk,re*(kind==2?.25:.42));al=mix(al,kind==1?vec3(.20,.132,.064):vec3(.235,.163,.085),rp);
   if(r.x<-.59&&az<.034&&r.y<.965)al=mix(al,mix(kind==1?vec3(.125,.066,.028):vec3(.170,.078,.029),vec3(.22,.165,.10),smoothstep(-.3,-.9,n.y)*.5),smoothstep(.965,.93,r.y));
-  /* neck: dark nape; the stag's mane is dark and grizzled */if(nk>0.){float d=dot(n.xy,NY);vec3 c=mix(ng*.92,mix(ng,pl,kind==1?.10:.30),smoothstep(.1,-.8,d));c*=.84+.34*n3(vec3(r.xy*20.,az*9.));c=mix(c,dk,smoothstep(.45,.98,d)*smoothstep(.055,.012,az)*.8);if(kind==1)c=mix(c,c*1.9+.012,smoothstep(.45,.75,n3(r*31.))*.35*smoothstep(.12,.45,s.x));al=mix(al,c,nk);}
+  /* neck: dark nape; the stag's mane is dark and grizzled */if(nk>0.){float d=dot(n.xy,NY);vec3 c=mix(ng*.92,mix(ng,pl,kind==1?.10:.30),smoothstep(.1,-.8,d));c*=.84+.34*n3(vec3(r.xy*20.,az*9.));c=mix(c,dk,smoothstep(.45,.98,d)*smoothstep(.055,.012,az)*.8);if(kind==1){
+   float throat=smoothstep(.36,-.69,d),fleck=smoothstep(.48,.78,n3(r*39.));
+   c=mix(c*vec3(1.02,.94,.86),vec3(.040,.022,.012)*(.72+.56*w2),throat*.80);
+   c+=vec3(.014,.0095,.006)*fleck*(1.-.55*throat);
+  }al=mix(al,c,kind==1?nk*smoothstep(0.,1.,nk*(.75+.5*n3(r*17.))):nk);}
   if(kind==2)al=mix(al,vec3(.40,.335,.255),spots(r)*.86*(1.-nk));
   float bare=0.;if(hd>0.){vec3 H=vec3(h.xy,az);vec3 c=fc*(.86+.28*w2);float X=H.x;/* redder crown, grey bridge, pale round the eye, on the lips and chin, dark behind the nose */
    c=mix(c,kind==1?vec3(.060,.033,.017):bk*1.05,smoothstep(.025,.06,H.y-.10*max(0.,X-.13)*0.)*smoothstep(.20,.12,X)*.75);c=mix(c,fc*vec3(.72,.76,.84),smoothstep(.14,.24,X)*smoothstep(.010,.026,H.y)*.55);
@@ -235,14 +249,14 @@ const mk=()=>({
 `+BODY+LIT+SHAD+`uniform int kind;`+STR+`out vec3 col;uniform float thin,det;uniform vec2 wind;uniform sampler2D ct;
  void main(){gl_Position=vec4(9.,9.,9.,1.);col=vec3(0);mat4 m=skin(i,w);mat3 k=mat3(m);float s=length(m[0].xyz);vec3 N=normalize(k*b.xyz);vec3 q0=(m*vec4(a.xyz,1.)).xyz,V=normalize(eye-q0);if(dot(N,V)<-.42)return;vec3 v0=(q0-eye)*B;if(v0.z<.03)return;vec2 k0=abs(v0.xy/v0.z/fov*vec2(R.y/R.x,1.)*2.);float mg=.10*s/v0.z/fov*2.;if(k0.x>1.05+mg||k0.y>1.05+mg)return;
   vec3 of,rq,G=normalize(d.xyz);float h=strand(of,rq),h2=fract(h*91.7),h3=fract(h*733.1),t=p.y;vec3 pr=a.xyz+of;if(e.z<.5)pr=live(pr,rq,b.xyz);if(e.z>.5&&e.z<2.5){float tt=clamp(length(c.xyz-vec3(.645,1.436,sign(c.z)*.042))/.18,0.,1.);tip(pr,rq,tt,sign(c.z));}
-  vec3 q=(m*vec4(pr,1.)).xyz;float mn_=smoothstep(.2,.5,e.y)*(e.z<.5?1.:0.),L=a.w*s*mix(.72+.56*h2,.50+.85*h2*h2+.2*h3,mn_),lf=d.w*(.55+.9*h3);
+  vec3 q=(m*vec4(pr,1.)).xyz;float mn_=smoothstep(.12,.31,e.y)*(e.z<.5?1.:0.),L=a.w*s*mix(.72+.56*h2,.65+.54*h2*h2+.14*h3,mn_),lf=d.w*(.55+.9*h3);
   /* strands of a tuft draw together at the tip; tufts lean with their neighbours */
-  vec3 T3=normalize(k*(G-of*mix(.25,.75,h11(float(gl_InstanceID)))*(1.-.75*mn_)/a.w));vec3 cl=.5*sin(rq.yzx*83.+1.7*sin(rq.zxy*57.+2.));T3=normalize(T3+cl*(e.y>.05?.42:.20)+(vec3(h,h2,h3)-.5)*(e.z<.5?.22+.22*mn_:.10));T3-=N*dot(T3,N)*.8;
-  vec3 gr=vec3(wind.x,-1.,wind.y)*e.y*L;float u=t;q+=T3*L*u+N*L*lf*u*(1.-.42*u)*(1.+pf.x*0.)+gr*u*u;vec3 tg=normalize(T3+N*lf*(1.-.84*u)+gr/L*2.*u);
+  vec3 T3=normalize(k*(G-of*mix(.25,.75,h11(float(gl_InstanceID)))*(1.+.60*mn_)/a.w));vec3 cl=.5*sin(rq.yzx*83.+1.7*sin(rq.zxy*57.+2.));T3=normalize(T3+cl*(e.y>.05?.42:.20)+(vec3(h,h2,h3)-.5)*(e.z<.5?.22-.11*mn_:.10));T3-=N*dot(T3,N)*.8;
+  vec3 gr=vec3(wind.x,-1.,wind.y)*e.y*L;float u=t;vec3 curl=cl*(1.05*mn_);q+=curl*L*u*(1.-u)+T3*L*u+N*L*lf*u*(1.-.42*u)*(1.+pf.x*0.)+gr*u*u;vec3 tg=normalize(T3+curl*(1.-2.*u)+N*lf*(1.-.84*u)+gr/L*2.*u);
   vec3 E=normalize(eye-q);vec3 sd=normalize(cross(E,tg));float wd=max(b.w*s*(.8+.4*h),thin*v0.z);q+=sd*p.x*wd;gl_Position=proj(q);
   float sh=shade(q+N*.0045,.0030,h*6.28,5,.0024),ao=e.x*mix(.42,1.,mix(1.,u*.85+.15,det));vec3 al;if(e.z>2.5)al=vec3(.012,.008,.006);else if(e.z>.5){float tt=length(c.xyz-vec3(.645,1.436,sign(c.z)*.042))/.19;al=e.z<1.5?vec3(.150,.112,.078)*(kind==1?.75:1.):(kind==2?vec3(.122,.054,.021):kind==1?vec3(.070,.042,.024):vec3(.098,.050,.022))*mix(1.,.5,smoothstep(.75,1.,tt));}else {int id=gl_InstanceID*8+int(p.z);al=texelFetch(ct,ivec2(id&1023,id>>10),0).rgb;al*=al;}
   /* each hair: dark at the root, a light band, a darker or bleached tip */
-  al*=1.+(h11(float(gl_InstanceID)*.317)-.5)*mix(.13,.22,smoothstep(.08,.3,e.y))*(e.z<.5?1.:0.);al*=mix(1.,(.66+.68*h)*mix(.52,1.12,smoothstep(0.,.65,u)),max(det*.9,mn_*.75));al=mix(al,al*1.7+.008,step(.86,h2)*smoothstep(.4,.9,u)*.55*det);al=mix(al,al*.55,step(h2,.14)*smoothstep(.3,.9,u)*.6*det);
+  al*=1.+(h11(float(gl_InstanceID)*.317)-.5)*mix(.13,.22,smoothstep(.08,.3,e.y))*(e.z<.5?1.:0.);al*=mix(1.,(.66+.68*h)*mix(.52,1.12,smoothstep(0.,.65,u)),max(det*.9,mn_*.75));al=mix(al,al*1.7+.008,step(.86,h2)*smoothstep(.4,.9,u)*(.55*det+.37*mn_));al=mix(al,al*.55,step(h2,.14)*smoothstep(.3,.9,u)*.6*det);
   col=fur(al,N,tg,E,sh,ao,.35+.65*u,.5+h);}`,HEAD+`in vec3 col;out vec4 o;void main(){o=vec4(col,1);}`,['p','a','b','c','d','i','w','e'])});
 /* ---------- movement. The body follows a heading and a speed; hooves stay where they were put down until they step. Legs are solved the way they are built:
    in front the knee locks and the elbow gives, behind the stifle and the hock can only fold together ---------- */
@@ -296,7 +310,14 @@ function live1(m,dt){o.t+=dt;const D=act(o,m,dt),t=o.t,z=o.z;if(o.H)o.H(D);/* no
  if(o.sw){o.lv[1]=o.sw.s;o.lv[2]=o.sw.a*z;o.sw=null}else o.lv[2]*=exp(-dt*12);ez(o,'lar',o.roar||0,9,dt);o.pf[0]=o.lar*1.4;
  ['jaw','jz'].forEach(n=>ez(o,n,D[n],26,dt));for(let i=0;i<4;i++)o.lp[i]+=(D.lip[i]*z-o.lp[i])*(1-exp(-dt*22));
  pose(o,D,dt);
- /* soft parts and long hair lag behind the bones */const cy=o.by_||0,ay=clamp(-((o.bvy=cy)-(o.bvp??cy))/dt*.0016,-.05,.05);o.bvp=cy;spr(o,'jy',ay,17,.22,dt);spr(o,'jz2',(o.w||0)*-.004+(D.tws?.02*D.tws*sin(o.t*29-2):0),15,.25,dt);o.jg[0]=clamp(o.jy,-.03,.03)*z;o.jg[1]=clamp(o.jz2,-.02,.02)*z;o.jg[2]=clamp(-(o.ac||0)*.0016,-.012,.012)*z-(o.roar||0)*.006;const hb=o.hb;ez(o,'wd',clamp(o.v*.13+max(0,o.ac)*.03,0,1.1),4,dt);o.wind[0]=-cos(hb)*o.wd-sin(hb)*(.05*sin(t*1.7)+(D.tws||0)*.8*sin(o.t*29-1));o.wind[1]=-sin(hb)*o.wd+cos(hb)*(.05*sin(t*1.7)+(D.tws||0)*.8*sin(o.t*29-1))}
+ /* soft parts and long hair lag behind the bones */const cy=o.by_||0,ay=clamp(-((o.bvy=cy)-(o.bvp??cy))/dt*.0016,-.05,.05);o.bvp=cy;spr(o,'jy',ay,17,.22,dt);spr(o,'jz2',(o.w||0)*-.004+(D.tws?.02*D.tws*sin(o.t*29-2):0),15,.25,dt);o.jg[0]=clamp(o.jy,-.03,.03)*z;o.jg[1]=clamp(o.jz2,-.02,.02)*z;o.jg[2]=clamp(-(o.ac||0)*.0016,-.012,.012)*z-(o.roar||0)*.006;const hb=o.hb;ez(o,'wd',clamp(o.v*.13+max(0,o.ac)*.03,0,1.1),4,dt);o.wind[0]=-cos(hb)*o.wd-sin(hb)*(.05*sin(t*1.7)+(D.tws||0)*.8*sin(o.t*29-1));o.wind[1]=-sin(hb)*o.wd+cos(hb)*(.05*sin(t*1.7)+(D.tws||0)*.8*sin(o.t*29-1))
+ if(o.k===1){
+  // Damped lag across the neck and fore-aft bounce from the stride.
+  const side=spr(o,'maneSide',clamp(-.085*o.yaw_-.04*o.w,-.18,.18),16,.77,dt)+.015*sin(7.3*t),
+        fore=spr(o,'maneFore',clamp(-.12*cy,-.09,.09),19,.72,dt);
+  o.wind[0]+=cos(hb)*fore-sin(hb)*side;o.wind[1]+=sin(hb)*fore+cos(hb)*side
+ }
+}
 function pose(o,D,dt){const r=o.J,z=o.z,vm=o.v/sqrt(z),ph=o.ph,rn=o.rn,tr=o.tr,wk=min(1,max(vm,abs(o.w)*.8)*1.3)*(1-rn)*(1-tr),M=[],W1=(f,p,n=1)=>cos(TAU*n*(ph-p))*f,b=o.bd,air=ez(o,'ai',o.air,22,dt),tws=ez(o,'tws',D.tws||0,9,dt),sh=(n,a)=>tws*a*1.25*sin(o.t*27.5-n);
  {const f=o.lf||0,h=o.lh||0,q=dt/1.25;o.lf=clamp(f+clamp((D.lie?1:h<.45?0:f)-f,-q,q));o.lh=clamp(h+clamp((D.lie?(f>.55?1:h):0)-h,-q*.9,q*.9))}const kF=S(0,1,o.lf),kH=S(0,1,o.lh),side=1;if(o.lf>0&&o.go<.3)o.go=0;ez(o,'spl',D.spl,1.8,dt);const down=D.my!==null;ez(o,'dn',down?1:0,down?(D.sm<2?1.6:1.5):1.9,dt);const dn=S(0,1,o.dn);if(down)spr(o,'myt',D.my,o.dn>.9?(D.nib?34:5.5):12,1,dt);
  /* a leg takes its turn to rest: that hip sinks and the hoof stands on its toe */if(D.rest){if(every(o,'rest',5,10,dt)||o.rl0===undefined)o.rl0=pick([2,3,-1])}else o.rl0=-1;for(let i=2;i<4;i++)ez(o.rs,i,o.rl0===i&&o.ft[i].u<0?1:0,o.go>.1?7:1.6,dt);const rs=o.rs[2]-o.rs[3];ez(o,'shf',o.go>.3?0:.012*sin(o.t*.53)+.007*sin(o.t*1.27)-rs*.020,2.5,dt);
