@@ -367,17 +367,17 @@ function skeleton(c,q,dt){const J=c.J,M=c.M,S=c.sg||0;
 function feet(c,q,dt,H){const J=c.J,v=c.v,wv=c.wv,w=wv*dt,C=cos(w),N=sin(w),dx=v*dt+(H?H.lx:0),dz=H?H.lz:0;
  /* Carry both the support and the start of a swing through the inverse body motion. */
  const s0=c.W?c.W[1]:0,c0=sqrt(1-s0*s0),s1=sin(c.pit||0),c1=cos(c.pit||0);
- const mv=p=>{const x=p[0]*c0-p[1]*s0,z=p[2];p[0]=(x*C-z*N-dx+p[1]*s1)/c1;p[2]=z*C+x*N-dz},fq=c.fq=max(v/max(.2,q.st),min(1.65,abs(wv)*1.02)),go=v>.12||abs(wv)>.14;
+ const mv=p=>{const x=p[0]*c0-p[1]*s0,z=p[2];p[0]=(x*C-z*N-dx+p[1]*s1)/c1;p[2]=z*C+x*N-dz},fq=c.fq=max(v/max(.2,q.st),abs(wv)>.14?clamp(abs(wv)*1.02,.92,1.65):0),go=v>.12||abs(wv)>.14,spin=abs(wv)>.25&&v<.7;
  if(go&&!c.walking&&abs(wv)>.12){const i=wv<0?0:1;c.ph=(c.of[i]+q.du)%1;c.ft[i].pp=0}
  c.walking=go;c.ph=(c.ph+dt*fq)%1;let air=0;for(const f of c.ft)air+=f.u>=0?1:0;
  for(let i=0;i<4;i++){const f=c.ft[i],fr=i<2,s=i%2?-1:1,L=fr?J.F:J.H,hx=L[3][0]+(fr?q.fx+s*q.fs:q.hx+s*q.hs),hz=s*L[3][2]*(fr?q.fw:q.hw)-(fr?.40:-.36)*clamp(c.wv,-1,1)*.19;mv(f.p);if(f.u>=0){if(!f.d)mv(f.a);else if(f.u<.12)f.a[0]-=v*dt*.8}
   const pp=((c.ph-c.of[i])%1+1)%1,sw=1-q.du,ds=hypot(f.p[0]-hx,f.p[2]-hz);
-  if(f.u<0){const st=f.str>(go&&v>3?.10:.012)&&!q.lock||(go?pp>=q.du&&(f.pp<q.du||ds>.12)&&pp<q.du+sw*.5:ds>(c.reach>.2?.11:.055)&&air<(q.quick>.5?2:1)&&c.rest>.05);
+  if(f.u<0){const st=f.str>(go&&v>3?.10:spin?.045:c.reach>.02?.05:.012)&&!q.lock||(go?pp>=q.du&&(f.pp<q.du&&(ds>.04||abs(wv)>.12)||ds>.12)&&pp<q.du+sw*.5:ds>(c.reach>.2?.11:.055)&&air<(q.quick>.5?2:1)&&c.rest>.05);
    /* Give the other paw a chance to recover before lifting this one again. */
    if((st&&!c.jump&&(v>2.7||air<2&&c.ft[i^1].u<0&&f.hit<.32))||f.kick){f.u=0;f.a=[...f.p];f.d=f.kick||0;f.kick=0;f.go=go||f.d?1:0;f.hv=0;f.nw=1;air++;c.rest=0}}
-  f.pp=pp;if(f.u>=0){f.u+=f.d?dt/f.d:go?dt*max(2.15,fq/sw):q.freeze>.5?0:dt/.40;const u=min(1,f.u),h0=go&&!f.d?min(.42,q.du/fq*.5)*smooth(.1,.4,max(v,abs(wv))):0,hv=f.hv=f.nw?h0:q.freeze>.5?f.hv:f.hv+(h0-f.hv)*min(1,dt*9),tx=hx+(f.d?f.dx||0:v*hv+hz*wv*hv),tz=hz+(dz/max(dt,1e-6)-hx*wv)*hv,mate=c.ft[i^1],land=mate.u<0&&!f.d&&v<2.7&&abs(wv)>.04?mate.p[2]+s*max(.16,s*(tz-mate.p[2])):tz,e=(f.nw=0,1)&&f.d&&fr?smooth(0,.62,u):smooth(.04,.97,u);f.p[0]=mix(f.a[0],tx,e)+(f.d?(fr?.22:-.26*(1-smooth(.35,.75,u)))*bump(u):0);f.p[2]=mix(f.a[2],land,e)-s*q.tuckz*bump(u);
+  f.pp=pp;if(f.u>=0){f.u+=f.d?dt/f.d:go?dt*max(2.15,fq/sw):q.freeze>.5?0:dt/.40;const u=min(1,f.u),h0=go&&!f.d?min(.42,q.du/fq*(fr&&spin?.68:.5))*smooth(.1,.4,max(v,abs(wv))):0,hv=f.hv=f.nw?h0:q.freeze>.5?f.hv:f.hv+(h0-f.hv)*min(1,dt*9),tx=hx+(f.d?f.dx||0:v*hv+hz*wv*hv),tz=hz+(dz/max(dt,1e-6)-hx*wv)*hv,mate=c.ft[i^1],land=mate.u<0&&!f.d&&v<2.7&&abs(wv)>.04?mate.p[2]+s*max(.16,s*(tz-mate.p[2])):tz,e=(f.nw=0,1)&&f.d&&fr?smooth(0,.62,u):smooth(.04,.97,u);f.p[0]=mix(f.a[0],tx,e)+(f.d?(fr?.22:-.26*(1-smooth(.35,.75,u)))*bump(u):0);f.p[2]=mix(f.a[2],land,e)-s*q.tuckz*bump(u);
    /* Unload and fold gradually. A fractional power here kicks the hock on the first frame. */
-   const fold=smooth(0,.42,u)*smooth(1,.42,u),lift=(f.go?(fr?q.lf:q.lh):.055)*fold;f.p[1]=.035+lift+(f.d?c.hop*smooth(0,.12,u)*smooth(1,.9,u):0);const fo=fold;f.cu=(f.go?(fr?q.cf:q.ch):.45)*fo-.22*smooth(.62,.86,u)*(1-smooth(.9,1,u));f.toe=mix(-.9*fo,.38,smooth(.55,.85,u))*(1-smooth(.93,1,u)*.6);f.ld+=(0-f.ld)*min(1,dt*(f.go?22:14));f.sp+=(.12*smooth(.6,.9,u)-f.sp)*min(1,dt*14);
+   const fold=smooth(0,.42,u)*smooth(1,.42,u),far=fr||v>2.7?1:1+.45*smooth(.25,.55,hypot(tx-f.a[0],tz-f.a[2])),lift=(f.go?(fr?q.lf:q.lh):.055)*fold*far;f.p[1]=.035+lift+(f.d?c.hop*smooth(0,.12,u)*smooth(1,.9,u):0);const fo=fold;f.cu=(f.go?(fr?q.cf:q.ch):.45)*fo*far-.22*smooth(.62,.86,u)*(1-smooth(.9,1,u));f.toe=mix(-.9*fo,.38,smooth(.55,.85,u))*(1-smooth(.93,1,u)*.6);f.ld+=(0-f.ld)*min(1,dt*(f.go?22:14));f.sp+=(.12*smooth(.6,.9,u)-f.sp)*min(1,dt*14);
    if(f.u>=1){f.u=-1;f.d=0;f.hit=1;f.p[1]=.035}}
   else{f.p[1]=.035;f.cu*=exp(-dt*26);f.ld+=(1-f.ld)*min(1,dt*(go?20+v*4:11));f.toe*=exp(-dt*26);f.hit*=exp(-dt*7);f.sp+=((.04+.16*f.hit)-f.sp)*min(1,dt*16)}}
  c.rest=(c.rest||0)+dt}
