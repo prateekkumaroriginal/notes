@@ -8,7 +8,8 @@ const KIND=[
  {n:6,name:'Real eruption',p:P9(68,44,42,48,80,72,6,30)},
  {n:7,name:'Quiet day',p:P9(20,26,42,40,64,30,30,34)},
  {n:8,name:'Black column',p:P9(66,76,20,46,82,96,0,58)},
- {n:9,name:'Fire storm',p:P9(56,60,42,66,72,80,4,100)}];
+ {n:9,name:'Fire storm',p:P9(56,60,42,66,72,80,4,100)},
+ {n:10,name:'CS2 style',cs:1,p:P9(78,30,52,38,56,30,2,40)}].filter(K=>typeof ONLY==='undefined'||ONLY.includes(K.n));
 const model=p=>{const x=k=>p[k]/50,hi=(v,a,b)=>v<1?mix(a,1,v):mix(1,b,v-1);return{
  dens:hi(x('amount'),.22,1.7),vent:min(2.95,2.15*hi(x('amount'),.5,1.36)),
  jet:hi(x('rise'),.3,1.9),rise:hi(x('rise'),.3,1.9),swell:hi(x('spread'),.05,2.3),
@@ -21,7 +22,7 @@ function still(c){const s=c.still;if(!s||!cv||c.age<30)return;s.width=cv.width;s
 function take(c){if(own===c)return;const was=own;if(was&&eng){eng.frame(was.t,1e-4);still(was);was.still.classList.remove('off')}
  own=c;SM=c.sm;c.age=0;if(!eng)eng=VOLC.make(FE);else c.E.stage.prepend(cv);c.E.stage.prepend(cv);
  if(sw!==FE.W||sh_!==FE.H){sw=FE.W;sh_=FE.H;eng.resize()}eng.restart()}
-KIND.forEach((K,i)=>{SCENES.push({name:K.name,n:K.n,bed:VOLC.bed,make(E){const c={K,E,i,p:{...K.p},age:0,ratio:0,t:0,still:document.createElement('canvas')};c.sm=model(c.p);CARDS[i]=c;c.still.className='still off';
+KIND.forEach((K,i)=>{SCENES.push({name:K.name,n:K.n,bed:VOLC.bed,make(E){const c={K,E,i,p:{...K.p},age:0,ratio:0,t:0,still:document.createElement('canvas')};c.sm={...model(c.p),cs:K.cs||0};CARDS[i]=c;c.still.className='still off';
   if(POST[i]){c.still.width=1280;c.still.height=800;const im=new Image;im.onload=()=>{if(c.still.width===1280&&own!==c||c.age<22)c.still.getContext('2d').drawImage(im,0,0,1280,800)};im.src=POST[i];c.still.classList.remove('off')}
   E.stage.append(c.still);
   return{resize(){if(own===c&&eng){sw=E.W;sh_=E.H;eng.resize()}},
@@ -35,7 +36,7 @@ function wants(c){if(fullOne)return fullOne===W5[c.i];const r=W5.map(o=>o.ratio|
 {const io2=new IntersectionObserver(es=>es.forEach(e=>{const o=W5.find(o=>o.stage===e.target);o.ratio=e.intersectionRatio}),{threshold:Array.from({length:21},(_,i)=>i/20)});W5.forEach(o=>io2.observe(o.stage));addEventListener('scroll',()=>{if(hot!=null&&(W5[hot].ratio||0)<.6)hot=null},{passive:true})}
 const TUNE='M4 7h9M17 7h3M4 17h3M11 17h9M15 4.5v5M9 14.500v5',BACK='M4 12a8 8 0 1 0 2.6-5.9M4 4v5h5',COPY='M8 8h11v11H8zM5 15V5h10',OK='M5 12.500l4.500 4.500L19 7.500',svg=d=>`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg>`;
 W5.forEach((o,i)=>{const K=KIND[i];o.boot();const c=CARDS[i];o.stage.addEventListener('pointerenter',()=>{hot=i});o.stage.addEventListener('pointerdown',()=>{hot=i});
- const el=document.createElement('div');el.className='mix ctl';el.innerHTML=`<div class="sl">${SL.map(([k,n,d])=>`<label title="${d}"><span>${n}</span><input type="range" min="0" max="100" step="1" data-k="${k}"><output></output></label>`).join('')}</div><div class="row"><button class="rs" title="Put these sliders back">${svg(BACK)}Reset</button><button class="cp" title="Copy these slider settings">${svg(COPY)}Copy settings</button></div>`;o.stage.after(el);
+ const el=document.createElement('div');el.className='mix ctl';el.innerHTML=`<div class="sl">${SL.map(([k,n,d])=>`<label title="${K.cs&&k==='hand'?'How big the holes are that your cursor shoots; at 0 there are none':d}"><span>${n}</span><input type="range" min="0" max="100" step="1" data-k="${k}"><output></output></label>`).join('')}</div><div class="row"><button class="rs" title="Put these sliders back">${svg(BACK)}Reset</button><button class="cp" title="Copy these slider settings">${svg(COPY)}Copy settings</button></div>`;o.stage.after(el);
  const draw=()=>{for(const s of el.querySelectorAll('input')){const v=c.p[s.dataset.k];s.value=v;s.style.setProperty('--p',v+'%');s.nextElementSibling.textContent=v}
   el.querySelector('.rs').disabled=SL.every(([k])=>K.p[k]===c.p[k])};
  c.apply=(p)=>{Object.assign(c.p,p);const m=model(c.p);Object.assign(c.sm,m);draw()};
