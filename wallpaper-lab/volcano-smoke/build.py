@@ -14,7 +14,7 @@ rep("v.y+=dt*(k.g*${BUOY}-", "v.y+=dt*(k.g*buoy-")
 rep("con:1,turb:10,", "con:SM.con,turb:SM.turb,buoy:+BUOY*SM.rise,wane:0,")
 rep("uniform vec3 jit,eye,cr_,cu_,cf_,cv;uniform float gone;", "uniform vec3 jit,eye,cr_,cu_,cf_,cv;uniform float gone,wane;")
 rep("  if(sol(p)<-.35)k*=0.;", "  k*=exp(-dt*wane*(.25+max(p.y-17.,0.)*.09));if(sol(p)<-.35)k*=0.;")
-rep("length(r)+(n-.5)*1.3)", "length(r)+(n-.5)*.6*jet.w)")
+rep("length(r)+(n-.5)*1.3)", "length(r)+(n-.5)*1.3*(1.+(jet.w-2.15)/2.15))")
 # the vent
 rep("+15*burst)*sl),0,0,VENT]", "+15*burst)*sl*SM.jet),0,0,SM.vent],wane:SM.wane")
 rep("ql:[1.5+1.5*q,", "ql:[(1.5+1.5*q)*SM.dens,"); rep("swell:1.0+1.5*burst", "swell:(1.0+1.5*burst)*SM.swell")
@@ -22,9 +22,8 @@ rep("ql:[1.5+1.5*q,", "ql:[(1.5+1.5*q)*SM.dens,"); rep("swell:1.0+1.5*burst", "s
 rep("return{ca:[p[0],p[1],1.4/Z,.85*smooth(1.5,9,s)]", "if(SM.hand<=0)return null;const m2=m*min(SM.hand,1.8);return{ca:[p[0],p[1],1.4*(.6+.4*SM.hand)/Z,min(1,.85*SM.hand)*smooth(1.5,9,s)]")
 rep("pv:[cq[0]*m,cq[1]*m],gone:min(1.5,hypot(v[0],v[1])*dt*.32)", "pv:[cq[0]*m2,cq[1]*m2],gone:min(1.5,hypot(v[0],v[1])*dt*.32*SM.hand)")
 # the look
-rep("float shape(float th,float n){float h=", "uniform float grn,edg,dkn,glo;float shape(float th,float n){n*=grn;float h=")
-rep("return smoothstep(.0,.26,h*1.15-.42+", "return smoothstep(.26-edg,edg,h*1.15-.42+")
-rep("float dk=low?1.-smoothstep(.1,.6,pale):0.;al*=1.-(.50-.30*ngt)*dk;", "float dk=low?1.-smoothstep(.1,.6,pale):0.;al*=1.-(.50-.30*ngt)*dk;al=dkn<.5?mix(vec3(low?.58:.92,low?.60:.93,low?.62:.95),al,smoothstep(0.,.5,dkn)):mix(al,vec3(.022,.020,.020),smoothstep(.5,1.,dkn)*.95);")
+rep("float shape(float th,float n,float w){float h=", "uniform float grn,edg,dkn,glo;float shape(float th,float n,float w){n*=grn;w*=edg;float h=")
+rep("al=mix(al,vec3(.128,.125,.127)*(1.+.7*ngt),dk);", "al=mix(al,vec3(.128,.125,.127)*(1.+.7*ngt),dk);al=dkn<.5?mix(low?al*1.9:vec3(.92,.93,.95),al,smoothstep(0.,.5,dkn)):mix(al,vec3(.022,.020,.020),smoothstep(.5,1.,dkn)*.95);")
 rep("L+=lavaC*heat*gv*", "L+=lavaC*heat*glo*gv*"); rep("em=lavaC*ho*heat*", "em=lavaC*ho*heat*glo*")
 rep("slo:sOn>0?1:0,", "slo:sOn>0?1:0,grn:SM.grn,edg:SM.edg,dkn:SM.dkn,glo:SM.glo,")
 # one engine serves every card
