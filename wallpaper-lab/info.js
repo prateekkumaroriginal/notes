@@ -340,7 +340,8 @@ const INFO={
 13:{about:'An erupting volcano above a bay with a small town, boats and a lighthouse.',
  parts:[
   ['Things to do',[
-   ['Move the pointer','The wind blows the ash cloud away from the pointer side'],
+   ['Move through the smoke','Pushes the ash aside and leaves it curling; faster moves push harder'],
+   ['Keep the pointer still','Nothing; the smoke rises straight up again'],
    ['Press and hold still','Pressure builds; let go and the volcano erupts'],
    ['Hold for longer','A bigger eruption; full strength takes about 4 seconds'],
    ['Click the mountain','Opens a crack that pours lava for about 9 seconds'],
