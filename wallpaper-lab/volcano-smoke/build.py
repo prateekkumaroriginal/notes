@@ -14,7 +14,7 @@ rep("v.y+=dt*(k.g*${BUOY}-", "v.y+=dt*(k.g*buoy-")
 rep("con:1,turb:10,", "con:SM.con,turb:SM.turb,buoy:+BUOY*SM.rise,wane:0,")
 rep("uniform vec3 jit,eye,cr_,cu_,cf_,cv;uniform float gone;", "uniform vec3 jit,eye,cr_,cu_,cf_,cv;uniform float gone,wane;")
 rep("  if(sol(p)<-.35)k*=0.;", "  k*=exp(-dt*wane*(.25+max(p.y-17.,0.)*.09));if(sol(p)<-.35)k*=0.;")
-rep("length(r)+(n-.5)*1.3)", "length(r)+(n-.5)*1.3*(1.+(jet.w-2.15)/2.15))")
+rep("length(r)+(n-.5)*2.0)", "length(r)+(n-.5)*2.0*(1.+(jet.w-2.15)/2.15))")
 # the vent
 rep("+15*burst)*sl),0,0,VENT]", "+15*burst)*sl*SM.jet),0,0,SM.vent],wane:SM.wane")
 rep("ql:[1.5+1.5*q,", "ql:[(1.5+1.5*q)*SM.dens,"); rep("swell:1.0+1.5*burst", "swell:(1.0+1.5*burst)*SM.swell")
