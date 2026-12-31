@@ -1,0 +1,193 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Home &amp; Today – Partnr Sales</title><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@94,700&family=Geist:wght@400;700&family=Geist+Mono:wght@400&display=swap"><style>/* Cool near-black reading style.
+   Type: sizes divisible by 4 (12 diagrams / 16 / 20 / 24 / 28 / 32 / 40 / 60), weights 400 and 700 only.
+   Layout: content full width up to 1080px; space, not rules, between sections. */
+:root {
+  color-scheme: dark;
+  --bg: #0a0b0d;
+  --surface: #121418;
+  --surface-2: #181b21;
+  --line: #22262d;
+  --ink: #e6e9ee;
+  --body: #b9bec7;
+  --dim: #8b919b;
+  --faint: #767c87;
+  --button-line: #4b525d;
+  --accent: #7ab1ec;
+  --teal: #8fd0c4;
+  --code: #b3c8de;
+  --title: "Archivo", "Geist", ui-sans-serif, system-ui, sans-serif;
+  --font: "Geist", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --mono: "Geist Mono", ui-monospace, "SFMono-Regular", Consolas, monospace;
+  --size-small: 16px;
+  --size-body: 20px;
+  --size-large: 24px;
+  --size-h2: 32px;
+  --size-stat: 40px;
+  --size-h1: 60px;
+}
+* { box-sizing: border-box; }
+html { background: var(--bg); scroll-behavior: smooth; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+body {
+  margin: 0;
+  padding-top: env(safe-area-inset-top, 0px);
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+  background: var(--bg);
+  color: var(--body);
+  font: 400 var(--size-body)/1.6 var(--font);
+  -webkit-font-smoothing: antialiased;
+  overflow-wrap: break-word;
+}
+::selection { background: color-mix(in srgb, var(--accent) 35%, transparent); color: var(--ink); }
+a { color: var(--ink); text-decoration-color: var(--button-line); text-underline-offset: 4px; text-decoration-thickness: 1px; }
+a:hover { color: var(--accent); text-decoration-color: currentColor; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
+strong { color: var(--ink); font-weight: 700; }
+em { font-style: normal; color: var(--ink); }
+
+/* Page column */
+.page {
+  max-width: 1080px;
+  margin: 0 auto;
+  padding-left: max(20px, env(safe-area-inset-left, 0px), 5vw);
+  padding-right: max(20px, env(safe-area-inset-right, 0px), 5vw);
+}
+@media (min-width: 1240px) {
+  .page { padding-left: max(20px, env(safe-area-inset-left, 0px)); padding-right: max(20px, env(safe-area-inset-right, 0px)); }
+}
+
+/* Titles */
+h1, h2, h3 { font-family: var(--title); font-weight: 700; font-stretch: 94%; color: var(--ink); margin: 0; text-wrap: balance; }
+h1 { font-size: var(--size-h1); line-height: 1.07; letter-spacing: -0.02em; }
+h1 .accent { color: var(--accent); }
+h2 { font-size: var(--size-h2); line-height: 1.25; letter-spacing: -0.01em; }
+h3 { font-size: var(--size-large); line-height: 1.33; }
+
+/* Header */
+.hero { padding-block: 80px 40px; display: grid; gap: 24px; }
+.deck { font-size: var(--size-large); line-height: 1.5; margin: 0; }
+.meta { display: flex; flex-wrap: wrap; gap: 4px 24px; font-size: var(--size-small); color: var(--dim); margin: 0; }
+
+.contents { border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); display: flex; flex-wrap: wrap; gap: 0 4px; padding-block: 4px; }
+.contents a { font-size: var(--size-small); color: var(--body); text-decoration: none; padding: 12px; min-height: 44px; display: inline-flex; align-items: center; }
+.contents a:first-child { padding-left: 0; }
+.contents a:hover { color: var(--ink); text-decoration: underline; text-decoration-color: var(--accent); }
+
+/* Sections: separated by space only */
+section { padding-block: 48px; display: grid; grid-template-columns: minmax(0, 1fr); gap: 24px; scroll-margin-top: 16px; min-width: 0; }
+section > h2 { margin-bottom: 4px; }
+p, ul, ol { margin: 0; }
+ul, ol { padding-left: 24px; }
+li + li { margin-top: 8px; }
+li::marker { color: var(--dim); }
+.quiet { font-size: var(--size-small); color: var(--dim); }
+.success { color: var(--teal); }
+
+/* Steps: labeled rows with inner rules only */
+.rows { display: grid; border-top: 1px solid var(--line); }
+.row { display: grid; grid-template-columns: 96px minmax(0, 1fr); gap: 8px 24px; padding-block: 24px; border-bottom: 1px solid var(--line); }
+.row:last-child { border-bottom: 0; }
+.row > .step { font: 400 var(--size-small)/2 var(--mono); color: var(--accent); }
+.row > div { display: grid; gap: 4px; }
+.rows.plain .row { grid-template-columns: minmax(0, 1fr); }
+
+/* Parallel items */
+.grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 32px; }
+.grid.three { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.grid > div { display: grid; gap: 8px; align-content: start; }
+
+/* Code */
+code { font: 400 var(--size-small)/1.5 var(--mono); color: var(--code); background: var(--surface-2); padding: 2px 6px; overflow-wrap: anywhere; }
+pre { margin: 0; padding: 20px 24px; background: var(--surface); border: 1px solid var(--line); border-left: 2px solid var(--accent); overflow-x: auto; font: 400 var(--size-small)/1.75 var(--mono); color: var(--ink); }
+pre code { font: inherit; color: inherit; background: none; padding: 0; white-space: pre; overflow-wrap: normal; }
+.k { color: var(--accent); }
+.s { color: var(--teal); }
+.c { color: var(--faint); }
+
+/* Tables */
+.table-scroll { overflow-x: auto; border-top: 1px solid var(--line); }
+table { border-collapse: collapse; width: 100%; font-size: var(--size-small); line-height: 1.5; }
+th, td { text-align: left; vertical-align: top; padding: 12px 16px 12px 0; border-bottom: 1px solid var(--line); }
+tr:last-child td { border-bottom: 0; }
+th { font: 400 var(--size-small)/1.5 var(--mono); color: var(--dim); }
+td:first-child { color: var(--ink); }
+
+/* Diagrams */
+figure { margin: 0; display: grid; gap: 12px; min-width: 0; }
+.diagram { overflow-x: auto; background: var(--surface); border: 1px solid var(--line); padding: 24px; }
+.diagram svg { display: block; width: 100%; min-width: 760px; height: auto; }
+figcaption { font-size: var(--size-small); line-height: 1.5; color: var(--dim); }
+.d-box { fill: var(--surface-2); stroke: var(--line); stroke-width: 1.2; }
+.d-box.key { stroke: color-mix(in srgb, var(--accent) 70%, var(--line)); }
+.d-box.ok { stroke: color-mix(in srgb, var(--teal) 70%, var(--line)); }
+.d-title { fill: var(--ink); font: 700 16px var(--font); }
+.d-label { fill: var(--dim); font: 400 12px var(--mono); }
+.d-edge { stroke: var(--accent); stroke-width: 1.6; fill: none; }
+.d-edge.back { stroke: var(--teal); }
+.d-edge.dash { stroke: var(--faint); stroke-dasharray: 5 5; }
+.d-head { fill: var(--accent); }
+.d-head.back { fill: var(--teal); }
+.d-head.dash { fill: var(--dim); }
+
+/* Disclosures */
+details { display: grid; }
+summary { display: flex; align-items: center; gap: 12px; min-height: 44px; list-style: none; cursor: pointer; font-size: var(--size-small); font-weight: 700; color: var(--ink); }
+summary::-webkit-details-marker { display: none; }
+summary::before { content: "+"; width: 16px; text-align: center; color: var(--accent); font: 400 var(--size-large)/1 var(--font); }
+details[open] > summary::before { content: "−"; }
+.problem > summary { color: var(--dim); font-weight: 400; }
+.inset { margin-top: 8px; padding: 16px 20px; background: var(--surface); border-left: 2px solid var(--accent); display: grid; gap: 12px; }
+.evidence { padding-top: 8px; color: var(--body); display: grid; gap: 12px; }
+.source-index { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px 32px; padding-left: 24px; font-size: var(--size-small); }
+
+footer { padding-block: 8px 64px; font-size: var(--size-small); color: var(--faint); display: flex; flex-wrap: wrap; gap: 4px 20px; }
+footer a { color: var(--dim); }
+
+@media (max-width: 680px) {
+  :root { --size-h1: 40px; --size-h2: 28px; --size-stat: 32px; }
+  .hero { padding-block: 48px 32px; gap: 20px; }
+  .contents { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0; }
+  .contents a, .contents a:first-child { padding: 12px 0; }
+  section { padding-block: 32px; gap: 20px; }
+  section > h2 { margin-bottom: 0; }
+  .row { grid-template-columns: minmax(0, 1fr); gap: 4px; padding-block: 16px 20px; }
+  .row > .step { line-height: 1.5; }
+  .grid, .grid.three, .source-index { grid-template-columns: minmax(0, 1fr); gap: 24px; }
+  .diagram { padding: 16px; }
+  pre { padding: 16px; }
+}
+@media print {
+  :root { color-scheme: light; --bg: #fff; --surface: #f2f4f7; --surface-2: #e8ebf0; --line: #d0d5dc; --ink: #0a0b0d; --body: #1d2128; --dim: #4b525d; --faint: #6b717b; --accent: #1f5fa8; --teal: #1d6b5f; --code: #1d2128; }
+  .page { padding: 0; max-width: none; }
+  details::details-content { content-visibility: visible; }
+  details:not([open]) > :not(summary) { display: block; }
+  pre, pre code { white-space: pre-wrap; overflow-wrap: anywhere; }
+}
+
+.contents a{padding-inline:0 24px}
+.toggle{display:flex;flex-wrap:wrap;gap:4px 24px;font-size:var(--size-small);margin:0}
+.toggle a,.pager a{min-height:44px;display:inline-flex;align-items:center}
+.toggle strong{min-height:44px;display:inline-flex;align-items:center}
+.shot{display:grid;grid-template-columns:minmax(0,320px) minmax(0,1fr);gap:24px 32px;align-items:start}
+.shot .pic{position:relative;border:1px solid var(--line);line-height:0}
+.shot .pic img{width:100%;height:auto;display:block}
+.shot .mk{position:absolute;transform:translate(-50%,-50%);width:24px;height:24px;border-radius:50%;background:#0a0b0d;color:#e6e9ee;border:2px solid #7ab1ec;font:700 12px/20px var(--font);text-align:center}
+.shot ol{list-style:none;padding:0;font-size:var(--size-small);line-height:1.5}
+.shot ol li{display:grid;grid-template-columns:28px minmax(0,1fr);gap:12px}
+.shot ol b{font-weight:700;color:var(--accent)}
+.shot .side{display:grid;gap:16px;min-width:0}
+.api{border-top:1px solid var(--line);padding-top:24px;display:grid;gap:12px;min-width:0}
+.api h3{font:400 var(--size-small)/1.5 var(--mono);color:var(--ink);overflow-wrap:anywhere;font-stretch:normal}
+.api h3 em{color:var(--accent)}
+dl{margin:0;display:grid;grid-template-columns:120px minmax(0,1fr);gap:8px 20px;font-size:var(--size-small);line-height:1.5}
+dt{color:var(--dim)}dd{margin:0;min-width:0}
+.qa{display:grid;border-top:1px solid var(--line)}
+.qa>div{padding-block:20px;border-bottom:1px solid var(--line);display:grid;gap:8px}.qa>div:last-child{border-bottom:0}
+.qa h3{font-size:20px;line-height:1.4}
+.pager{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px 24px;padding-block:24px;font-size:var(--size-small)}
+td{min-width:120px}td code{font-size:16px}
+section>h3{margin-top:16px}
+.st{white-space:nowrap;font-weight:700}.st.ok{color:var(--teal)}.st.part{color:var(--accent)}.st.no{color:var(--dim)}
+@media(max-width:680px){.contents a{padding-inline:0 8px}.shot{grid-template-columns:minmax(0,1fr)}.shot .pic{max-width:320px}dl{grid-template-columns:minmax(0,1fr);gap:4px}dd{margin-bottom:8px}}
+</style></head><body><main class="page"><header class="hero"><h1>Home &amp; Today</h1><p class="deck">Home is the first page of the working day. It shows what to do now, how the day is going, and what needs attention.</p><p class="toggle"><strong>Full version</strong><a href="../short/04-home.html">Short version</a><a href="../index.html">All modules</a></p></header><nav class="contents" aria-label="Sections"><a href="#what-it-is">What it is</a><a href="#built-or-not-built">Built or not built</a><a href="#normal-flow">Normal flow</a><a href="#screens">Screens</a><a href="#the-attention-cards">The attention cards</a><a href="#other-parts-of-home">Other parts of Home</a><a href="#other-states">Other states</a><a href="#backend-apis">Backend APIs</a><a href="#database-tables">Database tables</a><a href="#outside-services-and-jobs">Outside services and jobs</a><a href="#decisions-and-reasons">Decisions and reasons</a><a href="#known-gaps">Known gaps</a><a href="#files">Files</a><a href="#questions-you-may-be-asked">Questions you may be asked</a></nav><section id="what-it-is"><h2>What it is</h2><p>Home has one job: tell the SE the next useful action. Before check-in that is "Start my day". After check-in it is the next visit or call. After the plan is finished it is the result of the day.</p><p>The business wants SEs to follow a plan and not choose only easy shops. So Home shows today's plan first, and it keeps the plan hidden until the day has started.</p></section><section id="built-or-not-built"><h2>Built or not built</h2><div class="table-scroll" tabindex="0"><table><thead><tr><th>Part of the design</th><th>State</th><th>Note</th></tr></thead><tbody><tr><td>Header, beat plan, tabs</td><td><span class="st ok">Built</span></td><td></td></tr><tr><td>Targets pop-up</td><td><span class="st ok">Built</span></td><td></td></tr><tr><td>Incentive gate, locked and open</td><td><span class="st ok">Built</span></td><td></td></tr><tr><td>All done, day complete, no tasks, offline</td><td><span class="st ok">Built</span></td><td></td></tr><tr><td>Streak</td><td><span class="st ok">Built</span></td><td></td></tr><tr><td>Yellow cards</td><td><span class="st part">Partly built</span></td><td>The app is ready. The server does not know the list the app asks for (see "Known gaps")</td></tr><tr><td>Pull to refresh</td><td><span class="st part">Built, not merged</span></td><td>Commit b0b10fa3</td></tr><tr><td>Map with numbered pins</td><td><span class="st no">Not built</span></td><td>Comes with issue #92</td></tr><tr><td>Focus day</td><td><span class="st no">Not built</span></td><td>On hold until the business answers (#157)</td></tr><tr><td>Tip of the day</td><td><span class="st no">Not built</span></td><td>Waits for the server (#153)</td></tr><tr><td>More opportunities to earn</td><td><span class="st no">Not built</span></td><td>#92 and #93</td></tr><tr><td>Call buttons</td><td><span class="st no">Not built</span></td><td>They only show a message (#39)</td></tr></tbody></table></div></section><section id="normal-flow"><h2>Normal flow</h2><div class="rows"><div class="row"><div class="step">Step 1</div><div><h3>Open the app</h3><p>Home shows the saved copy at once and asks the server for new data.</p></div></div><div class="row"><div class="step">Step 2</div><div><h3>Start the day</h3><p>See <a href="03-starting-the-day.html">page 3</a>. After check-in the plan appears.</p></div></div><div class="row"><div class="step">Step 3</div><div><h3>Read the cards</h3><p>Yellow cards at the top show urgent things, such as a cancelled order.</p></div></div><div class="row"><div class="step">Step 4</div><div><h3>Work through the plan</h3><p>The Visits and Calls tabs show the next tasks. The first two visits are open; the rest are locked.</p></div></div><div class="row"><div class="step">Step 5</div><div><h3>Check the targets</h3><p>The clipboard icon opens today's targets.</p></div></div><div class="row"><div class="step">Step 6</div><div><h3>See the result</h3><p>When nothing is left, the plan changes to "All done for today".</p></div></div></div></section><section id="screens"><h2>Screens</h2><figure class="shot"><div class="pic"><img src="../images/p-home.png" width="540" height="1146" loading="lazy" alt="Home after check-in with a cancelled order card and the beat plan"><span class="mk" style="left:7%;top:8.6%">1</span><span class="mk" style="left:35%;top:9.6%">2</span><span class="mk" style="left:69%;top:8.6%">3</span><span class="mk" style="left:81%;top:8.6%">4</span><span class="mk" style="left:93%;top:8.6%">5</span><span class="mk" style="left:45%;top:24.6%">6</span><span class="mk" style="left:45%;top:27.6%">7</span><span class="mk" style="left:28%;top:48.6%">8</span><span class="mk" style="left:75%;top:48.6%">9</span><span class="mk" style="left:60%;top:84.6%">10</span></div><div class="side"><ol><li><b>1</b><span><strong>Photo.</strong> Opens Profile.</span></li><li><b>2</b><span><strong>Area.</strong> From the profile.</span></li><li><b>3</b><span><strong>On / Off.</strong> The break switch (see <a href="03-starting-the-day.html">page 3</a>).</span></li><li><b>4</b><span><strong>Targets.</strong> The small bar is today's progress. Opens the targets sheet.</span></li><li><b>5</b><span><strong>Bell.</strong> The dot means unread notifications.</span></li><li><b>6</b><span><strong>Attention card.</strong> Can be closed; it stays closed on this phone.</span></li><li><b>7</b><span><strong>Call mechanic.</strong> In the app this shows only "Calling from the app isn't ready yet." (<a href="07-calls.html">page 7</a>).</span></li><li><b>8</b><span><strong>Visits.</strong> The number of planned visits today.</span></li><li><b>9</b><span><strong>Calls.</strong> The number of planned calls.</span></li><li><b>10</b><span><strong>Visit card.</strong> The next shop. "First order" is the type of visit.</span></li></ol><figcaption>Prototype. Faces blurred. The app has no map and no coins; see "Known gaps".</figcaption></div></figure><figure class="shot"><div class="pic"><img src="../images/p-targets-pop.png" width="540" height="1146" loading="lazy" alt="Today&#x27;s targets over Home"><span class="mk" style="left:27%;top:21.6%">1</span><span class="mk" style="left:96%;top:24%">2</span><span class="mk" style="left:75%;top:21.6%">3</span><span class="mk" style="left:48%;top:34.6%">4</span></div><div class="side"><ol><li><b>1</b><span><strong>Sales.</strong> Today's sales against today's target.</span></li><li><b>2</b><span><strong>Partnr sales.</strong> Sales of Partnr's own brand.</span></li><li><b>3</b><span><strong>Orders.</strong> Orders that count towards the target.</span></li><li><b>4</b><span><strong>Tip.</strong> A sentence from the server. It is empty when the server sends none.</span></li></ol><figcaption>Prototype. In the app this is a sheet from the bottom, and it also shows the gate and the day's work.</figcaption></div></figure></section><section id="the-attention-cards"><h2>The attention cards</h2><div class="table-scroll" tabindex="0"><table><thead><tr><th>Card</th><th>When it shows</th><th>Button</th></tr></thead><tbody><tr><td>Order cancelled</td><td>Someone else cancelled the SE's order</td><td>Call mechanic</td></tr><tr><td>Call asked for</td><td>The manager asked for a call</td><td>Call mechanic</td></tr><tr><td>Sales pace</td><td>Sales are behind; only on the same day</td><td>View targets</td></tr></tbody></table></div><p>The order is always: cancelled order, call asked, sales pace. The cards come from the inbox (<code>GET /salesapp/inbox/</code> with <code>tab=home</code>).</p></section><section id="other-parts-of-home"><h2>Other parts of Home</h2><div class="table-scroll" tabindex="0"><table><thead><tr><th>Part</th><th>What it shows</th><th>Hidden when</th></tr></thead><tbody><tr><td>Incentive gate</td><td>How many customers are still needed before the week's incentive counts</td><td>The SE has no gate this week</td></tr><tr><td>Streak</td><td>Fair workdays in a row. Days off do not break it</td><td>The streak is 0</td></tr><tr><td>Order not placed yet</td><td>A cart that was left open, with "Resume"</td><td>No cart, or dismissed</td></tr><tr><td>Late banner, review banner</td><td>See <a href="03-starting-the-day.html">page 3</a></td><td>Not late, no review</td></tr></tbody></table></div><p>A <strong>fair workday</strong> means that at least 8 different customers received an order and that delivered sales were at least ₹12,000 on that day. These bars are settings. The business decided them on 10 December 2026.</p></section><section id="other-states"><h2>Other states</h2><div class="table-scroll" tabindex="0"><table><thead><tr><th>State</th><th>What Home shows</th></tr></thead><tbody><tr><td>Loading</td><td>Grey blocks</td></tr><tr><td>Not checked in</td><td>"Selfie check-in pending" card. Plan and targets hidden</td></tr><tr><td>Plan not ready</td><td>A line, and after 08:45 a pop-up "Your plan is not ready yet" with "Place an order"</td></tr><tr><td>No tasks</td><td>"No visits or calls today" with "See my mechanics"</td></tr><tr><td>All done</td><td>Visits, calls and sales of the day</td></tr><tr><td>Day complete</td><td>After check-out, with the time</td></tr><tr><td>Leave or weekly off</td><td>A leave card, or a day-off card with the day the plan returns</td></tr><tr><td>Offline</td><td>A card "You're offline. Showing what was saved at 10:05". Finished visits count, and are sent later</td></tr><tr><td>A section fails</td><td>Only that section shows "Couldn't load this" and "Try again"</td></tr></tbody></table></div><figure class="shot"><div class="pic"><img src="../images/p-home-offline.png" width="540" height="1146" loading="lazy" alt="Home with the offline card"><span class="mk" style="left:96%;top:77%">1</span></div><div class="side"><ol><li><b>1</b><span><strong>Offline card.</strong> It names the time of the saved copy. In the app it is also shown when the saved copy is from another day.</span></li></ol><figcaption>Prototype. Faces blurred.</figcaption></div></figure></section><section id="backend-apis"><h2>Backend APIs</h2><figure><div class="diagram"><svg viewBox="0 0 800 366" role="img" aria-label="What Home asks for when it opens"><defs><marker id="a7" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="11" refX="11" refY="5.5" orient="auto"><path class="d-head" d="M0 0L11 5.5L0 11Z"/></marker><marker id="b7" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="11" refX="11" refY="5.5" orient="auto"><path class="d-head back" d="M0 0L11 5.5L0 11Z"/></marker></defs><path class="d-edge dash" d="M100 56V366"/><rect class="d-box key" x="16" y="12" width="168" height="44"/><text class="d-title" x="100" y="40" text-anchor="middle">Home</text><path class="d-edge dash" d="M300 56V366"/><rect class="d-box key" x="216" y="12" width="168" height="44"/><text class="d-title" x="300" y="40" text-anchor="middle">Phone cache</text><path class="d-edge dash" d="M500 56V366"/><rect class="d-box key" x="416" y="12" width="168" height="44"/><text class="d-title" x="500" y="40" text-anchor="middle">Django server</text><path class="d-edge dash" d="M700 56V366"/><rect class="d-box key" x="616" y="12" width="168" height="44"/><text class="d-title" x="700" y="40" text-anchor="middle">Salestrack tables</text><text class="d-label" x="200" y="92" text-anchor="middle">read all saved answers</text><path class="d-edge" d="M100 102H300" marker-end="url(#a7)"/><text class="d-label" x="200" y="132" text-anchor="middle">draw the page</text><path class="d-edge back" d="M300 142H100" marker-end="url(#b7)"/><text class="d-label" x="300" y="172" text-anchor="middle">today, plan, targets, inbox, incentive,</text><text class="d-label" x="300" y="188" text-anchor="middle">attendance, leave</text><path class="d-edge" d="M100 198H500" marker-end="url(#a7)"/><text class="d-label" x="600" y="228" text-anchor="middle">today&#x27;s facts, targets,</text><text class="d-label" x="600" y="244" text-anchor="middle">weekly incentive</text><path class="d-edge" d="M500 254H700" marker-end="url(#a7)"/><text class="d-label" x="600" y="284" text-anchor="middle">calculated numbers</text><path class="d-edge back" d="M700 294H500" marker-end="url(#b7)"/><text class="d-label" x="300" y="324" text-anchor="middle">answers, each section redraws alone</text><path class="d-edge back" d="M500 334H100" marker-end="url(#b7)"/></svg></div><figcaption>What Home asks for when it opens</figcaption></figure><div class="api"><h3><em>GET</em> /salesapp/me/today/</h3><p>The day in short.</p><dl><dt>App sends</dt><dd><code>include=home</code></dd><dt>Server answers</dt><dd><code>off_today</code>, <code>visits</code>, <code>orders_today</code>, <code>gmv_today</code>, <code>fair_workday</code>, <code>streak_days</code>, <code>streak_week</code>, <code>inbox_unread</code>, <code>punch_in_at</code></dd><dt>App code</dt><dd><code>data/home/home.ts</code> (<code>useToday</code>)</dd><dt>Backend code</dt><dd><code>salesapp/views/me.py</code>, <code>salesapp/services/se_view.py</code>, <code>salesapp/services/home.py</code></dd><dt>Freshness</dt><dd>live, 1 minute. Counts are live or from the last refresh</dd><dt>Operation id</dt><dd><code>home.getToday</code></dd></dl></div><div class="api"><h3><em>GET</em> /salesapp/v2/me/plan/</h3><p>Today's visits and calls. See Beat plan.</p><dl><dt>App sends</dt><dd>Optional <code>lat</code>, <code>lng</code></dd><dt>Server answers</dt><dd><code>plan_state</code>, <code>summary</code>, <code>visits</code>, <code>calls</code>, <code>locked_count</code></dd><dt>App code</dt><dd><code>data/plan/plan.ts</code></dd><dt>Backend code</dt><dd><code>salesapp/v2/plan.py</code>, <code>salesapp/services/plan_pages.py</code></dd><dt>Freshness</dt><dd>live, 1 minute</dd><dt>Operation id</dt><dd><code>plan.getToday</code></dd></dl></div><div class="api"><h3><em>GET</em> /salesapp/me/targets/</h3><p>Today's targets and tip.</p><dl><dt>App sends</dt><dd><code>period=day</code>, <code>include=detail</code></dd><dt>Server answers</dt><dd><code>lines</code> with <code>target</code>, <code>actual</code>, <code>gap</code></dd><dt>App code</dt><dd><code>data/home/home.ts</code> (<code>useTargets</code>)</dd><dt>Backend code</dt><dd><code>salesapp/services/se_view.py</code>, <code>salesapp/services/target_detail.py</code></dd><dt>Freshness</dt><dd>live, 1 minute; the numbers are calculated by jobs</dd><dt>Operation id</dt><dd><code>home.getTargets</code></dd></dl></div><div class="api"><h3><em>GET</em> /salesapp/me/incentive/</h3><p>The incentive gate.</p><dl><dt>App sends</dt><dd><code>include</code></dd><dt>Server answers</dt><dd>Week, gate, schemes</dd><dt>App code</dt><dd><code>data/incentives/incentives.ts</code></dd><dt>Backend code</dt><dd><code>salesapp/services/se_view.py</code>, <code>salesapp/services/scheme_cards.py</code></dd><dt>Freshness</dt><dd>Hourly job</dd><dt>Operation id</dt><dd><code>incentives.get</code></dd></dl></div><div class="api"><h3><em>GET</em> /salesapp/inbox/</h3><p>Attention cards.</p><dl><dt>App sends</dt><dd><code>tab=home</code></dd><dt>Server answers</dt><dd><code>results</code> with <code>kind</code>, <code>title</code>, <code>body</code>, <code>screen_params</code>, <code>expires_at</code></dd><dt>App code</dt><dd><code>data/inbox/home-cards.ts</code></dd><dt>Backend code</dt><dd><code>salesapp/services/inbox.py</code></dd><dt>Freshness</dt><dd>live, 1 minute</dd><dt>Operation id</dt><dd><code>inbox.list</code></dd></dl></div><p>Home also reads the profile, the attendance status, the work clock, the leave list and the app settings. Each has its own page in this series.</p></section><section id="database-tables"><h2>Database tables</h2><div class="table-scroll" tabindex="0"><table><thead><tr><th>Table</th><th>Model and file</th><th>Key columns</th><th>Used for</th></tr></thead><tbody><tr><td><code>salesapp_visit</code></td><td><code>Visit</code>, <code>salesapp/models/visit.py</code></td><td><code>user</code>, <code>date</code>, <code>status</code>, <code>mandatory</code></td><td>Planned and finished visits</td></tr><tr><td><code>st_exec_daily_fact</code></td><td><code>ExecDailyFact</code>, <code>salestrack/models/facts.py</code></td><td><code>date</code>, <code>delivered_buyers</code>, <code>delivered_gmv</code>, <code>orders</code></td><td>Fair day, streak, sales</td></tr><tr><td><code>st_weekly_calc</code></td><td><code>WeeklyIncentiveCalc</code>, <code>salestrack/models/weekly.py</code></td><td><code>week_start</code>, <code>gate</code>, <code>total</code>, <code>on_offer</code></td><td>Incentive gate</td></tr><tr><td><code>salesapp_inbox_message</code></td><td><code>InboxMessage</code>, <code>salesapp/models/inbox.py</code></td><td><code>kind</code>, <code>title</code>, <code>read_at</code></td><td>Cards and unread count</td></tr><tr><td><code>st_target</code>, <code>st_target_progress</code></td><td><code>salestrack/models/targets.py</code>, <code>salestrack/models/facts.py</code></td><td>Target and actual</td><td>Today's targets</td></tr></tbody></table></div><p>Closed cards and closed pop-ups are kept only on the phone.</p></section><section id="outside-services-and-jobs"><h2>Outside services and jobs</h2><ul><li>The plan is made each morning by the job <code>plan_salesperson_visits</code> in <code>salesapp/tasks/visit.py</code>.</li><li>Sales, fair day and targets change when the Salestrack refresh runs. When the jobs are off, these numbers stay as they are.</li><li>Home uses no other outside service directly.</li></ul></section><section id="decisions-and-reasons"><h2>Decisions and reasons</h2><div class="table-scroll" tabindex="0"><table><thead><tr><th>Decision</th><th>Reason</th><th>Source</th></tr></thead><tbody><tr><td>Hide the plan before check-in</td><td>"Start your day to unlock visits and targets" in the design. A deeper reason is not recorded</td><td>Issue #46</td></tr><tr><td>Only the next two visits are open</td><td>Planned visits come in order. The number is the setting <code>plan_open_visits</code></td><td>Issue #154</td></tr><tr><td>The streak follows fair days, and days off do not break it</td><td>The app, the portal and the HR sheet must agree</td><td><code>salesapp/services/fair_days.py</code></td></tr><tr><td>The late-plan pop-up starts at 08:45</td><td>The plan usually comes by then</td><td><code>features/home/home-config.ts</code></td></tr><tr><td>No review banner after check-out</td><td>"You can start work" was wrong after the day ended</td><td>Issue #349</td></tr></tbody></table></div></section><section id="known-gaps"><h2>Known gaps</h2><ul><li>The prototype has a map with numbered pins, coins, and "More opportunities to earn" when the plan is done. They are not in the app (issues #92 and #93 are open).</li><li>Focus day (#157) and tip of the day (#153) are open. The tip waits for the backend.</li><li>"Your plan is ready" pop-up (#155) is open. The live design does not show it, and somebody asked if it is still needed.</li><li>The backend sends <code>cards</code> and <code>open_carts</code> in <code>me/today</code>, but the app does not read them. The app reads its cards from the inbox. In the backend version we read, the inbox knows only the tabs <code>nudges</code> and <code>manager</code>; an unknown tab returns everything. So the two sides do not match yet.</li><li>After an own order, sales on Home can be old until the next refresh.</li></ul></section><section id="files"><h2>Files</h2><div class="table-scroll" tabindex="0"><table><thead><tr><th>Area</th><th>Frontend</th><th>Backend</th></tr></thead><tbody><tr><td>Page</td><td><code>features/home/home-screen.tsx</code>, <code>features/home/use-home-day.ts</code></td><td><code>salesapp/views/me.py</code></td></tr><tr><td>Cards</td><td><code>features/home/home-cards.tsx</code>, <code>data/inbox/home-cards.ts</code></td><td><code>salesapp/services/inbox.py</code></td></tr><tr><td>Targets sheet</td><td><code>features/targets/today-targets.tsx</code></td><td><code>salesapp/services/target_detail.py</code></td></tr><tr><td>Streak</td><td><code>features/home/streak-card.tsx</code></td><td><code>salesapp/services/fair_days.py</code></td></tr><tr><td>Gate</td><td><code>features/incentives/gate-card.tsx</code></td><td><code>salesapp/services/scheme_cards.py</code></td></tr></tbody></table></div></section><section id="questions-you-may-be-asked"><h2>Questions you may be asked</h2><div class="qa"><div><h3>Why is Home empty in the morning?</h3><p>The SE has not checked in, or the plan is not made yet.</p></div><div><h3>Who decides which card comes first?</h3><p>The app: cancelled order, then call asked, then sales pace.</p></div><div><h3>Can an SE do the third visit first?</h3><p>Not from the plan. Only the next two are open. The SE can report that they cannot visit one, and then the next one opens.</p></div><div><h3>Is the sales number live?</h3><p>No. It is calculated by the Salestrack refresh, at best about 30 seconds after an order, else every 15 minutes, and only if the jobs are on.</p></div><div><h3>Why did my streak not grow today?</h3><p>The day counts only after 8 customers and ₹12,000 are delivered. Placed orders do not count.</p></div><div><h3>Does Home work in a basement without signal?</h3><p>Yes, with the saved copy. Visits can start and finish. Check-in for the day cannot.</p></div><div><h3>What does "Resume" on the cart card do?</h3><p>It opens the cart of that mechanic. The cart is saved on the phone.</p></div></div></section><nav class="pager" aria-label="Other modules"><a href="03-starting-the-day.html">Previous: 3 Starting the day &amp; attendance</a><a href="05-beat-plan.html">Next: 5 Beat plan</a></nav><footer>Read from app <code>origin/main</code> c385fee5 and backend ecdfca25c (the version the demo runs). 1 January 2027.</footer></main></body></html>

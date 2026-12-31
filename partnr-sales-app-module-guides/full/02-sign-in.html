@@ -1,0 +1,193 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Sign-up / Login – Partnr Sales</title><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@94,700&family=Geist:wght@400;700&family=Geist+Mono:wght@400&display=swap"><style>/* Cool near-black reading style.
+   Type: sizes divisible by 4 (12 diagrams / 16 / 20 / 24 / 28 / 32 / 40 / 60), weights 400 and 700 only.
+   Layout: content full width up to 1080px; space, not rules, between sections. */
+:root {
+  color-scheme: dark;
+  --bg: #0a0b0d;
+  --surface: #121418;
+  --surface-2: #181b21;
+  --line: #22262d;
+  --ink: #e6e9ee;
+  --body: #b9bec7;
+  --dim: #8b919b;
+  --faint: #767c87;
+  --button-line: #4b525d;
+  --accent: #7ab1ec;
+  --teal: #8fd0c4;
+  --code: #b3c8de;
+  --title: "Archivo", "Geist", ui-sans-serif, system-ui, sans-serif;
+  --font: "Geist", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --mono: "Geist Mono", ui-monospace, "SFMono-Regular", Consolas, monospace;
+  --size-small: 16px;
+  --size-body: 20px;
+  --size-large: 24px;
+  --size-h2: 32px;
+  --size-stat: 40px;
+  --size-h1: 60px;
+}
+* { box-sizing: border-box; }
+html { background: var(--bg); scroll-behavior: smooth; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+body {
+  margin: 0;
+  padding-top: env(safe-area-inset-top, 0px);
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+  background: var(--bg);
+  color: var(--body);
+  font: 400 var(--size-body)/1.6 var(--font);
+  -webkit-font-smoothing: antialiased;
+  overflow-wrap: break-word;
+}
+::selection { background: color-mix(in srgb, var(--accent) 35%, transparent); color: var(--ink); }
+a { color: var(--ink); text-decoration-color: var(--button-line); text-underline-offset: 4px; text-decoration-thickness: 1px; }
+a:hover { color: var(--accent); text-decoration-color: currentColor; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
+strong { color: var(--ink); font-weight: 700; }
+em { font-style: normal; color: var(--ink); }
+
+/* Page column */
+.page {
+  max-width: 1080px;
+  margin: 0 auto;
+  padding-left: max(20px, env(safe-area-inset-left, 0px), 5vw);
+  padding-right: max(20px, env(safe-area-inset-right, 0px), 5vw);
+}
+@media (min-width: 1240px) {
+  .page { padding-left: max(20px, env(safe-area-inset-left, 0px)); padding-right: max(20px, env(safe-area-inset-right, 0px)); }
+}
+
+/* Titles */
+h1, h2, h3 { font-family: var(--title); font-weight: 700; font-stretch: 94%; color: var(--ink); margin: 0; text-wrap: balance; }
+h1 { font-size: var(--size-h1); line-height: 1.07; letter-spacing: -0.02em; }
+h1 .accent { color: var(--accent); }
+h2 { font-size: var(--size-h2); line-height: 1.25; letter-spacing: -0.01em; }
+h3 { font-size: var(--size-large); line-height: 1.33; }
+
+/* Header */
+.hero { padding-block: 80px 40px; display: grid; gap: 24px; }
+.deck { font-size: var(--size-large); line-height: 1.5; margin: 0; }
+.meta { display: flex; flex-wrap: wrap; gap: 4px 24px; font-size: var(--size-small); color: var(--dim); margin: 0; }
+
+.contents { border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); display: flex; flex-wrap: wrap; gap: 0 4px; padding-block: 4px; }
+.contents a { font-size: var(--size-small); color: var(--body); text-decoration: none; padding: 12px; min-height: 44px; display: inline-flex; align-items: center; }
+.contents a:first-child { padding-left: 0; }
+.contents a:hover { color: var(--ink); text-decoration: underline; text-decoration-color: var(--accent); }
+
+/* Sections: separated by space only */
+section { padding-block: 48px; display: grid; grid-template-columns: minmax(0, 1fr); gap: 24px; scroll-margin-top: 16px; min-width: 0; }
+section > h2 { margin-bottom: 4px; }
+p, ul, ol { margin: 0; }
+ul, ol { padding-left: 24px; }
+li + li { margin-top: 8px; }
+li::marker { color: var(--dim); }
+.quiet { font-size: var(--size-small); color: var(--dim); }
+.success { color: var(--teal); }
+
+/* Steps: labeled rows with inner rules only */
+.rows { display: grid; border-top: 1px solid var(--line); }
+.row { display: grid; grid-template-columns: 96px minmax(0, 1fr); gap: 8px 24px; padding-block: 24px; border-bottom: 1px solid var(--line); }
+.row:last-child { border-bottom: 0; }
+.row > .step { font: 400 var(--size-small)/2 var(--mono); color: var(--accent); }
+.row > div { display: grid; gap: 4px; }
+.rows.plain .row { grid-template-columns: minmax(0, 1fr); }
+
+/* Parallel items */
+.grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 32px; }
+.grid.three { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.grid > div { display: grid; gap: 8px; align-content: start; }
+
+/* Code */
+code { font: 400 var(--size-small)/1.5 var(--mono); color: var(--code); background: var(--surface-2); padding: 2px 6px; overflow-wrap: anywhere; }
+pre { margin: 0; padding: 20px 24px; background: var(--surface); border: 1px solid var(--line); border-left: 2px solid var(--accent); overflow-x: auto; font: 400 var(--size-small)/1.75 var(--mono); color: var(--ink); }
+pre code { font: inherit; color: inherit; background: none; padding: 0; white-space: pre; overflow-wrap: normal; }
+.k { color: var(--accent); }
+.s { color: var(--teal); }
+.c { color: var(--faint); }
+
+/* Tables */
+.table-scroll { overflow-x: auto; border-top: 1px solid var(--line); }
+table { border-collapse: collapse; width: 100%; font-size: var(--size-small); line-height: 1.5; }
+th, td { text-align: left; vertical-align: top; padding: 12px 16px 12px 0; border-bottom: 1px solid var(--line); }
+tr:last-child td { border-bottom: 0; }
+th { font: 400 var(--size-small)/1.5 var(--mono); color: var(--dim); }
+td:first-child { color: var(--ink); }
+
+/* Diagrams */
+figure { margin: 0; display: grid; gap: 12px; min-width: 0; }
+.diagram { overflow-x: auto; background: var(--surface); border: 1px solid var(--line); padding: 24px; }
+.diagram svg { display: block; width: 100%; min-width: 760px; height: auto; }
+figcaption { font-size: var(--size-small); line-height: 1.5; color: var(--dim); }
+.d-box { fill: var(--surface-2); stroke: var(--line); stroke-width: 1.2; }
+.d-box.key { stroke: color-mix(in srgb, var(--accent) 70%, var(--line)); }
+.d-box.ok { stroke: color-mix(in srgb, var(--teal) 70%, var(--line)); }
+.d-title { fill: var(--ink); font: 700 16px var(--font); }
+.d-label { fill: var(--dim); font: 400 12px var(--mono); }
+.d-edge { stroke: var(--accent); stroke-width: 1.6; fill: none; }
+.d-edge.back { stroke: var(--teal); }
+.d-edge.dash { stroke: var(--faint); stroke-dasharray: 5 5; }
+.d-head { fill: var(--accent); }
+.d-head.back { fill: var(--teal); }
+.d-head.dash { fill: var(--dim); }
+
+/* Disclosures */
+details { display: grid; }
+summary { display: flex; align-items: center; gap: 12px; min-height: 44px; list-style: none; cursor: pointer; font-size: var(--size-small); font-weight: 700; color: var(--ink); }
+summary::-webkit-details-marker { display: none; }
+summary::before { content: "+"; width: 16px; text-align: center; color: var(--accent); font: 400 var(--size-large)/1 var(--font); }
+details[open] > summary::before { content: "−"; }
+.problem > summary { color: var(--dim); font-weight: 400; }
+.inset { margin-top: 8px; padding: 16px 20px; background: var(--surface); border-left: 2px solid var(--accent); display: grid; gap: 12px; }
+.evidence { padding-top: 8px; color: var(--body); display: grid; gap: 12px; }
+.source-index { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px 32px; padding-left: 24px; font-size: var(--size-small); }
+
+footer { padding-block: 8px 64px; font-size: var(--size-small); color: var(--faint); display: flex; flex-wrap: wrap; gap: 4px 20px; }
+footer a { color: var(--dim); }
+
+@media (max-width: 680px) {
+  :root { --size-h1: 40px; --size-h2: 28px; --size-stat: 32px; }
+  .hero { padding-block: 48px 32px; gap: 20px; }
+  .contents { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0; }
+  .contents a, .contents a:first-child { padding: 12px 0; }
+  section { padding-block: 32px; gap: 20px; }
+  section > h2 { margin-bottom: 0; }
+  .row { grid-template-columns: minmax(0, 1fr); gap: 4px; padding-block: 16px 20px; }
+  .row > .step { line-height: 1.5; }
+  .grid, .grid.three, .source-index { grid-template-columns: minmax(0, 1fr); gap: 24px; }
+  .diagram { padding: 16px; }
+  pre { padding: 16px; }
+}
+@media print {
+  :root { color-scheme: light; --bg: #fff; --surface: #f2f4f7; --surface-2: #e8ebf0; --line: #d0d5dc; --ink: #0a0b0d; --body: #1d2128; --dim: #4b525d; --faint: #6b717b; --accent: #1f5fa8; --teal: #1d6b5f; --code: #1d2128; }
+  .page { padding: 0; max-width: none; }
+  details::details-content { content-visibility: visible; }
+  details:not([open]) > :not(summary) { display: block; }
+  pre, pre code { white-space: pre-wrap; overflow-wrap: anywhere; }
+}
+
+.contents a{padding-inline:0 24px}
+.toggle{display:flex;flex-wrap:wrap;gap:4px 24px;font-size:var(--size-small);margin:0}
+.toggle a,.pager a{min-height:44px;display:inline-flex;align-items:center}
+.toggle strong{min-height:44px;display:inline-flex;align-items:center}
+.shot{display:grid;grid-template-columns:minmax(0,320px) minmax(0,1fr);gap:24px 32px;align-items:start}
+.shot .pic{position:relative;border:1px solid var(--line);line-height:0}
+.shot .pic img{width:100%;height:auto;display:block}
+.shot .mk{position:absolute;transform:translate(-50%,-50%);width:24px;height:24px;border-radius:50%;background:#0a0b0d;color:#e6e9ee;border:2px solid #7ab1ec;font:700 12px/20px var(--font);text-align:center}
+.shot ol{list-style:none;padding:0;font-size:var(--size-small);line-height:1.5}
+.shot ol li{display:grid;grid-template-columns:28px minmax(0,1fr);gap:12px}
+.shot ol b{font-weight:700;color:var(--accent)}
+.shot .side{display:grid;gap:16px;min-width:0}
+.api{border-top:1px solid var(--line);padding-top:24px;display:grid;gap:12px;min-width:0}
+.api h3{font:400 var(--size-small)/1.5 var(--mono);color:var(--ink);overflow-wrap:anywhere;font-stretch:normal}
+.api h3 em{color:var(--accent)}
+dl{margin:0;display:grid;grid-template-columns:120px minmax(0,1fr);gap:8px 20px;font-size:var(--size-small);line-height:1.5}
+dt{color:var(--dim)}dd{margin:0;min-width:0}
+.qa{display:grid;border-top:1px solid var(--line)}
+.qa>div{padding-block:20px;border-bottom:1px solid var(--line);display:grid;gap:8px}.qa>div:last-child{border-bottom:0}
+.qa h3{font-size:20px;line-height:1.4}
+.pager{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px 24px;padding-block:24px;font-size:var(--size-small)}
+td{min-width:120px}td code{font-size:16px}
+section>h3{margin-top:16px}
+.st{white-space:nowrap;font-weight:700}.st.ok{color:var(--teal)}.st.part{color:var(--accent)}.st.no{color:var(--dim)}
+@media(max-width:680px){.contents a{padding-inline:0 8px}.shot{grid-template-columns:minmax(0,1fr)}.shot .pic{max-width:320px}dl{grid-template-columns:minmax(0,1fr);gap:4px}dd{margin-bottom:8px}}
+</style></head><body><main class="page"><header class="hero"><h1>Sign-up / Login</h1><p class="deck">How an SE gets into the app with a phone number and a 4-digit code, how long they stay signed in, and what happens at sign-out. There is no sign-up in the app.</p><p class="toggle"><strong>Full version</strong><a href="../short/02-sign-in.html">Short version</a><a href="../index.html">All modules</a></p></header><nav class="contents" aria-label="Sections"><a href="#what-it-is">What it is</a><a href="#built-or-not-built">Built or not built</a><a href="#normal-flow">Normal flow</a><a href="#screens">Screens</a><a href="#other-states">Other states</a><a href="#session-and-sign-out">Session and sign-out</a><a href="#backend-apis">Backend APIs</a><a href="#database-tables">Database tables</a><a href="#outside-services">Outside services</a><a href="#decisions-and-reasons">Decisions and reasons</a><a href="#known-gaps">Known gaps</a><a href="#files">Files</a><a href="#questions-you-may-be-asked">Questions you may be asked</a></nav><section id="what-it-is"><h2>What it is</h2><p>Only an active sales executive can sign in. There is no password and no sign-up: the account must already exist on the server with the type <code>SALES</code>. The SE types a mobile number, receives a 4-digit code by SMS, and types it. After the first sign-in the app asks for phone permissions (<a href="01-onboarding.html">page 1</a>, Onboarding).</p><p>The business wants this because the app shows customer data and can place orders. Only its own active staff may open it. A phone number is easy for people in the field, who often share the same kind of low-cost phone. (The second sentence is an inference; the reason is not recorded.)</p></section><section id="built-or-not-built"><h2>Built or not built</h2><div class="table-scroll" tabindex="0"><table><thead><tr><th>Part of the design</th><th>State</th><th>Note</th></tr></thead><tbody><tr><td>Sign in with number and code (2A)</td><td><span class="st ok">Built</span></td><td></td></tr><tr><td>Wrong code and 15-minute lock (2B)</td><td><span class="st ok">Built</span></td><td></td></tr><tr><td>Send the code again (2C)</td><td><span class="st ok">Built</span></td><td></td></tr><tr><td>Sign-up</td><td><span class="st no">Not built</span></td><td>The design has no sign-up steps either. Accounts are made on the server</td></tr><tr><td>Session and sign-out</td><td><span class="st ok">Built</span></td><td>Not drawn in the design</td></tr></tbody></table></div></section><section id="normal-flow"><h2>Normal flow</h2><div class="rows"><div class="row"><div class="step">Step 1</div><div><h3>Enter the number</h3><p>Ten digits that start with 6, 7, 8 or 9. The field also accepts a pasted <code>+91</code> or a leading 0, and removes them. Hindi digits are changed to normal digits.</p></div></div><div class="row"><div class="step">Step 2</div><div><h3>Send code</h3><p>The server checks that the number belongs to an active SE, makes a 4-digit code and sends it. The code works for 5 minutes.</p></div></div><div class="row"><div class="step">Step 3</div><div><h3>Enter the code</h3><p>The page shows a masked number. The code is sent by itself when the last digit is typed.</p></div></div><div class="row"><div class="step">Step 4</div><div><h3>Open the app</h3><p>The first time, the permissions page opens next (<a href="01-onboarding.html">page 1</a>). Later the SE goes straight to Home.</p></div></div><div class="row"><div class="step">Step 5</div><div><h3>Home opens</h3><p>The app saves the tokens in secure storage and opens Home. If the SE came from a notification, that page opens.</p></div></div></div><figure><div class="diagram"><svg viewBox="0 0 800 630" role="img" aria-label="Sign-in with the code"><defs><marker id="a3" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="11" refX="11" refY="5.5" orient="auto"><path class="d-head" d="M0 0L11 5.5L0 11Z"/></marker><marker id="b3" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="11" refX="11" refY="5.5" orient="auto"><path class="d-head back" d="M0 0L11 5.5L0 11Z"/></marker></defs><path class="d-edge dash" d="M100 56V630"/><rect class="d-box key" x="16" y="12" width="168" height="44"/><text class="d-title" x="100" y="40" text-anchor="middle">SE</text><path class="d-edge dash" d="M300 56V630"/><rect class="d-box key" x="216" y="12" width="168" height="44"/><text class="d-title" x="300" y="40" text-anchor="middle">App</text><path class="d-edge dash" d="M500 56V630"/><rect class="d-box key" x="416" y="12" width="168" height="44"/><text class="d-title" x="500" y="40" text-anchor="middle">Django server</text><path class="d-edge dash" d="M700 56V630"/><rect class="d-box key" x="616" y="12" width="168" height="44"/><text class="d-title" x="700" y="40" text-anchor="middle">SMS provider</text><text class="d-label" x="200" y="92" text-anchor="middle">types the mobile number</text><path class="d-edge" d="M100 102H300" marker-end="url(#a3)"/><text class="d-label" x="400" y="132" text-anchor="middle">POST</text><text class="d-label" x="400" y="148" text-anchor="middle">/salesapp/v2/auth/otp/</text><path class="d-edge" d="M300 158H500" marker-end="url(#a3)"/><rect class="d-box" x="406" y="180" width="188" height="48"/><text class="d-label" x="500" y="200" text-anchor="middle">active SE? locked? asked</text><text class="d-label" x="500" y="216" text-anchor="middle">less than 30 s ago?</text><text class="d-label" x="600" y="256" text-anchor="middle">send the 4-digit code</text><path class="d-edge" d="M500 266H700" marker-end="url(#a3)"/><text class="d-label" x="400" y="296" text-anchor="middle">SMS with the code</text><path class="d-edge back" d="M700 306H100" marker-end="url(#b3)"/><text class="d-label" x="200" y="336" text-anchor="middle">types the code</text><path class="d-edge" d="M100 346H300" marker-end="url(#a3)"/><text class="d-label" x="400" y="376" text-anchor="middle">POST</text><text class="d-label" x="400" y="392" text-anchor="middle">/salesapp/v2/auth/login/</text><path class="d-edge" d="M300 402H500" marker-end="url(#a3)"/><text class="d-label" x="400" y="432" text-anchor="middle">access and refresh</text><text class="d-label" x="400" y="448" text-anchor="middle">tokens, user</text><path class="d-edge back" d="M500 458H300" marker-end="url(#b3)"/><rect class="d-box" x="206" y="480" width="188" height="48"/><text class="d-label" x="300" y="500" text-anchor="middle">save tokens in secure</text><text class="d-label" x="300" y="516" text-anchor="middle">storage</text><text class="d-label" x="400" y="556" text-anchor="middle">PUT /ums/fcm/token/</text><text class="d-label" x="400" y="572" text-anchor="middle">registers the phone for</text><text class="d-label" x="400" y="588" text-anchor="middle">push</text><path class="d-edge" d="M300 598H500" marker-end="url(#a3)"/></svg></div><figcaption>Sign-in with the code</figcaption></figure></section><section id="screens"><h2>Screens</h2><figure class="shot"><div class="pic"><img src="../images/sign-in-number.png" width="540" height="1200" loading="lazy" alt="Sign in page with the mobile number field"><span class="mk" style="left:96%;top:77%">1</span><span class="mk" style="left:18%;top:81.6%">2</span><span class="mk" style="left:65%;top:81.6%">3</span><span class="mk" style="left:96%;top:92%">4</span></div><div class="side"><ol><li><b>1</b><span><strong>Message.</strong> "Your session has expired" is shown only when the server refused the old tokens. A normal sign-out does not show it.</span></li><li><b>2</b><span><strong>Country code.</strong> India only.</span></li><li><b>3</b><span><strong>Mobile number.</strong> Must match the number on the SE's account.</span></li><li><b>4</b><span><strong>Send code.</strong> Asks the server for a code. Needs internet.</span></li></ol><figcaption>Demo app, build pull-refresh-2. The people in the picture are artwork in the app.</figcaption></div></figure><figure class="shot"><div class="pic"><img src="../images/sign-in-code.png" width="540" height="1200" loading="lazy" alt="Page to enter the 4-digit code"><span class="mk" style="left:35%;top:73.6%">1</span><span class="mk" style="left:62%;top:73.6%">2</span><span class="mk" style="left:25%;top:78.6%">3</span><span class="mk" style="left:40%;top:83.6%">4</span><span class="mk" style="left:96%;top:92%">5</span></div><div class="side"><ol><li><b>1</b><span><strong>Masked number.</strong> So a person nearby cannot read it (inference).</span></li><li><b>2</b><span><strong>Change.</strong> Goes back to the number.</span></li><li><b>3</b><span><strong>Code boxes.</strong> Four digits. Paste works. Submits by itself.</span></li><li><b>4</b><span><strong>Send the code again.</strong> The wait is 30 seconds, the same as the server's rule.</span></li><li><b>5</b><span><strong>Verify and continue.</strong> Grey until all digits are there.</span></li></ol><figcaption>Demo app. The number is masked by the app itself.</figcaption></div></figure></section><section id="other-states"><h2>Other states</h2><div class="table-scroll" tabindex="0"><table><thead><tr><th>State</th><th>What the SE sees</th><th>What happened</th></tr></thead><tbody><tr><td>Not an SE, or account not active</td><td>The number is not registered for this app</td><td>404 <code>not_provisioned</code></td></tr><tr><td>Asked again too soon</td><td>Wait, with a countdown</td><td>429 <code>otp_request_limit</code></td></tr><tr><td>Wrong or old code</td><td>The code is wrong; try again</td><td>The server counts it</td></tr><tr><td>5 wrong codes</td><td>Locked for 15 minutes</td><td>423 <code>login_locked</code></td></tr><tr><td>SMS not sent</td><td>Could not send; try again</td><td>503 <code>otp_not_sent</code></td></tr><tr><td>No internet</td><td>No internet; try again</td><td>Sign-in never works offline</td></tr><tr><td>Session ended</td><td>Sign in page with the red message</td><td>Refresh token refused</td></tr></tbody></table></div></section><section id="session-and-sign-out"><h2>Session and sign-out</h2><p>The access token is short-lived. When the server answers 401, the app asks once for a new token with the refresh token and sends the request again. If many requests fail together, they share one refresh. If the refresh is refused, the app signs the SE out. A bad network never signs the SE out.</p><p>At sign-out the app stops the queues, removes the saved answers, clears the push token and deletes the sign-in tokens. If there is unsent work, a sheet asks first.</p><ul><li><strong>Send now</strong> tries for up to one minute, then signs out.</li><li><strong>Sign out anyway</strong> keeps the unsent work on this phone. It is sent when the same person signs in again.</li><li><strong>Stay signed in</strong> closes the sheet.</li></ul></section><section id="backend-apis"><h2>Backend APIs</h2><div class="api"><h3><em>POST</em> /salesapp/v2/auth/otp/</h3><p>Sends the login code.</p><dl><dt>App sends</dt><dd><code>phone_number</code>, optional <code>device_id</code></dd><dt>Server answers</dt><dd>Code length and wait times</dd><dt>App code</dt><dd><code>data/session/send-code.ts</code></dd><dt>Backend code</dt><dd><code>salesapp/v2/auth.py</code>, <code>salesapp/services/se_login.py</code></dd><dt>Freshness</dt><dd>Never cached. At least 30 s between two codes</dd><dt>Operation id</dt><dd><code>auth.requestOtp</code></dd></dl></div><div class="api"><h3><em>POST</em> /salesapp/v2/auth/login/</h3><p>Changes the code for tokens. Never creates a user.</p><dl><dt>App sends</dt><dd><code>phone_number</code>, <code>otp</code>, <code>device_id</code></dd><dt>Server answers</dt><dd>Access token, refresh token, user</dd><dt>App code</dt><dd><code>data/session/verify-code.ts</code></dd><dt>Backend code</dt><dd><code>salesapp/v2/auth.py</code>, <code>salesapp/services/se_login.py</code></dd><dt>Freshness</dt><dd>Never cached</dd><dt>Operation id</dt><dd><code>auth.login</code></dd></dl></div><div class="api"><h3><em>POST</em> /ums/token/refresh/</h3><p>New access token.</p><dl><dt>App sends</dt><dd>Refresh token</dd><dt>Server answers</dt><dd>Access token</dd><dt>App code</dt><dd><code>packages/api</code>, <code>data/session/session.ts</code></dd><dt>Backend code</dt><dd><code>ums/urls.py</code></dd><dt>Freshness</dt><dd>Never cached</dd><dt>Operation id</dt><dd><code>auth.refreshToken</code></dd></dl></div><div class="api"><h3><em>POST</em> /ums/logout/</h3><p>Ends the session on the server.</p><dl><dt>App sends</dt><dd>Refresh token</dd><dt>Server answers</dt><dd>Empty</dd><dt>App code</dt><dd><code>data/session/session.ts</code></dd><dt>Backend code</dt><dd><code>ums/urls.py</code></dd><dt>Freshness</dt><dd>If it fails, the phone still signs out</dd><dt>Operation id</dt><dd><code>auth.logout</code></dd></dl></div><div class="api"><h3><em>PUT</em> /ums/fcm/token/</h3><p>Tells the server where to send push.</p><dl><dt>App sends</dt><dd>Firebase token, <code>app</code>, phone details</dd><dt>Server answers</dt><dd>Saved token</dd><dt>App code</dt><dd><code>data/push-registration/</code></dd><dt>Backend code</dt><dd><code>ums/urls.py</code>, <code>ums/models/fcm.py</code></dd><dt>Freshness</dt><dd>After sign-in and when the token changes</dd><dt>Operation id</dt><dd><code>auth.registerPushToken</code></dd></dl></div><div class="api"><h3><em>GET</em> /salesapp/user</h3><p>Name, photo, number, area.</p><dl><dt>App sends</dt><dd>Nothing</dd><dt>Server answers</dt><dd>Profile fields</dd><dt>App code</dt><dd><code>data/profile/</code></dd><dt>Backend code</dt><dd><code>salesapp/urls.py</code> (<code>SalesUserDetailView</code>)</dd><dt>Freshness</dt><dd>standard</dd><dt>Operation id</dt><dd><code>auth.getProfile</code></dd></dl></div></section><section id="database-tables"><h2>Database tables</h2><div class="table-scroll" tabindex="0"><table><thead><tr><th>Table</th><th>Model and file</th><th>Key columns</th><th>Used for</th></tr></thead><tbody><tr><td><code>catalog_user</code></td><td><code>User</code>, <code>ums/models/catalog_user.py</code></td><td><code>phone_number</code>, <code>user_type</code>, <code>is_active</code></td><td>Is this an active SE?</td></tr><tr><td><code>salesapp_se_profile</code></td><td><code>SEProfile</code>, <code>salesapp/models/se_profile.py</code></td><td><code>failed_otp_count</code>, <code>locked_until</code>, <code>last_login_at</code>, <code>device_id</code>, <code>language</code></td><td>Wrong-code count, lock, language</td></tr><tr><td><code>fcm_tokens</code></td><td><code>FCMToken</code>, <code>ums/models/fcm.py</code></td><td>User, token, app</td><td>Push</td></tr></tbody></table></div><p>The code itself is not in a table. It waits in the cache for 5 minutes.</p><p>No background job is needed for sign-in.</p></section><section id="outside-services"><h2>Outside services</h2><div class="table-scroll" tabindex="0"><table><thead><tr><th>Service</th><th>For what</th><th>When down</th></tr></thead><tbody><tr><td>SMS provider (sent by <code>ums/utils/otp_process.py</code>)</td><td>The code</td><td>503 <code>otp_not_sent</code>. Signed-in SEs continue</td></tr><tr><td>Redis cache</td><td>Holds the code and the 30-second wait</td><td>No new sign-in</td></tr><tr><td>Firebase</td><td>Gives the phone a push token</td><td>Sign-in works; no push</td></tr></tbody></table></div></section><section id="decisions-and-reasons"><h2>Decisions and reasons</h2><div class="table-scroll" tabindex="0"><table><thead><tr><th>Decision</th><th>Reason</th><th>Source</th></tr></thead><tbody><tr><td>Count wrong codes in the database</td><td>A new code or an empty cache must not reset the count</td><td><code>salesapp/models/se_profile.py</code></td></tr><tr><td>Lock after 5 wrong codes for 15 minutes</td><td>Four digits are easy to guess without a limit (inference). The values are settings</td><td><code>salesapp/services/se_login.py</code></td></tr><tr><td>Only sign out when the server refuses the token</td><td>A weak signal must not throw the SE out (inference)</td><td><code>data/session/session.ts</code></td></tr></tbody></table></div></section><section id="known-gaps"><h2>Known gaps</h2><ul><li>The server has a route that stores phone status (<code>/salesapp/v2/device/status/</code>, table <code>salesapp_device_status</code>). The app does not call it.</li><li>One SE can be signed in on two phones. The server saves the last <code>device_id</code> but does not block the other one.</li></ul></section><section id="files"><h2>Files</h2><div class="table-scroll" tabindex="0"><table><thead><tr><th>Area</th><th>Frontend</th><th>Backend</th></tr></thead><tbody><tr><td>Page</td><td><code>features/sign-in/</code>, <code>app/sign-in.tsx</code></td><td>–</td></tr><tr><td>Session</td><td><code>data/session/</code>, <code>services/token-store/</code></td><td><code>salesapp/services/se_login.py</code>, <code>ums/utils/otp_process.py</code></td></tr><tr><td>Push address</td><td><code>data/push-registration/</code></td><td><code>ums/repositories/fcm.py</code></td></tr></tbody></table></div></section><section id="questions-you-may-be-asked"><h2>Questions you may be asked</h2><div class="qa"><div><h3>A new SE cannot sign in. What do we check?</h3><p>The number in the account, that the user type is <code>SALES</code>, that the user is active, and that the account is not locked.</p></div><div><h3>How do we unlock an SE at once?</h3><p>The lock ends after 15 minutes. To end it earlier, somebody must clear <code>locked_until</code> in <code>salesapp_se_profile</code>. We did not find a button for this.</p></div><div><h3>Can an SE be created from the app?</h3><p>No. The new login never creates a user.</p></div><div><h3>How long does an SE stay signed in?</h3><p>Until the refresh token ends or the server refuses it. The exact time is a server setting; it is not in this page because it was not verified.</p></div><div><h3>Is the code the same on iPhone?</h3><p>Yes. The same page and the same server calls.</p></div><div><h3>Where are the tokens kept?</h3><p>In the secure storage of the phone, not in SQLite and not in plain files.</p></div><div><h3>Two SEs share one phone. What happens?</h3><p>Each person signs in with their own number. Unsent work belongs to the person who made it, so it is never sent under another name.</p></div></div></section><nav class="pager" aria-label="Other modules"><a href="01-onboarding.html">Previous: 1 Onboarding</a><a href="03-starting-the-day.html">Next: 3 Starting the day &amp; attendance</a></nav><footer>Read from app <code>origin/main</code> c385fee5 and backend ecdfca25c (the version the demo runs). 1 January 2027.</footer></main></body></html>

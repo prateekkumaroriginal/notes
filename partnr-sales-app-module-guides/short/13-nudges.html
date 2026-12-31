@@ -1,0 +1,193 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Nudges &amp; messaging – Partnr Sales</title><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@94,700&family=Geist:wght@400;700&family=Geist+Mono:wght@400&display=swap"><style>/* Cool near-black reading style.
+   Type: sizes divisible by 4 (12 diagrams / 16 / 20 / 24 / 28 / 32 / 40 / 60), weights 400 and 700 only.
+   Layout: content full width up to 1080px; space, not rules, between sections. */
+:root {
+  color-scheme: dark;
+  --bg: #0a0b0d;
+  --surface: #121418;
+  --surface-2: #181b21;
+  --line: #22262d;
+  --ink: #e6e9ee;
+  --body: #b9bec7;
+  --dim: #8b919b;
+  --faint: #767c87;
+  --button-line: #4b525d;
+  --accent: #7ab1ec;
+  --teal: #8fd0c4;
+  --code: #b3c8de;
+  --title: "Archivo", "Geist", ui-sans-serif, system-ui, sans-serif;
+  --font: "Geist", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --mono: "Geist Mono", ui-monospace, "SFMono-Regular", Consolas, monospace;
+  --size-small: 16px;
+  --size-body: 20px;
+  --size-large: 24px;
+  --size-h2: 32px;
+  --size-stat: 40px;
+  --size-h1: 60px;
+}
+* { box-sizing: border-box; }
+html { background: var(--bg); scroll-behavior: smooth; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+body {
+  margin: 0;
+  padding-top: env(safe-area-inset-top, 0px);
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+  background: var(--bg);
+  color: var(--body);
+  font: 400 var(--size-body)/1.6 var(--font);
+  -webkit-font-smoothing: antialiased;
+  overflow-wrap: break-word;
+}
+::selection { background: color-mix(in srgb, var(--accent) 35%, transparent); color: var(--ink); }
+a { color: var(--ink); text-decoration-color: var(--button-line); text-underline-offset: 4px; text-decoration-thickness: 1px; }
+a:hover { color: var(--accent); text-decoration-color: currentColor; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
+strong { color: var(--ink); font-weight: 700; }
+em { font-style: normal; color: var(--ink); }
+
+/* Page column */
+.page {
+  max-width: 1080px;
+  margin: 0 auto;
+  padding-left: max(20px, env(safe-area-inset-left, 0px), 5vw);
+  padding-right: max(20px, env(safe-area-inset-right, 0px), 5vw);
+}
+@media (min-width: 1240px) {
+  .page { padding-left: max(20px, env(safe-area-inset-left, 0px)); padding-right: max(20px, env(safe-area-inset-right, 0px)); }
+}
+
+/* Titles */
+h1, h2, h3 { font-family: var(--title); font-weight: 700; font-stretch: 94%; color: var(--ink); margin: 0; text-wrap: balance; }
+h1 { font-size: var(--size-h1); line-height: 1.07; letter-spacing: -0.02em; }
+h1 .accent { color: var(--accent); }
+h2 { font-size: var(--size-h2); line-height: 1.25; letter-spacing: -0.01em; }
+h3 { font-size: var(--size-large); line-height: 1.33; }
+
+/* Header */
+.hero { padding-block: 80px 40px; display: grid; gap: 24px; }
+.deck { font-size: var(--size-large); line-height: 1.5; margin: 0; }
+.meta { display: flex; flex-wrap: wrap; gap: 4px 24px; font-size: var(--size-small); color: var(--dim); margin: 0; }
+
+.contents { border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); display: flex; flex-wrap: wrap; gap: 0 4px; padding-block: 4px; }
+.contents a { font-size: var(--size-small); color: var(--body); text-decoration: none; padding: 12px; min-height: 44px; display: inline-flex; align-items: center; }
+.contents a:first-child { padding-left: 0; }
+.contents a:hover { color: var(--ink); text-decoration: underline; text-decoration-color: var(--accent); }
+
+/* Sections: separated by space only */
+section { padding-block: 48px; display: grid; grid-template-columns: minmax(0, 1fr); gap: 24px; scroll-margin-top: 16px; min-width: 0; }
+section > h2 { margin-bottom: 4px; }
+p, ul, ol { margin: 0; }
+ul, ol { padding-left: 24px; }
+li + li { margin-top: 8px; }
+li::marker { color: var(--dim); }
+.quiet { font-size: var(--size-small); color: var(--dim); }
+.success { color: var(--teal); }
+
+/* Steps: labeled rows with inner rules only */
+.rows { display: grid; border-top: 1px solid var(--line); }
+.row { display: grid; grid-template-columns: 96px minmax(0, 1fr); gap: 8px 24px; padding-block: 24px; border-bottom: 1px solid var(--line); }
+.row:last-child { border-bottom: 0; }
+.row > .step { font: 400 var(--size-small)/2 var(--mono); color: var(--accent); }
+.row > div { display: grid; gap: 4px; }
+.rows.plain .row { grid-template-columns: minmax(0, 1fr); }
+
+/* Parallel items */
+.grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 32px; }
+.grid.three { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.grid > div { display: grid; gap: 8px; align-content: start; }
+
+/* Code */
+code { font: 400 var(--size-small)/1.5 var(--mono); color: var(--code); background: var(--surface-2); padding: 2px 6px; overflow-wrap: anywhere; }
+pre { margin: 0; padding: 20px 24px; background: var(--surface); border: 1px solid var(--line); border-left: 2px solid var(--accent); overflow-x: auto; font: 400 var(--size-small)/1.75 var(--mono); color: var(--ink); }
+pre code { font: inherit; color: inherit; background: none; padding: 0; white-space: pre; overflow-wrap: normal; }
+.k { color: var(--accent); }
+.s { color: var(--teal); }
+.c { color: var(--faint); }
+
+/* Tables */
+.table-scroll { overflow-x: auto; border-top: 1px solid var(--line); }
+table { border-collapse: collapse; width: 100%; font-size: var(--size-small); line-height: 1.5; }
+th, td { text-align: left; vertical-align: top; padding: 12px 16px 12px 0; border-bottom: 1px solid var(--line); }
+tr:last-child td { border-bottom: 0; }
+th { font: 400 var(--size-small)/1.5 var(--mono); color: var(--dim); }
+td:first-child { color: var(--ink); }
+
+/* Diagrams */
+figure { margin: 0; display: grid; gap: 12px; min-width: 0; }
+.diagram { overflow-x: auto; background: var(--surface); border: 1px solid var(--line); padding: 24px; }
+.diagram svg { display: block; width: 100%; min-width: 760px; height: auto; }
+figcaption { font-size: var(--size-small); line-height: 1.5; color: var(--dim); }
+.d-box { fill: var(--surface-2); stroke: var(--line); stroke-width: 1.2; }
+.d-box.key { stroke: color-mix(in srgb, var(--accent) 70%, var(--line)); }
+.d-box.ok { stroke: color-mix(in srgb, var(--teal) 70%, var(--line)); }
+.d-title { fill: var(--ink); font: 700 16px var(--font); }
+.d-label { fill: var(--dim); font: 400 12px var(--mono); }
+.d-edge { stroke: var(--accent); stroke-width: 1.6; fill: none; }
+.d-edge.back { stroke: var(--teal); }
+.d-edge.dash { stroke: var(--faint); stroke-dasharray: 5 5; }
+.d-head { fill: var(--accent); }
+.d-head.back { fill: var(--teal); }
+.d-head.dash { fill: var(--dim); }
+
+/* Disclosures */
+details { display: grid; }
+summary { display: flex; align-items: center; gap: 12px; min-height: 44px; list-style: none; cursor: pointer; font-size: var(--size-small); font-weight: 700; color: var(--ink); }
+summary::-webkit-details-marker { display: none; }
+summary::before { content: "+"; width: 16px; text-align: center; color: var(--accent); font: 400 var(--size-large)/1 var(--font); }
+details[open] > summary::before { content: "−"; }
+.problem > summary { color: var(--dim); font-weight: 400; }
+.inset { margin-top: 8px; padding: 16px 20px; background: var(--surface); border-left: 2px solid var(--accent); display: grid; gap: 12px; }
+.evidence { padding-top: 8px; color: var(--body); display: grid; gap: 12px; }
+.source-index { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px 32px; padding-left: 24px; font-size: var(--size-small); }
+
+footer { padding-block: 8px 64px; font-size: var(--size-small); color: var(--faint); display: flex; flex-wrap: wrap; gap: 4px 20px; }
+footer a { color: var(--dim); }
+
+@media (max-width: 680px) {
+  :root { --size-h1: 40px; --size-h2: 28px; --size-stat: 32px; }
+  .hero { padding-block: 48px 32px; gap: 20px; }
+  .contents { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0; }
+  .contents a, .contents a:first-child { padding: 12px 0; }
+  section { padding-block: 32px; gap: 20px; }
+  section > h2 { margin-bottom: 0; }
+  .row { grid-template-columns: minmax(0, 1fr); gap: 4px; padding-block: 16px 20px; }
+  .row > .step { line-height: 1.5; }
+  .grid, .grid.three, .source-index { grid-template-columns: minmax(0, 1fr); gap: 24px; }
+  .diagram { padding: 16px; }
+  pre { padding: 16px; }
+}
+@media print {
+  :root { color-scheme: light; --bg: #fff; --surface: #f2f4f7; --surface-2: #e8ebf0; --line: #d0d5dc; --ink: #0a0b0d; --body: #1d2128; --dim: #4b525d; --faint: #6b717b; --accent: #1f5fa8; --teal: #1d6b5f; --code: #1d2128; }
+  .page { padding: 0; max-width: none; }
+  details::details-content { content-visibility: visible; }
+  details:not([open]) > :not(summary) { display: block; }
+  pre, pre code { white-space: pre-wrap; overflow-wrap: anywhere; }
+}
+
+.contents a{padding-inline:0 24px}
+.toggle{display:flex;flex-wrap:wrap;gap:4px 24px;font-size:var(--size-small);margin:0}
+.toggle a,.pager a{min-height:44px;display:inline-flex;align-items:center}
+.toggle strong{min-height:44px;display:inline-flex;align-items:center}
+.shot{display:grid;grid-template-columns:minmax(0,320px) minmax(0,1fr);gap:24px 32px;align-items:start}
+.shot .pic{position:relative;border:1px solid var(--line);line-height:0}
+.shot .pic img{width:100%;height:auto;display:block}
+.shot .mk{position:absolute;transform:translate(-50%,-50%);width:24px;height:24px;border-radius:50%;background:#0a0b0d;color:#e6e9ee;border:2px solid #7ab1ec;font:700 12px/20px var(--font);text-align:center}
+.shot ol{list-style:none;padding:0;font-size:var(--size-small);line-height:1.5}
+.shot ol li{display:grid;grid-template-columns:28px minmax(0,1fr);gap:12px}
+.shot ol b{font-weight:700;color:var(--accent)}
+.shot .side{display:grid;gap:16px;min-width:0}
+.api{border-top:1px solid var(--line);padding-top:24px;display:grid;gap:12px;min-width:0}
+.api h3{font:400 var(--size-small)/1.5 var(--mono);color:var(--ink);overflow-wrap:anywhere;font-stretch:normal}
+.api h3 em{color:var(--accent)}
+dl{margin:0;display:grid;grid-template-columns:120px minmax(0,1fr);gap:8px 20px;font-size:var(--size-small);line-height:1.5}
+dt{color:var(--dim)}dd{margin:0;min-width:0}
+.qa{display:grid;border-top:1px solid var(--line)}
+.qa>div{padding-block:20px;border-bottom:1px solid var(--line);display:grid;gap:8px}.qa>div:last-child{border-bottom:0}
+.qa h3{font-size:20px;line-height:1.4}
+.pager{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px 24px;padding-block:24px;font-size:var(--size-small)}
+td{min-width:120px}td code{font-size:16px}
+section>h3{margin-top:16px}
+.st{white-space:nowrap;font-weight:700}.st.ok{color:var(--teal)}.st.part{color:var(--accent)}.st.no{color:var(--dim)}
+@media(max-width:680px){.contents a{padding-inline:0 8px}.shot{grid-template-columns:minmax(0,1fr)}.shot .pic{max-width:320px}dl{grid-template-columns:minmax(0,1fr);gap:4px}dd{margin-bottom:8px}}
+</style></head><body><main class="page"><header class="hero"><h1>Nudges &amp; messaging</h1><p class="deck">Notifications list, pop-up reminders, manager messages and questions, ignored reminders.</p><p class="toggle"><strong>Short version</strong><a href="../full/13-nudges.html">Full version</a><a href="../index.html">All modules</a></p></header><nav class="contents" aria-label="Sections"><a href="#what-it-is">What it is</a><a href="#built-or-not-built">Built or not built</a><a href="#normal-flow">Normal flow</a><a href="#screens">Screens</a><a href="#all-nudges-on-the-server">All nudges on the server</a><a href="#rules">Rules</a><a href="#other-states">Other states</a><a href="#backend-apis">Backend APIs</a><a href="#database-tables">Database tables</a><a href="#outside-services-and-jobs">Outside services and jobs</a><a href="#decisions-and-reasons">Decisions and reasons</a><a href="#known-gaps">Known gaps</a><a href="#files">Files</a><a href="#questions-you-may-be-asked">Questions you may be asked</a></nav><section id="what-it-is"><h2>What it is</h2><p>Nudge = reminder: one reason, one button. Message = from CM. Same list, behind the bell.</p><p>Business: notice a slow day early; proof that messages were read/answered.</p><p><strong>Important:</strong> server <code>nudges_enabled</code> default off → only messages, no nudges.</p></section><section id="built-or-not-built"><h2>Built or not built</h2><div class="table-scroll" tabindex="0"><table><thead><tr><th>Part</th><th>State</th><th>Note</th></tr></thead><tbody><tr><td>Page (13A)</td><td><span class="st ok">Built</span></td><td></td></tr><tr><td>Pop-ups (13B)</td><td><span class="st part">Partly built</span></td><td>App ready; needed backend fields on unmerged branch</td></tr><tr><td>Must-answer question</td><td><span class="st part">Partly built</span></td><td>Same; lock default off</td></tr><tr><td>CM task, message, reply</td><td><span class="st ok">Built</span></td><td></td></tr><tr><td>Skipped reminders</td><td><span class="st part">Partly built</span></td><td>App shows; no route to report</td></tr><tr><td>Off the plan (13C)</td><td><span class="st no">Not built</span></td><td>#171</td></tr><tr><td>Low stock, call summary</td><td><span class="st no">Not built</span></td><td>Design only; no sender found</td></tr><tr><td>Chat</td><td><span class="st no">Not built</span></td><td>No route, no page</td></tr></tbody></table></div></section><section id="normal-flow"><h2>Normal flow</h2><div class="rows"><div class="row"><div class="step">Step 1</div><div><h3>Something happens</h3><p>No visit for 2 h, order cancelled, CM writes.</p></div></div><div class="row"><div class="step">Step 2</div><div><h3>The server decides</h3><p>Allowed? Hours, daily limit, not sent before.</p></div></div><div class="row"><div class="step">Step 3</div><div><h3>The message is saved</h3><p>Saved; important ones pushed.</p></div></div><div class="row"><div class="step">Step 4</div><div><h3>The app shows it</h3><p>Pop-up when free.</p></div></div><div class="row"><div class="step">Step 5</div><div><h3>The SE acts</h3><p>Act, answer or close.</p></div></div><div class="row"><div class="step">Step 6</div><div><h3>Ignored</h3><p>3 skipped/day → CM told.</p></div></div></div><figure><div class="diagram"><svg viewBox="0 0 1000 502" role="img" aria-label="Rule to phone"><defs><marker id="a22" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="11" refX="11" refY="5.5" orient="auto"><path class="d-head" d="M0 0L11 5.5L0 11Z"/></marker><marker id="b22" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="11" refX="11" refY="5.5" orient="auto"><path class="d-head back" d="M0 0L11 5.5L0 11Z"/></marker></defs><path class="d-edge dash" d="M100 56V502"/><rect class="d-box key" x="16" y="12" width="168" height="44"/><text class="d-title" x="100" y="40" text-anchor="middle">Celery job</text><path class="d-edge dash" d="M300 56V502"/><rect class="d-box key" x="216" y="12" width="168" height="44"/><text class="d-title" x="300" y="40" text-anchor="middle">Nudge rules</text><path class="d-edge dash" d="M500 56V502"/><rect class="d-box key" x="416" y="12" width="168" height="44"/><text class="d-title" x="500" y="40" text-anchor="middle">Inbox table</text><path class="d-edge dash" d="M700 56V502"/><rect class="d-box key" x="616" y="12" width="168" height="44"/><text class="d-title" x="700" y="40" text-anchor="middle">Firebase</text><path class="d-edge dash" d="M900 56V502"/><rect class="d-box key" x="816" y="12" width="168" height="44"/><text class="d-title" x="900" y="40" text-anchor="middle">App</text><text class="d-label" x="200" y="92" text-anchor="middle">every 5 minutes, if</text><text class="d-label" x="200" y="108" text-anchor="middle">scheduled</text><path class="d-edge" d="M100 118H300" marker-end="url(#a22)"/><rect class="d-box" x="206" y="140" width="188" height="48"/><text class="d-label" x="300" y="160" text-anchor="middle">who had no visit for 120</text><text class="d-label" x="300" y="176" text-anchor="middle">minutes?</text><text class="d-label" x="400" y="216" text-anchor="middle">save the message once</text><path class="d-edge" d="M300 226H500" marker-end="url(#a22)"/><text class="d-label" x="500" y="256" text-anchor="middle">push, only for important ones</text><path class="d-edge" d="M300 266H700" marker-end="url(#a22)"/><text class="d-label" x="800" y="296" text-anchor="middle">notification on the</text><text class="d-label" x="800" y="312" text-anchor="middle">phone</text><path class="d-edge" d="M700 322H900" marker-end="url(#a22)"/><text class="d-label" x="700" y="352" text-anchor="middle">GET /salesapp/inbox/</text><path class="d-edge back" d="M900 362H500" marker-end="url(#b22)"/><rect class="d-box" x="806" y="384" width="188" height="48"/><text class="d-label" x="900" y="404" text-anchor="middle">wait while a visit or an</text><text class="d-label" x="900" y="420" text-anchor="middle">order is open</text><text class="d-label" x="700" y="460" text-anchor="middle">read, or answer</text><path class="d-edge back" d="M900 470H500" marker-end="url(#b22)"/></svg></div><figcaption>Rule to phone</figcaption></figure></section><section id="screens"><h2>Screens</h2><figure class="shot"><div class="pic"><img src="../images/p-notifications.png" width="540" height="1146" loading="lazy" alt="Notifications page"><span class="mk" style="left:28%;top:14.1%">1</span><span class="mk" style="left:73%;top:14.1%">2</span><span class="mk" style="left:96%;top:24%">3</span><span class="mk" style="left:96%;top:33%">4</span><span class="mk" style="left:93%;top:27.1%">5</span><span class="mk" style="left:96%;top:47%">6</span><span class="mk" style="left:96%;top:77%">7</span></div><div class="side"><ol><li><b>1</b><span><strong>All.</strong></span></li><li><b>2</b><span><strong>Unread, with a number.</strong> Unread count.</span></li><li><b>3</b><span><strong>Day group.</strong> Day groups.</span></li><li><b>4</b><span><strong>Red card.</strong> Urgent.</span></li><li><b>5</b><span><strong>Blue dot.</strong> Unread.</span></li><li><b>6</b><span><strong>Yellow card.</strong> Warning; design only.</span></li><li><b>7</b><span><strong>Normal card.</strong> Tap → right page.</span></li></ol><figcaption>Prototype.</figcaption></div></figure><figure class="shot"><div class="pic"><img src="../images/p-nudge.png" width="540" height="1146" loading="lazy" alt="Pop-up nudge over Home"><span class="mk" style="left:96%;top:30.5%">1</span><span class="mk" style="left:96%;top:37%">2</span><span class="mk" style="left:96%;top:53%">3</span><span class="mk" style="left:96%;top:65%">4</span><span class="mk" style="left:51%;top:77.0%">5</span></div><div class="side"><ol><li><b>1</b><span><strong>Reason in short.</strong></span></li><li><b>2</b><span><strong>What happened.</strong></span></li><li><b>3</b><span><strong>Proof.</strong> Number + goal.</span></li><li><b>4</b><span><strong>One button.</strong> Best page.</span></li><li><b>5</b><span><strong>Close.</strong> = skipped.</span></li></ol><figcaption>Prototype.</figcaption></div></figure></section><section id="all-nudges-on-the-server"><h2>All nudges on the server</h2><div class="table-scroll" tabindex="0"><table><thead><tr><th>Nudge</th><th>When</th><th>Strength</th></tr></thead><tbody><tr><td>Check in</td><td>Day not started</td><td>Critical, push</td></tr><tr><td>No visit</td><td>120 min no visit</td><td>High</td></tr><tr><td>Idle</td><td>240 min no work; Yes/No question</td><td>Critical, push</td></tr><tr><td>Visits left</td><td>16:00, visits open</td><td>Normal</td></tr><tr><td>Off the plan</td><td>Off-plan visits; CM told after 3</td><td>High</td></tr><tr><td>Target pace</td><td>13:00 &lt; 40%, 16:00 &lt; 60%</td><td>High</td></tr><tr><td>Gate locked</td><td>Day 1 and 4</td><td>High</td></tr><tr><td>Gate open</td><td>Gate opens</td><td>Positive</td></tr><tr><td>Week orders done</td><td>Goal reached</td><td>Positive</td></tr><tr><td>Order cancelled</td><td>Cancelled by others</td><td>High</td></tr><tr><td>Order not delivered</td><td>Failed</td><td>High</td></tr><tr><td>Manager message</td><td>CM sends</td><td>High, push</td></tr><tr><td>Manager question</td><td>CM asks</td><td>Critical, push</td></tr></tbody></table></div><p>All values are settings.</p></section><section id="rules"><h2>Rules</h2><ul><li><strong>Window:</strong> 09:00–21:00.</li><li><strong>≤ 6 a day,</strong> Critical not counted.</li><li><strong>Question:</strong> 15 min, then CM told.</li><li><strong>App waits</strong> during visit, order, Off, tutorial, check-in, leave.</li><li><strong>Replies:</strong> ≤ 500 chars or 3 ready texts; queued offline.</li><li><strong>"No" → reason.</strong></li></ul></section><section id="other-states"><h2>Other states</h2><div class="table-scroll" tabindex="0"><table><thead><tr><th>State</th><th>What the SE sees</th></tr></thead><tbody><tr><td>Nothing yet</td><td>"No notifications"</td></tr><tr><td>All read</td><td>"All caught up"</td></tr><tr><td>Offline</td><td>Saved list; read marks sent later</td></tr><tr><td>Permission off</td><td>No push; list + pop-ups work</td></tr><tr><td>Closed message</td><td>"This message can't be answered now."</td></tr></tbody></table></div></section><section id="backend-apis"><h2>Backend APIs</h2><div class="api"><h3><em>GET</em> /salesapp/inbox/</h3><p>List, Home cards.</p><dl><dt>App sends</dt><dd><code>tab</code>, <code>page</code></dd><dt>Server answers</dt><dd><code>kind</code>, <code>title</code>, <code>body</code>, <code>screen</code>, <code>read_at</code>, unread</dd><dt>App code</dt><dd><code>data/inbox/inbox.ts</code></dd><dt>Backend code</dt><dd><code>salesapp/services/inbox.py</code></dd><dt>Freshness</dt><dd>live, always checked</dd><dt>Operation id</dt><dd><code>inbox.list</code></dd></dl></div><div class="api"><h3><em>POST</em> /salesapp/inbox/{id}/read/</h3><p>Mark read.</p><dl><dt>App sends</dt><dd>Id</dd><dt>Server answers</dt><dd>Done</dd><dt>App code</dt><dd><code>data/inbox/inbox.ts</code></dd><dt>Backend code</dt><dd><code>salesapp/services/inbox.py</code></dd><dt>Freshness</dt><dd>Later if offline</dd><dt>Operation id</dt><dd><code>inbox.markRead</code></dd></dl></div><div class="api"><h3><em>POST</em> /salesapp/v2/acks/{id}/</h3><p>Reply.</p><dl><dt>App sends</dt><dd>Text or yes/no + reason, key</dd><dt>Server answers</dt><dd>Saved answer</dd><dt>App code</dt><dd><code>data/inbox/replies.ts</code></dd><dt>Backend code</dt><dd><code>salesapp/v2/nudges.py</code>, <code>salesapp/services/inbox.py</code></dd><dt>Freshness</dt><dd>Queued</dd><dt>Operation id</dt><dd><code>inbox.reply</code></dd></dl></div><div class="api"><h3><em>POST</em> /salesapp/v2/inbox/skipped/</h3><p>Report skipped. <strong>No backend route.</strong></p><dl><dt>App sends</dt><dd>Ids</dd><dt>Server answers</dt><dd>Done</dd><dt>App code</dt><dd><code>data/inbox/skipped-report.ts</code></dd><dt>Backend code</dt><dd>Not found</dd><dt>Freshness</dt><dd>–</dd><dt>Operation id</dt><dd><code>inbox.reportSkipped</code></dd></dl></div><div class="api"><h3><em>PUT</em> /ums/fcm/token/</h3><p>Push address.</p><dl><dt>App sends</dt><dd>Token</dd><dt>Server answers</dt><dd>Saved</dd><dt>App code</dt><dd><code>data/push-registration/</code></dd><dt>Backend code</dt><dd><code>ums/urls.py</code></dd><dt>Freshness</dt><dd>After sign-in</dd><dt>Operation id</dt><dd><code>auth.registerPushToken</code></dd></dl></div><p>"Mark all read" route unused. Backend also has <code>/salesapp/v2/nudges/pending/</code>, events, answer routes; app does not use them.</p></section><section id="database-tables"><h2>Database tables</h2><div class="table-scroll" tabindex="0"><table><thead><tr><th>Table</th><th>Model and file</th><th>Key columns</th><th>Used for</th></tr></thead><tbody><tr><td><code>salesapp_inbox_message</code></td><td><code>InboxMessage</code>, <code>salesapp/models/inbox.py</code></td><td><code>user</code>, <code>kind</code>, <code>title</code>, <code>body</code>, <code>screen</code>, <code>source_ref</code>, <code>pushed</code>, <code>read_at</code></td><td>All messages</td></tr><tr><td><code>salesapp_inbox_answer</code></td><td><code>InboxAnswer</code>, <code>salesapp/models/inbox.py</code></td><td><code>message</code>, <code>text</code>, <code>idempotency_key</code></td><td>Replies</td></tr><tr><td><code>salesapp_nudge</code></td><td><code>salesapp/models/nudge.py</code></td><td><code>key</code>, <code>severity</code>, <code>question</code>, <code>expires_at</code>, <code>opened_at</code>, <code>dismissed_at</code>, <code>answer</code>, <code>escalated_at</code></td><td>Nudge life</td></tr><tr><td><code>fcm_tokens</code></td><td><code>FCMToken</code>, <code>ums/models/fcm.py</code></td><td>User, token, app</td><td>Push</td></tr></tbody></table></div><p><code>source_ref</code> prevents duplicates.</p></section><section id="outside-services-and-jobs"><h2>Outside services and jobs</h2><div class="table-scroll" tabindex="0"><table><thead><tr><th>Service</th><th>For what</th><th>When down</th></tr></thead><tbody><tr><td>Firebase Cloud Messaging</td><td>Push</td><td>List still works</td></tr><tr><td>Celery: <code>send_nudges</code> in <code>salesapp/tasks/nudges.py</code></td><td>Rules every 5 min; schedule by hand</td><td>No nudges; messages work</td></tr><tr><td>Celery: <code>salesapp/tasks/wrap_up.py</code></td><td>Evening summary; default off</td><td>None</td></tr></tbody></table></div></section><section id="decisions-and-reasons"><h2>Decisions and reasons</h2><div class="table-scroll" tabindex="0"><table><thead><tr><th>Decision</th><th>Reason</th><th>Source</th></tr></thead><tbody><tr><td>No interruption</td><td>Customer first (inference)</td><td><code>features/nudges/nudge-gate.ts</code></td></tr><tr><td>6 a day, window</td><td>Too many are ignored (inference)</td><td><code>salestrack/services/settings.py</code></td></tr><tr><td>Lock off</td><td>Waits for client decision (code comment)</td><td><code>salestrack/services/settings.py</code></td></tr><tr><td>One inbox</td><td>One path, no duplicates</td><td><code>salesapp/services/inbox.py</code></td></tr><tr><td>Off by default</td><td>Step-by-step start (inference)</td><td><code>salestrack/services/settings.py</code></td></tr></tbody></table></div></section><section id="known-gaps"><h2>Known gaps</h2><ul><li>Pop-up needs <code>code</code>, <code>card</code>, <code>question</code>, <code>tag</code>, <code>can_reply</code>, <code>answer_by</code>; backend sends some only with <code>include=nudge</code>, app does not ask. Unmerged branch b641d2893 fixes.</li><li><code>tab=home</code> unknown to backend (<a href="04-home.html">page 4</a>).</li><li>Server text English only.</li></ul></section><section id="files"><h2>Files</h2><div class="table-scroll" tabindex="0"><table><thead><tr><th>Area</th><th>Frontend</th><th>Backend</th></tr></thead><tbody><tr><td>Notifications page</td><td><code>features/notifications/</code>, <code>app/notifications.tsx</code></td><td><code>salesapp/services/inbox.py</code></td></tr><tr><td>Pop-ups</td><td><code>features/nudges/</code></td><td><code>salesapp/services/nudges/catalogue.py</code>, <code>salesapp/services/nudges/rules.py</code>, <code>salesapp/services/nudges/run.py</code></td></tr><tr><td>Data</td><td><code>data/inbox/</code></td><td><code>salesapp/models/inbox.py</code>, <code>salesapp/models/nudge.py</code></td></tr><tr><td>Push</td><td><code>services/push-notifications/</code>, <code>data/push-registration/</code></td><td><code>ums/tasks/user_notification_task.py</code></td></tr></tbody></table></div></section><section id="questions-you-may-be-asked"><h2>Questions you may be asked</h2><div class="qa"><div><h3>No push?</h3><p>Permission, <code>fcm_tokens</code>, nudge has push?, nudges on?</p></div><div><h3>Nudge vs message?</h3><p>Rule vs person.</p></div><div><h3>Read by SE?</h3><p><code>read_at</code> + answer saved; Salestrack page not checked.</p></div><div><h3>Turn off nudges?</h3><p>No; Off (break) pauses them.</p></div><div><h3>Closes every nudge?</h3><p>After 3: app says so, server rule tells CM; app's own report has no route.</p></div><div><h3>Write first?</h3><p>No; only reply.</p></div><div><h3>Critical without limit?</h3><p>Only 3 kinds: check in, idle, manager question; once per event.</p></div></div></section><nav class="pager" aria-label="Other modules"><a href="12-sales-performance.html">Previous: 12 Sales performance</a><a href="14-end-of-day.html">Next: 14 End of day</a></nav><footer>Read from app <code>origin/main</code> c385fee5 and backend ecdfca25c (the version the demo runs). 1 January 2027.</footer></main></body></html>

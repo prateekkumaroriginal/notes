@@ -1,0 +1,193 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Placing an order – Partnr Sales</title><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@94,700&family=Geist:wght@400;700&family=Geist+Mono:wght@400&display=swap"><style>/* Cool near-black reading style.
+   Type: sizes divisible by 4 (12 diagrams / 16 / 20 / 24 / 28 / 32 / 40 / 60), weights 400 and 700 only.
+   Layout: content full width up to 1080px; space, not rules, between sections. */
+:root {
+  color-scheme: dark;
+  --bg: #0a0b0d;
+  --surface: #121418;
+  --surface-2: #181b21;
+  --line: #22262d;
+  --ink: #e6e9ee;
+  --body: #b9bec7;
+  --dim: #8b919b;
+  --faint: #767c87;
+  --button-line: #4b525d;
+  --accent: #7ab1ec;
+  --teal: #8fd0c4;
+  --code: #b3c8de;
+  --title: "Archivo", "Geist", ui-sans-serif, system-ui, sans-serif;
+  --font: "Geist", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --mono: "Geist Mono", ui-monospace, "SFMono-Regular", Consolas, monospace;
+  --size-small: 16px;
+  --size-body: 20px;
+  --size-large: 24px;
+  --size-h2: 32px;
+  --size-stat: 40px;
+  --size-h1: 60px;
+}
+* { box-sizing: border-box; }
+html { background: var(--bg); scroll-behavior: smooth; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+body {
+  margin: 0;
+  padding-top: env(safe-area-inset-top, 0px);
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+  background: var(--bg);
+  color: var(--body);
+  font: 400 var(--size-body)/1.6 var(--font);
+  -webkit-font-smoothing: antialiased;
+  overflow-wrap: break-word;
+}
+::selection { background: color-mix(in srgb, var(--accent) 35%, transparent); color: var(--ink); }
+a { color: var(--ink); text-decoration-color: var(--button-line); text-underline-offset: 4px; text-decoration-thickness: 1px; }
+a:hover { color: var(--accent); text-decoration-color: currentColor; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
+strong { color: var(--ink); font-weight: 700; }
+em { font-style: normal; color: var(--ink); }
+
+/* Page column */
+.page {
+  max-width: 1080px;
+  margin: 0 auto;
+  padding-left: max(20px, env(safe-area-inset-left, 0px), 5vw);
+  padding-right: max(20px, env(safe-area-inset-right, 0px), 5vw);
+}
+@media (min-width: 1240px) {
+  .page { padding-left: max(20px, env(safe-area-inset-left, 0px)); padding-right: max(20px, env(safe-area-inset-right, 0px)); }
+}
+
+/* Titles */
+h1, h2, h3 { font-family: var(--title); font-weight: 700; font-stretch: 94%; color: var(--ink); margin: 0; text-wrap: balance; }
+h1 { font-size: var(--size-h1); line-height: 1.07; letter-spacing: -0.02em; }
+h1 .accent { color: var(--accent); }
+h2 { font-size: var(--size-h2); line-height: 1.25; letter-spacing: -0.01em; }
+h3 { font-size: var(--size-large); line-height: 1.33; }
+
+/* Header */
+.hero { padding-block: 80px 40px; display: grid; gap: 24px; }
+.deck { font-size: var(--size-large); line-height: 1.5; margin: 0; }
+.meta { display: flex; flex-wrap: wrap; gap: 4px 24px; font-size: var(--size-small); color: var(--dim); margin: 0; }
+
+.contents { border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); display: flex; flex-wrap: wrap; gap: 0 4px; padding-block: 4px; }
+.contents a { font-size: var(--size-small); color: var(--body); text-decoration: none; padding: 12px; min-height: 44px; display: inline-flex; align-items: center; }
+.contents a:first-child { padding-left: 0; }
+.contents a:hover { color: var(--ink); text-decoration: underline; text-decoration-color: var(--accent); }
+
+/* Sections: separated by space only */
+section { padding-block: 48px; display: grid; grid-template-columns: minmax(0, 1fr); gap: 24px; scroll-margin-top: 16px; min-width: 0; }
+section > h2 { margin-bottom: 4px; }
+p, ul, ol { margin: 0; }
+ul, ol { padding-left: 24px; }
+li + li { margin-top: 8px; }
+li::marker { color: var(--dim); }
+.quiet { font-size: var(--size-small); color: var(--dim); }
+.success { color: var(--teal); }
+
+/* Steps: labeled rows with inner rules only */
+.rows { display: grid; border-top: 1px solid var(--line); }
+.row { display: grid; grid-template-columns: 96px minmax(0, 1fr); gap: 8px 24px; padding-block: 24px; border-bottom: 1px solid var(--line); }
+.row:last-child { border-bottom: 0; }
+.row > .step { font: 400 var(--size-small)/2 var(--mono); color: var(--accent); }
+.row > div { display: grid; gap: 4px; }
+.rows.plain .row { grid-template-columns: minmax(0, 1fr); }
+
+/* Parallel items */
+.grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 32px; }
+.grid.three { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.grid > div { display: grid; gap: 8px; align-content: start; }
+
+/* Code */
+code { font: 400 var(--size-small)/1.5 var(--mono); color: var(--code); background: var(--surface-2); padding: 2px 6px; overflow-wrap: anywhere; }
+pre { margin: 0; padding: 20px 24px; background: var(--surface); border: 1px solid var(--line); border-left: 2px solid var(--accent); overflow-x: auto; font: 400 var(--size-small)/1.75 var(--mono); color: var(--ink); }
+pre code { font: inherit; color: inherit; background: none; padding: 0; white-space: pre; overflow-wrap: normal; }
+.k { color: var(--accent); }
+.s { color: var(--teal); }
+.c { color: var(--faint); }
+
+/* Tables */
+.table-scroll { overflow-x: auto; border-top: 1px solid var(--line); }
+table { border-collapse: collapse; width: 100%; font-size: var(--size-small); line-height: 1.5; }
+th, td { text-align: left; vertical-align: top; padding: 12px 16px 12px 0; border-bottom: 1px solid var(--line); }
+tr:last-child td { border-bottom: 0; }
+th { font: 400 var(--size-small)/1.5 var(--mono); color: var(--dim); }
+td:first-child { color: var(--ink); }
+
+/* Diagrams */
+figure { margin: 0; display: grid; gap: 12px; min-width: 0; }
+.diagram { overflow-x: auto; background: var(--surface); border: 1px solid var(--line); padding: 24px; }
+.diagram svg { display: block; width: 100%; min-width: 760px; height: auto; }
+figcaption { font-size: var(--size-small); line-height: 1.5; color: var(--dim); }
+.d-box { fill: var(--surface-2); stroke: var(--line); stroke-width: 1.2; }
+.d-box.key { stroke: color-mix(in srgb, var(--accent) 70%, var(--line)); }
+.d-box.ok { stroke: color-mix(in srgb, var(--teal) 70%, var(--line)); }
+.d-title { fill: var(--ink); font: 700 16px var(--font); }
+.d-label { fill: var(--dim); font: 400 12px var(--mono); }
+.d-edge { stroke: var(--accent); stroke-width: 1.6; fill: none; }
+.d-edge.back { stroke: var(--teal); }
+.d-edge.dash { stroke: var(--faint); stroke-dasharray: 5 5; }
+.d-head { fill: var(--accent); }
+.d-head.back { fill: var(--teal); }
+.d-head.dash { fill: var(--dim); }
+
+/* Disclosures */
+details { display: grid; }
+summary { display: flex; align-items: center; gap: 12px; min-height: 44px; list-style: none; cursor: pointer; font-size: var(--size-small); font-weight: 700; color: var(--ink); }
+summary::-webkit-details-marker { display: none; }
+summary::before { content: "+"; width: 16px; text-align: center; color: var(--accent); font: 400 var(--size-large)/1 var(--font); }
+details[open] > summary::before { content: "−"; }
+.problem > summary { color: var(--dim); font-weight: 400; }
+.inset { margin-top: 8px; padding: 16px 20px; background: var(--surface); border-left: 2px solid var(--accent); display: grid; gap: 12px; }
+.evidence { padding-top: 8px; color: var(--body); display: grid; gap: 12px; }
+.source-index { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px 32px; padding-left: 24px; font-size: var(--size-small); }
+
+footer { padding-block: 8px 64px; font-size: var(--size-small); color: var(--faint); display: flex; flex-wrap: wrap; gap: 4px 20px; }
+footer a { color: var(--dim); }
+
+@media (max-width: 680px) {
+  :root { --size-h1: 40px; --size-h2: 28px; --size-stat: 32px; }
+  .hero { padding-block: 48px 32px; gap: 20px; }
+  .contents { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0; }
+  .contents a, .contents a:first-child { padding: 12px 0; }
+  section { padding-block: 32px; gap: 20px; }
+  section > h2 { margin-bottom: 0; }
+  .row { grid-template-columns: minmax(0, 1fr); gap: 4px; padding-block: 16px 20px; }
+  .row > .step { line-height: 1.5; }
+  .grid, .grid.three, .source-index { grid-template-columns: minmax(0, 1fr); gap: 24px; }
+  .diagram { padding: 16px; }
+  pre { padding: 16px; }
+}
+@media print {
+  :root { color-scheme: light; --bg: #fff; --surface: #f2f4f7; --surface-2: #e8ebf0; --line: #d0d5dc; --ink: #0a0b0d; --body: #1d2128; --dim: #4b525d; --faint: #6b717b; --accent: #1f5fa8; --teal: #1d6b5f; --code: #1d2128; }
+  .page { padding: 0; max-width: none; }
+  details::details-content { content-visibility: visible; }
+  details:not([open]) > :not(summary) { display: block; }
+  pre, pre code { white-space: pre-wrap; overflow-wrap: anywhere; }
+}
+
+.contents a{padding-inline:0 24px}
+.toggle{display:flex;flex-wrap:wrap;gap:4px 24px;font-size:var(--size-small);margin:0}
+.toggle a,.pager a{min-height:44px;display:inline-flex;align-items:center}
+.toggle strong{min-height:44px;display:inline-flex;align-items:center}
+.shot{display:grid;grid-template-columns:minmax(0,320px) minmax(0,1fr);gap:24px 32px;align-items:start}
+.shot .pic{position:relative;border:1px solid var(--line);line-height:0}
+.shot .pic img{width:100%;height:auto;display:block}
+.shot .mk{position:absolute;transform:translate(-50%,-50%);width:24px;height:24px;border-radius:50%;background:#0a0b0d;color:#e6e9ee;border:2px solid #7ab1ec;font:700 12px/20px var(--font);text-align:center}
+.shot ol{list-style:none;padding:0;font-size:var(--size-small);line-height:1.5}
+.shot ol li{display:grid;grid-template-columns:28px minmax(0,1fr);gap:12px}
+.shot ol b{font-weight:700;color:var(--accent)}
+.shot .side{display:grid;gap:16px;min-width:0}
+.api{border-top:1px solid var(--line);padding-top:24px;display:grid;gap:12px;min-width:0}
+.api h3{font:400 var(--size-small)/1.5 var(--mono);color:var(--ink);overflow-wrap:anywhere;font-stretch:normal}
+.api h3 em{color:var(--accent)}
+dl{margin:0;display:grid;grid-template-columns:120px minmax(0,1fr);gap:8px 20px;font-size:var(--size-small);line-height:1.5}
+dt{color:var(--dim)}dd{margin:0;min-width:0}
+.qa{display:grid;border-top:1px solid var(--line)}
+.qa>div{padding-block:20px;border-bottom:1px solid var(--line);display:grid;gap:8px}.qa>div:last-child{border-bottom:0}
+.qa h3{font-size:20px;line-height:1.4}
+.pager{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px 24px;padding-block:24px;font-size:var(--size-small)}
+td{min-width:120px}td code{font-size:16px}
+section>h3{margin-top:16px}
+.st{white-space:nowrap;font-weight:700}.st.ok{color:var(--teal)}.st.part{color:var(--accent)}.st.no{color:var(--dim)}
+@media(max-width:680px){.contents a{padding-inline:0 8px}.shot{grid-template-columns:minmax(0,1fr)}.shot .pic{max-width:320px}dl{grid-template-columns:minmax(0,1fr);gap:4px}dd{margin-bottom:8px}}
+</style></head><body><main class="page"><header class="hero"><h1>Placing an order</h1><p class="deck">Order for a mechanic: choose, find products, cart, offer, place.</p><p class="toggle"><strong>Short version</strong><a href="../full/09-placing-an-order.html">Full version</a><a href="../index.html">All modules</a></p></header><nav class="contents" aria-label="Sections"><a href="#what-it-is">What it is</a><a href="#built-or-not-built">Built or not built</a><a href="#normal-flow">Normal flow</a><a href="#screens">Screens</a><a href="#rules">Rules</a><a href="#when-the-order-is-refused">When the order is refused</a><a href="#other-states">Other states</a><a href="#backend-apis">Backend APIs</a><a href="#database-tables">Database tables</a><a href="#outside-services">Outside services</a><a href="#decisions-and-reasons">Decisions and reasons</a><a href="#known-gaps">Known gaps</a><a href="#files">Files</a><a href="#questions-you-may-be-asked">Questions you may be asked</a></nav><section id="what-it-is"><h2>What it is</h2><p>"Assisted order" in the mechanic's name. Cash on delivery.</p><p>Business: orders from garages that do not use the app, written during the visit (inference).</p></section><section id="built-or-not-built"><h2>Built or not built</h2><div class="table-scroll" tabindex="0"><table><thead><tr><th>Part</th><th>State</th><th>Note</th></tr></thead><tbody><tr><td>In visit, without visit (9A, 9B)</td><td><span class="st ok">Built</span></td><td></td></tr><tr><td>Categories, products</td><td><span class="st ok">Built</span></td><td>No server route for categories, product page</td></tr><tr><td>Search, voice (9C)</td><td><span class="st ok">Built</span></td><td></td></tr><tr><td>"Request this part"</td><td><span class="st no">Not built</span></td><td>#108</td></tr><tr><td>Resume cart (9D)</td><td><span class="st ok">Built</span></td><td></td></tr><tr><td>Buy again (9E)</td><td><span class="st ok">Built</span></td><td>From delivered order (<a href="10-orders-tracking.html">page 10</a>)</td></tr><tr><td>Delivery times (9T)</td><td><span class="st ok">Built</span></td><td>Only if server knows</td></tr><tr><td>Offers</td><td><span class="st ok">Built</span></td><td>One per order</td></tr><tr><td>Bulk orders</td><td><span class="st part">Partly built</span></td><td><code>bulk</code> always off; min 100 units</td></tr><tr><td>Offer strip</td><td><span class="st no">Not built</span></td><td>#131</td></tr><tr><td>Send cart to mechanic</td><td><span class="st no">Not built</span></td><td>No backend route</td></tr></tbody></table></div></section><section id="normal-flow"><h2>Normal flow</h2><div class="rows"><div class="row"><div class="step">Step 1</div><div><h3>Choose the mechanic</h3><p>Cart button, profile or visit (mechanic known).</p></div></div><div class="row"><div class="step">Step 2</div><div><h3>KYC check</h3><p>KYC not done → stop.</p></div></div><div class="row"><div class="step">Step 3</div><div><h3>Find products</h3><p>Category, search, voice, "Bought before".</p></div></div><div class="row"><div class="step">Step 4</div><div><h3>Add</h3><p>Bar: items, amount.</p></div></div><div class="row"><div class="step">Step 5</div><div><h3>Check the cart</h3><p>Numbers, offer, total, address.</p></div></div><div class="row"><div class="step">Step 6</div><div><h3>Place order</h3><p>Cart compared with server, then placed.</p></div></div><div class="row"><div class="step">Step 7</div><div><h3>Order placed</h3><p>Number, incentive, goals.</p></div></div></div><figure><div class="diagram"><svg viewBox="0 0 1000 586" role="img" aria-label="Cart to order"><defs><marker id="a16" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="11" refX="11" refY="5.5" orient="auto"><path class="d-head" d="M0 0L11 5.5L0 11Z"/></marker><marker id="b16" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="11" refX="11" refY="5.5" orient="auto"><path class="d-head back" d="M0 0L11 5.5L0 11Z"/></marker></defs><path class="d-edge dash" d="M100 56V586"/><rect class="d-box key" x="16" y="12" width="168" height="44"/><text class="d-title" x="100" y="40" text-anchor="middle">App</text><path class="d-edge dash" d="M300 56V586"/><rect class="d-box key" x="216" y="12" width="168" height="44"/><text class="d-title" x="300" y="40" text-anchor="middle">Django server</text><path class="d-edge dash" d="M500 56V586"/><rect class="d-box key" x="416" y="12" width="168" height="44"/><text class="d-title" x="500" y="40" text-anchor="middle">Product and price</text><path class="d-edge dash" d="M700 56V586"/><rect class="d-box key" x="616" y="12" width="168" height="44"/><text class="d-title" x="700" y="40" text-anchor="middle">Coupons</text><path class="d-edge dash" d="M900 56V586"/><rect class="d-box key" x="816" y="12" width="168" height="44"/><text class="d-title" x="900" y="40" text-anchor="middle">Orders</text><rect class="d-box" x="6" y="84" width="188" height="48"/><text class="d-label" x="100" y="104" text-anchor="middle">cart saved on the phone</text><text class="d-label" x="100" y="120" text-anchor="middle">(SQLite)</text><text class="d-label" x="200" y="160" text-anchor="middle">POST /order/v5/cart/</text><text class="d-label" x="200" y="176" text-anchor="middle">after 0.5 seconds</text><path class="d-edge" d="M100 186H300" marker-end="url(#a16)"/><text class="d-label" x="400" y="216" text-anchor="middle">stock and price of each</text><text class="d-label" x="400" y="232" text-anchor="middle">item</text><path class="d-edge" d="M300 242H500" marker-end="url(#a16)"/><text class="d-label" x="200" y="272" text-anchor="middle">the real cart and totals</text><path class="d-edge back" d="M300 282H100" marker-end="url(#b16)"/><text class="d-label" x="200" y="312" text-anchor="middle">GET /discount/v3/coupon/</text><path class="d-edge" d="M100 322H300" marker-end="url(#a16)"/><text class="d-label" x="500" y="352" text-anchor="middle">which offers fit this cart?</text><path class="d-edge" d="M300 362H700" marker-end="url(#a16)"/><text class="d-label" x="400" y="392" text-anchor="middle">offers and what is missing</text><path class="d-edge back" d="M700 402H100" marker-end="url(#b16)"/><text class="d-label" x="200" y="432" text-anchor="middle">POST /internal/v3/order/</text><text class="d-label" x="200" y="448" text-anchor="middle">with expected total and</text><text class="d-label" x="200" y="464" text-anchor="middle">key</text><path class="d-edge" d="M100 474H300" marker-end="url(#a16)"/><text class="d-label" x="600" y="504" text-anchor="middle">check again, save the order</text><path class="d-edge" d="M300 514H900" marker-end="url(#a16)"/><text class="d-label" x="500" y="544" text-anchor="middle">order number, or a reason</text><path class="d-edge back" d="M900 554H100" marker-end="url(#b16)"/></svg></div><figcaption>Cart to order</figcaption></figure></section><section id="screens"><h2>Screens</h2><figure class="shot"><div class="pic"><img src="../images/choose-mechanic.png" width="540" height="1200" loading="lazy" alt="Choose mechanic"><span class="mk" style="left:96%;top:14%">1</span><span class="mk" style="left:96%;top:24%">2</span><span class="mk" style="left:96%;top:31%">3</span></div><div class="side"><ol><li><b>1</b><span><strong>Search.</strong> Mechanic, owner, area, ID.</span></li><li><b>2</b><span><strong>Mechanic.</strong> Recent buyers first.</span></li><li><b>3</b><span><strong>Facts.</strong> ID, last, average.</span></li></ol><figcaption>Demo app. Faces blurred.</figcaption></div></figure><figure class="shot"><div class="pic"><img src="../images/p-products.png" width="540" height="1146" loading="lazy" alt="Order page with categories"><span class="mk" style="left:28%;top:15.1%">1</span><span class="mk" style="left:72%;top:15.1%">2</span><span class="mk" style="left:40%;top:23.6%">3</span><span class="mk" style="left:89%;top:23.6%">4</span><span class="mk" style="left:96%;top:33%">5</span><span class="mk" style="left:96%;top:52%">6</span><span class="mk" style="left:96%;top:85%">7</span><span class="mk" style="left:84%;top:91.6%">8</span></div><div class="side"><ol><li><b>1</b><span><strong>Quick.</strong> Hours.</span></li><li><b>2</b><span><strong>Bulk.</strong> Large orders; hidden in app.</span></li><li><b>3</b><span><strong>Search.</strong> Name, part ID, bike.</span></li><li><b>4</b><span><strong>Microphone.</strong> Voice search.</span></li><li><b>5</b><span><strong>Offers for this mechanic.</strong> Mechanic's offers.</span></li><li><b>6</b><span><strong>Categories.</strong></span></li><li><b>7</b><span><strong>Incentive strip.</strong> SE's incentive for this cart.</span></li><li><b>8</b><span><strong>Checkout.</strong> Cart.</span></li></ol><figcaption>Prototype.</figcaption></div></figure><figure class="shot"><div class="pic"><img src="../images/p-cart.png" width="540" height="1146" loading="lazy" alt="Cart"><span class="mk" style="left:96%;top:25%">1</span><span class="mk" style="left:42%;top:37.6%">2</span><span class="mk" style="left:88%;top:37.6%">3</span><span class="mk" style="left:96%;top:65%">4</span><span class="mk" style="left:96%;top:84%">5</span><span class="mk" style="left:96%;top:94%">6</span></div><div class="side"><ol><li><b>1</b><span><strong>Delivery time.</strong></span></li><li><b>2</b><span><strong>Quantity.</strong> Quantity; bin removes.</span></li><li><b>3</b><span><strong>Price.</strong> Server price.</span></li><li><b>4</b><span><strong>Suggest this instead.</strong> Partnr product for same bikes; Swap.</span></li><li><b>5</b><span><strong>Incentive strip.</strong></span></li><li><b>6</b><span><strong>Place order with the total.</strong></span></li></ol><figcaption>Prototype.</figcaption></div></figure><figure class="shot"><div class="pic"><img src="../images/p-placed.png" width="540" height="1146" loading="lazy" alt="Order placed page"><span class="mk" style="left:96%;top:19%">1</span><span class="mk" style="left:25%;top:29.6%">2</span><span class="mk" style="left:96%;top:49%">3</span><span class="mk" style="left:18%;top:62.6%">4</span><span class="mk" style="left:96%;top:88%">5</span></div><div class="side"><ol><li><b>1</b><span><strong>Order placed.</strong> Done.</span></li><li><b>2</b><span><strong>Incentive earned.</strong> From server; "Paid when you meet this week's targets" if gate locked (<a href="11-targets-incentives.html">page 11</a>).</span></li><li><b>3</b><span><strong>Goals.</strong> Effect on week goals.</span></li><li><b>4</b><span><strong>Order number.</strong></span></li><li><b>5</b><span><strong>Back to visit.</strong> Only in a visit.</span></li></ol><figcaption>Prototype.</figcaption></div></figure></section><section id="rules"><h2>Rules</h2><ul><li><strong>One cart per mechanic,</strong> on phone; "Resume" on Home.</li><li><strong>Server decides</strong> price, stock.</li><li><strong>"… left"</strong> under 10 in stock.</li><li><strong>One offer.</strong> Checks are spaced out: server rate limit.</li><li><strong>COD only.</strong></li><li><strong>No duplicates:</strong> key per try.</li><li><strong>Placing needs internet;</strong> filling works from saved data.</li></ul></section><section id="when-the-order-is-refused"><h2>When the order is refused</h2><div class="table-scroll" tabindex="0"><table><thead><tr><th>Reason</th><th>Code</th><th>SE can</th></tr></thead><tbody><tr><td>Out of stock</td><td><code>out_of_stock</code></td><td>Less, or remove</td></tr><tr><td>The price changed</td><td><code>price_changed</code></td><td>Accept new price</td></tr><tr><td>The offer ended</td><td><code>offer_ended</code></td><td>Without, or another</td></tr><tr><td>No delivery there</td><td><code>address_not_serviceable</code></td><td>Other address</td></tr><tr><td>Order in progress</td><td><code>order_in_progress</code></td><td>Wait</td></tr><tr><td>Store rule</td><td><code>store_rule</code></td><td>Read text</td></tr><tr><td>Too many</td><td><code>quantity_limit</code></td><td>Lower</td></tr><tr><td>No answer</td><td>–</td><td>"May already be placed": check History</td></tr></tbody></table></div></section><section id="other-states"><h2>Other states</h2><div class="table-scroll" tabindex="0"><table><thead><tr><th>State</th><th>What the SE sees</th></tr></thead><tbody><tr><td>KYC pending</td><td>"KYC is pending. … can order once their KYC is done."</td></tr><tr><td>Nothing found</td><td>"Nothing found" + tips</td></tr><tr><td>Offline</td><td>Saved products, cart; no total</td></tr><tr><td>Mic in use</td><td>Type instead</td></tr><tr><td>No image</td><td>Grey box</td></tr></tbody></table></div></section><section id="backend-apis"><h2>Backend APIs</h2><div class="api"><h3><em>GET</em> /salesapp/mechanics/</h3><p>Choose mechanic.</p><dl><dt>App sends</dt><dd>Search, page 30, recent first</dd><dt>Server answers</dt><dd>Mechanics</dd><dt>App code</dt><dd><code>data/mechanics/mechanics.ts</code></dd><dt>Backend code</dt><dd><code>salesapp/views/salesapp_mechanics.py</code></dd><dt>Freshness</dt><dd>standard</dd><dt>Operation id</dt><dd><code>mechanics.list</code></dd></dl></div><div class="api"><h3><em>GET</em> /salesapp/v2/catalog/part-types/</h3><p>Categories. <strong>No backend route.</strong></p><dl><dt>App sends</dt><dd>Mechanic</dd><dt>Server answers</dt><dd>Categories</dd><dt>App code</dt><dd><code>data/catalogue/part-types.ts</code></dd><dt>Backend code</dt><dd>Not found</dd><dt>Freshness</dt><dd>reference, 12 h</dd><dt>Operation id</dt><dd><code>catalog.listPartTypes</code></dd></dl></div><div class="api"><h3><em>GET</em> /catalog/products/v3/</h3><p>Products, search.</p><dl><dt>App sends</dt><dd>Text, category, filters, sort, page 20</dd><dt>Server answers</dt><dd>Products, price, stock, offer</dd><dt>App code</dt><dd><code>data/catalogue/products.ts</code></dd><dt>Backend code</dt><dd><code>catalog/views/search.py</code> (<code>SearchV4View</code>)</dd><dt>Freshness</dt><dd>live, 1 min</dd><dt>Operation id</dt><dd><code>catalog.listProductsV3</code></dd></dl></div><div class="api"><h3><em>GET</em> /salesapp/v2/catalog/products/{sku}/</h3><p>Product. <strong>No backend route.</strong></p><dl><dt>App sends</dt><dd>SKU</dd><dt>Server answers</dt><dd>Details, packs, bikes</dd><dt>App code</dt><dd><code>data/catalogue/product-detail.ts</code></dd><dt>Backend code</dt><dd>Not found</dd><dt>Freshness</dt><dd>live, always checked</dd><dt>Operation id</dt><dd><code>catalog.getProduct</code></dd></dl></div><div class="api"><h3><em>POST</em> /catalog/voice-search/v2/</h3><p>Voice search.</p><dl><dt>App sends</dt><dd>Clip</dd><dt>Server answers</dt><dd>Words, products</dd><dt>App code</dt><dd><code>data/catalogue/voice-search.ts</code></dd><dt>Backend code</dt><dd><code>catalog/views/search.py</code></dd><dt>Freshness</dt><dd>Never cached</dd><dt>Operation id</dt><dd><code>catalog.voiceSearch</code></dd></dl></div><div class="api"><h3><em>GET</em> /catalog/frequentlybought/</h3><p>Bought before.</p><dl><dt>App sends</dt><dd>Mechanic</dd><dt>Server answers</dt><dd>Products</dd><dt>App code</dt><dd><code>data/catalogue/products.ts</code></dd><dt>Backend code</dt><dd><code>catalog/views/frequent_products.py</code> (<code>TopProductsView</code>)</dd><dt>Freshness</dt><dd>live, 1 min</dd><dt>Operation id</dt><dd><code>catalog.listFrequentlyBought</code></dd></dl></div><div class="api"><h3><em>GET</em> /order/v5/cart/</h3><p>Read cart.</p><dl><dt>App sends</dt><dd>User, store</dd><dt>Server answers</dt><dd>Lines, totals</dd><dt>App code</dt><dd><code>data/cart/cart-server.ts</code></dd><dt>Backend code</dt><dd><code>orders/views/cart_v2.py</code></dd><dt>Freshness</dt><dd>Always asked</dd><dt>Operation id</dt><dd><code>cart.getV5</code></dd></dl></div><div class="api"><h3><em>POST</em> /order/v5/cart/</h3><p>Send cart.</p><dl><dt>App sends</dt><dd>Lines</dd><dt>Server answers</dt><dd>Corrected cart</dd><dt>App code</dt><dd><code>data/cart/cart-server.ts</code></dd><dt>Backend code</dt><dd><code>orders/views/cart_v2.py</code></dd><dt>Freshness</dt><dd>0.5 s after change</dd><dt>Operation id</dt><dd><code>cart.updateV5</code></dd></dl></div><div class="api"><h3><em>GET</em> /discount/v3/coupon/</h3><p>Offers.</p><dl><dt>App sends</dt><dd>Cart, user</dd><dt>Server answers</dt><dd>Offers, saving, missing</dd><dt>App code</dt><dd><code>data/catalogue/mechanic-coupon.ts</code>, <code>data/checkout/cart-offers.ts</code></dd><dt>Backend code</dt><dd><code>discounts/views/coupon_v3.py</code></dd><dt>Freshness</dt><dd>live, 1 min</dd><dt>Operation id</dt><dd><code>coupons.listV3</code></dd></dl></div><div class="api"><h3><em>POST</em> /internal/v3/order/</h3><p>Place.</p><dl><dt>App sends</dt><dd><code>user_id</code>, <code>store_id</code>, <code>delivery_type</code>, <code>is_assisted</code>, <code>expected_total</code>, <code>coupon_code</code>, <code>visit_id</code>, <code>client_key</code></dd><dt>Server answers</dt><dd>Number or reason</dd><dt>App code</dt><dd><code>data/checkout/place-order.ts</code></dd><dt>Backend code</dt><dd><code>orders/v2/apis/new_order.py</code> (<code>OrderCreateAPIViewNew</code>)</dd><dt>Freshness</dt><dd>Never cached</dd><dt>Operation id</dt><dd><code>orders.createV3</code></dd></dl></div><div class="api"><h3><em>GET</em> /salesapp/v2/orders/{id}/</h3><p>Incentive, goals.</p><dl><dt>App sends</dt><dd>Order id</dd><dt>Server answers</dt><dd><code>earning</code></dd><dt>App code</dt><dd><code>data/checkout/order-reward.ts</code></dd><dt>Backend code</dt><dd><code>salesapp/services/orders.py</code>, <code>salesapp/services/order_reward.py</code></dd><dt>Freshness</dt><dd>live</dd><dt>Operation id</dt><dd><code>orders.getV2</code></dd></dl></div><p><code>catalog.listRecommendations</code> ("Suggest this instead"): no backend route.</p></section><section id="database-tables"><h2>Database tables</h2><div class="table-scroll" tabindex="0"><table><thead><tr><th>Table</th><th>Model and file</th><th>Key columns</th><th>Used for</th></tr></thead><tbody><tr><td><code>product</code>, <code>product_brand</code></td><td><code>catalog/models/</code></td><td>SKU, name, brand</td><td>Products</td></tr><tr><td><code>price</code>, <code>inventory</code></td><td><code>catalog/models/</code></td><td>Price, MRP, stock per store</td><td>Price, stock</td></tr><tr><td>Server cart</td><td><code>CartV2</code>, <code>CartItemV2</code>, <code>orders/models/cart_v2.py</code></td><td><code>user</code>, <code>store</code>, lines</td><td>Cart</td></tr><tr><td><code>coupon</code>, <code>coupon_redemption_history</code></td><td><code>discounts/models/coupon.py</code></td><td>Code, rules, use</td><td>Offers</td></tr><tr><td><code>orders</code>, <code>order_item</code>, <code>parent_orders</code></td><td><code>orders/models/</code></td><td>Mechanic, store, amount, status, placer</td><td>Order</td></tr><tr><td><code>kyc</code></td><td><code>ums/models/kyc.py</code></td><td>Status</td><td>May order?</td></tr><tr><td><code>address</code></td><td><code>ums/models/address.py</code></td><td>Address</td><td>Delivery</td></tr></tbody></table></div><p>Phone: <code>cart</code>, <code>cart_line</code>, <code>cart_suggestion</code>, <code>cart_swap</code>.</p><p>Split orders share one <code>parent_orders</code> row.</p></section><section id="outside-services"><h2>Outside services</h2><div class="table-scroll" tabindex="0"><table><thead><tr><th>Service</th><th>For what</th><th>When down</th></tr></thead><tbody><tr><td>OpenSearch</td><td>Products, search</td><td>Saved pages only</td></tr><tr><td>Speech service</td><td>Speech → text: Google, Sarvam or Whisper, by setting</td><td>Type</td></tr><tr><td>Amazon S3</td><td>Pictures</td><td>Grey boxes</td></tr><tr><td>Payment service</td><td>Not used; cash</td><td>–</td></tr></tbody></table></div></section><section id="decisions-and-reasons"><h2>Decisions and reasons</h2><div class="table-scroll" tabindex="0"><table><thead><tr><th>Decision</th><th>Reason</th><th>Source</th></tr></thead><tbody><tr><td>KYC gate</td><td>Design; to confirm (#381)</td><td>PRs #371, #376</td></tr><tr><td>Send expected total</td><td>No surprise price (inference)</td><td><code>expected_total</code></td></tr><tr><td>"May already be placed"</td><td>Avoid double order (inference)</td><td><code>components/order/may-be-placed-note.tsx</code></td></tr><tr><td>Products, prices, offers: 1 min</td><td>They change (inference)</td><td><code>data/offline-cache/offline-cache-config.ts</code></td></tr><tr><td>Bulk is off</td><td>Reason not recorded</td><td><code>services/release-flags/release-flags.ts</code></td></tr><tr><td>Cost price removed</td><td>Hide cost (inference)</td><td><code>data/catalogue/products.ts</code></td></tr></tbody></table></div></section><section id="known-gaps"><h2>Known gaps</h2><ul><li>Missing routes: categories, product page, recommendations, send cart. Category page fails on real server.</li><li>"Request this part": text only, no button (#108).</li><li>New product page: PR #370 open.</li><li>No signal, no order.</li></ul></section><section id="files"><h2>Files</h2><div class="table-scroll" tabindex="0"><table><thead><tr><th>Area</th><th>Frontend</th><th>Backend</th></tr></thead><tbody><tr><td>Choose, KYC</td><td><code>components/order/choose-mechanic.tsx</code>, <code>components/order/kyc-gate.tsx</code>, <code>app/order/</code></td><td><code>salesapp/urls.py</code></td></tr><tr><td>Catalogue</td><td><code>components/catalogue/</code>, <code>data/catalogue/</code></td><td><code>catalog/views/search.py</code></td></tr><tr><td>Cart</td><td><code>components/order/cart-page.tsx</code>, <code>data/cart/</code></td><td><code>orders/views/cart_v2.py</code>, <code>orders/models/cart_v2.py</code></td></tr><tr><td>Offers</td><td><code>components/order/offers-section.tsx</code>, <code>data/checkout/</code></td><td><code>discounts/views/coupon_v3.py</code></td></tr><tr><td>Place order</td><td><code>components/order/place-order-bar.tsx</code>, <code>data/checkout/place-order.ts</code></td><td><code>orders/v2/apis/new_order.py</code></td></tr><tr><td>Placed page</td><td><code>components/order/placed-screen.tsx</code></td><td><code>salesapp/services/order_reward.py</code></td></tr></tbody></table></div></section><section id="questions-you-may-be-asked"><h2>Questions you may be asked</h2><div class="qa"><div><h3>Who is the buyer?</h3><p>Mechanic; marked assisted.</p></div><div><h3>Can SE give a discount?</h3><p>No; only server's offers.</p></div><div><h3>Price changes in cart?</h3><p>Refused (<code>price_changed</code>); new price shown.</p></div><div><h3>Try again = double order?</h3><p>No; same key.</p></div><div><h3>Why two orders?</h3><p>Two stores, two orders.</p></div><div><h3>Order without visit counts?</h3><p>Yes (<a href="11-targets-incentives.html">page 11</a>).</p></div><div><h3>No "Bulk"?</h3><p>Switch off.</p></div><div><h3>Pay online?</h3><p>No, COD.</p></div></div></section><nav class="pager" aria-label="Other modules"><a href="08-mechanics.html">Previous: 8 Mechanics (customer book)</a><a href="10-orders-tracking.html">Next: 10 Orders &amp; tracking</a></nav><footer>Read from app <code>origin/main</code> c385fee5 and backend ecdfca25c (the version the demo runs). 1 January 2027.</footer></main></body></html>

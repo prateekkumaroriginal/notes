@@ -1,0 +1,193 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Orders &amp; tracking – Partnr Sales</title><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@94,700&family=Geist:wght@400;700&family=Geist+Mono:wght@400&display=swap"><style>/* Cool near-black reading style.
+   Type: sizes divisible by 4 (12 diagrams / 16 / 20 / 24 / 28 / 32 / 40 / 60), weights 400 and 700 only.
+   Layout: content full width up to 1080px; space, not rules, between sections. */
+:root {
+  color-scheme: dark;
+  --bg: #0a0b0d;
+  --surface: #121418;
+  --surface-2: #181b21;
+  --line: #22262d;
+  --ink: #e6e9ee;
+  --body: #b9bec7;
+  --dim: #8b919b;
+  --faint: #767c87;
+  --button-line: #4b525d;
+  --accent: #7ab1ec;
+  --teal: #8fd0c4;
+  --code: #b3c8de;
+  --title: "Archivo", "Geist", ui-sans-serif, system-ui, sans-serif;
+  --font: "Geist", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --mono: "Geist Mono", ui-monospace, "SFMono-Regular", Consolas, monospace;
+  --size-small: 16px;
+  --size-body: 20px;
+  --size-large: 24px;
+  --size-h2: 32px;
+  --size-stat: 40px;
+  --size-h1: 60px;
+}
+* { box-sizing: border-box; }
+html { background: var(--bg); scroll-behavior: smooth; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+body {
+  margin: 0;
+  padding-top: env(safe-area-inset-top, 0px);
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+  background: var(--bg);
+  color: var(--body);
+  font: 400 var(--size-body)/1.6 var(--font);
+  -webkit-font-smoothing: antialiased;
+  overflow-wrap: break-word;
+}
+::selection { background: color-mix(in srgb, var(--accent) 35%, transparent); color: var(--ink); }
+a { color: var(--ink); text-decoration-color: var(--button-line); text-underline-offset: 4px; text-decoration-thickness: 1px; }
+a:hover { color: var(--accent); text-decoration-color: currentColor; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
+strong { color: var(--ink); font-weight: 700; }
+em { font-style: normal; color: var(--ink); }
+
+/* Page column */
+.page {
+  max-width: 1080px;
+  margin: 0 auto;
+  padding-left: max(20px, env(safe-area-inset-left, 0px), 5vw);
+  padding-right: max(20px, env(safe-area-inset-right, 0px), 5vw);
+}
+@media (min-width: 1240px) {
+  .page { padding-left: max(20px, env(safe-area-inset-left, 0px)); padding-right: max(20px, env(safe-area-inset-right, 0px)); }
+}
+
+/* Titles */
+h1, h2, h3 { font-family: var(--title); font-weight: 700; font-stretch: 94%; color: var(--ink); margin: 0; text-wrap: balance; }
+h1 { font-size: var(--size-h1); line-height: 1.07; letter-spacing: -0.02em; }
+h1 .accent { color: var(--accent); }
+h2 { font-size: var(--size-h2); line-height: 1.25; letter-spacing: -0.01em; }
+h3 { font-size: var(--size-large); line-height: 1.33; }
+
+/* Header */
+.hero { padding-block: 80px 40px; display: grid; gap: 24px; }
+.deck { font-size: var(--size-large); line-height: 1.5; margin: 0; }
+.meta { display: flex; flex-wrap: wrap; gap: 4px 24px; font-size: var(--size-small); color: var(--dim); margin: 0; }
+
+.contents { border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); display: flex; flex-wrap: wrap; gap: 0 4px; padding-block: 4px; }
+.contents a { font-size: var(--size-small); color: var(--body); text-decoration: none; padding: 12px; min-height: 44px; display: inline-flex; align-items: center; }
+.contents a:first-child { padding-left: 0; }
+.contents a:hover { color: var(--ink); text-decoration: underline; text-decoration-color: var(--accent); }
+
+/* Sections: separated by space only */
+section { padding-block: 48px; display: grid; grid-template-columns: minmax(0, 1fr); gap: 24px; scroll-margin-top: 16px; min-width: 0; }
+section > h2 { margin-bottom: 4px; }
+p, ul, ol { margin: 0; }
+ul, ol { padding-left: 24px; }
+li + li { margin-top: 8px; }
+li::marker { color: var(--dim); }
+.quiet { font-size: var(--size-small); color: var(--dim); }
+.success { color: var(--teal); }
+
+/* Steps: labeled rows with inner rules only */
+.rows { display: grid; border-top: 1px solid var(--line); }
+.row { display: grid; grid-template-columns: 96px minmax(0, 1fr); gap: 8px 24px; padding-block: 24px; border-bottom: 1px solid var(--line); }
+.row:last-child { border-bottom: 0; }
+.row > .step { font: 400 var(--size-small)/2 var(--mono); color: var(--accent); }
+.row > div { display: grid; gap: 4px; }
+.rows.plain .row { grid-template-columns: minmax(0, 1fr); }
+
+/* Parallel items */
+.grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 32px; }
+.grid.three { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.grid > div { display: grid; gap: 8px; align-content: start; }
+
+/* Code */
+code { font: 400 var(--size-small)/1.5 var(--mono); color: var(--code); background: var(--surface-2); padding: 2px 6px; overflow-wrap: anywhere; }
+pre { margin: 0; padding: 20px 24px; background: var(--surface); border: 1px solid var(--line); border-left: 2px solid var(--accent); overflow-x: auto; font: 400 var(--size-small)/1.75 var(--mono); color: var(--ink); }
+pre code { font: inherit; color: inherit; background: none; padding: 0; white-space: pre; overflow-wrap: normal; }
+.k { color: var(--accent); }
+.s { color: var(--teal); }
+.c { color: var(--faint); }
+
+/* Tables */
+.table-scroll { overflow-x: auto; border-top: 1px solid var(--line); }
+table { border-collapse: collapse; width: 100%; font-size: var(--size-small); line-height: 1.5; }
+th, td { text-align: left; vertical-align: top; padding: 12px 16px 12px 0; border-bottom: 1px solid var(--line); }
+tr:last-child td { border-bottom: 0; }
+th { font: 400 var(--size-small)/1.5 var(--mono); color: var(--dim); }
+td:first-child { color: var(--ink); }
+
+/* Diagrams */
+figure { margin: 0; display: grid; gap: 12px; min-width: 0; }
+.diagram { overflow-x: auto; background: var(--surface); border: 1px solid var(--line); padding: 24px; }
+.diagram svg { display: block; width: 100%; min-width: 760px; height: auto; }
+figcaption { font-size: var(--size-small); line-height: 1.5; color: var(--dim); }
+.d-box { fill: var(--surface-2); stroke: var(--line); stroke-width: 1.2; }
+.d-box.key { stroke: color-mix(in srgb, var(--accent) 70%, var(--line)); }
+.d-box.ok { stroke: color-mix(in srgb, var(--teal) 70%, var(--line)); }
+.d-title { fill: var(--ink); font: 700 16px var(--font); }
+.d-label { fill: var(--dim); font: 400 12px var(--mono); }
+.d-edge { stroke: var(--accent); stroke-width: 1.6; fill: none; }
+.d-edge.back { stroke: var(--teal); }
+.d-edge.dash { stroke: var(--faint); stroke-dasharray: 5 5; }
+.d-head { fill: var(--accent); }
+.d-head.back { fill: var(--teal); }
+.d-head.dash { fill: var(--dim); }
+
+/* Disclosures */
+details { display: grid; }
+summary { display: flex; align-items: center; gap: 12px; min-height: 44px; list-style: none; cursor: pointer; font-size: var(--size-small); font-weight: 700; color: var(--ink); }
+summary::-webkit-details-marker { display: none; }
+summary::before { content: "+"; width: 16px; text-align: center; color: var(--accent); font: 400 var(--size-large)/1 var(--font); }
+details[open] > summary::before { content: "−"; }
+.problem > summary { color: var(--dim); font-weight: 400; }
+.inset { margin-top: 8px; padding: 16px 20px; background: var(--surface); border-left: 2px solid var(--accent); display: grid; gap: 12px; }
+.evidence { padding-top: 8px; color: var(--body); display: grid; gap: 12px; }
+.source-index { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px 32px; padding-left: 24px; font-size: var(--size-small); }
+
+footer { padding-block: 8px 64px; font-size: var(--size-small); color: var(--faint); display: flex; flex-wrap: wrap; gap: 4px 20px; }
+footer a { color: var(--dim); }
+
+@media (max-width: 680px) {
+  :root { --size-h1: 40px; --size-h2: 28px; --size-stat: 32px; }
+  .hero { padding-block: 48px 32px; gap: 20px; }
+  .contents { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0; }
+  .contents a, .contents a:first-child { padding: 12px 0; }
+  section { padding-block: 32px; gap: 20px; }
+  section > h2 { margin-bottom: 0; }
+  .row { grid-template-columns: minmax(0, 1fr); gap: 4px; padding-block: 16px 20px; }
+  .row > .step { line-height: 1.5; }
+  .grid, .grid.three, .source-index { grid-template-columns: minmax(0, 1fr); gap: 24px; }
+  .diagram { padding: 16px; }
+  pre { padding: 16px; }
+}
+@media print {
+  :root { color-scheme: light; --bg: #fff; --surface: #f2f4f7; --surface-2: #e8ebf0; --line: #d0d5dc; --ink: #0a0b0d; --body: #1d2128; --dim: #4b525d; --faint: #6b717b; --accent: #1f5fa8; --teal: #1d6b5f; --code: #1d2128; }
+  .page { padding: 0; max-width: none; }
+  details::details-content { content-visibility: visible; }
+  details:not([open]) > :not(summary) { display: block; }
+  pre, pre code { white-space: pre-wrap; overflow-wrap: anywhere; }
+}
+
+.contents a{padding-inline:0 24px}
+.toggle{display:flex;flex-wrap:wrap;gap:4px 24px;font-size:var(--size-small);margin:0}
+.toggle a,.pager a{min-height:44px;display:inline-flex;align-items:center}
+.toggle strong{min-height:44px;display:inline-flex;align-items:center}
+.shot{display:grid;grid-template-columns:minmax(0,320px) minmax(0,1fr);gap:24px 32px;align-items:start}
+.shot .pic{position:relative;border:1px solid var(--line);line-height:0}
+.shot .pic img{width:100%;height:auto;display:block}
+.shot .mk{position:absolute;transform:translate(-50%,-50%);width:24px;height:24px;border-radius:50%;background:#0a0b0d;color:#e6e9ee;border:2px solid #7ab1ec;font:700 12px/20px var(--font);text-align:center}
+.shot ol{list-style:none;padding:0;font-size:var(--size-small);line-height:1.5}
+.shot ol li{display:grid;grid-template-columns:28px minmax(0,1fr);gap:12px}
+.shot ol b{font-weight:700;color:var(--accent)}
+.shot .side{display:grid;gap:16px;min-width:0}
+.api{border-top:1px solid var(--line);padding-top:24px;display:grid;gap:12px;min-width:0}
+.api h3{font:400 var(--size-small)/1.5 var(--mono);color:var(--ink);overflow-wrap:anywhere;font-stretch:normal}
+.api h3 em{color:var(--accent)}
+dl{margin:0;display:grid;grid-template-columns:120px minmax(0,1fr);gap:8px 20px;font-size:var(--size-small);line-height:1.5}
+dt{color:var(--dim)}dd{margin:0;min-width:0}
+.qa{display:grid;border-top:1px solid var(--line)}
+.qa>div{padding-block:20px;border-bottom:1px solid var(--line);display:grid;gap:8px}.qa>div:last-child{border-bottom:0}
+.qa h3{font-size:20px;line-height:1.4}
+.pager{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px 24px;padding-block:24px;font-size:var(--size-small)}
+td{min-width:120px}td code{font-size:16px}
+section>h3{margin-top:16px}
+.st{white-space:nowrap;font-weight:700}.st.ok{color:var(--teal)}.st.part{color:var(--accent)}.st.no{color:var(--dim)}
+@media(max-width:680px){.contents a{padding-inline:0 8px}.shot{grid-template-columns:minmax(0,1fr)}.shot .pic{max-width:320px}dl{grid-template-columns:minmax(0,1fr);gap:4px}dd{margin-bottom:8px}}
+</style></head><body><main class="page"><header class="hero"><h1>Orders &amp; tracking</h1><p class="deck">Where an SE sees all orders of their mechanics, finds the ones with a problem, follows a delivery, reports a problem, and asks for a return.</p><p class="toggle"><strong>Full version</strong><a href="../short/10-orders-tracking.html">Short version</a><a href="../index.html">All modules</a></p></header><nav class="contents" aria-label="Sections"><a href="#what-it-is">What it is</a><a href="#built-or-not-built">Built or not built</a><a href="#normal-flow">Normal flow</a><a href="#screens">Screens</a><a href="#states-of-an-order-in-the-app">States of an order in the app</a><a href="#report-a-problem">Report a problem</a><a href="#ask-for-a-return">Ask for a return</a><a href="#other-states">Other states</a><a href="#backend-apis">Backend APIs</a><a href="#database-tables">Database tables</a><a href="#outside-services">Outside services</a><a href="#decisions-and-reasons">Decisions and reasons</a><a href="#known-gaps">Known gaps</a><a href="#files">Files</a><a href="#questions-you-may-be-asked">Questions you may be asked</a></nav><section id="what-it-is"><h2>What it is</h2><p>The History tab is not only a list. It first shows how many orders are in each state, then the orders that need attention, then the orders that mechanics placed by themselves.</p><p>The business wants the SE to notice a late or cancelled order before the mechanic complains.</p><p>The SE sees two kinds of orders: all orders of the mechanics who are theirs now, and any order that they placed themselves.</p></section><section id="built-or-not-built"><h2>Built or not built</h2><div class="table-scroll" tabindex="0"><table><thead><tr><th>Part of the design</th><th>State</th><th>Note</th></tr></thead><tbody><tr><td>History page: today and this week</td><td><span class="st ok">Built</span></td><td></td></tr><tr><td>All orders with search and filters</td><td><span class="st ok">Built</span></td><td>The microphone in the search only shows "not built yet"</td></tr><tr><td>Order details and tracking (10A)</td><td><span class="st ok">Built</span></td><td>No live map</td></tr><tr><td>Report a problem (10B)</td><td><span class="st ok">Built</span></td><td></td></tr><tr><td>Return request form (10C)</td><td><span class="st ok">Built</span></td><td>Off if the server setting for returns is off. The list of returns to pick up is on <a href="15-profile.html">page 15</a></td></tr><tr><td>One order with two deliveries (10S)</td><td><span class="st part">Partly built</span></td><td>Each store order has its own page. We found no page with "Delivery 1/2" and "2/2" together</td></tr><tr><td>Buy again (9E)</td><td><span class="st ok">Built</span></td><td></td></tr><tr><td>Call store</td><td><span class="st ok">Built</span></td><td>Opens the phone's dialler</td></tr><tr><td>Call mechanic</td><td><span class="st no">Not built</span></td><td>Shows a message (<a href="07-calls.html">page 7</a>)</td></tr></tbody></table></div></section><section id="normal-flow"><h2>Normal flow</h2><div class="rows"><div class="row"><div class="step">Step 1</div><div><h3>Open History</h3><p>The counts of this week, and the orders that need attention.</p></div></div><div class="row"><div class="step">Step 2</div><div><h3>Open one order</h3><p>State, arrival time, mechanic, address, products, price.</p></div></div><div class="row"><div class="step">Step 3</div><div><h3>Act</h3><p>The button at the bottom fits the state: Track order, Buy again, Report problem, or Place new order.</p></div></div><div class="row"><div class="step">Step 4</div><div><h3>Follow</h3><p>The tracking page refreshes by itself every minute while it is open.</p></div></div><div class="row"><div class="step">Step 5</div><div><h3>Report or return</h3><p>Support calls the mechanic about a problem. A return waits for approval.</p></div></div></div></section><section id="screens"><h2>Screens</h2><figure class="shot"><div class="pic"><img src="../images/order-history.png" width="540" height="1200" loading="lazy" alt="Order history page"><span class="mk" style="left:82%;top:7.1%">1</span><span class="mk" style="left:96%;top:16%">2</span><span class="mk" style="left:27%;top:23.6%">3</span><span class="mk" style="left:73%;top:23.6%">4</span><span class="mk" style="left:27%;top:33.6%">5</span><span class="mk" style="left:73%;top:33.6%">6</span><span class="mk" style="left:96%;top:45%">7</span><span class="mk" style="left:96%;top:57%">8</span><span class="mk" style="left:96%;top:75%">9</span><span class="mk" style="left:79%;top:80.6%">10</span></div><div class="side"><ol><li><b>1</b><span><strong>Period.</strong> Today or this week.</span></li><li><b>2</b><span><strong>Total orders.</strong> Also says how many are pending.</span></li><li><b>3</b><span><strong>Placed.</strong> Received by the store, not on the way yet.</span></li><li><b>4</b><span><strong>Out for delivery.</strong></span></li><li><b>5</b><span><strong>Delivered.</strong></span></li><li><b>6</b><span><strong>Cancelled.</strong> Red, because the SE can still save the order with a call.</span></li><li><b>7</b><span><strong>Needs attention.</strong> At most 10 orders. The worst come first.</span></li><li><b>8</b><span><strong>One problem order.</strong> Reason, mechanic and amount.</span></li><li><b>9</b><span><strong>Self-placed orders.</strong> The mechanic ordered on the Partnr app. The SE still earns from them.</span></li><li><b>10</b><span><strong>Your part.</strong> The incentive for this order.</span></li></ol><figcaption>Demo app.</figcaption></div></figure><figure class="shot"><div class="pic"><img src="../images/order-detail.png" width="540" height="1200" loading="lazy" alt="Order details"><span class="mk" style="left:96%;top:18%">1</span><span class="mk" style="left:96%;top:23%">2</span><span class="mk" style="left:96%;top:32%">3</span><span class="mk" style="left:87%;top:47.6%">4</span><span class="mk" style="left:96%;top:67%">5</span><span class="mk" style="left:88%;top:73.1%">6</span><span class="mk" style="left:26%;top:90.6%">7</span><span class="mk" style="left:74%;top:90.6%">8</span></div><div class="side"><ol><li><b>1</b><span><strong>State.</strong> "No arrival time": the store has not said when it comes.</span></li><li><b>2</b><span><strong>Progress line.</strong> From store to mechanic.</span></li><li><b>3</b><span><strong>What to do.</strong> One sentence with the next step.</span></li><li><b>4</b><span><strong>Call the mechanic.</strong> Shows only a message (<a href="07-calls.html">page 7</a>).</span></li><li><b>5</b><span><strong>Address.</strong></span></li><li><b>6</b><span><strong>Source.</strong> Who placed it: the SE, or the mechanic on the Partnr app.</span></li><li><b>7</b><span><strong>Report problem.</strong></span></li><li><b>8</b><span><strong>Track order.</strong></span></li></ol><figcaption>Demo app. Face and address blurred.</figcaption></div></figure><figure class="shot"><div class="pic"><img src="../images/p-split-track.png" width="540" height="1146" loading="lazy" alt="Tracking of an order with two deliveries"><span class="mk" style="left:96%;top:25%">1</span><span class="mk" style="left:96%;top:36%">2</span><span class="mk" style="left:96%;top:68%">3</span><span class="mk" style="left:96%;top:84%">4</span></div><div class="side"><ol><li><b>1</b><span><strong>Overall.</strong> "1 of 2 delivered".</span></li><li><b>2</b><span><strong>First delivery.</strong></span></li><li><b>3</b><span><strong>Steps with times.</strong> Placed, On the way, Delivered.</span></li><li><b>4</b><span><strong>Second delivery.</strong> From another store.</span></li></ol><figcaption>Prototype. The app shows each delivery as its own order.</figcaption></div></figure><figure class="shot"><div class="pic"><img src="../images/p-return-form.png" width="540" height="1146" loading="lazy" alt="Request a return form"><span class="mk" style="left:28%;top:51.6%">1</span><span class="mk" style="left:96%;top:64%">2</span><span class="mk" style="left:96%;top:82%">3</span><span class="mk" style="left:96%;top:95%">4</span></div><div class="side"><ol><li><b>1</b><span><strong>Which items.</strong> Only items that can still be returned.</span></li><li><b>2</b><span><strong>Why.</strong> The reasons come from the server.</span></li><li><b>3</b><span><strong>Photo.</strong> Needed.</span></li><li><b>4</b><span><strong>Send request.</strong></span></li></ol><figcaption>Prototype.</figcaption></div></figure></section><section id="states-of-an-order-in-the-app"><h2>States of an order in the app</h2><div class="table-scroll" tabindex="0"><table><thead><tr><th>State</th><th>Meaning</th><th>What the app suggests</th></tr></thead><tbody><tr><td>Pending</td><td>The store has not confirmed</td><td>Call the store</td></tr><tr><td>Placed</td><td>The store has it</td><td>Track</td></tr><tr><td>On the way</td><td>With the rider</td><td>Track</td></tr><tr><td>Running late</td><td>The promised time has passed</td><td>Tell the mechanic</td></tr><tr><td>No arrival time</td><td>No time from the store</td><td>Call the store</td></tr><tr><td>Delivered</td><td>At the garage</td><td>Buy again, Return items, Report problem</td></tr><tr><td>Not delivered</td><td>The rider could not deliver</td><td>Agree a new time</td></tr><tr><td>Going back to the store</td><td>After a failed delivery</td><td>Place a new order</td></tr><tr><td>Returned</td><td>Back at the store</td><td>Nothing</td></tr><tr><td>Cancelled</td><td>Cancelled by somebody</td><td>Place a new order</td></tr></tbody></table></div><p><strong>Needs attention</strong> lists: delivery failed, going back, late, cancelled, returned, and problem reported. An order stays there for 7 days at most.</p></section><section id="report-a-problem"><h2>Report a problem</h2><ul><li>Six problems: not delivered yet, wrong item, damaged item, item missing, price or offer, something else.</li><li>Some need more: the item, or a photo of the damage.</li><li>The answer is a number. "Support will call the mechanic."</li><li>The same open problem cannot be sent twice (<code>already_open</code>).</li><li>It is stored as a complaint. The SE sees the progress on the order and in Profile, Complaints (<a href="15-profile.html">page 15</a>).</li></ul></section><section id="ask-for-a-return"><h2>Ask for a return</h2><ul><li>"Return items" shows on a delivered order until the date in <code>return_until</code>. After that it says "Return window closed".</li><li>The request goes to the returns team, not to the CM (inference from the backend code).</li><li>After approval the SE may have to fetch the items. See Pending returns on <a href="15-profile.html">page 15</a>.</li></ul></section><section id="other-states"><h2>Other states</h2><div class="table-scroll" tabindex="0"><table><thead><tr><th>State</th><th>What the SE sees</th></tr></thead><tbody><tr><td>Offline</td><td>"No internet. Showing the saved order." Tracking says when it was last updated</td></tr><tr><td>Loading failed</td><td>"Couldn't load orders. Weak network. Your orders are safe."</td></tr><tr><td>No orders</td><td>"Orders you place will show here."</td></tr><tr><td>Nothing in this filter</td><td>Says which period is shown, with "Show all time"</td></tr><tr><td>Not the SE's order any more</td><td>"Order not found"</td></tr></tbody></table></div></section><section id="backend-apis"><h2>Backend APIs</h2><figure><div class="diagram"><svg viewBox="0 0 800 342" role="img" aria-label="Following one delivery"><defs><marker id="a17" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="11" refX="11" refY="5.5" orient="auto"><path class="d-head" d="M0 0L11 5.5L0 11Z"/></marker><marker id="b17" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="11" refX="11" refY="5.5" orient="auto"><path class="d-head back" d="M0 0L11 5.5L0 11Z"/></marker></defs><path class="d-edge dash" d="M100 56V342"/><rect class="d-box key" x="16" y="12" width="168" height="44"/><text class="d-title" x="100" y="40" text-anchor="middle">Courier</text><path class="d-edge dash" d="M300 56V342"/><rect class="d-box key" x="216" y="12" width="168" height="44"/><text class="d-title" x="300" y="40" text-anchor="middle">Django server</text><path class="d-edge dash" d="M500 56V342"/><rect class="d-box key" x="416" y="12" width="168" height="44"/><text class="d-title" x="500" y="40" text-anchor="middle">MySQL</text><path class="d-edge dash" d="M700 56V342"/><rect class="d-box key" x="616" y="12" width="168" height="44"/><text class="d-title" x="700" y="40" text-anchor="middle">App</text><text class="d-label" x="200" y="92" text-anchor="middle">sends status changes</text><path class="d-edge" d="M100 102H300" marker-end="url(#a17)"/><text class="d-label" x="400" y="132" text-anchor="middle">order events and</text><text class="d-label" x="400" y="148" text-anchor="middle">shipping details</text><path class="d-edge" d="M300 158H500" marker-end="url(#a17)"/><text class="d-label" x="500" y="188" text-anchor="middle">GET order, every 60 seconds while open</text><path class="d-edge back" d="M700 198H300" marker-end="url(#b17)"/><text class="d-label" x="400" y="228" text-anchor="middle">order, events, arrival</text><text class="d-label" x="400" y="244" text-anchor="middle">time</text><path class="d-edge" d="M300 254H500" marker-end="url(#a17)"/><text class="d-label" x="500" y="284" text-anchor="middle">state, steps, arrival time if the courier sends</text><text class="d-label" x="500" y="300" text-anchor="middle">one</text><path class="d-edge" d="M300 310H700" marker-end="url(#a17)"/></svg></div><figcaption>Following one delivery</figcaption></figure><div class="api"><h3><em>GET</em> /salesapp/v2/orders/</h3><p>History page and All orders.</p><dl><dt>App sends</dt><dd>State, search, mechanic, placed by, size, dates, sort, page of 10</dd><dt>Server answers</dt><dd>Orders, counts, <code>attention</code>, self-placed orders</dd><dt>App code</dt><dd><code>data/orders/orders.ts</code>, <code>data/orders/order-history.ts</code></dd><dt>Backend code</dt><dd><code>salesapp/services/orders.py</code></dd><dt>Freshness</dt><dd>standard, but checked again when the SE comes back after more than 1 minute</dd><dt>Operation id</dt><dd><code>orders.listV2</code></dd></dl></div><div class="api"><h3><em>GET</em> /salesapp/v2/orders/{id}/</h3><p>One order.</p><dl><dt>App sends</dt><dd>Order id</dd><dt>Server answers</dt><dd>State, steps, arrival, items, price, <code>earning</code>, <code>return_until</code>, complaint</dd><dt>App code</dt><dd><code>data/orders/use-order.ts</code></dd><dt>Backend code</dt><dd><code>salesapp/services/orders.py</code></dd><dt>Freshness</dt><dd>live, always checked; every 60 s on the tracking page</dd><dt>Operation id</dt><dd><code>orders.getV2</code></dd></dl></div><div class="api"><h3><em>POST</em> /salesapp/v2/complaints/</h3><p>Report a problem.</p><dl><dt>App sends</dt><dd>Source <code>order</code>, problem, items, photo, note, key</dd><dt>Server answers</dt><dd>Reference number</dd><dt>App code</dt><dd><code>data/complaints/</code></dd><dt>Backend code</dt><dd><code>salesapp/services/complaints.py</code></dd><dt>Freshness</dt><dd>Needs internet</dd><dt>Operation id</dt><dd><code>complaints.create</code></dd></dl></div><div class="api"><h3><em>GET</em> /order-return/reasons/</h3><p>Reasons for a return.</p><dl><dt>App sends</dt><dd>Nothing</dd><dt>Server answers</dt><dd>Reasons</dd><dt>App code</dt><dd><code>data/returns/</code></dd><dt>Backend code</dt><dd><code>order_return/urls.py</code></dd><dt>Freshness</dt><dd>standard, 15 minutes</dd><dt>Operation id</dt><dd><code>returns.listReasons</code></dd></dl></div><div class="api"><h3><em>GET</em> /order/{id}/</h3><p>Items of the order that can be returned.</p><dl><dt>App sends</dt><dd>Order id</dd><dt>Server answers</dt><dd>Items with returnable quantity</dd><dt>App code</dt><dd><code>data/returns/</code></dd><dt>Backend code</dt><dd><code>orders/urls.py</code></dd><dt>Freshness</dt><dd>live</dd><dt>Operation id</dt><dd><code>orders.getDetails</code></dd></dl></div><div class="api"><h3><em>POST</em> /ums/image/upload</h3><p>The photo for the return.</p><dl><dt>App sends</dt><dd>File, folder <code>return_requests</code></dd><dt>Server answers</dt><dd>Address of the picture</dd><dt>App code</dt><dd><code>data/returns/</code></dd><dt>Backend code</dt><dd><code>ums/urls.py</code></dd><dt>Freshness</dt><dd>Never cached</dd><dt>Operation id</dt><dd><code>media.uploadImage</code></dd></dl></div><div class="api"><h3><em>POST</em> /order-return/requests/</h3><p>Sends the return request.</p><dl><dt>App sends</dt><dd>Order, items, reason, photo</dd><dt>Server answers</dt><dd>Return number</dd><dt>App code</dt><dd><code>data/returns/</code></dd><dt>Backend code</dt><dd><code>order_return/urls.py</code>, <code>order_return/services/return_request_service.py</code></dd><dt>Freshness</dt><dd>Never cached</dd><dt>Operation id</dt><dd><code>returns.create</code></dd></dl></div><p>The server also has <code>POST /salesapp/v2/orders/&lt;id&gt;/reorder/</code>. The app builds "Buy again" itself from the order's items.</p></section><section id="database-tables"><h2>Database tables</h2><div class="table-scroll" tabindex="0"><table><thead><tr><th>Table</th><th>Model and file</th><th>Key columns</th><th>Used for</th></tr></thead><tbody><tr><td><code>orders</code></td><td><code>orders/models/</code></td><td><code>order_id</code>, <code>customer</code>, <code>created_by</code>, <code>status</code>, <code>order_date</code>, <code>total_price</code></td><td>The order</td></tr><tr><td><code>order_item</code></td><td><code>orders/models/</code></td><td>Product, quantity, price</td><td>Products</td></tr><tr><td><code>parent_orders</code></td><td><code>orders/models/</code></td><td>Joins split orders</td><td>One checkout</td></tr><tr><td><code>order_events</code></td><td><code>orders/models/</code></td><td>Event and time</td><td>Steps on the timeline</td></tr><tr><td><code>shipping_details</code></td><td><code>orders/models/shipment.py</code></td><td>Courier, tracking, arrival time</td><td>Arrival</td></tr><tr><td><code>order_cancellation_logs</code></td><td><code>orders/models/order_cancellation_log.py</code></td><td>Who and why</td><td>Cancel reason</td></tr><tr><td><code>return_requests</code>, <code>return_request_items</code></td><td><code>order_return/models/</code></td><td>Order, items, status, reason</td><td>Returns</td></tr><tr><td><code>salesapp_ticket</code></td><td><code>Ticket</code>, <code>salesapp/models/ticket.py</code></td><td><code>order</code>, <code>reason</code>, <code>status</code></td><td>Reported problems</td></tr></tbody></table></div></section><section id="outside-services"><h2>Outside services</h2><div class="table-scroll" tabindex="0"><table><thead><tr><th>Service</th><th>For what</th><th>When down</th></tr></thead><tbody><tr><td>Courier companies</td><td>Delivery status and arrival time</td><td>"No arrival time"; the SE calls the store</td></tr><tr><td>Amazon S3</td><td>Photos of problems and returns</td><td>The report cannot be sent; try again</td></tr><tr><td>Phone dialler</td><td>Call store</td><td>The app shows the number to copy</td></tr><tr><td>Firebase</td><td>Push for a cancelled order, when nudges are on (<a href="13-nudges.html">page 13</a>)</td><td>The Home card still shows</td></tr></tbody></table></div></section><section id="decisions-and-reasons"><h2>Decisions and reasons</h2><div class="table-scroll" tabindex="0"><table><thead><tr><th>Decision</th><th>Reason</th><th>Source</th></tr></thead><tbody><tr><td>Arrival time only for couriers that send one</td><td>A guessed time was wrong too often (inference)</td><td>Issues #334 and #340</td></tr><tr><td>Always ask the server for details</td><td>SEs saw old states</td><td>PR #396</td></tr><tr><td>Problems first, list second</td><td>The SE should act, not read (inference)</td><td>Design</td></tr><tr><td>Show the whole last order on "Choose mechanic"</td><td>Part of it was cut off</td><td>PR #389</td></tr><tr><td>An issue leaves the list after 7 days</td><td>Reason not recorded</td><td><code>salesapp/services/orders.py</code></td></tr></tbody></table></div></section><section id="known-gaps"><h2>Known gaps</h2><ul><li>The microphone in the order search says "Speaking a search is not built yet."</li><li>No map with the rider. The design has none either.</li><li>The SE cannot cancel or change an order in the app.</li><li>After an order moves to another SE's mechanic, the first SE sees it only if they placed it.</li></ul></section><section id="files"><h2>Files</h2><div class="table-scroll" tabindex="0"><table><thead><tr><th>Area</th><th>Frontend</th><th>Backend</th></tr></thead><tbody><tr><td>History</td><td><code>components/order-history/</code>, <code>app/(tabs)/orders.tsx</code></td><td><code>salesapp/services/orders.py</code></td></tr><tr><td>All orders</td><td><code>components/orders/</code>, <code>app/orders/all.tsx</code></td><td><code>salesapp/v2/orders.py</code></td></tr><tr><td>Details, tracking</td><td><code>components/orders/details/</code>, <code>components/orders/tracking/</code>, <code>app/orders/[orderId].tsx</code></td><td><code>salesapp/services/orders.py</code></td></tr><tr><td>Report a problem</td><td><code>components/orders/report-problem/</code></td><td><code>salesapp/services/complaints.py</code></td></tr><tr><td>Return request</td><td><code>features/returns/</code>, <code>data/returns/</code></td><td><code>order_return/services/return_request_service.py</code></td></tr><tr><td>Data</td><td><code>data/orders/</code></td><td><code>salesapp/services/order_earning.py</code></td></tr></tbody></table></div></section><section id="questions-you-may-be-asked"><h2>Questions you may be asked</h2><div class="qa"><div><h3>Why do I not see an order of my mechanic?</h3><p>Check that the mechanic is still the SE's, then the period and the filter. The phone's copy can be 15 minutes old.</p></div><div><h3>Who decides that an order is late?</h3><p>The server. It compares the arrival time from the courier with the clock.</p></div><div><h3>Can the SE cancel an order?</h3><p>Not in this app. They report a problem or call the store.</p></div><div><h3>What happens after "Report problem"?</h3><p>A ticket is saved. Support works on it in the Django admin until a dashboard exists. Each change sends the SE a message.</p></div><div><h3>Does the SE earn from a self-placed order?</h3><p>Yes, if the mechanic belongs to the SE. The page shows the amount.</p></div><div><h3>Does the SE lose incentive when an order is cancelled?</h3><p>Yes. Cancelled orders do not count, and returns reduce Partnr sales (<a href="11-targets-incentives.html">page 11</a>).</p></div><div><h3>How long can an item be returned?</h3><p>Until the date that the server sends in <code>return_until</code>. The rules are in <code>return_configs</code>.</p></div></div></section><nav class="pager" aria-label="Other modules"><a href="09-placing-an-order.html">Previous: 9 Placing an order</a><a href="11-targets-incentives.html">Next: 11 Targets &amp; incentives</a></nav><footer>Read from app <code>origin/main</code> c385fee5 and backend ecdfca25c (the version the demo runs). 1 January 2027.</footer></main></body></html>

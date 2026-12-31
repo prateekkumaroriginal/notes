@@ -1,0 +1,193 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>How the app fits together – Partnr Sales</title><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@94,700&family=Geist:wght@400;700&family=Geist+Mono:wght@400&display=swap"><style>/* Cool near-black reading style.
+   Type: sizes divisible by 4 (12 diagrams / 16 / 20 / 24 / 28 / 32 / 40 / 60), weights 400 and 700 only.
+   Layout: content full width up to 1080px; space, not rules, between sections. */
+:root {
+  color-scheme: dark;
+  --bg: #0a0b0d;
+  --surface: #121418;
+  --surface-2: #181b21;
+  --line: #22262d;
+  --ink: #e6e9ee;
+  --body: #b9bec7;
+  --dim: #8b919b;
+  --faint: #767c87;
+  --button-line: #4b525d;
+  --accent: #7ab1ec;
+  --teal: #8fd0c4;
+  --code: #b3c8de;
+  --title: "Archivo", "Geist", ui-sans-serif, system-ui, sans-serif;
+  --font: "Geist", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --mono: "Geist Mono", ui-monospace, "SFMono-Regular", Consolas, monospace;
+  --size-small: 16px;
+  --size-body: 20px;
+  --size-large: 24px;
+  --size-h2: 32px;
+  --size-stat: 40px;
+  --size-h1: 60px;
+}
+* { box-sizing: border-box; }
+html { background: var(--bg); scroll-behavior: smooth; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+body {
+  margin: 0;
+  padding-top: env(safe-area-inset-top, 0px);
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+  background: var(--bg);
+  color: var(--body);
+  font: 400 var(--size-body)/1.6 var(--font);
+  -webkit-font-smoothing: antialiased;
+  overflow-wrap: break-word;
+}
+::selection { background: color-mix(in srgb, var(--accent) 35%, transparent); color: var(--ink); }
+a { color: var(--ink); text-decoration-color: var(--button-line); text-underline-offset: 4px; text-decoration-thickness: 1px; }
+a:hover { color: var(--accent); text-decoration-color: currentColor; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
+strong { color: var(--ink); font-weight: 700; }
+em { font-style: normal; color: var(--ink); }
+
+/* Page column */
+.page {
+  max-width: 1080px;
+  margin: 0 auto;
+  padding-left: max(20px, env(safe-area-inset-left, 0px), 5vw);
+  padding-right: max(20px, env(safe-area-inset-right, 0px), 5vw);
+}
+@media (min-width: 1240px) {
+  .page { padding-left: max(20px, env(safe-area-inset-left, 0px)); padding-right: max(20px, env(safe-area-inset-right, 0px)); }
+}
+
+/* Titles */
+h1, h2, h3 { font-family: var(--title); font-weight: 700; font-stretch: 94%; color: var(--ink); margin: 0; text-wrap: balance; }
+h1 { font-size: var(--size-h1); line-height: 1.07; letter-spacing: -0.02em; }
+h1 .accent { color: var(--accent); }
+h2 { font-size: var(--size-h2); line-height: 1.25; letter-spacing: -0.01em; }
+h3 { font-size: var(--size-large); line-height: 1.33; }
+
+/* Header */
+.hero { padding-block: 80px 40px; display: grid; gap: 24px; }
+.deck { font-size: var(--size-large); line-height: 1.5; margin: 0; }
+.meta { display: flex; flex-wrap: wrap; gap: 4px 24px; font-size: var(--size-small); color: var(--dim); margin: 0; }
+
+.contents { border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); display: flex; flex-wrap: wrap; gap: 0 4px; padding-block: 4px; }
+.contents a { font-size: var(--size-small); color: var(--body); text-decoration: none; padding: 12px; min-height: 44px; display: inline-flex; align-items: center; }
+.contents a:first-child { padding-left: 0; }
+.contents a:hover { color: var(--ink); text-decoration: underline; text-decoration-color: var(--accent); }
+
+/* Sections: separated by space only */
+section { padding-block: 48px; display: grid; grid-template-columns: minmax(0, 1fr); gap: 24px; scroll-margin-top: 16px; min-width: 0; }
+section > h2 { margin-bottom: 4px; }
+p, ul, ol { margin: 0; }
+ul, ol { padding-left: 24px; }
+li + li { margin-top: 8px; }
+li::marker { color: var(--dim); }
+.quiet { font-size: var(--size-small); color: var(--dim); }
+.success { color: var(--teal); }
+
+/* Steps: labeled rows with inner rules only */
+.rows { display: grid; border-top: 1px solid var(--line); }
+.row { display: grid; grid-template-columns: 96px minmax(0, 1fr); gap: 8px 24px; padding-block: 24px; border-bottom: 1px solid var(--line); }
+.row:last-child { border-bottom: 0; }
+.row > .step { font: 400 var(--size-small)/2 var(--mono); color: var(--accent); }
+.row > div { display: grid; gap: 4px; }
+.rows.plain .row { grid-template-columns: minmax(0, 1fr); }
+
+/* Parallel items */
+.grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 32px; }
+.grid.three { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.grid > div { display: grid; gap: 8px; align-content: start; }
+
+/* Code */
+code { font: 400 var(--size-small)/1.5 var(--mono); color: var(--code); background: var(--surface-2); padding: 2px 6px; overflow-wrap: anywhere; }
+pre { margin: 0; padding: 20px 24px; background: var(--surface); border: 1px solid var(--line); border-left: 2px solid var(--accent); overflow-x: auto; font: 400 var(--size-small)/1.75 var(--mono); color: var(--ink); }
+pre code { font: inherit; color: inherit; background: none; padding: 0; white-space: pre; overflow-wrap: normal; }
+.k { color: var(--accent); }
+.s { color: var(--teal); }
+.c { color: var(--faint); }
+
+/* Tables */
+.table-scroll { overflow-x: auto; border-top: 1px solid var(--line); }
+table { border-collapse: collapse; width: 100%; font-size: var(--size-small); line-height: 1.5; }
+th, td { text-align: left; vertical-align: top; padding: 12px 16px 12px 0; border-bottom: 1px solid var(--line); }
+tr:last-child td { border-bottom: 0; }
+th { font: 400 var(--size-small)/1.5 var(--mono); color: var(--dim); }
+td:first-child { color: var(--ink); }
+
+/* Diagrams */
+figure { margin: 0; display: grid; gap: 12px; min-width: 0; }
+.diagram { overflow-x: auto; background: var(--surface); border: 1px solid var(--line); padding: 24px; }
+.diagram svg { display: block; width: 100%; min-width: 760px; height: auto; }
+figcaption { font-size: var(--size-small); line-height: 1.5; color: var(--dim); }
+.d-box { fill: var(--surface-2); stroke: var(--line); stroke-width: 1.2; }
+.d-box.key { stroke: color-mix(in srgb, var(--accent) 70%, var(--line)); }
+.d-box.ok { stroke: color-mix(in srgb, var(--teal) 70%, var(--line)); }
+.d-title { fill: var(--ink); font: 700 16px var(--font); }
+.d-label { fill: var(--dim); font: 400 12px var(--mono); }
+.d-edge { stroke: var(--accent); stroke-width: 1.6; fill: none; }
+.d-edge.back { stroke: var(--teal); }
+.d-edge.dash { stroke: var(--faint); stroke-dasharray: 5 5; }
+.d-head { fill: var(--accent); }
+.d-head.back { fill: var(--teal); }
+.d-head.dash { fill: var(--dim); }
+
+/* Disclosures */
+details { display: grid; }
+summary { display: flex; align-items: center; gap: 12px; min-height: 44px; list-style: none; cursor: pointer; font-size: var(--size-small); font-weight: 700; color: var(--ink); }
+summary::-webkit-details-marker { display: none; }
+summary::before { content: "+"; width: 16px; text-align: center; color: var(--accent); font: 400 var(--size-large)/1 var(--font); }
+details[open] > summary::before { content: "−"; }
+.problem > summary { color: var(--dim); font-weight: 400; }
+.inset { margin-top: 8px; padding: 16px 20px; background: var(--surface); border-left: 2px solid var(--accent); display: grid; gap: 12px; }
+.evidence { padding-top: 8px; color: var(--body); display: grid; gap: 12px; }
+.source-index { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px 32px; padding-left: 24px; font-size: var(--size-small); }
+
+footer { padding-block: 8px 64px; font-size: var(--size-small); color: var(--faint); display: flex; flex-wrap: wrap; gap: 4px 20px; }
+footer a { color: var(--dim); }
+
+@media (max-width: 680px) {
+  :root { --size-h1: 40px; --size-h2: 28px; --size-stat: 32px; }
+  .hero { padding-block: 48px 32px; gap: 20px; }
+  .contents { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0; }
+  .contents a, .contents a:first-child { padding: 12px 0; }
+  section { padding-block: 32px; gap: 20px; }
+  section > h2 { margin-bottom: 0; }
+  .row { grid-template-columns: minmax(0, 1fr); gap: 4px; padding-block: 16px 20px; }
+  .row > .step { line-height: 1.5; }
+  .grid, .grid.three, .source-index { grid-template-columns: minmax(0, 1fr); gap: 24px; }
+  .diagram { padding: 16px; }
+  pre { padding: 16px; }
+}
+@media print {
+  :root { color-scheme: light; --bg: #fff; --surface: #f2f4f7; --surface-2: #e8ebf0; --line: #d0d5dc; --ink: #0a0b0d; --body: #1d2128; --dim: #4b525d; --faint: #6b717b; --accent: #1f5fa8; --teal: #1d6b5f; --code: #1d2128; }
+  .page { padding: 0; max-width: none; }
+  details::details-content { content-visibility: visible; }
+  details:not([open]) > :not(summary) { display: block; }
+  pre, pre code { white-space: pre-wrap; overflow-wrap: anywhere; }
+}
+
+.contents a{padding-inline:0 24px}
+.toggle{display:flex;flex-wrap:wrap;gap:4px 24px;font-size:var(--size-small);margin:0}
+.toggle a,.pager a{min-height:44px;display:inline-flex;align-items:center}
+.toggle strong{min-height:44px;display:inline-flex;align-items:center}
+.shot{display:grid;grid-template-columns:minmax(0,320px) minmax(0,1fr);gap:24px 32px;align-items:start}
+.shot .pic{position:relative;border:1px solid var(--line);line-height:0}
+.shot .pic img{width:100%;height:auto;display:block}
+.shot .mk{position:absolute;transform:translate(-50%,-50%);width:24px;height:24px;border-radius:50%;background:#0a0b0d;color:#e6e9ee;border:2px solid #7ab1ec;font:700 12px/20px var(--font);text-align:center}
+.shot ol{list-style:none;padding:0;font-size:var(--size-small);line-height:1.5}
+.shot ol li{display:grid;grid-template-columns:28px minmax(0,1fr);gap:12px}
+.shot ol b{font-weight:700;color:var(--accent)}
+.shot .side{display:grid;gap:16px;min-width:0}
+.api{border-top:1px solid var(--line);padding-top:24px;display:grid;gap:12px;min-width:0}
+.api h3{font:400 var(--size-small)/1.5 var(--mono);color:var(--ink);overflow-wrap:anywhere;font-stretch:normal}
+.api h3 em{color:var(--accent)}
+dl{margin:0;display:grid;grid-template-columns:120px minmax(0,1fr);gap:8px 20px;font-size:var(--size-small);line-height:1.5}
+dt{color:var(--dim)}dd{margin:0;min-width:0}
+.qa{display:grid;border-top:1px solid var(--line)}
+.qa>div{padding-block:20px;border-bottom:1px solid var(--line);display:grid;gap:8px}.qa>div:last-child{border-bottom:0}
+.qa h3{font-size:20px;line-height:1.4}
+.pager{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px 24px;padding-block:24px;font-size:var(--size-small)}
+td{min-width:120px}td code{font-size:16px}
+section>h3{margin-top:16px}
+.st{white-space:nowrap;font-weight:700}.st.ok{color:var(--teal)}.st.part{color:var(--accent)}.st.no{color:var(--dim)}
+@media(max-width:680px){.contents a{padding-inline:0 8px}.shot{grid-template-columns:minmax(0,1fr)}.shot .pic{max-width:320px}dl{grid-template-columns:minmax(0,1fr);gap:4px}dd{margin-bottom:8px}}
+</style></head><body><main class="page"><header class="hero"><h1>How the app fits together</h1><p class="deck">The Partnr Sales Executive app is a phone app for the people who visit garages and take orders. This page explains the parts under every screen: how it talks to the server, what it keeps on the phone, what happens without internet, and how it is built.</p><p class="toggle"><strong>Full version</strong><a href="../short/00-architecture.html">Short version</a><a href="../index.html">All modules</a></p></header><nav class="contents" aria-label="Sections"><a href="#what-it-is">What it is</a><a href="#built-or-not-built">Built or not built</a><a href="#how-a-screen-gets-its-data">How a screen gets its data</a><a href="#how-old-data-can-be">How old data can be</a><a href="#working-without-internet">Working without internet</a><a href="#tables-on-the-phone">Tables on the phone</a><a href="#navigation">Navigation</a><a href="#languages">Languages</a><a href="#outside-services">Outside services</a><a href="#background-jobs">Background jobs</a><a href="#shared-backend-apis">Shared backend APIs</a><a href="#release-switches">Release switches</a><a href="#build-and-release">Build and release</a><a href="#decisions-and-reasons">Decisions and reasons</a><a href="#known-gaps">Known gaps</a><a href="#files">Files</a><a href="#questions-you-may-be-asked">Questions you may be asked</a></nav><section id="what-it-is"><h2>What it is</h2><p>The app replaces an older sales app. A sales executive (SE) uses it all day: they check in with a selfie, follow a beat plan of garage visits and calls, record each visit, place orders for mechanics, and see their targets and incentive. Their manager is called the CM or CH in different places; the manager uses a separate portal called Salestrack, not this app.</p><p>The business wants one place that tells the SE what to do next, proves that the visit happened, and gives the manager real numbers. The app does not calculate money itself: prices, targets, incentive and order totals come from the server.</p><div class="table-scroll" tabindex="0"><table><thead><tr><th>Part</th><th>What it is</th><th>Where</th></tr></thead><tbody><tr><td>App</td><td>Expo and React Native app in TypeScript, for Android and iPhone. Android is the main target.</td><td><code>apps/sales</code></td></tr><tr><td>API package</td><td>Generated list of every server call, with types and mock answers.</td><td><code>packages/api</code></td></tr><tr><td>Backend</td><td>Django project shared with the other Partnr apps. The new app's own routes are under <code>/salesapp/v2/</code>.</td><td><code>CatalogCenter</code></td></tr><tr><td>Salestrack</td><td>Backend module that calculates targets, daily facts, signals and weekly incentive.</td><td><code>salestrack/</code></td></tr><tr><td>Prototype</td><td>A clickable web version agreed with the business. When the prototype and an issue disagree, the prototype wins.</td><td>partnr-sales-app.vercel.app</td></tr></tbody></table></div></section><section id="built-or-not-built"><h2>Built or not built</h2><p>Compared with the design, in <code>main</code> today. Each module page has its own table.</p><div class="table-scroll" tabindex="0"><table><thead><tr><th>Part</th><th>State</th><th>Note</th></tr></thead><tbody><tr><td>Sign-in, check-in, plan, visits, ordering, order tracking, earnings, targets, inbox, end of day, profile</td><td><span class="st ok">Built</span></td><td>Small parts are still open on most pages</td></tr><tr><td>Working offline</td><td><span class="st ok">Built</span></td><td>Reading, and most visit work</td></tr><tr><td>Calls</td><td><span class="st part">Partly built</span></td><td>Cards only. The Call buttons do not call yet</td></tr><tr><td>Voice recording of visits</td><td><span class="st part">Partly built</span></td><td>The app is ready; the server has no routes for it</td></tr><tr><td>Location trail</td><td><span class="st part">Partly built</span></td><td>Behind a switch; no server route</td></tr><tr><td>Pull to refresh</td><td><span class="st part">Built, not merged</span></td><td>Commit b0b10fa3</td></tr><tr><td>Partnr coins, focus day, parts requests, random selfie</td><td><span class="st no">Not built</span></td><td>In the design only</td></tr></tbody></table></div><p>A separate branch, <code>feat/full-app</code>, holds work on many of the missing parts. It is not in <code>main</code>, and these pages do not describe it.</p></section><section id="how-a-screen-gets-its-data"><h2>How a screen gets its data</h2><figure><div class="diagram"><svg viewBox="0 0 1000 526" role="img" aria-label="Reading data on a screen: the saved copy comes first, then the server"><defs><marker id="a1" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="11" refX="11" refY="5.5" orient="auto"><path class="d-head" d="M0 0L11 5.5L0 11Z"/></marker><marker id="b1" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="11" refX="11" refY="5.5" orient="auto"><path class="d-head back" d="M0 0L11 5.5L0 11Z"/></marker></defs><path class="d-edge dash" d="M100 56V526"/><rect class="d-box key" x="16" y="12" width="168" height="44"/><text class="d-title" x="100" y="40" text-anchor="middle">Screen</text><path class="d-edge dash" d="M300 56V526"/><rect class="d-box key" x="216" y="12" width="168" height="44"/><text class="d-title" x="300" y="40" text-anchor="middle">Data hook</text><path class="d-edge dash" d="M500 56V526"/><rect class="d-box key" x="416" y="12" width="168" height="44"/><text class="d-title" x="500" y="40" text-anchor="middle">Phone database</text><path class="d-edge dash" d="M700 56V526"/><rect class="d-box key" x="616" y="12" width="168" height="44"/><text class="d-title" x="700" y="40" text-anchor="middle">API package</text><path class="d-edge dash" d="M900 56V526"/><rect class="d-box key" x="816" y="12" width="168" height="44"/><text class="d-title" x="900" y="40" text-anchor="middle">Django server</text><text class="d-label" x="200" y="92" text-anchor="middle">asks for data</text><path class="d-edge" d="M100 102H300" marker-end="url(#a1)"/><text class="d-label" x="400" y="132" text-anchor="middle">is there a saved copy?</text><path class="d-edge" d="M300 142H500" marker-end="url(#a1)"/><text class="d-label" x="400" y="172" text-anchor="middle">saved copy and its age</text><path class="d-edge back" d="M500 182H300" marker-end="url(#b1)"/><text class="d-label" x="200" y="212" text-anchor="middle">shows the saved copy at</text><text class="d-label" x="200" y="228" text-anchor="middle">once</text><path class="d-edge back" d="M300 238H100" marker-end="url(#b1)"/><text class="d-label" x="500" y="268" text-anchor="middle">older than the limit: ask again</text><path class="d-edge" d="M300 278H700" marker-end="url(#a1)"/><text class="d-label" x="800" y="308" text-anchor="middle">HTTPS request with the</text><text class="d-label" x="800" y="324" text-anchor="middle">access token</text><path class="d-edge" d="M700 334H900" marker-end="url(#a1)"/><text class="d-label" x="800" y="364" text-anchor="middle">JSON answer</text><path class="d-edge back" d="M900 374H700" marker-end="url(#b1)"/><text class="d-label" x="500" y="404" text-anchor="middle">typed answer</text><path class="d-edge back" d="M700 414H300" marker-end="url(#b1)"/><text class="d-label" x="400" y="444" text-anchor="middle">save the new copy</text><path class="d-edge" d="M300 454H500" marker-end="url(#a1)"/><text class="d-label" x="200" y="484" text-anchor="middle">redraw with new data</text><path class="d-edge back" d="M300 494H100" marker-end="url(#b1)"/></svg></div><figcaption>Reading data on a screen: the saved copy comes first, then the server</figcaption></figure><div class="rows"><div class="row"><div class="step">Step 1</div><div><h3>Screen asks a hook</h3><p>A screen never calls the server directly. It uses a hook in <code>src/data/</code>, for example <code>usePlanToday</code>.</p></div></div><div class="row"><div class="step">Step 2</div><div><h3>Hook uses <code>@partnr/api</code></h3><p>This package is the only door to the network. Each call has an operation id such as <code>visits.start</code>.</p></div></div><div class="row"><div class="step">Step 3</div><div><h3>The Transport sends it</h3><p>The Transport is one small object that carries the request. One Transport calls the real server, one gives mock answers, and a mixed one chooses per operation.</p></div></div><div class="row"><div class="step">Step 4</div><div><h3>Answer is saved on the phone</h3><p>The answer goes to the <code>offline_cache</code> table in SQLite, so the screen still opens without internet.</p></div></div></div></section><section id="how-old-data-can-be"><h2>How old data can be</h2><p>Each kind of data has a freshness limit. Inside the limit the app uses the saved copy. After the limit it still shows the saved copy, but asks the server at the same time.</p><div class="table-scroll" tabindex="0"><table><thead><tr><th>Policy</th><th>Asks again after</th><th>Kept on phone</th><th>Used for</th></tr></thead><tbody><tr><td>live</td><td>1 minute</td><td>2 days</td><td>Today's plan, attendance, visits, inbox, mechanics list, products, offers, requests</td></tr><tr><td>prices</td><td>1 minute</td><td>7 days</td><td>Suggested products</td></tr><tr><td>standard</td><td>15 minutes</td><td>7 days</td><td>Order list, mechanic profile, brief, own profile, settings</td></tr><tr><td>reference</td><td>12 hours</td><td>30 days</td><td>Lists that rarely change</td></tr></tbody></table></div><p>The cache holds at most 16 MB, 2 MB per answer and 2,000 answers. The numbers are in <code>data/offline-cache/offline-cache-config.ts</code>. A page also refreshes when the SE comes back to it and its data is older than one minute.</p><p>Pull to refresh on every page is built, but it is not merged to <code>main</code> yet (commit b0b10fa3).</p><p>The number itself can be older than the phone's copy, because the server also stores calculated numbers. Order lists and today's plan are read live. Targets, incentive and mechanic categories are calculated by jobs. See "Background jobs" below.</p></section><section id="working-without-internet"><h2>Working without internet</h2><p>Reading works from the saved copy. Some writes also work offline: they go to a queue in the <code>action_queue</code> table and are sent when the internet returns.</p><div class="table-scroll" tabindex="0"><table><thead><tr><th>Works offline (queued)</th><th>Needs internet</th></tr></thead><tbody><tr><td>Start visit, finish visit, could not visit, notes, photos, lost demand, location report</td><td>Sign in, check-in and check-out for the day, going on or off duty, placing an order</td></tr></tbody></table></div><ul><li>Every queued action has a unique idempotency key. If the same action reaches the server twice, the server does it once.</li><li>Actions for one visit are sent in order. A visit cannot finish on the server before it starts there.</li><li>When the server cannot be reached, the app waits 5 seconds, then longer each time, up to 5 minutes.</li><li>When the server says no (a 4xx answer), the app does not retry blindly. It keeps the action as failed and shows it to the SE.</li><li>Visit recordings are uploaded separately in parts, tracked in <code>recording_uploads</code>.</li></ul></section><section id="tables-on-the-phone"><h2>Tables on the phone</h2><p>These are SQLite tables on the phone, not server tables.</p><div class="table-scroll" tabindex="0"><table><thead><tr><th>Table</th><th>What it holds</th></tr></thead><tbody><tr><td><code>offline_cache</code></td><td>Saved server answers</td></tr><tr><td><code>action_queue</code></td><td>Writes waiting to be sent, or refused</td></tr><tr><td><code>recording_uploads</code></td><td>Recordings waiting to upload and their finished parts</td></tr><tr><td><code>cart</code>, <code>cart_line</code>, <code>cart_suggestion</code>, <code>cart_swap</code></td><td>The cart for each mechanic</td></tr><tr><td><code>active_visits</code>, <code>set_aside_visits</code></td><td>The visit in progress and visits put aside</td></tr><tr><td><code>location_points</code></td><td>Location trail points not sent yet</td></tr></tbody></table></div><p>Sign-in tokens are not in SQLite. They are in the phone's secure storage.</p></section><section id="navigation"><h2>Navigation</h2><div class="table-scroll" tabindex="0"><table><thead><tr><th>Tab</th><th>Label the SE sees</th><th>Opens</th></tr></thead><tbody><tr><td>Home</td><td>Home</td><td>The day: check-in, plan, targets</td></tr><tr><td>Mechanics</td><td>Mechanics</td><td>The SE's garages</td></tr><tr><td>Place order</td><td>Place order (the raised cart button)</td><td>Choose mechanic</td></tr><tr><td>Orders</td><td>History</td><td>Order counts and lists</td></tr><tr><td>Targets</td><td>Earnings</td><td>Incentive and leaderboard</td></tr></tbody></table></div><figure class="shot"><div class="pic"><img src="../images/home-before.png" width="540" height="1200" loading="lazy" alt="Home before check-in with the five tabs"><span class="mk" style="left:7%;top:7.6%">1</span><span class="mk" style="left:91%;top:7.6%">2</span><span class="mk" style="left:96%;top:45%">3</span><span class="mk" style="left:11%;top:89.6%">4</span><span class="mk" style="left:51%;top:88.0%">5</span><span class="mk" style="left:91%;top:89.6%">6</span></div><div class="side"><ol><li><b>1</b><span><strong>Profile photo.</strong> Opens Profile, settings, requests and leave.</span></li><li><b>2</b><span><strong>Bell.</strong> Opens notifications. The red dot means something is unread.</span></li><li><b>3</b><span><strong>Start my day.</strong> The plan and targets stay hidden until the selfie check-in.</span></li><li><b>4</b><span><strong>Home tab.</strong></span></li><li><b>5</b><span><strong>Place order.</strong> Raised because taking orders is the main sales action (inference from the design).</span></li><li><b>6</b><span><strong>Earnings.</strong> The internal name of this tab is <code>targets</code>.</span></li></ol><figcaption>Demo app, build pull-refresh-2, before check-in. The profile photo is blurred.</figcaption></div></figure><p>Three checks stand before the tabs. A signed-out SE sees Sign in. A signed-in SE without the needed permissions sees the Permissions page. Otherwise the tabs open. A tapped notification or link waits until these checks pass.</p></section><section id="languages"><h2>Languages</h2><p>The app has eight languages: English, Hindi, Bengali, Marathi, Gujarati, Tamil, Telugu and Kannada. The texts are typed files in <code>src/text/&lt;language&gt;/</code>, so a missing text fails the build. The choice is saved on the server with <code>PATCH /salesapp/v2/settings/</code>. Text that the server writes, such as visit insight and reasons, stays in the language the server sends, mostly English.</p></section><section id="outside-services"><h2>Outside services</h2><div class="table-scroll" tabindex="0"><table><thead><tr><th>Service</th><th>Used for</th><th>When it is down</th></tr></thead><tbody><tr><td>MySQL</td><td>All business data</td><td>Server answers fail; the app shows the saved copy and queues visit work</td></tr><tr><td>Redis</td><td>Cache, job locks and short-lived results; login codes wait in the cache</td><td>OTP and cached rankings fail or are recalculated</td></tr><tr><td>Celery</td><td>Background jobs</td><td>Targets, incentive and nudges stop changing. Orders and visits still work</td></tr><tr><td>OpenSearch</td><td>Product search</td><td>The product list and search fail</td></tr><tr><td>Amazon S3</td><td>Selfies, visit photos, recordings, uploaded images</td><td>Uploads fail; visit photos and recordings stay on the phone and are tried again</td></tr><tr><td>Firebase Cloud Messaging</td><td>Push notifications</td><td>No push. The inbox list still works</td></tr><tr><td>Google ML Kit (on the phone)</td><td>Finds the face and the blink</td><td>Not a network service</td></tr><tr><td>SMS provider</td><td>Sign-in code</td><td>New sign-in is not possible; signed-in users continue</td></tr><tr><td>Phone maps app</td><td>Directions</td><td>The app only opens it</td></tr></tbody></table></div></section><section id="background-jobs"><h2>Background jobs</h2><div class="table-scroll" tabindex="0"><table><thead><tr><th>Job</th><th>When</th><th>What it updates</th></tr></thead><tbody><tr><td>Quick refresh of one SE</td><td>About 30 seconds after an order, visit or attendance event, only if <code>SALESTRACK_REALTIME</code> is on</td><td>Targets, facts and signals of that SE</td></tr><tr><td>Refresh of everybody</td><td>Every 15 minutes in the working day</td><td>Today's facts, progress, signals</td></tr><tr><td>Incentive</td><td>Every hour in the working day</td><td>Weekly incentive</td></tr><tr><td>Nightly</td><td>1:30 at night</td><td>Mechanic stats, history</td></tr></tbody></table></div><p><strong>Important:</strong> the migration <code>salestrack/migrations/0007_schedule_periodic_tasks.py</code> creates these jobs disabled, and <code>SALESTRACK_REALTIME</code> is off by default. Somebody must turn them on in admin. We do not know the production state; it was not checked.</p></section><section id="shared-backend-apis"><h2>Shared backend APIs</h2><div class="api"><h3><em>GET</em> /catalog/config/sales_app_config/</h3><p>Switches the server can change without an app release.</p><dl><dt>App sends</dt><dd>The key <code>sales_app_config</code> in the path</dd><dt>Server answers</dt><dd><code>is_return_enabled</code>, <code>is_battery_replacement_enabled</code>, <code>is_battery_serial_enabled</code>, <code>visit_config.check_in_max_distance_m</code> (100 if missing), <code>bulk_min_units</code> (100), <code>nudge_skip_limit</code> (3)</dd><dt>App code</dt><dd><code>data/settings/</code></dd><dt>Backend code</dt><dd><code>catalog/views/config.py</code></dd><dt>Freshness</dt><dd>standard, but pages that depend on a setting always check on open</dd><dt>Operation id</dt><dd><code>config.getAppConfig</code></dd></dl></div><div class="api"><h3><em>POST</em> /ums/token/refresh/</h3><p>Gets a new access token when the old one ends.</p><dl><dt>App sends</dt><dd>Refresh token</dd><dt>Server answers</dt><dd>New access token</dd><dt>App code</dt><dd><code>data/session/</code></dd><dt>Backend code</dt><dd><code>ums/urls.py</code></dd><dt>Freshness</dt><dd>Never cached. Many failed calls share one refresh</dd><dt>Operation id</dt><dd><code>auth.refreshToken</code></dd></dl></div><p>Every request carries the headers <code>source: SalesApp</code> and <code>version: 100</code>. Normal calls stop after 30 seconds and uploads after 120 seconds.</p><p>Errors from <code>/salesapp/v2/</code> have a <code>code</code>, for example <code>visit_in_progress</code>. The app chooses its own text from the code, so the message can be translated.</p></section><section id="release-switches"><h2>Release switches</h2><p>A release switch hides a feature in one build. It is set when the app is built, not by the server. The file is <code>services/release-flags/release-flags.ts</code>.</p><div class="table-scroll" tabindex="0"><table><thead><tr><th>Switch</th><th>Controls</th></tr></thead><tbody><tr><td><code>selfie</code>, <code>liveSelfie</code></td><td>Selfie check-in, and the blink check</td></tr><tr><td><code>backgroundLocation</code></td><td>Location trail during duty</td></tr><tr><td><code>preVisitBrief</code>, <code>visitRecording</code></td><td>Page before a visit; voice recording</td></tr><tr><td><code>cart</code>, <code>offers</code>, <code>bulk</code></td><td>Cart and ordering, offers, bulk orders. <code>bulk</code> is always off</td></tr><tr><td><code>addMechanic</code>, <code>returns</code>, <code>battery</code>, <code>voiceSearch</code></td><td>Those features</td></tr></tbody></table></div></section><section id="build-and-release"><h2>Build and release</h2><ul><li>Expo EAS makes the builds. The profiles are in <code>apps/sales/eas.json</code>.</li><li>In <code>main</code> today <strong>every EAS profile, production too, uses mock answers</strong>, and unfinished features are hidden. A real release must change this setting.</li><li>CI checks types, lint, tests, Expo setup, and that the mock code does not enter a real-server bundle.</li><li>The demo app uses the real server code on a demo machine, plus some stand-in answers for parts that the server does not have. Demo text that starts with "FE:" is such a stand-in.</li></ul></section><section id="decisions-and-reasons"><h2>Decisions and reasons</h2><div class="table-scroll" tabindex="0"><table><thead><tr><th>Decision</th><th>Reason</th><th>Source</th></tr></thead><tbody><tr><td>One network door with a replaceable Transport</td><td>The app was built before the server was ready. The real server plugs in at one place</td><td><code>apps/sales/AGENTS.md</code></td></tr><tr><td>Every outside service behind a small interface</td><td>Change a vendor in one folder; use a fake in tests</td><td><code>apps/sales/AGENTS.md</code></td></tr><tr><td>Show saved data first</td><td>SEs work where the signal is weak</td><td>Inference from the code</td></tr><tr><td>Prototype wins over the issue text</td><td>It is what the business saw and approved</td><td>Project brief</td></tr><tr><td>Some pages always ask the server on opening</td><td>SEs saw old orders and settings</td><td>PR #396</td></tr></tbody></table></div></section><section id="known-gaps"><h2>Known gaps</h2><ul><li>Some calls have no route in the demo version of the backend: location trail, visit recording and its uploads, visit summary, cancel visit, part types, product page, recommendations, skipped nudges. Each module page names its own. The demo answers some of them with stand-in data.</li><li>There is no "updated at" time on pages, so the SE cannot see that a number is old.</li><li>After the SE places an order, Home can show the old sales number until the next calculation.</li></ul></section><section id="files"><h2>Files</h2><div class="table-scroll" tabindex="0"><table><thead><tr><th>Area</th><th>Frontend</th><th>Backend</th></tr></thead><tbody><tr><td>Start and guards</td><td><code>apps/sales/src/app/_layout.tsx</code></td><td>–</td></tr><tr><td>Offline copy</td><td><code>data/offline-cache/</code>, <code>data/query/</code></td><td>–</td></tr><tr><td>Queue</td><td><code>data/action-queue/</code>, <code>data/sending/</code>, <code>data/unsent-work/</code></td><td>Idempotency in each service</td></tr><tr><td>API package</td><td><code>packages/api/src/generated/endpoints.ts</code></td><td><code>salesapp/v2/urls.py</code>, <code>salesapp/urls.py</code></td></tr><tr><td>Settings</td><td><code>data/settings/</code></td><td><code>salestrack/services/settings.py</code>, <code>catalog/views/config.py</code></td></tr><tr><td>Jobs</td><td>–</td><td><code>salestrack/tasks.py</code>, <code>salesapp/tasks/</code></td></tr></tbody></table></div></section><section id="questions-you-may-be-asked"><h2>Questions you may be asked</h2><div class="qa"><div><h3>Is the app using the real server today?</h3><p>The code can, and the demo does. But the build profiles in the repository are all set to mock answers.</p></div><div><h3>Why does a number on the phone differ from the portal?</h3><p>Usually one side is older. The phone copy can be up to its limit old, and the server number changes only when its job runs. Check first whether the jobs are on.</p></div><div><h3>Can two copies of an order or visit be created by a bad connection?</h3><p>The app sends the same idempotency key again, and the server returns the first result.</p></div><div><h3>What is lost when the SE signs out with unsent work?</h3><p>Nothing. The app warns first. With "Sign out anyway" the work stays on this phone and is sent after the same person signs in again. It is lost only if the app is removed or the phone is never used again.</p></div><div><h3>Can we turn a feature off without a new release?</h3><p>Returns and battery replacement: yes, by the server config. The release switches: no, they need a new build.</p></div><div><h3>Which database does the app write to?</h3><p>SQLite on the phone. Only the Django server writes to MySQL.</p></div><div><h3>Is it ready for iPhone?</h3><p>The code runs on both, but the project put iPhone out of scope in December, and the blink check is not tested there (issue #107).</p></div></div></section><nav class="pager" aria-label="Other modules"><span></span><a href="01-onboarding.html">Next: 1 Onboarding</a></nav><footer>Read from app <code>origin/main</code> c385fee5 and backend ecdfca25c (the version the demo runs). 1 January 2027.</footer></main></body></html>

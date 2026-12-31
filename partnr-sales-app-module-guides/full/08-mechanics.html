@@ -1,0 +1,193 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Mechanics (customer book) – Partnr Sales</title><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@94,700&family=Geist:wght@400;700&family=Geist+Mono:wght@400&display=swap"><style>/* Cool near-black reading style.
+   Type: sizes divisible by 4 (12 diagrams / 16 / 20 / 24 / 28 / 32 / 40 / 60), weights 400 and 700 only.
+   Layout: content full width up to 1080px; space, not rules, between sections. */
+:root {
+  color-scheme: dark;
+  --bg: #0a0b0d;
+  --surface: #121418;
+  --surface-2: #181b21;
+  --line: #22262d;
+  --ink: #e6e9ee;
+  --body: #b9bec7;
+  --dim: #8b919b;
+  --faint: #767c87;
+  --button-line: #4b525d;
+  --accent: #7ab1ec;
+  --teal: #8fd0c4;
+  --code: #b3c8de;
+  --title: "Archivo", "Geist", ui-sans-serif, system-ui, sans-serif;
+  --font: "Geist", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --mono: "Geist Mono", ui-monospace, "SFMono-Regular", Consolas, monospace;
+  --size-small: 16px;
+  --size-body: 20px;
+  --size-large: 24px;
+  --size-h2: 32px;
+  --size-stat: 40px;
+  --size-h1: 60px;
+}
+* { box-sizing: border-box; }
+html { background: var(--bg); scroll-behavior: smooth; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+body {
+  margin: 0;
+  padding-top: env(safe-area-inset-top, 0px);
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+  background: var(--bg);
+  color: var(--body);
+  font: 400 var(--size-body)/1.6 var(--font);
+  -webkit-font-smoothing: antialiased;
+  overflow-wrap: break-word;
+}
+::selection { background: color-mix(in srgb, var(--accent) 35%, transparent); color: var(--ink); }
+a { color: var(--ink); text-decoration-color: var(--button-line); text-underline-offset: 4px; text-decoration-thickness: 1px; }
+a:hover { color: var(--accent); text-decoration-color: currentColor; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
+strong { color: var(--ink); font-weight: 700; }
+em { font-style: normal; color: var(--ink); }
+
+/* Page column */
+.page {
+  max-width: 1080px;
+  margin: 0 auto;
+  padding-left: max(20px, env(safe-area-inset-left, 0px), 5vw);
+  padding-right: max(20px, env(safe-area-inset-right, 0px), 5vw);
+}
+@media (min-width: 1240px) {
+  .page { padding-left: max(20px, env(safe-area-inset-left, 0px)); padding-right: max(20px, env(safe-area-inset-right, 0px)); }
+}
+
+/* Titles */
+h1, h2, h3 { font-family: var(--title); font-weight: 700; font-stretch: 94%; color: var(--ink); margin: 0; text-wrap: balance; }
+h1 { font-size: var(--size-h1); line-height: 1.07; letter-spacing: -0.02em; }
+h1 .accent { color: var(--accent); }
+h2 { font-size: var(--size-h2); line-height: 1.25; letter-spacing: -0.01em; }
+h3 { font-size: var(--size-large); line-height: 1.33; }
+
+/* Header */
+.hero { padding-block: 80px 40px; display: grid; gap: 24px; }
+.deck { font-size: var(--size-large); line-height: 1.5; margin: 0; }
+.meta { display: flex; flex-wrap: wrap; gap: 4px 24px; font-size: var(--size-small); color: var(--dim); margin: 0; }
+
+.contents { border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); display: flex; flex-wrap: wrap; gap: 0 4px; padding-block: 4px; }
+.contents a { font-size: var(--size-small); color: var(--body); text-decoration: none; padding: 12px; min-height: 44px; display: inline-flex; align-items: center; }
+.contents a:first-child { padding-left: 0; }
+.contents a:hover { color: var(--ink); text-decoration: underline; text-decoration-color: var(--accent); }
+
+/* Sections: separated by space only */
+section { padding-block: 48px; display: grid; grid-template-columns: minmax(0, 1fr); gap: 24px; scroll-margin-top: 16px; min-width: 0; }
+section > h2 { margin-bottom: 4px; }
+p, ul, ol { margin: 0; }
+ul, ol { padding-left: 24px; }
+li + li { margin-top: 8px; }
+li::marker { color: var(--dim); }
+.quiet { font-size: var(--size-small); color: var(--dim); }
+.success { color: var(--teal); }
+
+/* Steps: labeled rows with inner rules only */
+.rows { display: grid; border-top: 1px solid var(--line); }
+.row { display: grid; grid-template-columns: 96px minmax(0, 1fr); gap: 8px 24px; padding-block: 24px; border-bottom: 1px solid var(--line); }
+.row:last-child { border-bottom: 0; }
+.row > .step { font: 400 var(--size-small)/2 var(--mono); color: var(--accent); }
+.row > div { display: grid; gap: 4px; }
+.rows.plain .row { grid-template-columns: minmax(0, 1fr); }
+
+/* Parallel items */
+.grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 32px; }
+.grid.three { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.grid > div { display: grid; gap: 8px; align-content: start; }
+
+/* Code */
+code { font: 400 var(--size-small)/1.5 var(--mono); color: var(--code); background: var(--surface-2); padding: 2px 6px; overflow-wrap: anywhere; }
+pre { margin: 0; padding: 20px 24px; background: var(--surface); border: 1px solid var(--line); border-left: 2px solid var(--accent); overflow-x: auto; font: 400 var(--size-small)/1.75 var(--mono); color: var(--ink); }
+pre code { font: inherit; color: inherit; background: none; padding: 0; white-space: pre; overflow-wrap: normal; }
+.k { color: var(--accent); }
+.s { color: var(--teal); }
+.c { color: var(--faint); }
+
+/* Tables */
+.table-scroll { overflow-x: auto; border-top: 1px solid var(--line); }
+table { border-collapse: collapse; width: 100%; font-size: var(--size-small); line-height: 1.5; }
+th, td { text-align: left; vertical-align: top; padding: 12px 16px 12px 0; border-bottom: 1px solid var(--line); }
+tr:last-child td { border-bottom: 0; }
+th { font: 400 var(--size-small)/1.5 var(--mono); color: var(--dim); }
+td:first-child { color: var(--ink); }
+
+/* Diagrams */
+figure { margin: 0; display: grid; gap: 12px; min-width: 0; }
+.diagram { overflow-x: auto; background: var(--surface); border: 1px solid var(--line); padding: 24px; }
+.diagram svg { display: block; width: 100%; min-width: 760px; height: auto; }
+figcaption { font-size: var(--size-small); line-height: 1.5; color: var(--dim); }
+.d-box { fill: var(--surface-2); stroke: var(--line); stroke-width: 1.2; }
+.d-box.key { stroke: color-mix(in srgb, var(--accent) 70%, var(--line)); }
+.d-box.ok { stroke: color-mix(in srgb, var(--teal) 70%, var(--line)); }
+.d-title { fill: var(--ink); font: 700 16px var(--font); }
+.d-label { fill: var(--dim); font: 400 12px var(--mono); }
+.d-edge { stroke: var(--accent); stroke-width: 1.6; fill: none; }
+.d-edge.back { stroke: var(--teal); }
+.d-edge.dash { stroke: var(--faint); stroke-dasharray: 5 5; }
+.d-head { fill: var(--accent); }
+.d-head.back { fill: var(--teal); }
+.d-head.dash { fill: var(--dim); }
+
+/* Disclosures */
+details { display: grid; }
+summary { display: flex; align-items: center; gap: 12px; min-height: 44px; list-style: none; cursor: pointer; font-size: var(--size-small); font-weight: 700; color: var(--ink); }
+summary::-webkit-details-marker { display: none; }
+summary::before { content: "+"; width: 16px; text-align: center; color: var(--accent); font: 400 var(--size-large)/1 var(--font); }
+details[open] > summary::before { content: "−"; }
+.problem > summary { color: var(--dim); font-weight: 400; }
+.inset { margin-top: 8px; padding: 16px 20px; background: var(--surface); border-left: 2px solid var(--accent); display: grid; gap: 12px; }
+.evidence { padding-top: 8px; color: var(--body); display: grid; gap: 12px; }
+.source-index { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px 32px; padding-left: 24px; font-size: var(--size-small); }
+
+footer { padding-block: 8px 64px; font-size: var(--size-small); color: var(--faint); display: flex; flex-wrap: wrap; gap: 4px 20px; }
+footer a { color: var(--dim); }
+
+@media (max-width: 680px) {
+  :root { --size-h1: 40px; --size-h2: 28px; --size-stat: 32px; }
+  .hero { padding-block: 48px 32px; gap: 20px; }
+  .contents { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0; }
+  .contents a, .contents a:first-child { padding: 12px 0; }
+  section { padding-block: 32px; gap: 20px; }
+  section > h2 { margin-bottom: 0; }
+  .row { grid-template-columns: minmax(0, 1fr); gap: 4px; padding-block: 16px 20px; }
+  .row > .step { line-height: 1.5; }
+  .grid, .grid.three, .source-index { grid-template-columns: minmax(0, 1fr); gap: 24px; }
+  .diagram { padding: 16px; }
+  pre { padding: 16px; }
+}
+@media print {
+  :root { color-scheme: light; --bg: #fff; --surface: #f2f4f7; --surface-2: #e8ebf0; --line: #d0d5dc; --ink: #0a0b0d; --body: #1d2128; --dim: #4b525d; --faint: #6b717b; --accent: #1f5fa8; --teal: #1d6b5f; --code: #1d2128; }
+  .page { padding: 0; max-width: none; }
+  details::details-content { content-visibility: visible; }
+  details:not([open]) > :not(summary) { display: block; }
+  pre, pre code { white-space: pre-wrap; overflow-wrap: anywhere; }
+}
+
+.contents a{padding-inline:0 24px}
+.toggle{display:flex;flex-wrap:wrap;gap:4px 24px;font-size:var(--size-small);margin:0}
+.toggle a,.pager a{min-height:44px;display:inline-flex;align-items:center}
+.toggle strong{min-height:44px;display:inline-flex;align-items:center}
+.shot{display:grid;grid-template-columns:minmax(0,320px) minmax(0,1fr);gap:24px 32px;align-items:start}
+.shot .pic{position:relative;border:1px solid var(--line);line-height:0}
+.shot .pic img{width:100%;height:auto;display:block}
+.shot .mk{position:absolute;transform:translate(-50%,-50%);width:24px;height:24px;border-radius:50%;background:#0a0b0d;color:#e6e9ee;border:2px solid #7ab1ec;font:700 12px/20px var(--font);text-align:center}
+.shot ol{list-style:none;padding:0;font-size:var(--size-small);line-height:1.5}
+.shot ol li{display:grid;grid-template-columns:28px minmax(0,1fr);gap:12px}
+.shot ol b{font-weight:700;color:var(--accent)}
+.shot .side{display:grid;gap:16px;min-width:0}
+.api{border-top:1px solid var(--line);padding-top:24px;display:grid;gap:12px;min-width:0}
+.api h3{font:400 var(--size-small)/1.5 var(--mono);color:var(--ink);overflow-wrap:anywhere;font-stretch:normal}
+.api h3 em{color:var(--accent)}
+dl{margin:0;display:grid;grid-template-columns:120px minmax(0,1fr);gap:8px 20px;font-size:var(--size-small);line-height:1.5}
+dt{color:var(--dim)}dd{margin:0;min-width:0}
+.qa{display:grid;border-top:1px solid var(--line)}
+.qa>div{padding-block:20px;border-bottom:1px solid var(--line);display:grid;gap:8px}.qa>div:last-child{border-bottom:0}
+.qa h3{font-size:20px;line-height:1.4}
+.pager{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px 24px;padding-block:24px;font-size:var(--size-small)}
+td{min-width:120px}td code{font-size:16px}
+section>h3{margin-top:16px}
+.st{white-space:nowrap;font-weight:700}.st.ok{color:var(--teal)}.st.part{color:var(--accent)}.st.no{color:var(--dim)}
+@media(max-width:680px){.contents a{padding-inline:0 8px}.shot{grid-template-columns:minmax(0,1fr)}.shot .pic{max-width:320px}dl{grid-template-columns:minmax(0,1fr);gap:4px}dd{margin-bottom:8px}}
+</style></head><body><main class="page"><header class="hero"><h1>Mechanics (customer book)</h1><p class="deck">The list of garages that belong to one SE, the profile of each garage, and the form to add a new one.</p><p class="toggle"><strong>Full version</strong><a href="../short/08-mechanics.html">Short version</a><a href="../index.html">All modules</a></p></header><nav class="contents" aria-label="Sections"><a href="#what-it-is">What it is</a><a href="#built-or-not-built">Built or not built</a><a href="#normal-flow">Normal flow</a><a href="#screens">Screens</a><a href="#groups-in-the-filter-row">Groups in the filter row</a><a href="#add-a-mechanic-the-rules">Add a mechanic: the rules</a><a href="#other-states">Other states</a><a href="#backend-apis">Backend APIs</a><a href="#database-tables">Database tables</a><a href="#outside-services-and-jobs">Outside services and jobs</a><a href="#decisions-and-reasons">Decisions and reasons</a><a href="#known-gaps">Known gaps</a><a href="#files">Files</a><a href="#questions-you-may-be-asked">Questions you may be asked</a></nav><section id="what-it-is"><h2>What it is</h2><p>In this app a "mechanic" is the customer: the owner of a two-wheeler garage. Each mechanic belongs to one SE at a time. The Mechanics tab is the SE's customer book.</p><p>The business wants the SE to spend time on the right garages. So the list does not only show names. It says who is due to order, who stopped buying, and who buys little of the Partnr brand.</p></section><section id="built-or-not-built"><h2>Built or not built</h2><div class="table-scroll" tabindex="0"><table><thead><tr><th>Part of the design</th><th>State</th><th>Note</th></tr></thead><tbody><tr><td>List with search, filters and sort (8A)</td><td><span class="st ok">Built</span></td><td>The filter "Special offer" is always empty until campaigns exist</td></tr><tr><td>Mechanic profile (8A)</td><td><span class="st ok">Built</span></td><td>No offers and no visit limit from the server</td></tr><tr><td>Add mechanic, step 1 (8B)</td><td><span class="st ok">Built</span></td><td>Without a map (#88)</td></tr><tr><td>Add mechanic, step 2 and sending (8B)</td><td><span class="st no">Not built</span></td><td>The page says "This step is not built yet" (#89). The server is ready</td></tr><tr><td>List of requests, details, fix (8B)</td><td><span class="st no">Not built</span></td><td>#90 and #91. The server is ready</td></tr><tr><td>Partnr coins (8K)</td><td><span class="st no">Not built</span></td><td>No issue and no server field found</td></tr><tr><td>Report issue without a visit (8R)</td><td><span class="st no">Not built</span></td><td>Only a wrong location can be reported from the profile. Other complaints start in Profile (<a href="15-profile.html">page 15</a>)</td></tr><tr><td>Start a visit from the profile</td><td><span class="st part">Partly built</span></td><td>Only if the shop is on today's plan or the visit is running</td></tr><tr><td>Voice search in the list</td><td><span class="st no">Not built</span></td><td>#193</td></tr><tr><td>Tier star (platinum, gold, silver)</td><td><span class="st part">Partly built</span></td><td>The star is ready; the server sends no tier (#133)</td></tr></tbody></table></div></section><section id="normal-flow"><h2>Normal flow</h2><div class="rows"><div class="row"><div class="step">Step 1</div><div><h3>Open Mechanics</h3><p>The list opens with the nearest garage first, if location is on.</p></div></div><div class="row"><div class="step">Step 2</div><div><h3>Pick a group</h3><p>A filter chip, for example "Win back · 60+ days", or the tip card "2 mechanics are due to reorder".</p></div></div><div class="row"><div class="step">Step 3</div><div><h3>Open a profile</h3><p>The profile says what to do next in one card, for example "Ramesh may order again soon".</p></div></div><div class="row"><div class="step">Step 4</div><div><h3>Act</h3><p>Call, Navigate, Order or Visit.</p></div></div><div class="row"><div class="step">Step 5</div><div><h3>Read more</h3><p>Orders by period, what they buy, recent orders, visits and follow-ups, details.</p></div></div></div></section><section id="screens"><h2>Screens</h2><figure class="shot"><div class="pic"><img src="../images/mechanics.png" width="540" height="1200" loading="lazy" alt="Mechanics tab"><span class="mk" style="left:80%;top:7.1%">1</span><span class="mk" style="left:96%;top:15%">2</span><span class="mk" style="left:96%;top:21%">3</span><span class="mk" style="left:96%;top:29%">4</span><span class="mk" style="left:79%;top:35.6%">5</span><span class="mk" style="left:45%;top:46.6%">6</span><span class="mk" style="left:96%;top:56%">7</span><span class="mk" style="left:96%;top:61.5%">8</span></div><div class="side"><ol><li><b>1</b><span><strong>Add mechanic.</strong> Opens the form for a new garage.</span></li><li><b>2</b><span><strong>Search.</strong> By shop, owner, area or phone.</span></li><li><b>3</b><span><strong>Filters.</strong> The number is how many garages are in the group.</span></li><li><b>4</b><span><strong>Tip card.</strong> Sentence from the server. A tap shows those garages.</span></li><li><b>5</b><span><strong>Sort.</strong> Nearest, biggest buyers, longest without an order, not visited for longest.</span></li><li><b>6</b><span><strong>State.</strong> Active or Inactive, and if KYC is done.</span></li><li><b>7</b><span><strong>Facts.</strong> Last visit, last order, average order.</span></li><li><b>8</b><span><strong>Reason line.</strong> Why this garage is interesting now.</span></li></ol><figcaption>Demo app. Faces blurred.</figcaption></div></figure><figure class="shot"><div class="pic"><img src="../images/mechanic-profile.png" width="540" height="1200" loading="lazy" alt="Mechanic profile"><span class="mk" style="left:45%;top:16.6%">1</span><span class="mk" style="left:14%;top:33.6%">2</span><span class="mk" style="left:38%;top:33.6%">3</span><span class="mk" style="left:62%;top:33.6%">4</span><span class="mk" style="left:86%;top:33.6%">5</span><span class="mk" style="left:96%;top:50%">6</span><span class="mk" style="left:96%;top:68%">7</span><span class="mk" style="left:96%;top:76%">8</span><span class="mk" style="left:96%;top:92%">9</span></div><div class="side"><ol><li><b>1</b><span><strong>State and KYC.</strong></span></li><li><b>2</b><span><strong>Call.</strong> Shows a message only, because calling is not built (<a href="07-calls.html">page 7</a>).</span></li><li><b>3</b><span><strong>Navigate.</strong> Distance and time by two-wheeler, then Google Maps.</span></li><li><b>4</b><span><strong>Order.</strong> Opens the catalogue for this mechanic.</span></li><li><b>5</b><span><strong>Visit.</strong> Works for a shop on today's plan.</span></li><li><b>6</b><span><strong>Next action.</strong> One card with one reason and one button.</span></li><li><b>7</b><span><strong>Period.</strong> Opens on this week. If the week is empty, on this month.</span></li><li><b>8</b><span><strong>Sales.</strong> All sales, sales of the Partnr brand, and the number of orders.</span></li><li><b>9</b><span><strong>Customer stage.</strong> Five steps from prospect to regular.</span></li></ol><figcaption>Demo app. Face blurred. Text with "FE:" is stand-in data of the demo.</figcaption></div></figure><figure class="shot"><div class="pic"><img src="../images/add-mechanic.png" width="540" height="1200" loading="lazy" alt="Add mechanic, step 1"><span class="mk" style="left:88%;top:6.1%">1</span><span class="mk" style="left:96%;top:15%">2</span><span class="mk" style="left:96%;top:25%">3</span><span class="mk" style="left:96%;top:34%">4</span><span class="mk" style="left:96%;top:43%">5</span><span class="mk" style="left:96%;top:93%">6</span></div><div class="side"><ol><li><b>1</b><span><strong>Step 1 of 2.</strong> Step 2 is a placeholder.</span></li><li><b>2</b><span><strong>Location.</strong> From the phone, at most 50 m inaccurate. Without GPS the SE continues and the team checks later.</span></li><li><b>3</b><span><strong>Workshop name.</strong></span></li><li><b>4</b><span><strong>Owner name.</strong></span></li><li><b>5</b><span><strong>Mobile number.</strong> Checked for duplicates while typing the form.</span></li><li><b>6</b><span><strong>Next.</strong> Goes to the placeholder page.</span></li></ol><figcaption>Demo app. The area and address fields show after the location is found.</figcaption></div></figure><figure class="shot"><div class="pic"><img src="../images/p-mech-req.png" width="540" height="1146" loading="lazy" alt="New mechanic requests"><span class="mk" style="left:96%;top:16%">1</span><span class="mk" style="left:78%;top:22.6%">2</span><span class="mk" style="left:96%;top:46%">3</span></div><div class="side"><ol><li><b>1</b><span><strong>Tabs.</strong> All, Checking, Needs action, Completed.</span></li><li><b>2</b><span><strong>State.</strong> Team checking, Needs correction, KYC pending, Added or Rejected.</span></li><li><b>3</b><span><strong>Next step.</strong> What the SE must do.</span></li></ol><figcaption>Prototype. Not built in the app.</figcaption></div></figure></section><section id="groups-in-the-filter-row"><h2>Groups in the filter row</h2><div class="table-scroll" tabindex="0"><table><thead><tr><th>Filter</th><th>Who is in it</th></tr></thead><tbody><tr><td>Win back · 60+ days</td><td>Bought before, no order for 60 days or more. The number of days is a setting</td></tr><tr><td>First order</td><td>KYC may be done, but no order yet</td></tr><tr><td>Repeat purchase</td><td>Regular buyers who are due</td></tr><tr><td>Partnr switch</td><td>At least 3 orders, but the Partnr share is under 25%. Both numbers are settings</td></tr><tr><td>Special offer</td><td>Empty until campaigns exist</td></tr><tr><td>KYC pending</td><td>KYC is not finished</td></tr></tbody></table></div></section><section id="add-a-mechanic-the-rules"><h2>Add a mechanic: the rules</h2><ul><li><strong>The number is new:</strong> the server approves the request at once.</li><li><strong>The number is already used:</strong> the app says so. The SE can confirm that it is a different mechanic, and then a person checks the request.</li><li><strong>The mechanic is in the SE's own list:</strong> the app offers to open the profile.</li><li><strong>No account is made.</strong> The request only stores the details. The mechanic still has to register and finish KYC.</li><li>The half-filled form is kept on the phone until it is sent, or until sign-out.</li></ul></section><section id="other-states"><h2>Other states</h2><div class="table-scroll" tabindex="0"><table><thead><tr><th>State</th><th>What the SE sees</th></tr></thead><tbody><tr><td>Location off</td><td>A notice "Turn on location to see mechanics near you". The list still works without distances</td></tr><tr><td>Nothing found</td><td>"No mechanic called …" with "Search all mechanics"</td></tr><tr><td>New SE without garages</td><td>"Mechanics given to you will show here."</td></tr><tr><td>Offline</td><td>The saved list. Search works in the saved list</td></tr><tr><td>A section of the profile fails</td><td>Only that section shows "Try again"</td></tr><tr><td>The mechanic moved to another SE</td><td>"This mechanic may have moved to another sales executive."</td></tr><tr><td>A location report is open</td><td>The shop cannot be visited (<a href="05-beat-plan.html">page 5</a>)</td></tr></tbody></table></div></section><section id="backend-apis"><h2>Backend APIs</h2><div class="api"><h3><em>GET</em> /salesapp/me/customers/</h3><p>The Mechanics tab.</p><dl><dt>App sends</dt><dd><code>include=card</code>, search, filter, sort, position, page</dd><dt>Server answers</dt><dd>Cards, count for each filter, tip card</dd><dt>App code</dt><dd><code>data/mechanics/mechanic-book-list.ts</code></dd><dt>Backend code</dt><dd><code>salesapp/services/mechanic_list.py</code>, <code>salesapp/services/mechanic_book.py</code></dd><dt>Freshness</dt><dd>live, 1 minute. The server uses nightly numbers plus the orders and visits of the last 2 days</dd><dt>Operation id</dt><dd><code>mechanics.listMyCustomers</code></dd></dl></div><div class="api"><h3><em>GET</em> /salesapp/v2/mechanics/{id}/</h3><p>One profile.</p><dl><dt>App sends</dt><dd>Mechanic id</dd><dt>Server answers</dt><dd><code>stage</code>, <code>flags</code>, <code>opportunity</code>, <code>sales</code>, <code>visits</code>, <code>follow_up</code>, <code>location_fix</code>, <code>buys</code>, <code>recent_orders</code></dd><dt>App code</dt><dd><code>data/mechanics/mechanic-profile.ts</code></dd><dt>Backend code</dt><dd><code>salesapp/services/mechanic_profile.py</code></dd><dt>Freshness</dt><dd>standard, but always checked on opening</dd><dt>Operation id</dt><dd><code>mechanics.getProfile</code></dd></dl></div><div class="api"><h3><em>GET</em> /salesapp/mechanics/</h3><p>Older list, used by "Choose mechanic" for an order (<a href="09-placing-an-order.html">page 9</a>).</p><dl><dt>App sends</dt><dd>Search, order, page</dd><dt>Server answers</dt><dd>Name, area, last order, average</dd><dt>App code</dt><dd><code>data/mechanics/mechanics.ts</code></dd><dt>Backend code</dt><dd><code>salesapp/views/salesapp_mechanics.py</code></dd><dt>Freshness</dt><dd>standard</dd><dt>Operation id</dt><dd><code>mechanics.list</code></dd></dl></div><div class="api"><h3><em>POST</em> /salesapp/v2/mechanic-requests/check-phone/</h3><p>Is this number already used?</p><dl><dt>App sends</dt><dd><code>phone_number</code></dd><dt>Server answers</dt><dd>Free, used, or in the SE's own list</dd><dt>App code</dt><dd><code>data/mechanics/duplicate-check.ts</code></dd><dt>Backend code</dt><dd><code>salesapp/services/mechanic_requests.py</code></dd><dt>Freshness</dt><dd>Never cached</dd><dt>Operation id</dt><dd><code>mechanics.checkPhone</code></dd></dl></div><div class="api"><h3><em>POST</em> /salesapp/v2/mechanic-requests/</h3><p>Sends the new mechanic. <strong>The app does not call it yet.</strong></p><dl><dt>App sends</dt><dd>Details, photo, garage size</dd><dt>Server answers</dt><dd>The request</dd><dt>App code</dt><dd>Not used</dd><dt>Backend code</dt><dd><code>salesapp/services/mechanic_requests.py</code></dd><dt>Freshness</dt><dd>–</dd><dt>Operation id</dt><dd><code>mechanics.createRequest</code></dd></dl></div><div class="api"><h3><em>GET</em> /salesapp/v2/mechanic-requests/</h3><p>The list of requests. <strong>Not used yet.</strong></p><dl><dt>App sends</dt><dd><code>tab</code>, <code>page</code></dd><dt>Server answers</dt><dd>Requests with state</dd><dt>App code</dt><dd>Not used</dd><dt>Backend code</dt><dd><code>salesapp/services/mechanic_requests.py</code></dd><dt>Freshness</dt><dd>–</dd><dt>Operation id</dt><dd><code>mechanics.listRequests</code></dd></dl></div><p><code>mechanics.resendKycLink</code> is in the app's API list, but the backend has no route for it (#91).</p></section><section id="database-tables"><h2>Database tables</h2><div class="table-scroll" tabindex="0"><table><thead><tr><th>Table</th><th>Model and file</th><th>Key columns</th><th>Used for</th></tr></thead><tbody><tr><td><code>st_customer_stats</code></td><td><code>CustomerStats</code>, <code>salestrack/models/facts.py</code></td><td><code>owner</code>, <code>last_order_at</code>, usual gap and value, Partnr share</td><td>The list and the groups</td></tr><tr><td><code>catalog_user</code></td><td><code>User</code>, <code>ums/models/catalog_user.py</code></td><td>Name, phone, image</td><td>The mechanic</td></tr><tr><td><code>address</code></td><td><code>ums/models/address.py</code></td><td>Shop name, area, position</td><td>Card, distance</td></tr><tr><td><code>kyc</code></td><td><code>ums/models/kyc.py</code></td><td>Status</td><td>KYC done or pending</td></tr><tr><td><code>orders</code></td><td>Order model in <code>orders/models/</code></td><td>Date, amount, status</td><td>Recent orders, last 2 days</td></tr><tr><td><code>salesapp_visit</code></td><td><code>Visit</code>, <code>salesapp/models/visit.py</code></td><td><code>date</code>, <code>status</code></td><td>Visits this month</td></tr><tr><td><code>salesapp_mechanic_request</code></td><td><code>MechanicRequest</code>, <code>salesapp/models/mechanic_request.py</code></td><td><code>phone_number</code>, <code>workshop_name</code>, <code>status</code>, <code>fix_fields</code>, <code>review_note</code></td><td>New mechanics</td></tr></tbody></table></div></section><section id="outside-services-and-jobs"><h2>Outside services and jobs</h2><div class="table-scroll" tabindex="0"><table><thead><tr><th>Service</th><th>For what</th><th>When down</th></tr></thead><tbody><tr><td>Salestrack nightly job (1:30)</td><td>Groups, averages, usual gap</td><td>Groups get old; the last 2 days are still right</td></tr><tr><td>Phone GPS</td><td>Distance and sort</td><td>List without distances</td></tr><tr><td>Google Maps app</td><td>Directions</td><td>"Couldn't open Google Maps."</td></tr><tr><td>Amazon S3</td><td>Shop pictures</td><td>Initials instead of a picture</td></tr></tbody></table></div></section><section id="decisions-and-reasons"><h2>Decisions and reasons</h2><div class="table-scroll" tabindex="0"><table><thead><tr><th>Decision</th><th>Reason</th><th>Source</th></tr></thead><tbody><tr><td>Use nightly numbers plus 2 live days</td><td>A full live count for each garage would be slow; a job that did not run must not hide a new order (inference)</td><td><code>salesapp/services/mechanic_list.py</code></td></tr><tr><td>One "next action" card</td><td>The SE needs one clear thing to do (inference)</td><td><code>salesapp/services/mechanic_profile.py</code></td></tr><tr><td>Orders open on this month when the week is empty</td><td>A regular buyer looked like a garage without orders</td><td>App code, issue text not found</td></tr><tr><td>New number is approved at once</td><td>Reason not recorded</td><td><code>salesapp/services/mechanic_requests.py</code></td></tr><tr><td>Shop picture: visit photo first</td><td>The newest real photo of the board (inference)</td><td><code>salesapp/services/mechanic_profile.py</code></td></tr></tbody></table></div></section><section id="known-gaps"><h2>Known gaps</h2><ul><li>The form to add a mechanic stops at step 2. An SE can fill step 1, but nothing can be sent.</li><li>The area list has 9 fixed names, all in Gurgaon. In another city no area fits.</li><li>"Visit limit reached" exists as a text, but the server always sends no limit.</li><li>The two-wheeler time is a guess: straight distance at 18 km per hour.</li><li>The server loads the whole book of the SE and filters it in Python. That is fine for hundreds of garages, not for many thousands (inference).</li></ul></section><section id="files"><h2>Files</h2><div class="table-scroll" tabindex="0"><table><thead><tr><th>Area</th><th>Frontend</th><th>Backend</th></tr></thead><tbody><tr><td>List</td><td><code>components/mechanics/</code>, <code>app/(tabs)/mechanics.tsx</code></td><td><code>salesapp/services/mechanic_list.py</code></td></tr><tr><td>Profile</td><td><code>components/mechanics/profile/</code>, <code>app/mechanics/[mechanicId].tsx</code></td><td><code>salesapp/services/mechanic_profile.py</code>, <code>salesapp/v2/mechanics.py</code></td></tr><tr><td>Add mechanic</td><td><code>features/add-mechanic/</code>, <code>app/mechanics/new/</code></td><td><code>salesapp/v2/mechanic_requests.py</code>, <code>salesapp/services/mechanic_requests.py</code>, <code>salesapp/services/mechanic_request_review.py</code></td></tr><tr><td>Data</td><td><code>data/mechanics/</code></td><td><code>salesapp/services/mechanic_book.py</code></td></tr></tbody></table></div></section><section id="questions-you-may-be-asked"><h2>Questions you may be asked</h2><div class="qa"><div><h3>How does a mechanic come into an SE's list?</h3><p>The server keeps an owner for each mechanic (<code>owner</code> in <code>st_customer_stats</code>). The app cannot change it.</p></div><div><h3>A mechanic ordered an hour ago. Does the list know?</h3><p>Yes, after the next refresh of the list (about one minute). Orders of the last 2 days are read live.</p></div><div><h3>What does "Inactive" mean?</h3><p>No recent order, by the server's own bands. It is not a blocked account.</p></div><div><h3>Can an SE order for a mechanic with KYC pending?</h3><p>No. The Order button is held back. The business still has to confirm the exact rule (#381).</p></div><div><h3>Who checks a new mechanic request?</h3><p>Somebody with the Django admin, only when the phone number was already used.</p></div><div><h3>What are Partnr coins?</h3><p>In the design, a points balance of the mechanic. The app and the routes we read have nothing for it.</p></div><div><h3>Why is the distance different from Google Maps?</h3><p>The app shows a straight line. Maps shows the road.</p></div></div></section><nav class="pager" aria-label="Other modules"><a href="07-calls.html">Previous: 7 Calls</a><a href="09-placing-an-order.html">Next: 9 Placing an order</a></nav><footer>Read from app <code>origin/main</code> c385fee5 and backend ecdfca25c (the version the demo runs). 1 January 2027.</footer></main></body></html>

@@ -1,0 +1,193 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Beat plan – Partnr Sales</title><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@94,700&family=Geist:wght@400;700&family=Geist+Mono:wght@400&display=swap"><style>/* Cool near-black reading style.
+   Type: sizes divisible by 4 (12 diagrams / 16 / 20 / 24 / 28 / 32 / 40 / 60), weights 400 and 700 only.
+   Layout: content full width up to 1080px; space, not rules, between sections. */
+:root {
+  color-scheme: dark;
+  --bg: #0a0b0d;
+  --surface: #121418;
+  --surface-2: #181b21;
+  --line: #22262d;
+  --ink: #e6e9ee;
+  --body: #b9bec7;
+  --dim: #8b919b;
+  --faint: #767c87;
+  --button-line: #4b525d;
+  --accent: #7ab1ec;
+  --teal: #8fd0c4;
+  --code: #b3c8de;
+  --title: "Archivo", "Geist", ui-sans-serif, system-ui, sans-serif;
+  --font: "Geist", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --mono: "Geist Mono", ui-monospace, "SFMono-Regular", Consolas, monospace;
+  --size-small: 16px;
+  --size-body: 20px;
+  --size-large: 24px;
+  --size-h2: 32px;
+  --size-stat: 40px;
+  --size-h1: 60px;
+}
+* { box-sizing: border-box; }
+html { background: var(--bg); scroll-behavior: smooth; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+body {
+  margin: 0;
+  padding-top: env(safe-area-inset-top, 0px);
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+  background: var(--bg);
+  color: var(--body);
+  font: 400 var(--size-body)/1.6 var(--font);
+  -webkit-font-smoothing: antialiased;
+  overflow-wrap: break-word;
+}
+::selection { background: color-mix(in srgb, var(--accent) 35%, transparent); color: var(--ink); }
+a { color: var(--ink); text-decoration-color: var(--button-line); text-underline-offset: 4px; text-decoration-thickness: 1px; }
+a:hover { color: var(--accent); text-decoration-color: currentColor; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
+strong { color: var(--ink); font-weight: 700; }
+em { font-style: normal; color: var(--ink); }
+
+/* Page column */
+.page {
+  max-width: 1080px;
+  margin: 0 auto;
+  padding-left: max(20px, env(safe-area-inset-left, 0px), 5vw);
+  padding-right: max(20px, env(safe-area-inset-right, 0px), 5vw);
+}
+@media (min-width: 1240px) {
+  .page { padding-left: max(20px, env(safe-area-inset-left, 0px)); padding-right: max(20px, env(safe-area-inset-right, 0px)); }
+}
+
+/* Titles */
+h1, h2, h3 { font-family: var(--title); font-weight: 700; font-stretch: 94%; color: var(--ink); margin: 0; text-wrap: balance; }
+h1 { font-size: var(--size-h1); line-height: 1.07; letter-spacing: -0.02em; }
+h1 .accent { color: var(--accent); }
+h2 { font-size: var(--size-h2); line-height: 1.25; letter-spacing: -0.01em; }
+h3 { font-size: var(--size-large); line-height: 1.33; }
+
+/* Header */
+.hero { padding-block: 80px 40px; display: grid; gap: 24px; }
+.deck { font-size: var(--size-large); line-height: 1.5; margin: 0; }
+.meta { display: flex; flex-wrap: wrap; gap: 4px 24px; font-size: var(--size-small); color: var(--dim); margin: 0; }
+
+.contents { border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); display: flex; flex-wrap: wrap; gap: 0 4px; padding-block: 4px; }
+.contents a { font-size: var(--size-small); color: var(--body); text-decoration: none; padding: 12px; min-height: 44px; display: inline-flex; align-items: center; }
+.contents a:first-child { padding-left: 0; }
+.contents a:hover { color: var(--ink); text-decoration: underline; text-decoration-color: var(--accent); }
+
+/* Sections: separated by space only */
+section { padding-block: 48px; display: grid; grid-template-columns: minmax(0, 1fr); gap: 24px; scroll-margin-top: 16px; min-width: 0; }
+section > h2 { margin-bottom: 4px; }
+p, ul, ol { margin: 0; }
+ul, ol { padding-left: 24px; }
+li + li { margin-top: 8px; }
+li::marker { color: var(--dim); }
+.quiet { font-size: var(--size-small); color: var(--dim); }
+.success { color: var(--teal); }
+
+/* Steps: labeled rows with inner rules only */
+.rows { display: grid; border-top: 1px solid var(--line); }
+.row { display: grid; grid-template-columns: 96px minmax(0, 1fr); gap: 8px 24px; padding-block: 24px; border-bottom: 1px solid var(--line); }
+.row:last-child { border-bottom: 0; }
+.row > .step { font: 400 var(--size-small)/2 var(--mono); color: var(--accent); }
+.row > div { display: grid; gap: 4px; }
+.rows.plain .row { grid-template-columns: minmax(0, 1fr); }
+
+/* Parallel items */
+.grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 32px; }
+.grid.three { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.grid > div { display: grid; gap: 8px; align-content: start; }
+
+/* Code */
+code { font: 400 var(--size-small)/1.5 var(--mono); color: var(--code); background: var(--surface-2); padding: 2px 6px; overflow-wrap: anywhere; }
+pre { margin: 0; padding: 20px 24px; background: var(--surface); border: 1px solid var(--line); border-left: 2px solid var(--accent); overflow-x: auto; font: 400 var(--size-small)/1.75 var(--mono); color: var(--ink); }
+pre code { font: inherit; color: inherit; background: none; padding: 0; white-space: pre; overflow-wrap: normal; }
+.k { color: var(--accent); }
+.s { color: var(--teal); }
+.c { color: var(--faint); }
+
+/* Tables */
+.table-scroll { overflow-x: auto; border-top: 1px solid var(--line); }
+table { border-collapse: collapse; width: 100%; font-size: var(--size-small); line-height: 1.5; }
+th, td { text-align: left; vertical-align: top; padding: 12px 16px 12px 0; border-bottom: 1px solid var(--line); }
+tr:last-child td { border-bottom: 0; }
+th { font: 400 var(--size-small)/1.5 var(--mono); color: var(--dim); }
+td:first-child { color: var(--ink); }
+
+/* Diagrams */
+figure { margin: 0; display: grid; gap: 12px; min-width: 0; }
+.diagram { overflow-x: auto; background: var(--surface); border: 1px solid var(--line); padding: 24px; }
+.diagram svg { display: block; width: 100%; min-width: 760px; height: auto; }
+figcaption { font-size: var(--size-small); line-height: 1.5; color: var(--dim); }
+.d-box { fill: var(--surface-2); stroke: var(--line); stroke-width: 1.2; }
+.d-box.key { stroke: color-mix(in srgb, var(--accent) 70%, var(--line)); }
+.d-box.ok { stroke: color-mix(in srgb, var(--teal) 70%, var(--line)); }
+.d-title { fill: var(--ink); font: 700 16px var(--font); }
+.d-label { fill: var(--dim); font: 400 12px var(--mono); }
+.d-edge { stroke: var(--accent); stroke-width: 1.6; fill: none; }
+.d-edge.back { stroke: var(--teal); }
+.d-edge.dash { stroke: var(--faint); stroke-dasharray: 5 5; }
+.d-head { fill: var(--accent); }
+.d-head.back { fill: var(--teal); }
+.d-head.dash { fill: var(--dim); }
+
+/* Disclosures */
+details { display: grid; }
+summary { display: flex; align-items: center; gap: 12px; min-height: 44px; list-style: none; cursor: pointer; font-size: var(--size-small); font-weight: 700; color: var(--ink); }
+summary::-webkit-details-marker { display: none; }
+summary::before { content: "+"; width: 16px; text-align: center; color: var(--accent); font: 400 var(--size-large)/1 var(--font); }
+details[open] > summary::before { content: "−"; }
+.problem > summary { color: var(--dim); font-weight: 400; }
+.inset { margin-top: 8px; padding: 16px 20px; background: var(--surface); border-left: 2px solid var(--accent); display: grid; gap: 12px; }
+.evidence { padding-top: 8px; color: var(--body); display: grid; gap: 12px; }
+.source-index { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px 32px; padding-left: 24px; font-size: var(--size-small); }
+
+footer { padding-block: 8px 64px; font-size: var(--size-small); color: var(--faint); display: flex; flex-wrap: wrap; gap: 4px 20px; }
+footer a { color: var(--dim); }
+
+@media (max-width: 680px) {
+  :root { --size-h1: 40px; --size-h2: 28px; --size-stat: 32px; }
+  .hero { padding-block: 48px 32px; gap: 20px; }
+  .contents { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0; }
+  .contents a, .contents a:first-child { padding: 12px 0; }
+  section { padding-block: 32px; gap: 20px; }
+  section > h2 { margin-bottom: 0; }
+  .row { grid-template-columns: minmax(0, 1fr); gap: 4px; padding-block: 16px 20px; }
+  .row > .step { line-height: 1.5; }
+  .grid, .grid.three, .source-index { grid-template-columns: minmax(0, 1fr); gap: 24px; }
+  .diagram { padding: 16px; }
+  pre { padding: 16px; }
+}
+@media print {
+  :root { color-scheme: light; --bg: #fff; --surface: #f2f4f7; --surface-2: #e8ebf0; --line: #d0d5dc; --ink: #0a0b0d; --body: #1d2128; --dim: #4b525d; --faint: #6b717b; --accent: #1f5fa8; --teal: #1d6b5f; --code: #1d2128; }
+  .page { padding: 0; max-width: none; }
+  details::details-content { content-visibility: visible; }
+  details:not([open]) > :not(summary) { display: block; }
+  pre, pre code { white-space: pre-wrap; overflow-wrap: anywhere; }
+}
+
+.contents a{padding-inline:0 24px}
+.toggle{display:flex;flex-wrap:wrap;gap:4px 24px;font-size:var(--size-small);margin:0}
+.toggle a,.pager a{min-height:44px;display:inline-flex;align-items:center}
+.toggle strong{min-height:44px;display:inline-flex;align-items:center}
+.shot{display:grid;grid-template-columns:minmax(0,320px) minmax(0,1fr);gap:24px 32px;align-items:start}
+.shot .pic{position:relative;border:1px solid var(--line);line-height:0}
+.shot .pic img{width:100%;height:auto;display:block}
+.shot .mk{position:absolute;transform:translate(-50%,-50%);width:24px;height:24px;border-radius:50%;background:#0a0b0d;color:#e6e9ee;border:2px solid #7ab1ec;font:700 12px/20px var(--font);text-align:center}
+.shot ol{list-style:none;padding:0;font-size:var(--size-small);line-height:1.5}
+.shot ol li{display:grid;grid-template-columns:28px minmax(0,1fr);gap:12px}
+.shot ol b{font-weight:700;color:var(--accent)}
+.shot .side{display:grid;gap:16px;min-width:0}
+.api{border-top:1px solid var(--line);padding-top:24px;display:grid;gap:12px;min-width:0}
+.api h3{font:400 var(--size-small)/1.5 var(--mono);color:var(--ink);overflow-wrap:anywhere;font-stretch:normal}
+.api h3 em{color:var(--accent)}
+dl{margin:0;display:grid;grid-template-columns:120px minmax(0,1fr);gap:8px 20px;font-size:var(--size-small);line-height:1.5}
+dt{color:var(--dim)}dd{margin:0;min-width:0}
+.qa{display:grid;border-top:1px solid var(--line)}
+.qa>div{padding-block:20px;border-bottom:1px solid var(--line);display:grid;gap:8px}.qa>div:last-child{border-bottom:0}
+.qa h3{font-size:20px;line-height:1.4}
+.pager{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px 24px;padding-block:24px;font-size:var(--size-small)}
+td{min-width:120px}td code{font-size:16px}
+section>h3{margin-top:16px}
+.st{white-space:nowrap;font-weight:700}.st.ok{color:var(--teal)}.st.part{color:var(--accent)}.st.no{color:var(--dim)}
+@media(max-width:680px){.contents a{padding-inline:0 8px}.shot{grid-template-columns:minmax(0,1fr)}.shot .pic{max-width:320px}dl{grid-template-columns:minmax(0,1fr);gap:4px}dd{margin-bottom:8px}}
+</style></head><body><main class="page"><header class="hero"><h1>Beat plan</h1><p class="deck">Day's list of visits and calls: who makes it, how it is worked, undone tasks, follow-ups.</p><p class="toggle"><strong>Short version</strong><a href="../full/05-beat-plan.html">Full version</a><a href="../index.html">All modules</a></p></header><nav class="contents" aria-label="Sections"><a href="#what-it-is">What it is</a><a href="#built-or-not-built">Built or not built</a><a href="#who-makes-the-plan">Who makes the plan</a><a href="#normal-flow">Normal flow</a><a href="#screens">Screens</a><a href="#visit-types">Visit types</a><a href="#follow-ups">Follow-ups</a><a href="#report-a-wrong-location">Report a wrong location</a><a href="#rules">Rules</a><a href="#other-states">Other states</a><a href="#backend-apis">Backend APIs</a><a href="#database-tables">Database tables</a><a href="#outside-services-and-jobs">Outside services and jobs</a><a href="#decisions-and-reasons">Decisions and reasons</a><a href="#known-gaps">Known gaps</a><a href="#files">Files</a><a href="#questions-you-may-be-asked">Questions you may be asked</a></nav><section id="what-it-is"><h2>What it is</h2><p>"Beat" = sales area/route. Server makes it each morning. Shown on Home and Beat plan page; page also shows past and coming days.</p><p>Business: right shops, none forgotten, reason for missed visits.</p></section><section id="built-or-not-built"><h2>Built or not built</h2><div class="table-scroll" tabindex="0"><table><thead><tr><th>Part</th><th>State</th><th>Note</th></tr></thead><tbody><tr><td>Today (5A)</td><td><span class="st ok">Built</span></td><td></td></tr><tr><td>Past, coming days (5B)</td><td><span class="st ok">Built</span></td><td></td></tr><tr><td>Follow-ups (5B)</td><td><span class="st ok">Built</span></td><td></td></tr><tr><td>Wrong location (5C)</td><td><span class="st ok">Built</span></td><td>List: <a href="15-profile.html">page 15</a></td></tr><tr><td>Plan-changed pop-ups</td><td><span class="st part">Partly built</span></td><td>Only as inbox message (#155)</td></tr><tr><td>Missed order: call, must visit (5D)</td><td><span class="st no">Not built</span></td><td>#133, #135</td></tr><tr><td>More opportunities (5E)</td><td><span class="st no">Not built</span></td><td>#92, #93; server route exists</td></tr></tbody></table></div></section><section id="who-makes-the-plan"><h2>Who makes the plan</h2><div class="table-scroll" tabindex="0"><table><thead><tr><th>Maker</th><th>When it is used</th><th>How it chooses</th></tr></thead><tbody><tr><td>Old planner</td><td>Default</td><td>15 shops not visited in 15 days</td></tr><tr><td>Planner v2</td><td><code>planner_v2_enabled</code>, default off</td><td>Targets behind → due active buyers → new shops; nearest-next route</td></tr><tr><td>AI plan</td><td><code>beat_plan_source=ai</code>; AI job not in code read</td><td>AI job</td></tr><tr><td>Mock plan</td><td><code>mock</code>; never production</td><td>Test plan</td></tr><tr><td>Manager (CM/CH)</td><td>Manual edit in portal</td><td>Never rebuilt</td></tr></tbody></table></div><p>No plan on days off. v2: late regular buyers → <strong>call list</strong> (a call can win the order).</p></section><section id="normal-flow"><h2>Normal flow</h2><div class="rows"><div class="row"><div class="step">Step 1</div><div><h3>Morning</h3><p>Ready by ~08:45; visible after check-in.</p></div></div><div class="row"><div class="step">Step 2</div><div><h3>Next visit</h3><p>Two open; others locked, no names.</p></div></div><div class="row"><div class="step">Step 3</div><div><h3>Check in</h3><p>Opens brief (<a href="06-visits.html">page 6</a>).</p></div></div><div class="row"><div class="step">Step 4</div><div><h3>Next one opens</h3><p>Finished or reported → next opens.</p></div></div><div class="row"><div class="step">Step 5</div><div><h3>Calls</h3><p>Calls tab with "Call".</p></div></div><div class="row"><div class="step">Step 6</div><div><h3>End of day</h3><p>Undone: reason at check-out. Moved later or not: depends on planner.</p></div></div></div></section><section id="screens"><h2>Screens</h2><figure class="shot"><div class="pic"><img src="../images/p-plan.png" width="540" height="1146" loading="lazy" alt="Beat plan page for today"><span class="mk" style="left:96%;top:17%">1</span><span class="mk" style="left:96%;top:27%">2</span><span class="mk" style="left:33%;top:24.6%">3</span><span class="mk" style="left:65%;top:24.6%">4</span><span class="mk" style="left:96%;top:41%">5</span><span class="mk" style="left:96%;top:52%">6</span><span class="mk" style="left:77%;top:63.6%">7</span><span class="mk" style="left:96%;top:77%">8</span><span class="mk" style="left:28%;top:83.6%">9</span><span class="mk" style="left:72%;top:83.6%">10</span></div><div class="side"><ol><li><b>1</b><span><strong>Month.</strong> Back up to 3 months; no forward.</span></li><li><b>2</b><span><strong>Today.</strong></span></li><li><b>3</b><span><strong>Past day.</strong> Green tick: ≥ half of plan done; lighter: part.</span></li><li><b>4</b><span><strong>Coming day.</strong></span></li><li><b>5</b><span><strong>Totals.</strong> Visits, calls, orders. Calls done = dash (not recorded yet).</span></li><li><b>6</b><span><strong>Tabs.</strong> Visits, Calls.</span></li><li><b>7</b><span><strong>Visit type.</strong> Why the shop is here.</span></li><li><b>8</b><span><strong>Facts.</strong> Last order, distance, order goal.</span></li><li><b>9</b><span><strong>Navigate.</strong> Phone map app.</span></li><li><b>10</b><span><strong>Check in.</strong> Brief first.</span></li></ol><figcaption>Prototype. No coins in app.</figcaption></div></figure><figure class="shot"><div class="pic"><img src="../images/p-plan-past.png" width="540" height="1146" loading="lazy" alt="Beat plan page for a past day"><span class="mk" style="left:96%;top:48%">1</span><span class="mk" style="left:77%;top:61.6%">2</span><span class="mk" style="left:96%;top:77%">3</span><span class="mk" style="left:96%;top:84%">4</span></div><div class="side"><ol><li><b>1</b><span><strong>Result of the day.</strong></span></li><li><b>2</b><span><strong>Result tag.</strong> Done, Moved, Not done, Missed.</span></li><li><b>3</b><span><strong>What happened.</strong> Check-in, order, minutes.</span></li><li><b>4</b><span><strong>Reason.</strong> SE's reason.</span></li></ol><figcaption>Prototype.</figcaption></div></figure><figure class="shot"><div class="pic"><img src="../images/p-plan-next.png" width="540" height="1146" loading="lazy" alt="Beat plan page for tomorrow"><span class="mk" style="left:96%;top:53%">1</span><span class="mk" style="left:96%;top:69%">2</span></div><div class="side"><ol><li><b>1</b><span><strong>Plan not made yet.</strong> No visits shown for coming days.</span></li><li><b>2</b><span><strong>Follow-ups on this day.</strong> SE's own promises; not the plan. Button adds one.</span></li></ol><figcaption>Prototype.</figcaption></div></figure></section><section id="visit-types"><h2>Visit types</h2><div class="table-scroll" tabindex="0"><table><thead><tr><th>Type</th><th>Meaning</th></tr></thead><tbody><tr><td>First order</td><td>Never ordered</td></tr><tr><td>Reactivation</td><td>Stopped ordering</td></tr><tr><td>Repeat</td><td>Regular, due</td></tr><tr><td>Partnr switch</td><td>Low Partnr share</td></tr><tr><td>Add line</td><td>New product line</td></tr><tr><td>Service recovery</td><td>Delivery problem</td></tr><tr><td>Transferred</td><td>From another SE</td></tr><tr><td>New mechanic</td><td>Recently added</td></tr></tbody></table></div></section><section id="follow-ups"><h2>Follow-ups</h2><p>SE's promise to a mechanic: day, time, purpose, type (visit/call). Not part of the server plan.</p><figure class="shot"><div class="pic"><img src="../images/follow-up.png" width="540" height="1200" loading="lazy" alt="New follow-up page"><span class="mk" style="left:96%;top:17%">1</span><span class="mk" style="left:96%;top:27%">2</span><span class="mk" style="left:96%;top:36%">3</span><span class="mk" style="left:96%;top:46%">4</span><span class="mk" style="left:96%;top:60%">5</span><span class="mk" style="left:96%;top:73%">6</span><span class="mk" style="left:96%;top:93%">7</span></div><div class="side"><ol><li><b>1</b><span><strong>Mechanic.</strong> SE's own mechanic.</span></li><li><b>2</b><span><strong>Type.</strong> Visit or call; shop in review: call only.</span></li><li><b>3</b><span><strong>Day.</strong> Up to 30 days ahead; no days off.</span></li><li><b>4</b><span><strong>Time.</strong></span></li><li><b>5</b><span><strong>Purpose.</strong> 7 choices.</span></li><li><b>6</b><span><strong>Note.</strong> ≤ 300 chars; needed for "Something else".</span></li><li><b>7</b><span><strong>Add.</strong> Needs internet.</span></li></ol><figcaption>Demo app.</figcaption></div></figure><ul><li><strong>Shown:</strong> Beat plan page (today with "Late", coming days); profile shows next one only.</li><li><strong>Move:</strong> tomorrow, 3 days, next week, date; same time.</li><li><strong>Close:</strong> no button; a finished visit closes them.</li><li><strong>Refused:</strong> <code>due_in_past</code>, <code>weekly_off</code>, <code>already_done</code>, <code>visit_needed</code>.</li><li><strong>Not offline, on purpose:</strong> time could pass first (PR #394).</li></ul></section><section id="report-a-wrong-location"><h2>Report a wrong location</h2><p>Saved pin wrong → cannot check in at the door → report the right place.</p><figure class="shot"><div class="pic"><img src="../images/p-wrong-location.png" width="540" height="1146" loading="lazy" alt="Report wrong location sheet"><span class="mk" style="left:96%;top:50%">1</span><span class="mk" style="left:96%;top:64%">2</span><span class="mk" style="left:96%;top:82%">3</span><span class="mk" style="left:96%;top:94%">4</span></div><div class="side"><ol><li><b>1</b><span><strong>Position.</strong> Phone position = new pin.</span></li><li><b>2</b><span><strong>Shop photo.</strong> Needed for CM.</span></li><li><b>3</b><span><strong>Note.</strong> Optional.</span></li><li><b>4</b><span><strong>Send report.</strong> Queued offline.</span></li></ol><figcaption>Prototype.</figcaption></div></figure><div class="rows"><div class="row"><div class="step">Step 1</div><div><h3>Report</h3><p>From failed check-in, "Can't check in?", Profile.</p></div></div><div class="row"><div class="step">Step 2</div><div><h3>Waiting</h3><p>One open report per shop; no visit until answered; next visit opens.</p></div></div><div class="row"><div class="step">Step 3</div><div><h3>The CM answers</h3><p>Django admin. Approved → new pin. Rejected → no change.</p></div></div><div class="row"><div class="step">Step 4</div><div><h3>The SE sees the answer</h3><p>Profile → Location reports (<a href="15-profile.html">page 15</a>).</p></div></div></div></section><section id="rules"><h2>Rules</h2><ul><li><strong>Locks:</strong> two open (<code>plan_open_visits</code>); in-progress always open.</li><li><strong>Location in review:</strong> cannot visit; next one opens.</li><li><strong>Off plan:</strong> server needs a reason; app does not ask yet (#171 open).</li><li><strong>Must visit:</strong> server field, not shown in app.</li><li><strong>Marks:</strong> "Done" = ≥ half of plan. Day off = grey.</li></ul></section><section id="other-states"><h2>Other states</h2><div class="table-scroll" tabindex="0"><table><thead><tr><th>State</th><th>What the SE sees</th></tr></thead><tbody><tr><td>Not checked in</td><td>Back to Home</td></tr><tr><td>Plan not ready</td><td>"Shows here when ready"</td></tr><tr><td>Day off</td><td>Message per type</td></tr><tr><td>All visits done</td><td>All done line</td></tr><tr><td>Saved on the phone</td><td>Saved, counts as done for lock</td></tr><tr><td>Not sent / refused</td><td>Red line; tap to retry</td></tr><tr><td>Offline, new day</td><td>Needs internet</td></tr></tbody></table></div></section><section id="backend-apis"><h2>Backend APIs</h2><figure><div class="diagram"><svg viewBox="0 0 1000 430" role="img" aria-label="Morning job to phone"><defs><marker id="a10" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="11" refX="11" refY="5.5" orient="auto"><path class="d-head" d="M0 0L11 5.5L0 11Z"/></marker><marker id="b10" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="11" refX="11" refY="5.5" orient="auto"><path class="d-head back" d="M0 0L11 5.5L0 11Z"/></marker></defs><path class="d-edge dash" d="M100 56V430"/><rect class="d-box key" x="16" y="12" width="168" height="44"/><text class="d-title" x="100" y="40" text-anchor="middle">Celery job</text><path class="d-edge dash" d="M300 56V430"/><rect class="d-box key" x="216" y="12" width="168" height="44"/><text class="d-title" x="300" y="40" text-anchor="middle">Planner</text><path class="d-edge dash" d="M500 56V430"/><rect class="d-box key" x="416" y="12" width="168" height="44"/><text class="d-title" x="500" y="40" text-anchor="middle">MySQL</text><path class="d-edge dash" d="M700 56V430"/><rect class="d-box key" x="616" y="12" width="168" height="44"/><text class="d-title" x="700" y="40" text-anchor="middle">Django server</text><path class="d-edge dash" d="M900 56V430"/><rect class="d-box key" x="816" y="12" width="168" height="44"/><text class="d-title" x="900" y="40" text-anchor="middle">App</text><text class="d-label" x="200" y="92" text-anchor="middle">each morning, for each</text><text class="d-label" x="200" y="108" text-anchor="middle">SE</text><path class="d-edge" d="M100 118H300" marker-end="url(#a10)"/><text class="d-label" x="400" y="148" text-anchor="middle">read mechanics, last</text><text class="d-label" x="400" y="164" text-anchor="middle">visits, targets, leave</text><path class="d-edge" d="M300 174H500" marker-end="url(#a10)"/><text class="d-label" x="400" y="204" text-anchor="middle">write salesapp_visit and</text><text class="d-label" x="400" y="220" text-anchor="middle">salesapp_visit_plan</text><path class="d-edge" d="M300 230H500" marker-end="url(#a10)"/><text class="d-label" x="800" y="260" text-anchor="middle">GET</text><text class="d-label" x="800" y="276" text-anchor="middle">/salesapp/v2/me/plan/</text><path class="d-edge back" d="M900 286H700" marker-end="url(#b10)"/><text class="d-label" x="600" y="316" text-anchor="middle">stops, progress,</text><text class="d-label" x="600" y="332" text-anchor="middle">location reports</text><path class="d-edge back" d="M700 342H500" marker-end="url(#b10)"/><text class="d-label" x="800" y="372" text-anchor="middle">open visits, locked</text><text class="d-label" x="800" y="388" text-anchor="middle">count, calls</text><path class="d-edge" d="M700 398H900" marker-end="url(#a10)"/></svg></div><figcaption>Morning job to phone</figcaption></figure><div class="api"><h3><em>GET</em> /salesapp/v2/me/plan/</h3><p>Visits, calls.</p><dl><dt>App sends</dt><dd>Optional <code>lat</code>, <code>lng</code></dd><dt>Server answers</dt><dd><code>day_type</code>, <code>plan_state</code>, <code>summary</code>, <code>locked_count</code>; for each visit <code>state</code>, <code>mechanic</code>, <code>visit_type</code>, <code>order_goal</code>, <code>insight</code>, <code>last_order_at</code>, <code>location_in_review</code>, <code>carried_from</code></dd><dt>App code</dt><dd><code>data/plan/plan.ts</code> (<code>usePlanToday</code>)</dd><dt>Backend code</dt><dd><code>salesapp/v2/plan.py</code>, <code>salesapp/services/plan_pages.py</code> (<code>TodayPlan</code>)</dd><dt>Freshness</dt><dd>live, 1 min; direct from tables</dd><dt>Operation id</dt><dd><code>plan.getToday</code></dd></dl></div><div class="api"><h3><em>GET</em> /salesapp/v2/plan/days/</h3><p>Calendar marks.</p><dl><dt>App sends</dt><dd><code>month</code>, −3 to +1</dd><dt>Server answers</dt><dd><code>days</code> with <code>mark</code>, <code>day_type</code>, <code>visits</code>, <code>orders</code>; <code>min_month</code></dd><dt>App code</dt><dd><code>data/plan/plan-month.ts</code></dd><dt>Backend code</dt><dd><code>salesapp/services/plan_pages.py</code> (<code>month_page</code>)</dd><dt>Freshness</dt><dd>live; past days from daily facts</dd><dt>Operation id</dt><dd><code>plan.getMonth</code></dd></dl></div><div class="api"><h3><em>GET</em> /salesapp/v2/plan/days/{date}/</h3><p>One other day.</p><dl><dt>App sends</dt><dd>Date; today refused (<code>use_plan</code>)</dd><dt>Server answers</dt><dd><code>summary</code>, <code>items</code> with result and reason, <code>follow_ups</code></dd><dt>App code</dt><dd><code>data/plan/plan-day.ts</code></dd><dt>Backend code</dt><dd><code>salesapp/services/plan_pages.py</code> (<code>day_page</code>)</dd><dt>Freshness</dt><dd>live, 1 min</dd><dt>Operation id</dt><dd><code>plan.getDay</code></dd></dl></div><div class="api"><h3><em>GET</em> /salesapp/v2/followups/</h3><p>Open follow-ups.</p><dl><dt>App sends</dt><dd><code>day</code></dd><dt>Server answers</dt><dd><code>id</code>, <code>mechanic</code>, <code>type</code>, <code>purpose</code>, <code>note</code>, <code>due_at</code></dd><dt>App code</dt><dd><code>data/followups/</code></dd><dt>Backend code</dt><dd><code>salesapp/v2/followups.py</code>, <code>salesapp/services/followups.py</code></dd><dt>Freshness</dt><dd>live, 1 min</dd><dt>Operation id</dt><dd><code>followups.list</code></dd></dl></div><div class="api"><h3><em>POST</em> /salesapp/v2/followups/</h3><p>Add.</p><dl><dt>App sends</dt><dd><code>mechanic_id</code>, <code>type</code>, <code>due_at</code>, <code>purpose</code>, <code>note</code>, <code>idempotency_key</code></dd><dt>Server answers</dt><dd>New follow-up</dd><dt>App code</dt><dd><code>data/followups/</code></dd><dt>Backend code</dt><dd><code>salesapp/services/followups.py</code></dd><dt>Freshness</dt><dd>Never cached</dd><dt>Operation id</dt><dd><code>followups.create</code></dd></dl></div><div class="api"><h3><em>PATCH</em> /salesapp/v2/followups/{id}/</h3><p>Move.</p><dl><dt>App sends</dt><dd><code>due_at</code></dd><dt>Server answers</dt><dd>Changed follow-up</dd><dt>App code</dt><dd><code>data/followups/</code></dd><dt>Backend code</dt><dd><code>salesapp/services/followups.py</code></dd><dt>Freshness</dt><dd>Never cached</dd><dt>Operation id</dt><dd><code>followups.update</code></dd></dl></div><div class="api"><h3><em>POST</em> /salesapp/v2/location-fix/</h3><p>Report wrong location.</p><dl><dt>App sends</dt><dd>Position, accuracy, photo, note, mechanic, key</dd><dt>Server answers</dt><dd>Report</dd><dt>App code</dt><dd><code>data/visits/</code></dd><dt>Backend code</dt><dd><code>salesapp/services/location_fix.py</code></dd><dt>Freshness</dt><dd>Queued offline</dd><dt>Operation id</dt><dd><code>visits.createLocationFix</code></dd></dl></div><p>Old <code>GET /salesapp/me/plan/</code> still exists; moved in #280.</p></section><section id="database-tables"><h2>Database tables</h2><div class="table-scroll" tabindex="0"><table><thead><tr><th>Table</th><th>Model and file</th><th>Key columns</th><th>Used for</th></tr></thead><tbody><tr><td><code>salesapp_visit</code></td><td><code>Visit</code>, <code>salesapp/models/visit.py</code></td><td><code>user</code>, <code>date</code>, <code>mechanic</code>, <code>mandatory</code>, <code>status</code></td><td>One per visit; <code>mandatory</code> = planned</td></tr><tr><td><code>salesapp_visit_plan</code></td><td><code>VisitPlan</code>, <code>salesapp/models/visit_plan.py</code></td><td><code>rank</code>, <code>group</code>, <code>reason</code>, <code>source</code>, <code>must_visit</code>, <code>carried_from</code></td><td>Order, reason</td></tr><tr><td><code>salesapp_visit_progress</code></td><td><code>VisitProgress</code>, <code>salesapp/models/visit_progress.py</code></td><td><code>state</code>, <code>started_at</code>, <code>finished_at</code>, <code>unable_reason</code></td><td>Progress</td></tr><tr><td><code>salesapp_plan_call</code></td><td><code>PlanCall</code>, <code>salesapp/models/plan_call.py</code></td><td><code>day</code>, <code>rank</code>, <code>reason</code></td><td>Calls</td></tr><tr><td><code>salesapp_task_reason</code></td><td><code>TaskReason</code>, <code>salesapp/models/attendance.py</code></td><td><code>task_id</code>, <code>reason_code</code></td><td>Reasons</td></tr><tr><td><code>salesapp_followup</code></td><td><code>salesapp/models/followup.py</code></td><td><code>mechanic</code>, <code>kind</code>, <code>purpose</code>, <code>note</code>, <code>due_at</code>, <code>done_at</code>, <code>done_visit</code></td><td>Follow-ups</td></tr><tr><td><code>salesapp_location_fix</code></td><td><code>LocationFix</code>, <code>salesapp/models/location_fix.py</code></td><td><code>latitude</code>, <code>old_latitude</code>, <code>distance_m</code>, <code>photo_url</code>, <code>status</code>, <code>reviewed_by</code></td><td>Location reports</td></tr><tr><td><code>st_customer_stats</code></td><td><code>CustomerStats</code>, <code>salestrack/models/facts.py</code></td><td><code>owner</code>, <code>last_order_at</code></td><td>SE's mechanics</td></tr></tbody></table></div></section><section id="outside-services-and-jobs"><h2>Outside services and jobs</h2><ul><li><strong>Celery</strong>: morning planner. Not run → "plan not ready"; orders work.</li><li><strong>Phone map app</strong> only.</li><li><strong>Follow-up reminders:</strong> <code>salesapp/tasks/followups.py</code>, push via Firebase. Schedule in DB, not verified.</li><li><strong>S3</strong>: location report photo.</li><li><strong>MySQL</strong>: the plan.</li></ul><p>Planner time: in DB schedule, not verified.</p></section><section id="decisions-and-reasons"><h2>Decisions and reasons</h2><div class="table-scroll" tabindex="0"><table><thead><tr><th>Decision</th><th>Reason</th><th>Source</th></tr></thead><tbody><tr><td>Only today visible</td><td>Reason not recorded</td><td><code>salesapp/services/beat_plan.py</code></td></tr><tr><td>Manager's day kept</td><td>Decided 26 Nov 2026</td><td><code>salesapp/services/planner_v2.py</code></td></tr><tr><td>Offline finish counts for lock</td><td>SE must go on; 18 Dec</td><td>Issue #154</td></tr><tr><td>No new date shown</td><td>Chosen later by planner</td><td>Issue #71</td></tr><tr><td>No "done" button</td><td>Visit is the proof (inference)</td><td><code>salesapp/services/followups.py</code></td></tr><tr><td>Wrong location: photo + CM</td><td>Else SE could move the pin (inference)</td><td><code>salesapp/services/location_fix.py</code></td></tr><tr><td>New plan route</td><td>States, locks in one route</td><td>Issue #280</td></tr></tbody></table></div></section><section id="known-gaps"><h2>Known gaps</h2><ul><li>"Calls done" empty: calls not recorded (#39, #58 open).</li><li>Route-aware order #100, must-visit next day #135 open.</li><li>Prototype plan-changed pop-ups: only manager message in app (#155 open).</li><li>All follow-ups per mechanic: not built; design shows next one (#112).</li><li>Coming day text "by 9 am" vs Home 08:45.</li></ul></section><section id="files"><h2>Files</h2><div class="table-scroll" tabindex="0"><table><thead><tr><th>Area</th><th>Frontend</th><th>Backend</th></tr></thead><tbody><tr><td>Page</td><td><code>features/beat-plan/</code>, <code>app/(tabs)/beat-plan.tsx</code></td><td><code>salesapp/v2/plan.py</code></td></tr><tr><td>Data</td><td><code>data/plan/</code></td><td><code>salesapp/services/plan_pages.py</code>, <code>salesapp/services/beat_plan.py</code></td></tr><tr><td>Visit card</td><td><code>features/visits/visit-card.tsx</code>, <code>features/tasks/task-card.tsx</code></td><td><code>salesapp/services/mechanic_card.py</code></td></tr><tr><td>Follow-ups</td><td><code>features/beat-plan/follow-ups-section.tsx</code>, <code>data/followups/</code>, <code>app/follow-up/new.tsx</code></td><td><code>salesapp/v2/followups.py</code>, <code>salesapp/services/followups.py</code></td></tr><tr><td>Wrong location</td><td><code>features/visits/</code>, <code>data/visits/</code></td><td><code>salesapp/services/location_fix.py</code></td></tr><tr><td>Planner</td><td>–</td><td><code>salesapp/services/planner.py</code>, <code>salesapp/services/planner_v2.py</code>, <code>salesapp/tasks/visit.py</code></td></tr></tbody></table></div></section><section id="questions-you-may-be-asked"><h2>Questions you may be asked</h2><div class="qa"><div><h3>AI plan?</h3><p>Not in code read. Slot exists (<code>beat_plan_source</code>), default off.</p></div><div><h3>Why no names on locked visits?</h3><p>Server sends only the position. Keeps focus (inference).</p></div><div><h3>Missed visit?</h3><p>"Moved" if later plan names it in <code>carried_from</code>, else missed. Only test planner does it in code read; AI plan can. Old planner may re-pick shop (not visited in 15 days): new visit, not a move.</p></div><div><h3>Manager change mid-day?</h3><p>Yes, portal; seen on next refresh (~1 min).</p></div><div><h3>Why 20 in prototype?</h3><p>Sample data. Old: 15; v2: <code>planner_visits_per_day</code>.</p></div><div><h3>Follow-up = planned visit?</h3><p>No. Server plans visits; follow-up is SE's reminder.</p></div><div><h3>Who approves location report?</h3><p>Django admin user for the CM; no Salestrack page found.</p></div><div><h3>Distance real?</h3><p>Straight line, not road.</p></div><div><h3>How is planned stored?</h3><p><code>mandatory</code> = true.</p></div></div></section><nav class="pager" aria-label="Other modules"><a href="04-home.html">Previous: 4 Home &amp; Today</a><a href="06-visits.html">Next: 6 Visits</a></nav><footer>Read from app <code>origin/main</code> c385fee5 and backend ecdfca25c (the version the demo runs). 1 January 2027.</footer></main></body></html>

@@ -1,0 +1,193 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Targets &amp; incentives – Partnr Sales</title><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@94,700&family=Geist:wght@400;700&family=Geist+Mono:wght@400&display=swap"><style>/* Cool near-black reading style.
+   Type: sizes divisible by 4 (12 diagrams / 16 / 20 / 24 / 28 / 32 / 40 / 60), weights 400 and 700 only.
+   Layout: content full width up to 1080px; space, not rules, between sections. */
+:root {
+  color-scheme: dark;
+  --bg: #0a0b0d;
+  --surface: #121418;
+  --surface-2: #181b21;
+  --line: #22262d;
+  --ink: #e6e9ee;
+  --body: #b9bec7;
+  --dim: #8b919b;
+  --faint: #767c87;
+  --button-line: #4b525d;
+  --accent: #7ab1ec;
+  --teal: #8fd0c4;
+  --code: #b3c8de;
+  --title: "Archivo", "Geist", ui-sans-serif, system-ui, sans-serif;
+  --font: "Geist", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --mono: "Geist Mono", ui-monospace, "SFMono-Regular", Consolas, monospace;
+  --size-small: 16px;
+  --size-body: 20px;
+  --size-large: 24px;
+  --size-h2: 32px;
+  --size-stat: 40px;
+  --size-h1: 60px;
+}
+* { box-sizing: border-box; }
+html { background: var(--bg); scroll-behavior: smooth; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+body {
+  margin: 0;
+  padding-top: env(safe-area-inset-top, 0px);
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+  background: var(--bg);
+  color: var(--body);
+  font: 400 var(--size-body)/1.6 var(--font);
+  -webkit-font-smoothing: antialiased;
+  overflow-wrap: break-word;
+}
+::selection { background: color-mix(in srgb, var(--accent) 35%, transparent); color: var(--ink); }
+a { color: var(--ink); text-decoration-color: var(--button-line); text-underline-offset: 4px; text-decoration-thickness: 1px; }
+a:hover { color: var(--accent); text-decoration-color: currentColor; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
+strong { color: var(--ink); font-weight: 700; }
+em { font-style: normal; color: var(--ink); }
+
+/* Page column */
+.page {
+  max-width: 1080px;
+  margin: 0 auto;
+  padding-left: max(20px, env(safe-area-inset-left, 0px), 5vw);
+  padding-right: max(20px, env(safe-area-inset-right, 0px), 5vw);
+}
+@media (min-width: 1240px) {
+  .page { padding-left: max(20px, env(safe-area-inset-left, 0px)); padding-right: max(20px, env(safe-area-inset-right, 0px)); }
+}
+
+/* Titles */
+h1, h2, h3 { font-family: var(--title); font-weight: 700; font-stretch: 94%; color: var(--ink); margin: 0; text-wrap: balance; }
+h1 { font-size: var(--size-h1); line-height: 1.07; letter-spacing: -0.02em; }
+h1 .accent { color: var(--accent); }
+h2 { font-size: var(--size-h2); line-height: 1.25; letter-spacing: -0.01em; }
+h3 { font-size: var(--size-large); line-height: 1.33; }
+
+/* Header */
+.hero { padding-block: 80px 40px; display: grid; gap: 24px; }
+.deck { font-size: var(--size-large); line-height: 1.5; margin: 0; }
+.meta { display: flex; flex-wrap: wrap; gap: 4px 24px; font-size: var(--size-small); color: var(--dim); margin: 0; }
+
+.contents { border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); display: flex; flex-wrap: wrap; gap: 0 4px; padding-block: 4px; }
+.contents a { font-size: var(--size-small); color: var(--body); text-decoration: none; padding: 12px; min-height: 44px; display: inline-flex; align-items: center; }
+.contents a:first-child { padding-left: 0; }
+.contents a:hover { color: var(--ink); text-decoration: underline; text-decoration-color: var(--accent); }
+
+/* Sections: separated by space only */
+section { padding-block: 48px; display: grid; grid-template-columns: minmax(0, 1fr); gap: 24px; scroll-margin-top: 16px; min-width: 0; }
+section > h2 { margin-bottom: 4px; }
+p, ul, ol { margin: 0; }
+ul, ol { padding-left: 24px; }
+li + li { margin-top: 8px; }
+li::marker { color: var(--dim); }
+.quiet { font-size: var(--size-small); color: var(--dim); }
+.success { color: var(--teal); }
+
+/* Steps: labeled rows with inner rules only */
+.rows { display: grid; border-top: 1px solid var(--line); }
+.row { display: grid; grid-template-columns: 96px minmax(0, 1fr); gap: 8px 24px; padding-block: 24px; border-bottom: 1px solid var(--line); }
+.row:last-child { border-bottom: 0; }
+.row > .step { font: 400 var(--size-small)/2 var(--mono); color: var(--accent); }
+.row > div { display: grid; gap: 4px; }
+.rows.plain .row { grid-template-columns: minmax(0, 1fr); }
+
+/* Parallel items */
+.grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 32px; }
+.grid.three { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.grid > div { display: grid; gap: 8px; align-content: start; }
+
+/* Code */
+code { font: 400 var(--size-small)/1.5 var(--mono); color: var(--code); background: var(--surface-2); padding: 2px 6px; overflow-wrap: anywhere; }
+pre { margin: 0; padding: 20px 24px; background: var(--surface); border: 1px solid var(--line); border-left: 2px solid var(--accent); overflow-x: auto; font: 400 var(--size-small)/1.75 var(--mono); color: var(--ink); }
+pre code { font: inherit; color: inherit; background: none; padding: 0; white-space: pre; overflow-wrap: normal; }
+.k { color: var(--accent); }
+.s { color: var(--teal); }
+.c { color: var(--faint); }
+
+/* Tables */
+.table-scroll { overflow-x: auto; border-top: 1px solid var(--line); }
+table { border-collapse: collapse; width: 100%; font-size: var(--size-small); line-height: 1.5; }
+th, td { text-align: left; vertical-align: top; padding: 12px 16px 12px 0; border-bottom: 1px solid var(--line); }
+tr:last-child td { border-bottom: 0; }
+th { font: 400 var(--size-small)/1.5 var(--mono); color: var(--dim); }
+td:first-child { color: var(--ink); }
+
+/* Diagrams */
+figure { margin: 0; display: grid; gap: 12px; min-width: 0; }
+.diagram { overflow-x: auto; background: var(--surface); border: 1px solid var(--line); padding: 24px; }
+.diagram svg { display: block; width: 100%; min-width: 760px; height: auto; }
+figcaption { font-size: var(--size-small); line-height: 1.5; color: var(--dim); }
+.d-box { fill: var(--surface-2); stroke: var(--line); stroke-width: 1.2; }
+.d-box.key { stroke: color-mix(in srgb, var(--accent) 70%, var(--line)); }
+.d-box.ok { stroke: color-mix(in srgb, var(--teal) 70%, var(--line)); }
+.d-title { fill: var(--ink); font: 700 16px var(--font); }
+.d-label { fill: var(--dim); font: 400 12px var(--mono); }
+.d-edge { stroke: var(--accent); stroke-width: 1.6; fill: none; }
+.d-edge.back { stroke: var(--teal); }
+.d-edge.dash { stroke: var(--faint); stroke-dasharray: 5 5; }
+.d-head { fill: var(--accent); }
+.d-head.back { fill: var(--teal); }
+.d-head.dash { fill: var(--dim); }
+
+/* Disclosures */
+details { display: grid; }
+summary { display: flex; align-items: center; gap: 12px; min-height: 44px; list-style: none; cursor: pointer; font-size: var(--size-small); font-weight: 700; color: var(--ink); }
+summary::-webkit-details-marker { display: none; }
+summary::before { content: "+"; width: 16px; text-align: center; color: var(--accent); font: 400 var(--size-large)/1 var(--font); }
+details[open] > summary::before { content: "−"; }
+.problem > summary { color: var(--dim); font-weight: 400; }
+.inset { margin-top: 8px; padding: 16px 20px; background: var(--surface); border-left: 2px solid var(--accent); display: grid; gap: 12px; }
+.evidence { padding-top: 8px; color: var(--body); display: grid; gap: 12px; }
+.source-index { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px 32px; padding-left: 24px; font-size: var(--size-small); }
+
+footer { padding-block: 8px 64px; font-size: var(--size-small); color: var(--faint); display: flex; flex-wrap: wrap; gap: 4px 20px; }
+footer a { color: var(--dim); }
+
+@media (max-width: 680px) {
+  :root { --size-h1: 40px; --size-h2: 28px; --size-stat: 32px; }
+  .hero { padding-block: 48px 32px; gap: 20px; }
+  .contents { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0; }
+  .contents a, .contents a:first-child { padding: 12px 0; }
+  section { padding-block: 32px; gap: 20px; }
+  section > h2 { margin-bottom: 0; }
+  .row { grid-template-columns: minmax(0, 1fr); gap: 4px; padding-block: 16px 20px; }
+  .row > .step { line-height: 1.5; }
+  .grid, .grid.three, .source-index { grid-template-columns: minmax(0, 1fr); gap: 24px; }
+  .diagram { padding: 16px; }
+  pre { padding: 16px; }
+}
+@media print {
+  :root { color-scheme: light; --bg: #fff; --surface: #f2f4f7; --surface-2: #e8ebf0; --line: #d0d5dc; --ink: #0a0b0d; --body: #1d2128; --dim: #4b525d; --faint: #6b717b; --accent: #1f5fa8; --teal: #1d6b5f; --code: #1d2128; }
+  .page { padding: 0; max-width: none; }
+  details::details-content { content-visibility: visible; }
+  details:not([open]) > :not(summary) { display: block; }
+  pre, pre code { white-space: pre-wrap; overflow-wrap: anywhere; }
+}
+
+.contents a{padding-inline:0 24px}
+.toggle{display:flex;flex-wrap:wrap;gap:4px 24px;font-size:var(--size-small);margin:0}
+.toggle a,.pager a{min-height:44px;display:inline-flex;align-items:center}
+.toggle strong{min-height:44px;display:inline-flex;align-items:center}
+.shot{display:grid;grid-template-columns:minmax(0,320px) minmax(0,1fr);gap:24px 32px;align-items:start}
+.shot .pic{position:relative;border:1px solid var(--line);line-height:0}
+.shot .pic img{width:100%;height:auto;display:block}
+.shot .mk{position:absolute;transform:translate(-50%,-50%);width:24px;height:24px;border-radius:50%;background:#0a0b0d;color:#e6e9ee;border:2px solid #7ab1ec;font:700 12px/20px var(--font);text-align:center}
+.shot ol{list-style:none;padding:0;font-size:var(--size-small);line-height:1.5}
+.shot ol li{display:grid;grid-template-columns:28px minmax(0,1fr);gap:12px}
+.shot ol b{font-weight:700;color:var(--accent)}
+.shot .side{display:grid;gap:16px;min-width:0}
+.api{border-top:1px solid var(--line);padding-top:24px;display:grid;gap:12px;min-width:0}
+.api h3{font:400 var(--size-small)/1.5 var(--mono);color:var(--ink);overflow-wrap:anywhere;font-stretch:normal}
+.api h3 em{color:var(--accent)}
+dl{margin:0;display:grid;grid-template-columns:120px minmax(0,1fr);gap:8px 20px;font-size:var(--size-small);line-height:1.5}
+dt{color:var(--dim)}dd{margin:0;min-width:0}
+.qa{display:grid;border-top:1px solid var(--line)}
+.qa>div{padding-block:20px;border-bottom:1px solid var(--line);display:grid;gap:8px}.qa>div:last-child{border-bottom:0}
+.qa h3{font-size:20px;line-height:1.4}
+.pager{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px 24px;padding-block:24px;font-size:var(--size-small)}
+td{min-width:120px}td code{font-size:16px}
+section>h3{margin-top:16px}
+.st{white-space:nowrap;font-weight:700}.st.ok{color:var(--teal)}.st.part{color:var(--accent)}.st.no{color:var(--dim)}
+@media(max-width:680px){.contents a{padding-inline:0 8px}.shot{grid-template-columns:minmax(0,1fr)}.shot .pic{max-width:320px}dl{grid-template-columns:minmax(0,1fr);gap:4px}dd{margin-bottom:8px}}
+</style></head><body><main class="page"><header class="hero"><h1>Targets &amp; incentives</h1><p class="deck">How much extra money an SE can earn in a week, what they must do for it, when the money is locked, and where they stand among other SEs.</p><p class="toggle"><strong>Full version</strong><a href="../short/11-targets-incentives.html">Short version</a><a href="../index.html">All modules</a></p></header><nav class="contents" aria-label="Sections"><a href="#what-it-is">What it is</a><a href="#built-or-not-built">Built or not built</a><a href="#how-the-money-is-worked-out">How the money is worked out</a><a href="#screens">Screens</a><a href="#the-gate-on-screen">The gate on screen</a><a href="#leaderboard">Leaderboard</a><a href="#other-states">Other states</a><a href="#backend-apis">Backend APIs</a><a href="#database-tables">Database tables</a><a href="#outside-services-and-jobs">Outside services and jobs</a><a href="#decisions-and-reasons">Decisions and reasons</a><a href="#known-gaps">Known gaps</a><a href="#files">Files</a><a href="#questions-you-may-be-asked">Questions you may be asked</a></nav><section id="what-it-is"><h2>What it is</h2><p>The incentive is extra pay on top of the salary. It is worked out by the week. The Earnings tab shows the money so far, what is missing for the next step, and the maximum.</p><p>The business wants SEs to know every day what the next order is worth. It wants more buying garages, more sales of the Partnr brand, and larger orders. The rules pay for exactly these.</p><p><strong>Targets and incentive are different.</strong> Targets are the goals (<a href="12-sales-performance.html">page 12</a>). Incentive is the money for reaching them (this page).</p></section><section id="built-or-not-built"><h2>Built or not built</h2><div class="table-scroll" tabindex="0"><table><thead><tr><th>Part of the design</th><th>State</th><th>Note</th></tr></thead><tbody><tr><td>Earnings: this week and month, scheme cards (11B)</td><td><span class="st ok">Built</span></td><td></td></tr><tr><td>Earnings: today</td><td><span class="st part">Partly built</span></td><td>Shows only if the server sends <code>today</code>. The version we read does not</td></tr><tr><td>Last week with its result</td><td><span class="st no">Not built</span></td><td>No issue found for it alone</td></tr><tr><td>Incentive gate, locked and open (11C)</td><td><span class="st ok">Built</span></td><td>Also on Home</td></tr><tr><td>Earnings history and payouts (11D)</td><td><span class="st no">Not built</span></td><td>PR #393 is open (#31). The server is ready</td></tr><tr><td>Raise a query, your queries (11E)</td><td><span class="st no">Not built</span></td><td>PR #395 is open (#122, #123). The server is ready</td></tr><tr><td>Leaderboard</td><td><span class="st ok">Built</span></td><td></td></tr></tbody></table></div></section><section id="how-the-money-is-worked-out"><h2>How the money is worked out</h2><figure><div class="diagram"><svg viewBox="0 0 800 366" role="img" aria-label="From an order to incentive money"><defs><marker id="a19" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="11" refX="11" refY="5.5" orient="auto"><path class="d-head" d="M0 0L11 5.5L0 11Z"/></marker><marker id="b19" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="11" refX="11" refY="5.5" orient="auto"><path class="d-head back" d="M0 0L11 5.5L0 11Z"/></marker></defs><path class="d-edge dash" d="M100 56V366"/><rect class="d-box key" x="16" y="12" width="168" height="44"/><text class="d-title" x="100" y="40" text-anchor="middle">Order</text><path class="d-edge dash" d="M300 56V366"/><rect class="d-box key" x="216" y="12" width="168" height="44"/><text class="d-title" x="300" y="40" text-anchor="middle">Daily facts</text><path class="d-edge dash" d="M500 56V366"/><rect class="d-box key" x="416" y="12" width="168" height="44"/><text class="d-title" x="500" y="40" text-anchor="middle">Weekly calculation</text><path class="d-edge dash" d="M700 56V366"/><rect class="d-box key" x="616" y="12" width="168" height="44"/><text class="d-title" x="700" y="40" text-anchor="middle">App</text><text class="d-label" x="200" y="92" text-anchor="middle">orders and sales of each</text><text class="d-label" x="200" y="108" text-anchor="middle">day</text><path class="d-edge" d="M100 118H300" marker-end="url(#a19)"/><text class="d-label" x="400" y="148" text-anchor="middle">every hour, if the job</text><text class="d-label" x="400" y="164" text-anchor="middle">is on</text><path class="d-edge" d="M300 174H500" marker-end="url(#a19)"/><rect class="d-box" x="406" y="196" width="188" height="48"/><text class="d-label" x="500" y="216" text-anchor="middle">which lines reached</text><text class="d-label" x="500" y="232" text-anchor="middle">100%?</text><rect class="d-box" x="406" y="264" width="188" height="32"/><text class="d-label" x="500" y="284" text-anchor="middle">is the gate at 90%?</text><text class="d-label" x="600" y="324" text-anchor="middle">amount, or locked amount</text><path class="d-edge" d="M500 334H700" marker-end="url(#a19)"/></svg></div><figcaption>From an order to incentive money</figcaption></figure><div class="rows"><div class="row"><div class="step">Step 1</div><div><h3>The SE has a group</h3><p>Each SE is in a cohort. The cohort decides which measure opens the gate and which lines pay.</p></div></div><div class="row"><div class="step">Step 2</div><div><h3>Every line has a target</h3><p>A line pays only when it reaches 100% of its own target.</p></div></div><div class="row"><div class="step">Step 3</div><div><h3>The gate</h3><p>One measure must reach 90% of its target. If not, the whole week pays nothing.</p></div></div><div class="row"><div class="step">Step 4</div><div><h3>The total</h3><p>If the gate is open, the paying lines are added.</p></div></div></div><p>These are the default values in the backend. They can be replaced for each week by an upload, so check the current week before you quote them.</p><div class="table-scroll" tabindex="0"><table><thead><tr><th>Line</th><th>Pays</th><th>Default amounts</th></tr></thead><tbody><tr><td>Orders</td><td>A fixed amount for each booked order, by its value</td><td>₹1,500 or more: ₹20. ₹3,000 or more: ₹50. ₹5,000 or more: ₹100</td></tr><tr><td>Partnr brand sales</td><td>One amount, by the size of the target</td><td>From ₹1,500 to ₹6,000. 1.5 times that at 120% of the target</td></tr><tr><td>Customers</td><td>One amount, by how many garages bought</td><td>1 to 60: ₹2,000. 61 to 99: ₹3,500. 100 or more: ₹5,000</td></tr><tr><td>New customers</td><td>For each one</td><td>₹150</td></tr><tr><td>New and returning customers</td><td>For each one</td><td>₹150</td></tr><tr><td>Different products (only where set)</td><td>Three steps</td><td>₹500, ₹1,500, ₹2,000</td></tr><tr><td>Cohort</td><td>Gate</td><td>Lines that pay</td></tr><tr><td>Star</td><td>Customers</td><td>Customers, Partnr, orders</td></tr><tr><td>Mature</td><td>Partnr</td><td>Partnr, customers, orders</td></tr><tr><td>Emerging</td><td>Customers</td><td>New customers, Partnr, orders</td></tr><tr><td>Laggard</td><td>Customers</td><td>New and returning, Partnr, orders</td></tr><tr><td>New</td><td>New customers</td><td>Partnr, new customers, orders</td></tr><tr><td>Partnr only (Pune)</td><td>No gate</td><td>Partnr</td></tr></tbody></table></div><p><strong>An example.</strong> An SE in "Star" has targets of 60 customers and ₹45,000 Partnr sales. With 55 customers the gate is open (90% of 60 is 54), but the customer line pays nothing (55 is below 60). If Partnr sales are ₹46,000, that line pays ₹3,000.</p><p><strong>What counts:</strong> booked orders that are not cancelled. Returned goods reduce Partnr sales. It does not wait for delivery; the fair workday does (<a href="04-home.html">page 4</a>).</p><p><strong>The week:</strong> every month has four weeks, counted from the 1st. They have 7 or 8 days, so a week can start on any weekday.</p></section><section id="screens"><h2>Screens</h2><figure class="shot"><div class="pic"><img src="../images/p-earnings.png" width="540" height="1146" loading="lazy" alt="Earnings tab for this week"><span class="mk" style="left:96%;top:16%">1</span><span class="mk" style="left:96%;top:23.5%">2</span><span class="mk" style="left:82%;top:29.6%">3</span><span class="mk" style="left:17%;top:37.6%">4</span><span class="mk" style="left:38%;top:37.6%">5</span><span class="mk" style="left:80%;top:37.6%">6</span><span class="mk" style="left:96%;top:55%">7</span><span class="mk" style="left:37%;top:67.6%">8</span><span class="mk" style="left:96%;top:86.5%">9</span></div><div class="side"><ol><li><b>1</b><span><strong>Period.</strong></span></li><li><b>2</b><span><strong>Money so far.</strong> Provisional until the week is closed.</span></li><li><b>3</b><span><strong>Days left in this week.</strong></span></li><li><b>4</b><span><strong>You now.</strong></span></li><li><b>5</b><span><strong>Next goal.</strong> What the SE gets with the next step.</span></li><li><b>6</b><span><strong>Maximum this week.</strong></span></li><li><b>7</b><span><strong>Tip.</strong> The nearest step in one sentence.</span></li><li><b>8</b><span><strong>Next milestone.</strong> Opens the right list, for example mechanics to pitch.</span></li><li><b>9</b><span><strong>Incentive gate.</strong> Locked or open.</span></li></ol><figcaption>Prototype. In the app the tab "Today" is hidden for now.</figcaption></div></figure><figure class="shot"><div class="pic"><img src="../images/p-payouts.png" width="540" height="1146" loading="lazy" alt="Earnings history"><span class="mk" style="left:18%;top:8.6%">1</span><span class="mk" style="left:96%;top:22%">2</span><span class="mk" style="left:96%;top:32%">3</span><span class="mk" style="left:88%;top:45.6%">4</span><span class="mk" style="left:88%;top:70.1%">5</span><span class="mk" style="left:86%;top:78.6%">6</span></div><div class="side"><ol><li><b>1</b><span><strong>Month.</strong></span></li><li><b>2</b><span><strong>Earned in the month.</strong></span></li><li><b>3</b><span><strong>Paid, pending, taken back.</strong></span></li><li><b>4</b><span><strong>State of one week.</strong></span></li><li><b>5</b><span><strong>Taken back.</strong> An order was returned after it was paid.</span></li><li><b>6</b><span><strong>Gate locked.</strong> A week that paid nothing, and why.</span></li></ol><figcaption>Prototype. Not built in <code>main</code>; PR #393 is open.</figcaption></div></figure></section><section id="the-gate-on-screen"><h2>The gate on screen</h2><div class="table-scroll" tabindex="0"><table><thead><tr><th>State</th><th>What the SE sees</th></tr></thead><tbody><tr><td>Locked</td><td>"You have worked towards ₹…" and "Clear your gate first to get this money". The money is shown but marked as locked</td></tr><tr><td>Open</td><td>"You unlocked your incentive gate!" one time, then an open card</td></tr><tr><td>Week closed</td><td>"Confirmed · paid with this week's payout"</td></tr><tr><td>No gate for this SE</td><td>The card is hidden</td></tr></tbody></table></div></section><section id="leaderboard"><h2>Leaderboard</h2><p>The section "Where you stand this week" is at the end of the Earnings tab.</p><ul><li><strong>Compare with:</strong> My cluster, or India.</li><li><strong>Rank by:</strong> sales of the Partnr brand, new customers, or qualifying orders (₹1,500 or more).</li><li><strong>Shown:</strong> the top three, the SE's own place, and what is missing to move up one place.</li><li><strong>Empty:</strong> "No rankings yet" until the first orders of the week.</li><li>The list is saved on the server for 10 minutes. The numbers come from the daily facts.</li></ul></section><section id="other-states"><h2>Other states</h2><div class="table-scroll" tabindex="0"><table><thead><tr><th>State</th><th>What the SE sees</th></tr></thead><tbody><tr><td>First day of the week, nothing yet</td><td>₹0 and the first goal</td></tr><tr><td>The week is not calculated</td><td>₹0 without scheme cards. This happens when the job is off or the SE has no cohort</td></tr><tr><td>Offline</td><td>The saved copy with its time; without a copy "Connect to see your earnings"</td></tr><tr><td>Error</td><td>"Couldn't load your earnings." with "Try again"</td></tr></tbody></table></div></section><section id="backend-apis"><h2>Backend APIs</h2><div class="api"><h3><em>GET</em> /salesapp/me/incentive/</h3><p>Money, gate and schemes.</p><dl><dt>App sends</dt><dd><code>include=schemes</code></dd><dt>Server answers</dt><dd><code>earned</code>, <code>schemes</code> with <code>week</code>, <code>status</code>, <code>gate</code>, <code>lines</code>, <code>next_goal</code>, <code>max</code></dd><dt>App code</dt><dd><code>data/incentives/</code></dd><dt>Backend code</dt><dd><code>salesapp/services/se_view.py</code>, <code>salesapp/services/scheme_cards.py</code></dd><dt>Freshness</dt><dd>live on the phone; calculated every hour on the server</dd><dt>Operation id</dt><dd><code>incentives.get</code></dd></dl></div><div class="api"><h3><em>GET</em> /salesapp/v2/leaderboard/</h3><p>Leaderboard.</p><dl><dt>App sends</dt><dd><code>scope</code> (cluster, india), <code>metric</code></dd><dt>Server answers</dt><dd>Top 3, own rank, gap</dd><dt>App code</dt><dd><code>data/leaderboard/</code></dd><dt>Backend code</dt><dd><code>salesapp/services/se_ranking.py</code></dd><dt>Freshness</dt><dd>live; 10 minutes on the server</dd><dt>Operation id</dt><dd><code>home.getLeaderboard</code></dd></dl></div><div class="api"><h3><em>GET</em> /salesapp/v2/payouts/</h3><p>Closed weeks of the last 12 months. <strong>Not used in <code>main</code> yet.</strong></p><dl><dt>App sends</dt><dd>Nothing</dd><dt>Server answers</dt><dd>Weeks with amount and state</dd><dt>App code</dt><dd>PR #393</dd><dt>Backend code</dt><dd><code>salesapp/services/payouts.py</code></dd><dt>Freshness</dt><dd>–</dd><dt>Operation id</dt><dd><code>incentives.getPayouts</code></dd></dl></div><div class="api"><h3><em>POST</em> /salesapp/v2/disputes/</h3><p>Raise a query. <strong>Not used in <code>main</code> yet.</strong></p><dl><dt>App sends</dt><dd>Week, line, reason, details, photo</dd><dt>Server answers</dt><dd>The query</dd><dt>App code</dt><dd>PR #395</dd><dt>Backend code</dt><dd><code>salesapp/services/pay_queries.py</code></dd><dt>Freshness</dt><dd>–</dd><dt>Operation id</dt><dd><code>incentives.createDispute</code></dd></dl></div><div class="api"><h3><em>GET</em> /salesapp/v2/disputes/</h3><p>Your queries. <strong>Not used in <code>main</code> yet.</strong></p><dl><dt>App sends</dt><dd>Page</dd><dt>Server answers</dt><dd>Queries with state</dd><dt>App code</dt><dd>PR #395</dd><dt>Backend code</dt><dd><code>salesapp/services/pay_queries.py</code></dd><dt>Freshness</dt><dd>–</dd><dt>Operation id</dt><dd><code>incentives.listDisputes</code></dd></dl></div></section><section id="database-tables"><h2>Database tables</h2><div class="table-scroll" tabindex="0"><table><thead><tr><th>Table</th><th>Model and file</th><th>Key columns</th><th>Used for</th></tr></thead><tbody><tr><td><code>st_weekly_calc</code></td><td><code>WeeklyIncentiveCalc</code>, <code>salestrack/models/weekly.py</code></td><td><code>sales_exec</code>, <code>week_start</code>, <code>cohort</code>, <code>gate</code>, <code>lines</code>, <code>total</code>, <code>on_offer</code>, <code>status</code></td><td>One row for each SE and week. Status PROVISIONAL or FINAL</td></tr><tr><td><code>st_weekly_rules</code></td><td><code>salestrack/models/weekly.py</code></td><td><code>config</code>, <code>version</code></td><td>Pay rules, if they were uploaded</td></tr><tr><td><code>st_weekly_plan</code>, <code>st_weekly_plan_row</code></td><td><code>salestrack/models/weekly.py</code></td><td>Targets for each SE: <code>t_customers</code>, <code>t_new</code>, <code>t_partnr</code>, <code>t_orders</code></td><td>Week targets</td></tr><tr><td><code>st_weekly_payout</code>, <code>st_weekly_payout_line</code></td><td><code>salestrack/models/weekly.py</code></td><td><code>amount</code>, <code>override_amount</code>, <code>status</code></td><td>What is paid</td></tr><tr><td><code>st_exec_daily_fact</code></td><td><code>ExecDailyFact</code>, <code>salestrack/models/facts.py</code></td><td><code>orders</code>, <code>gmv</code>, <code>orders_above_aov</code></td><td>Orders and sales for each day</td></tr><tr><td><code>st_exec_period_customers</code></td><td><code>salestrack/models/facts.py</code></td><td><code>transacting</code>, <code>acquired</code>, <code>reactivated</code></td><td>Customers in the week</td></tr><tr><td><code>sa_incentive_dispute</code></td><td><code>salesapp/models/incentive_dispute.py</code></td><td><code>week_start</code>, <code>line</code>, <code>reason</code>, <code>status</code></td><td>Queries about money</td></tr></tbody></table></div></section><section id="outside-services-and-jobs"><h2>Outside services and jobs</h2><ul><li><strong>Celery, every hour in the working day</strong> (five minutes past the hour, 8:00 to 21:00): the weekly calculation. The nightly job at 1:30 does it again.</li><li>These jobs are created disabled. If they are off, Earnings stays at the last amount or at ₹0.</li><li><strong>Redis</strong> keeps the leaderboard for 10 minutes.</li><li>No other outside service. The app makes no payment; payouts are exported from Salestrack.</li></ul></section><section id="decisions-and-reasons"><h2>Decisions and reasons</h2><div class="table-scroll" tabindex="0"><table><thead><tr><th>Decision</th><th>Reason</th><th>Source</th></tr></thead><tbody><tr><td>All amounts come from the saved week, not from the app</td><td>"So the app and the payout agree"</td><td><code>salesapp/services/scheme_cards.py</code></td></tr><tr><td>Locked money is shown</td><td>It shows what the gate is worth (inference)</td><td>Issue #27, design</td></tr><tr><td>One gate, no monthly gate, no multiplier</td><td>From the December rule sheet</td><td><code>salestrack/services/weekly_incentive.py</code></td></tr><tr><td>A line needs 100%, the gate only 90%</td><td>Rule of the business; the reason is not recorded</td><td><code>salestrack/services/weekly_incentive.py</code></td></tr><tr><td>A manager's change is hidden until it is approved</td><td>Written in the code</td><td><code>salesapp/services/payouts.py</code></td></tr></tbody></table></div></section><section id="known-gaps"><h2>Known gaps</h2><ul><li>The design shows a week as "17–23 Oct". The server's weeks start on the 1st, so in October week 3 is the 17th to the 24th.</li><li>Two different cohort names exist. The pay rules use Star, Mature, Emerging, Laggard, New. The profile shows Blue, Green, Orange, Yellow.</li><li>The Home nudges and the "Paid when you meet this week's targets" line depend on the hourly job, so they can lag.</li><li>The SE cannot question an amount in the app yet.</li></ul></section><section id="files"><h2>Files</h2><div class="table-scroll" tabindex="0"><table><thead><tr><th>Area</th><th>Frontend</th><th>Backend</th></tr></thead><tbody><tr><td>Earnings</td><td><code>features/earnings/</code>, <code>app/(tabs)/targets.tsx</code></td><td><code>salesapp/services/scheme_cards.py</code>, <code>salesapp/services/se_view.py</code></td></tr><tr><td>Gate</td><td><code>features/incentives/</code>, <code>features/earnings/gate-scheme-card.tsx</code></td><td><code>salestrack/services/weekly_incentive.py</code></td></tr><tr><td>Leaderboard</td><td><code>features/leaderboard/</code>, <code>data/leaderboard/</code></td><td><code>salesapp/services/se_ranking.py</code>, <code>salesapp/v2/leaderboard.py</code></td></tr><tr><td>Calculation</td><td>–</td><td><code>salestrack/services/weekly_service.py</code>, <code>salestrack/tasks.py</code></td></tr><tr><td>History, queries</td><td>Not in <code>main</code></td><td><code>salesapp/v2/earnings.py</code>, <code>salesapp/services/payouts.py</code>, <code>salesapp/services/pay_queries.py</code></td></tr></tbody></table></div></section><section id="questions-you-may-be-asked"><h2>Questions you may be asked</h2><div class="qa"><div><h3>I have many orders but ₹0. Why?</h3><p>Most likely the gate is still locked, or no line has reached 100% of its target. If there are no scheme cards at all, the week was not calculated.</p></div><div><h3>Is the amount final?</h3><p>No. It is provisional until the week is closed (<code>FINAL</code>). It can go down when an order is cancelled or returned.</p></div><div><h3>When is it paid?</h3><p>After the payout of the week is approved in Salestrack. The payment day is not in the code we read.</p></div><div><h3>Does the SE get the ₹20 for each order at once?</h3><p>No. The order line pays only when it reaches its own target and the gate is open.</p></div><div><h3>Who sets the targets?</h3><p>They are uploaded or planned in Salestrack for each week and approved there.</p></div><div><h3>Do self-placed orders count?</h3><p>Yes, for the SE who owns the mechanic.</p></div><div><h3>Why is my rank different from yesterday's?</h3><p>It is only for this week, and the week starts again on its first day.</p></div><div><h3>Can the money be more than the maximum on the screen?</h3><p>The app says "Orders still add more", because each order above ₹1,500 pays without a limit.</p></div></div></section><nav class="pager" aria-label="Other modules"><a href="10-orders-tracking.html">Previous: 10 Orders &amp; tracking</a><a href="12-sales-performance.html">Next: 12 Sales performance</a></nav><footer>Read from app <code>origin/main</code> c385fee5 and backend ecdfca25c (the version the demo runs). 1 January 2027.</footer></main></body></html>

@@ -1,0 +1,193 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Profile – Partnr Sales</title><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@94,700&family=Geist:wght@400;700&family=Geist+Mono:wght@400&display=swap"><style>/* Cool near-black reading style.
+   Type: sizes divisible by 4 (12 diagrams / 16 / 20 / 24 / 28 / 32 / 40 / 60), weights 400 and 700 only.
+   Layout: content full width up to 1080px; space, not rules, between sections. */
+:root {
+  color-scheme: dark;
+  --bg: #0a0b0d;
+  --surface: #121418;
+  --surface-2: #181b21;
+  --line: #22262d;
+  --ink: #e6e9ee;
+  --body: #b9bec7;
+  --dim: #8b919b;
+  --faint: #767c87;
+  --button-line: #4b525d;
+  --accent: #7ab1ec;
+  --teal: #8fd0c4;
+  --code: #b3c8de;
+  --title: "Archivo", "Geist", ui-sans-serif, system-ui, sans-serif;
+  --font: "Geist", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --mono: "Geist Mono", ui-monospace, "SFMono-Regular", Consolas, monospace;
+  --size-small: 16px;
+  --size-body: 20px;
+  --size-large: 24px;
+  --size-h2: 32px;
+  --size-stat: 40px;
+  --size-h1: 60px;
+}
+* { box-sizing: border-box; }
+html { background: var(--bg); scroll-behavior: smooth; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+body {
+  margin: 0;
+  padding-top: env(safe-area-inset-top, 0px);
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+  background: var(--bg);
+  color: var(--body);
+  font: 400 var(--size-body)/1.6 var(--font);
+  -webkit-font-smoothing: antialiased;
+  overflow-wrap: break-word;
+}
+::selection { background: color-mix(in srgb, var(--accent) 35%, transparent); color: var(--ink); }
+a { color: var(--ink); text-decoration-color: var(--button-line); text-underline-offset: 4px; text-decoration-thickness: 1px; }
+a:hover { color: var(--accent); text-decoration-color: currentColor; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
+strong { color: var(--ink); font-weight: 700; }
+em { font-style: normal; color: var(--ink); }
+
+/* Page column */
+.page {
+  max-width: 1080px;
+  margin: 0 auto;
+  padding-left: max(20px, env(safe-area-inset-left, 0px), 5vw);
+  padding-right: max(20px, env(safe-area-inset-right, 0px), 5vw);
+}
+@media (min-width: 1240px) {
+  .page { padding-left: max(20px, env(safe-area-inset-left, 0px)); padding-right: max(20px, env(safe-area-inset-right, 0px)); }
+}
+
+/* Titles */
+h1, h2, h3 { font-family: var(--title); font-weight: 700; font-stretch: 94%; color: var(--ink); margin: 0; text-wrap: balance; }
+h1 { font-size: var(--size-h1); line-height: 1.07; letter-spacing: -0.02em; }
+h1 .accent { color: var(--accent); }
+h2 { font-size: var(--size-h2); line-height: 1.25; letter-spacing: -0.01em; }
+h3 { font-size: var(--size-large); line-height: 1.33; }
+
+/* Header */
+.hero { padding-block: 80px 40px; display: grid; gap: 24px; }
+.deck { font-size: var(--size-large); line-height: 1.5; margin: 0; }
+.meta { display: flex; flex-wrap: wrap; gap: 4px 24px; font-size: var(--size-small); color: var(--dim); margin: 0; }
+
+.contents { border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); display: flex; flex-wrap: wrap; gap: 0 4px; padding-block: 4px; }
+.contents a { font-size: var(--size-small); color: var(--body); text-decoration: none; padding: 12px; min-height: 44px; display: inline-flex; align-items: center; }
+.contents a:first-child { padding-left: 0; }
+.contents a:hover { color: var(--ink); text-decoration: underline; text-decoration-color: var(--accent); }
+
+/* Sections: separated by space only */
+section { padding-block: 48px; display: grid; grid-template-columns: minmax(0, 1fr); gap: 24px; scroll-margin-top: 16px; min-width: 0; }
+section > h2 { margin-bottom: 4px; }
+p, ul, ol { margin: 0; }
+ul, ol { padding-left: 24px; }
+li + li { margin-top: 8px; }
+li::marker { color: var(--dim); }
+.quiet { font-size: var(--size-small); color: var(--dim); }
+.success { color: var(--teal); }
+
+/* Steps: labeled rows with inner rules only */
+.rows { display: grid; border-top: 1px solid var(--line); }
+.row { display: grid; grid-template-columns: 96px minmax(0, 1fr); gap: 8px 24px; padding-block: 24px; border-bottom: 1px solid var(--line); }
+.row:last-child { border-bottom: 0; }
+.row > .step { font: 400 var(--size-small)/2 var(--mono); color: var(--accent); }
+.row > div { display: grid; gap: 4px; }
+.rows.plain .row { grid-template-columns: minmax(0, 1fr); }
+
+/* Parallel items */
+.grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 32px; }
+.grid.three { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.grid > div { display: grid; gap: 8px; align-content: start; }
+
+/* Code */
+code { font: 400 var(--size-small)/1.5 var(--mono); color: var(--code); background: var(--surface-2); padding: 2px 6px; overflow-wrap: anywhere; }
+pre { margin: 0; padding: 20px 24px; background: var(--surface); border: 1px solid var(--line); border-left: 2px solid var(--accent); overflow-x: auto; font: 400 var(--size-small)/1.75 var(--mono); color: var(--ink); }
+pre code { font: inherit; color: inherit; background: none; padding: 0; white-space: pre; overflow-wrap: normal; }
+.k { color: var(--accent); }
+.s { color: var(--teal); }
+.c { color: var(--faint); }
+
+/* Tables */
+.table-scroll { overflow-x: auto; border-top: 1px solid var(--line); }
+table { border-collapse: collapse; width: 100%; font-size: var(--size-small); line-height: 1.5; }
+th, td { text-align: left; vertical-align: top; padding: 12px 16px 12px 0; border-bottom: 1px solid var(--line); }
+tr:last-child td { border-bottom: 0; }
+th { font: 400 var(--size-small)/1.5 var(--mono); color: var(--dim); }
+td:first-child { color: var(--ink); }
+
+/* Diagrams */
+figure { margin: 0; display: grid; gap: 12px; min-width: 0; }
+.diagram { overflow-x: auto; background: var(--surface); border: 1px solid var(--line); padding: 24px; }
+.diagram svg { display: block; width: 100%; min-width: 760px; height: auto; }
+figcaption { font-size: var(--size-small); line-height: 1.5; color: var(--dim); }
+.d-box { fill: var(--surface-2); stroke: var(--line); stroke-width: 1.2; }
+.d-box.key { stroke: color-mix(in srgb, var(--accent) 70%, var(--line)); }
+.d-box.ok { stroke: color-mix(in srgb, var(--teal) 70%, var(--line)); }
+.d-title { fill: var(--ink); font: 700 16px var(--font); }
+.d-label { fill: var(--dim); font: 400 12px var(--mono); }
+.d-edge { stroke: var(--accent); stroke-width: 1.6; fill: none; }
+.d-edge.back { stroke: var(--teal); }
+.d-edge.dash { stroke: var(--faint); stroke-dasharray: 5 5; }
+.d-head { fill: var(--accent); }
+.d-head.back { fill: var(--teal); }
+.d-head.dash { fill: var(--dim); }
+
+/* Disclosures */
+details { display: grid; }
+summary { display: flex; align-items: center; gap: 12px; min-height: 44px; list-style: none; cursor: pointer; font-size: var(--size-small); font-weight: 700; color: var(--ink); }
+summary::-webkit-details-marker { display: none; }
+summary::before { content: "+"; width: 16px; text-align: center; color: var(--accent); font: 400 var(--size-large)/1 var(--font); }
+details[open] > summary::before { content: "−"; }
+.problem > summary { color: var(--dim); font-weight: 400; }
+.inset { margin-top: 8px; padding: 16px 20px; background: var(--surface); border-left: 2px solid var(--accent); display: grid; gap: 12px; }
+.evidence { padding-top: 8px; color: var(--body); display: grid; gap: 12px; }
+.source-index { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px 32px; padding-left: 24px; font-size: var(--size-small); }
+
+footer { padding-block: 8px 64px; font-size: var(--size-small); color: var(--faint); display: flex; flex-wrap: wrap; gap: 4px 20px; }
+footer a { color: var(--dim); }
+
+@media (max-width: 680px) {
+  :root { --size-h1: 40px; --size-h2: 28px; --size-stat: 32px; }
+  .hero { padding-block: 48px 32px; gap: 20px; }
+  .contents { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0; }
+  .contents a, .contents a:first-child { padding: 12px 0; }
+  section { padding-block: 32px; gap: 20px; }
+  section > h2 { margin-bottom: 0; }
+  .row { grid-template-columns: minmax(0, 1fr); gap: 4px; padding-block: 16px 20px; }
+  .row > .step { line-height: 1.5; }
+  .grid, .grid.three, .source-index { grid-template-columns: minmax(0, 1fr); gap: 24px; }
+  .diagram { padding: 16px; }
+  pre { padding: 16px; }
+}
+@media print {
+  :root { color-scheme: light; --bg: #fff; --surface: #f2f4f7; --surface-2: #e8ebf0; --line: #d0d5dc; --ink: #0a0b0d; --body: #1d2128; --dim: #4b525d; --faint: #6b717b; --accent: #1f5fa8; --teal: #1d6b5f; --code: #1d2128; }
+  .page { padding: 0; max-width: none; }
+  details::details-content { content-visibility: visible; }
+  details:not([open]) > :not(summary) { display: block; }
+  pre, pre code { white-space: pre-wrap; overflow-wrap: anywhere; }
+}
+
+.contents a{padding-inline:0 24px}
+.toggle{display:flex;flex-wrap:wrap;gap:4px 24px;font-size:var(--size-small);margin:0}
+.toggle a,.pager a{min-height:44px;display:inline-flex;align-items:center}
+.toggle strong{min-height:44px;display:inline-flex;align-items:center}
+.shot{display:grid;grid-template-columns:minmax(0,320px) minmax(0,1fr);gap:24px 32px;align-items:start}
+.shot .pic{position:relative;border:1px solid var(--line);line-height:0}
+.shot .pic img{width:100%;height:auto;display:block}
+.shot .mk{position:absolute;transform:translate(-50%,-50%);width:24px;height:24px;border-radius:50%;background:#0a0b0d;color:#e6e9ee;border:2px solid #7ab1ec;font:700 12px/20px var(--font);text-align:center}
+.shot ol{list-style:none;padding:0;font-size:var(--size-small);line-height:1.5}
+.shot ol li{display:grid;grid-template-columns:28px minmax(0,1fr);gap:12px}
+.shot ol b{font-weight:700;color:var(--accent)}
+.shot .side{display:grid;gap:16px;min-width:0}
+.api{border-top:1px solid var(--line);padding-top:24px;display:grid;gap:12px;min-width:0}
+.api h3{font:400 var(--size-small)/1.5 var(--mono);color:var(--ink);overflow-wrap:anywhere;font-stretch:normal}
+.api h3 em{color:var(--accent)}
+dl{margin:0;display:grid;grid-template-columns:120px minmax(0,1fr);gap:8px 20px;font-size:var(--size-small);line-height:1.5}
+dt{color:var(--dim)}dd{margin:0;min-width:0}
+.qa{display:grid;border-top:1px solid var(--line)}
+.qa>div{padding-block:20px;border-bottom:1px solid var(--line);display:grid;gap:8px}.qa>div:last-child{border-bottom:0}
+.qa h3{font-size:20px;line-height:1.4}
+.pager{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px 24px;padding-block:24px;font-size:var(--size-small)}
+td{min-width:120px}td code{font-size:16px}
+section>h3{margin-top:16px}
+.st{white-space:nowrap;font-weight:700}.st.ok{color:var(--teal)}.st.part{color:var(--accent)}.st.no{color:var(--dim)}
+@media(max-width:680px){.contents a{padding-inline:0 8px}.shot{grid-template-columns:minmax(0,1fr)}.shot .pic{max-width:320px}dl{grid-template-columns:minmax(0,1fr);gap:4px}dd{margin-bottom:8px}}
+</style></head><body><main class="page"><header class="hero"><h1>Profile</h1><p class="deck">Own page: identity, attendance, requests, language, help, sign-out. Also returns, complaints, battery, location reports.</p><p class="toggle"><strong>Short version</strong><a href="../full/15-profile.html">Full version</a><a href="../index.html">All modules</a></p></header><nav class="contents" aria-label="Sections"><a href="#what-it-is">What it is</a><a href="#built-or-not-built">Built or not built</a><a href="#normal-flow">Normal flow</a><a href="#screens">Screens</a><a href="#returns-to-pick-up">Returns to pick up</a><a href="#complaints">Complaints</a><a href="#battery-replacement">Battery replacement</a><a href="#location-reports">Location reports</a><a href="#other-states">Other states</a><a href="#backend-apis">Backend APIs</a><a href="#database-tables">Database tables</a><a href="#outside-services">Outside services</a><a href="#decisions-and-reasons">Decisions and reasons</a><a href="#known-gaps">Known gaps</a><a href="#files">Files</a><a href="#questions-you-may-be-asked">Questions you may be asked</a></nav><section id="what-it-is"><h2>What it is</h2><p>Opens from Home photo. Everything except daily selling: requests, settings, details.</p><p>Business: one place to see answers to requests (inference).</p></section><section id="built-or-not-built"><h2>Built or not built</h2><div class="table-scroll" tabindex="0"><table><thead><tr><th>Part</th><th>State</th><th>Note</th></tr></thead><tbody><tr><td>Profile (15A)</td><td><span class="st ok">Built</span></td><td></td></tr><tr><td>"Leave" row (3C)</td><td><span class="st no">Not built</span></td><td>Leave only on Home (<a href="03-starting-the-day.html">page 3</a>)</td></tr><tr><td>Parts request (15B)</td><td><span class="st no">Not built</span></td><td>#108; server route exists</td></tr><tr><td>Battery (15C)</td><td><span class="st ok">Built</span></td><td>Server setting needed</td></tr><tr><td>Returns (15D)</td><td><span class="st ok">Built</span></td><td></td></tr><tr><td>Complaints</td><td><span class="st ok">Built</span></td><td></td></tr><tr><td>Location reports (15L)</td><td><span class="st ok">Built</span></td><td></td></tr><tr><td>Language, help</td><td><span class="st ok">Built</span></td><td></td></tr></tbody></table></div></section><section id="normal-flow"><h2>Normal flow</h2><div class="rows"><div class="row"><div class="step">Step 1</div><div><h3>Open Profile</h3><p>Photo on Home.</p></div></div><div class="row"><div class="step">Step 2</div><div><h3>Check the day</h3><p>Times, duty.</p></div></div><div class="row"><div class="step">Step 3</div><div><h3>Open a request</h3><p>Rows with open counts.</p></div></div><div class="row"><div class="step">Step 4</div><div><h3>Send a new one</h3><p>Button at bottom.</p></div></div><div class="row"><div class="step">Step 5</div><div><h3>Sign out</h3><p>See <a href="02-sign-in.html">page 2</a>.</p></div></div></div></section><section id="screens"><h2>Screens</h2><figure class="shot"><div class="pic"><img src="../images/profile.png" width="540" height="1200" loading="lazy" alt="Profile page before check-in"><span class="mk" style="left:96%;top:20%">1</span><span class="mk" style="left:27%;top:42.6%">2</span><span class="mk" style="left:73%;top:42.6%">3</span><span class="mk" style="left:96%;top:58.5%">4</span><span class="mk" style="left:96%;top:69%">5</span><span class="mk" style="left:96%;top:85%">6</span><span class="mk" style="left:96%;top:92%">7</span></div><div class="side"><ol><li><b>1</b><span><strong>Photo and name.</strong></span></li><li><b>2</b><span><strong>Check-in.</strong> Time, place.</span></li><li><b>3</b><span><strong>Check-out.</strong> + duty time.</span></li><li><b>4</b><span><strong>Selfie Check-in.</strong> Later "Check out for today" (<a href="14-end-of-day.html">page 14</a>).</span></li><li><b>5</b><span><strong>Your targets.</strong> Page 12.</span></li><li><b>6</b><span><strong>Location reports.</strong></span></li><li><b>7</b><span><strong>Battery replacement.</strong> Hidden if off.</span></li></ol><figcaption>Demo app. Face blurred, no cohort.</figcaption></div></figure><div class="table-scroll" tabindex="0"><table><thead><tr><th>Row</th><th>What it does</th></tr></thead><tbody><tr><td>App language</td><td>8 languages, saved on server</td></tr><tr><td>Help and support</td><td>Team numbers; tap copies</td></tr><tr><td>POC ID, mobile, store, cluster</td><td>Read only</td></tr><tr><td>Reporting to</td><td>CM</td></tr><tr><td>Mechanics assigned</td><td>Number of garages</td></tr><tr><td>With Partnr since</td><td>Start date</td></tr></tbody></table></div></section><section id="returns-to-pick-up"><h2>Returns to pick up</h2><p>Approved return → SE fetches goods.</p><figure class="shot"><div class="pic"><img src="../images/returns.png" width="540" height="1200" loading="lazy" alt="Pending returns"><span class="mk" style="left:28%;top:12.1%">1</span><span class="mk" style="left:73%;top:12.1%">2</span><span class="mk" style="left:83%;top:18.6%">3</span><span class="mk" style="left:96%;top:32%">4</span><span class="mk" style="left:35%;top:35.1%">5</span><span class="mk" style="left:96%;top:42%">6</span></div><div class="side"><ol><li><b>1</b><span><strong>Pending.</strong> Approved + waiting.</span></li><li><b>2</b><span><strong>Returned.</strong> Collected.</span></li><li><b>3</b><span><strong>State.</strong></span></li><li><b>4</b><span><strong>Items and number of pieces.</strong></span></li><li><b>5</b><span><strong>Reason.</strong></span></li><li><b>6</b><span><strong>Mark as returned.</strong> Item check.</span></li></ol><figcaption>Demo app.</figcaption></div></figure><ul><li>Tick each item; position saved (≤ 50 m accuracy).</li><li>Refused: <code>already_collected</code>, <code>not_approved</code>, <code>return_rejected</code>, <code>items_missing</code>.</li><li>Request starts on order (<a href="10-orders-tracking.html">page 10</a>).</li></ul></section><section id="complaints"><h2>Complaints</h2><p>Type + garage + optional order + text.</p><ul><li>6 types.</li><li>Submitted → In progress → Resolved + answer.</li><li>Also order (<a href="10-orders-tracking.html">page 10</a>) and visit (<a href="06-visits.html">page 6</a>) problems.</li><li>State changed in Django admin; SE gets message.</li></ul></section><section id="battery-replacement"><h2>Battery replacement</h2><p>Bad battery under warranty: details + 2 photos.</p><figure class="shot"><div class="pic"><img src="../images/battery-new.png" width="540" height="1200" loading="lazy" alt="New battery request"><span class="mk" style="left:96%;top:15%">1</span><span class="mk" style="left:96%;top:25%">2</span><span class="mk" style="left:96%;top:34.5%">3</span><span class="mk" style="left:96%;top:44%">4</span><span class="mk" style="left:96%;top:56%">5</span><span class="mk" style="left:96%;top:72%">6</span><span class="mk" style="left:96%;top:86%">7</span></div><div class="side"><ol><li><b>1</b><span><strong>Who decides.</strong> Supply chain, not CM.</span></li><li><b>2</b><span><strong>Mechanic.</strong></span></li><li><b>3</b><span><strong>Brand and model.</strong></span></li><li><b>4</b><span><strong>Serial number.</strong> For warranty.</span></li><li><b>5</b><span><strong>Age.</strong> 4 choices.</span></li><li><b>6</b><span><strong>Problem.</strong> 4 problems.</span></li><li><b>7</b><span><strong>Two photos.</strong> Battery + card.</span></li></ol><figcaption>Demo app. "FE:" = stand-in.</figcaption></div></figure><ul><li>Submitted, In review, Approved, Replaced, Rejected.</li><li>Needs build switch <code>battery</code> + server <code>is_battery_replacement_enabled</code> (default off).</li><li>Backend can schedule pickup.</li></ul></section><section id="location-reports"><h2>Location reports</h2><p>List of reports; sending: <a href="05-beat-plan.html">page 5</a>.</p><figure class="shot"><div class="pic"><img src="../images/location-reports.png" width="540" height="1200" loading="lazy" alt="Location reports without entries"><span class="mk" style="left:96%;top:19%">1</span><span class="mk" style="left:96%;top:93.5%">2</span></div><div class="side"><ol><li><b>1</b><span><strong>Empty list.</strong></span></li><li><b>2</b><span><strong>Report wrong location.</strong> Any own garage.</span></li></ol><figcaption>Demo app.</figcaption></div></figure><div class="table-scroll" tabindex="0"><table><thead><tr><th>State</th><th>Meaning</th></tr></thead><tbody><tr><td>With your CM</td><td>Waiting; no visit</td></tr><tr><td>Location fixed</td><td>New pin used</td></tr><tr><td>Not changed</td><td>Not agreed + reply</td></tr><tr><td>Not sent</td><td>On phone or refused</td></tr></tbody></table></div></section><section id="other-states"><h2>Other states</h2><div class="table-scroll" tabindex="0"><table><thead><tr><th>State</th><th>What the SE sees</th></tr></thead><tbody><tr><td>Offline</td><td>Saved lists; new requests need internet</td></tr><tr><td>Nothing sent yet</td><td>Empty text + button</td></tr><tr><td>Leave, day off</td><td>Says so; no check-in</td></tr><tr><td>Unsent at sign-out</td><td>Sheet (<a href="02-sign-in.html">page 2</a>)</td></tr></tbody></table></div></section><section id="backend-apis"><h2>Backend APIs</h2><figure><div class="diagram"><svg viewBox="0 0 800 410" role="img" aria-label="Life of a complaint"><defs><marker id="a26" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="11" refX="11" refY="5.5" orient="auto"><path class="d-head" d="M0 0L11 5.5L0 11Z"/></marker><marker id="b26" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="11" refX="11" refY="5.5" orient="auto"><path class="d-head back" d="M0 0L11 5.5L0 11Z"/></marker></defs><path class="d-edge dash" d="M100 56V410"/><rect class="d-box key" x="16" y="12" width="168" height="44"/><text class="d-title" x="100" y="40" text-anchor="middle">SE</text><path class="d-edge dash" d="M300 56V410"/><rect class="d-box key" x="216" y="12" width="168" height="44"/><text class="d-title" x="300" y="40" text-anchor="middle">App</text><path class="d-edge dash" d="M500 56V410"/><rect class="d-box key" x="416" y="12" width="168" height="44"/><text class="d-title" x="500" y="40" text-anchor="middle">Django server</text><path class="d-edge dash" d="M700 56V410"/><rect class="d-box key" x="616" y="12" width="168" height="44"/><text class="d-title" x="700" y="40" text-anchor="middle">Support team</text><text class="d-label" x="200" y="92" text-anchor="middle">type, garage, text</text><path class="d-edge" d="M100 102H300" marker-end="url(#a26)"/><text class="d-label" x="400" y="132" text-anchor="middle">POST</text><text class="d-label" x="400" y="148" text-anchor="middle">/salesapp/v2/complaints/</text><path class="d-edge" d="M300 158H500" marker-end="url(#a26)"/><rect class="d-box" x="406" y="180" width="188" height="48"/><text class="d-label" x="500" y="200" text-anchor="middle">ticket and first event</text><text class="d-label" x="500" y="216" text-anchor="middle">saved</text><text class="d-label" x="400" y="256" text-anchor="middle">reference number</text><path class="d-edge back" d="M500 266H300" marker-end="url(#b26)"/><text class="d-label" x="600" y="296" text-anchor="middle">changes the state in</text><text class="d-label" x="600" y="312" text-anchor="middle">Django admin</text><path class="d-edge back" d="M700 322H500" marker-end="url(#b26)"/><text class="d-label" x="400" y="352" text-anchor="middle">message in the inbox,</text><text class="d-label" x="400" y="368" text-anchor="middle">with a push</text><path class="d-edge back" d="M500 378H300" marker-end="url(#b26)"/></svg></div><figcaption>Life of a complaint</figcaption></figure><div class="api"><h3><em>GET</em> /salesapp/user</h3><p>Name, photo, details, help.</p><dl><dt>App sends</dt><dd>–</dd><dt>Server answers</dt><dd>Details, <code>cohort</code>, <code>help</code></dd><dt>App code</dt><dd><code>data/profile/</code></dd><dt>Backend code</dt><dd><code>salesapp/services/se_profile_page.py</code></dd><dt>Freshness</dt><dd>standard</dd><dt>Operation id</dt><dd><code>auth.getProfile</code></dd></dl></div><div class="api"><h3><em>PATCH</em> /salesapp/v2/settings/</h3><p>Save language.</p><dl><dt>App sends</dt><dd><code>language</code></dd><dt>Server answers</dt><dd>Settings</dd><dt>App code</dt><dd><code>data/language/language-saver.ts</code></dd><dt>Backend code</dt><dd><code>salesapp/v2/app_settings.py</code></dd><dt>Freshness</dt><dd>Retried</dd><dt>Operation id</dt><dd><code>settings.update</code></dd></dl></div><div class="api"><h3><em>GET</em> /salesapp/v2/returns/</h3><p>Returns.</p><dl><dt>App sends</dt><dd><code>tab</code>, page</dd><dt>Server answers</dt><dd>Items, reason, state</dd><dt>App code</dt><dd><code>data/returns/</code></dd><dt>Backend code</dt><dd><code>salesapp/services/returns.py</code></dd><dt>Freshness</dt><dd>live, always checked</dd><dt>Operation id</dt><dd><code>returns.listMine</code></dd></dl></div><div class="api"><h3><em>POST</em> /salesapp/v2/returns/{id}/collect/</h3><p>Collect.</p><dl><dt>App sends</dt><dd>Items, position, key</dd><dt>Server answers</dt><dd>Return</dd><dt>App code</dt><dd><code>data/returns/</code></dd><dt>Backend code</dt><dd><code>salesapp/services/returns.py</code></dd><dt>Freshness</dt><dd>Never cached</dd><dt>Operation id</dt><dd><code>returns.collect</code></dd></dl></div><div class="api"><h3><em>GET</em> /salesapp/v2/complaints/</h3><p>Complaints.</p><dl><dt>App sends</dt><dd>Page</dd><dt>Server answers</dt><dd>Type, garage, state, answer</dd><dt>App code</dt><dd><code>data/complaints/</code></dd><dt>Backend code</dt><dd><code>salesapp/services/complaints.py</code></dd><dt>Freshness</dt><dd>live, always checked</dd><dt>Operation id</dt><dd><code>complaints.list</code></dd></dl></div><div class="api"><h3><em>POST</em> /salesapp/v2/complaints/</h3><p>New.</p><dl><dt>App sends</dt><dd>Type, mechanic, order, details, key</dd><dt>Server answers</dt><dd>Reference</dd><dt>App code</dt><dd><code>data/complaints/</code></dd><dt>Backend code</dt><dd><code>salesapp/services/complaints.py</code></dd><dt>Freshness</dt><dd>Never cached</dd><dt>Operation id</dt><dd><code>complaints.create</code></dd></dl></div><div class="api"><h3><em>GET</em> /order-return/battery-replacement/requests/</h3><p>Battery requests.</p><dl><dt>App sends</dt><dd>Page</dd><dt>Server answers</dt><dd>Mechanic, serial, problem, state</dd><dt>App code</dt><dd><code>data/battery-replacements/</code></dd><dt>Backend code</dt><dd><code>order_return/services/replacement_request_service.py</code></dd><dt>Freshness</dt><dd>live, always checked</dd><dt>Operation id</dt><dd><code>requests.listBatteryReplacements</code></dd></dl></div><div class="api"><h3><em>POST</em> /order-return/battery-replacement/requests/</h3><p>New.</p><dl><dt>App sends</dt><dd>Mechanic, brand, model, serial, age, problem, photos</dd><dt>Server answers</dt><dd>Reference</dd><dt>App code</dt><dd><code>data/battery-replacements/</code></dd><dt>Backend code</dt><dd><code>order_return/services/replacement_request_service.py</code></dd><dt>Freshness</dt><dd>Never cached</dd><dt>Operation id</dt><dd><code>requests.createBatteryReplacement</code></dd></dl></div><div class="api"><h3><em>GET</em> /salesapp/v2/location-fix/</h3><p>Location reports.</p><dl><dt>App sends</dt><dd>Page</dd><dt>Server answers</dt><dd>State, distance, photo, reply</dd><dt>App code</dt><dd><code>data/visits/location-reports.ts</code></dd><dt>Backend code</dt><dd><code>salesapp/services/location_fix.py</code></dd><dt>Freshness</dt><dd>live, always checked</dd><dt>Operation id</dt><dd><code>visits.listLocationFixes</code></dd></dl></div><div class="api"><h3><em>POST</em> /catalog/part-requests/</h3><p>Parts request. <strong>Not used yet</strong> (#108).</p><dl><dt>App sends</dt><dd>Part, bike, mechanic</dd><dt>Server answers</dt><dd>Request</dd><dt>App code</dt><dd>Not used</dd><dt>Backend code</dt><dd><code>catalog/repositories/part_request_repository.py</code></dd><dt>Freshness</dt><dd>–</dd><dt>Operation id</dt><dd><code>requests.createPartRequest</code></dd></dl></div></section><section id="database-tables"><h2>Database tables</h2><div class="table-scroll" tabindex="0"><table><thead><tr><th>Table</th><th>Model and file</th><th>Key columns</th><th>Used for</th></tr></thead><tbody><tr><td><code>salesapp_se_profile</code></td><td><code>SEProfile</code>, <code>salesapp/models/se_profile.py</code></td><td><code>language</code></td><td>Language</td></tr><tr><td><code>catalog_user</code></td><td><code>User</code>, <code>ums/models/catalog_user.py</code></td><td>Name, phone</td><td>Identity</td></tr><tr><td><code>st_org_member</code></td><td><code>salestrack/models/org.py</code></td><td>Cluster, manager</td><td>Reporting to</td></tr><tr><td><code>st_poc_cohort</code></td><td><code>PocCohort</code></td><td><code>cohort</code></td><td>Colour cohort</td></tr><tr><td><code>salesapp_ticket</code>, <code>salesapp_ticket_event</code></td><td><code>salesapp/models/ticket.py</code></td><td><code>source</code>, <code>reason</code>, <code>status</code>, <code>resolution_note</code></td><td>Complaints</td></tr><tr><td><code>return_requests</code>, <code>return_request_items</code></td><td><code>order_return/models/</code></td><td>Status, reason, <code>meta_data</code></td><td>Returns, batteries</td></tr><tr><td><code>salesapp_return_collection</code></td><td><code>ReturnCollection</code>, <code>salesapp/models/return_collection.py</code></td><td><code>return_request</code>, <code>latitude</code>, <code>longitude</code></td><td>Who, where</td></tr><tr><td><code>salesapp_location_fix</code></td><td><code>LocationFix</code>, <code>salesapp/models/location_fix.py</code></td><td><code>status</code>, <code>reviewed_by</code>, <code>review_note</code></td><td>Location reports</td></tr><tr><td><code>part_request</code></td><td><code>PartRequest</code>, <code>catalog/models/part_request.py</code></td><td><code>status</code></td><td>Parts requests, later</td></tr></tbody></table></div></section><section id="outside-services"><h2>Outside services</h2><div class="table-scroll" tabindex="0"><table><thead><tr><th>Service</th><th>For what</th><th>When down</th></tr></thead><tbody><tr><td>Amazon S3</td><td>Battery (<code>return_requests</code>), location photos</td><td>Try again</td></tr><tr><td>Firebase</td><td>Complaint updates</td><td>List shows it</td></tr><tr><td>Delivery system (TMS)</td><td>Battery pickup</td><td>Not in app</td></tr></tbody></table></div></section><section id="decisions-and-reasons"><h2>Decisions and reasons</h2><div class="table-scroll" tabindex="0"><table><thead><tr><th>Decision</th><th>Reason</th><th>Source</th></tr></thead><tbody><tr><td>No CM for battery</td><td>Design; deeper reason not recorded</td><td><code>text/en/battery.ts</code></td></tr><tr><td>Server switches</td><td>Start when teams ready (inference)</td><td><code>data/settings/</code></td></tr><tr><td>Help copies number</td><td>"Each team's number to copy"</td><td>Issue #192</td></tr><tr><td>One complaints table</td><td>One list, one queue (inference)</td><td><code>salesapp/services/complaints.py</code></td></tr><tr><td>Position at collection</td><td>Proof (inference)</td><td><code>salesapp/services/returns.py</code></td></tr></tbody></table></div></section><section id="known-gaps"><h2>Known gaps</h2><ul><li>Language never read back (#386).</li><li>No Leave row.</li><li>No photo in complaint form.</li><li>No edit of photo, number.</li><li>Answers only in Django admin.</li></ul></section><section id="files"><h2>Files</h2><div class="table-scroll" tabindex="0"><table><thead><tr><th>Area</th><th>Frontend</th><th>Backend</th></tr></thead><tbody><tr><td>Profile</td><td><code>features/profile/</code>, <code>app/profile.tsx</code></td><td><code>salesapp/services/se_profile_page.py</code></td></tr><tr><td>Returns</td><td><code>features/returns/</code>, <code>data/returns/</code>, <code>app/requests/returns.tsx</code></td><td><code>salesapp/v2/returns.py</code>, <code>salesapp/services/returns.py</code></td></tr><tr><td>Complaints</td><td><code>features/complaints/</code>, <code>data/complaints/</code>, <code>app/requests/complaints.tsx</code></td><td><code>salesapp/v2/complaints.py</code>, <code>salesapp/services/complaints.py</code></td></tr><tr><td>Battery</td><td><code>features/battery-replacements/</code>, <code>data/battery-replacements/</code>, <code>app/requests/battery/</code></td><td><code>order_return/urls.py</code>, <code>order_return/services/replacement_request_service.py</code></td></tr><tr><td>Location reports</td><td><code>features/visits/location-report/</code>, <code>app/requests/location-reports.tsx</code></td><td><code>salesapp/services/location_fix.py</code></td></tr><tr><td>Language</td><td><code>data/language/</code>, <code>features/profile/language-sheet.tsx</code></td><td><code>salesapp/v2/app_settings.py</code></td></tr></tbody></table></div></section><section id="questions-you-may-be-asked"><h2>Questions you may be asked</h2><div class="qa"><div><h3>No battery row?</h3><p>Server setting off, or build switch off.</p></div><div><h3>Who handles complaints?</h3><p>Support, Django admin; no CM approval.</p></div><div><h3>Return vs battery?</h3><p>Return: goods from an order. Battery: warranty. Same table.</p></div><div><h3>Forgot to press?</h3><p>Stays Pending; press later; distance not checked.</p></div><div><h3>Wrong store or CM?</h3><p>Salestrack or admin.</p></div><div><h3>Cohort colour?</h3><p>Latest target group; pay rules use other names (<a href="11-targets-incentives.html">page 11</a>).</p></div><div><h3>Battery decision time?</h3><p>App: within a day; backend limits not compared.</p></div><div><h3>Ask for a missing part?</h3><p>Not yet (#108); use "Not in stock" (<a href="06-visits.html">page 6</a>).</p></div></div></section><nav class="pager" aria-label="Other modules"><a href="14-end-of-day.html">Previous: 14 End of day</a><span></span></nav><footer>Read from app <code>origin/main</code> c385fee5 and backend ecdfca25c (the version the demo runs). 1 January 2027.</footer></main></body></html>
