@@ -1,0 +1,630 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Things and Interactions: 20 variations</title><style>
+*{box-sizing:border-box;margin:0}
+:root{--ac:#4c8dff;--bar:#0b0c0e;--card:#17191d;--tx:#e6e7ea;--dim:#8d9098;--ln:#22242a;--sel:color-mix(in srgb,var(--ac) 20%,transparent);--vr-bg:#060708;--vr-panel:#17191d;--vr-line:#2b2e35;--vr-text:#e6e7ea;--vr-muted:#8d9098;color-scheme:dark}
+body{font:13px/1.4 -apple-system,BlinkMacSystemFont,system-ui,sans-serif;-webkit-font-smoothing:antialiased;background:#060708;color:var(--tx);padding:28px 20px}
+#list{display:grid;grid-template-columns:repeat(auto-fill,228px);gap:34px 26px;justify-content:center;max-width:1300px;margin:0 auto}
+.vr-head h3{font-size:15px!important;white-space:nowrap}.vr-head{gap:6px 10px!important}.vr-rate{flex-basis:100%!important}.vr-rate button{border-radius:5px;flex:1}
+.vr-group,.vr-empty{grid-column:1/-1}.vr-dock,.vr-modal{border-radius:10px;overflow:hidden}.vr-modal{overflow-y:auto}
+.p{color:var(--tx);width:228px;height:430px;background:var(--bar);border:1px solid var(--ln);display:flex;flex-direction:column;padding:12px 8px;position:relative;user-select:none;-webkit-user-select:none;overflow:hidden}
+.p button{font:inherit;color:inherit;background:none;border:0;border-radius:6px;display:flex;align-items:center;gap:9px;text-align:left;cursor:default;white-space:nowrap;min-width:0;padding:0;transition:background .12s,color .12s}
+.p :focus-visible{outline:2px solid var(--ac);outline-offset:-1px}
+.p svg{width:16px;height:16px;flex:none;fill:none;stroke:currentColor;stroke-width:1.4;stroke-linecap:round;stroke-linejoin:round}.p svg.car{width:12px;height:12px}
+.sc{flex:1;min-height:0;overflow-y:auto;scrollbar-width:none}
+.p .r{width:100%;min-height:29px;padding:3px 9px}.r>svg{color:var(--dim)}.p .r:hover{background:#ffffff0d}.p .r.on{background:var(--sel)}.p .r.on,.r.on>svg{color:var(--ac)}
+.n{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis}.p small{color:var(--dim);font-size:12px;font-weight:400}
+.cut{border-top:1px solid var(--ln);margin:8px 0}
+.se{padding:0 2px 8px;position:relative}.se input{font:inherit;color:inherit;background:#050607;border:1px solid var(--ln);border-radius:7px;height:31px;padding:0 10px;width:100%}.se input::placeholder{color:var(--dim)}
+.p .tt{font-size:15px;font-weight:600;height:30px;padding:0 9px;gap:6px}.p .tt:hover{background:#ffffff0d}.hd{display:flex;align-items:center;justify-content:space-between;padding:0 0 6px;position:relative}.hd b{font-size:15px;font-weight:600;padding-left:9px}
+.p .ln{height:26px;padding:0 9px;color:var(--dim);font-size:12px;gap:5px}.p .ln:hover{color:var(--tx);background:#ffffff0d}
+.pop{position:absolute;top:34px;left:0;right:0;background:var(--card);border:1px solid #343841;border-radius:10px;padding:5px;z-index:5;box-shadow:0 10px 30px #000a}.pop .r.tk,.pop .r.tk>svg{color:var(--ac)}
+/* 18 */.tok{display:flex;align-items:center;background:#050607;border:1px solid var(--ln);border-radius:7px;height:32px;padding:3px;margin:0 2px 8px;position:relative}.tok:focus-within{border-color:var(--ac)}.tok>button{height:24px;padding:0 6px 0 9px;gap:4px;background:#ffffff14;font-size:12px;border-radius:5px;flex:none}.tok>button:hover{background:#ffffff22}.tok input{font:inherit;color:inherit;border:0;background:none;outline:0!important;flex:1;min-width:0;padding:0 8px}.tok input::placeholder{color:var(--dim)}
+/* 19 */.cards{display:grid;grid-template-columns:1fr 1fr;gap:7px;padding:0 2px 10px}.cards button{display:grid;grid-template-columns:1fr auto;gap:9px 4px;padding:10px;background:#ffffff0a;border-radius:9px;color:var(--dim);font-size:12px}.cards button:hover{background:#ffffff14}.cards strong{font-size:17px;line-height:1;color:var(--tx);font-weight:600}.cards span{grid-column:1/-1}.cards .on,.cards .on:hover{background:var(--sel);color:var(--ac)}.cards .on strong{color:var(--ac)}
+/* 20 */.bb{display:grid;grid-template-columns:1fr 1fr;margin:8px -8px -12px;border-top:1px solid var(--ln);background:#070809}.bb button{flex-direction:column;justify-content:center;gap:3px;height:52px;font-size:11px;color:var(--dim);border-radius:0}.bb svg{width:19px;height:19px}.bb button:hover{color:var(--tx)}.bb .on,.bb .on:hover{color:var(--ac)}
+/* 21 */.st{display:flex;align-items:center;padding:0 2px 7px}.st b{flex:1;text-align:center;font-size:14px;font-weight:600}.st button{width:28px;height:28px;justify-content:center;color:var(--dim)}.st button:hover{background:#ffffff12;color:var(--tx)}
+/* 22 */.sl{display:flex;gap:8px;padding:2px 9px 9px;font-size:14px;color:#454850}.sl button{color:var(--dim);border-radius:3px}.sl button:hover{color:var(--tx)}.sl .on,.sl .on:hover{color:var(--ac)}
+/* 23 */.dr{margin:0 -8px -12px;background:var(--card);border-top:1px solid #30333b;border-radius:12px 12px 0 0;display:flex;flex-direction:column;min-height:0;height:42px;transition:none;padding:0 8px;flex:none}.dr.op{height:290px}.dr>button{height:41px;flex:none;padding:0 9px;font-weight:600}.dr>button small{margin-left:auto}
+/* 24 */.p .bg{width:100%;height:58px;padding:0 12px;gap:12px;background:#ffffff0a;border-radius:9px;margin-bottom:7px;font-weight:600}.p .bg:hover{background:#ffffff14}.bg svg{color:var(--ac)}.bg svg.car{color:var(--dim)}
+/* 25 */.p.v25{flex-direction:row;padding:0}.vt{width:32px;flex:none;border-right:1px solid var(--ln);background:#070809;display:flex;flex-direction:column;position:relative}.p .vt button{writing-mode:vertical-rl;rotate:180deg;width:31px;height:112px;justify-content:center;font-size:12px;color:var(--dim);border-radius:0}.vt button:hover{color:var(--tx)}.p .vt .on,.p .vt .on:hover{color:var(--ac)}.vt i{position:absolute;right:-1px;width:2px;height:112px;background:var(--ac)}.col{flex:1;min-width:0;display:flex;flex-direction:column;padding:12px 6px}
+/* 26 */.br{display:flex;gap:3px;padding:1px 4px 8px;font:12px/1.4 ui-monospace,Menlo,monospace}.br button{height:25px;padding:0 3px;color:var(--dim);gap:0;border-radius:4px}.br button:before,.br button:after{content:"[";opacity:0;color:var(--ac);transition:opacity .12s,translate .12s;translate:3px 0}.br button:after{content:"]";translate:-3px 0}.br button:hover{color:var(--tx)}.br .on,.br .on:hover{color:var(--tx)}.br .on:before,.br .on:after{opacity:1;translate:none}
+/* 27 */.ra{display:flex;gap:16px;padding:3px 9px 10px}.ra button{gap:7px;color:var(--dim)}.ra button:hover{color:var(--tx)}.ra .on{color:var(--tx)}.ra i{width:14px;height:14px;border-radius:50%;border:1.5px solid #565a64;flex:none}.ra .on i{border:4.5px solid var(--ac)}
+/* 28 */.sw{display:flex;align-items:center;gap:9px;padding:2px 9px 10px}.sw button{color:var(--dim)}.sw .on{color:var(--tx)}.sw .k{width:34px;height:19px;border-radius:10px;background:var(--ac);padding:0 2px}.sw .k i{width:15px;height:15px;border-radius:50%;background:#fff}.sw .k.b{justify-content:flex-end}
+/* 29 */.vw{display:flex;gap:2px}.vw button{width:30px;height:28px;justify-content:center;color:var(--dim)}.vw button:hover{background:#ffffff12;color:var(--tx)}.vw .on,.vw .on:hover{color:var(--ac);background:var(--sel)}
+/* 30 */.ch{display:flex;gap:5px;padding:0 2px 9px}.ch button{height:24px;padding:0 9px;font-size:12px;border:1px solid #30333b;border-radius:12px;color:var(--dim)}.ch button:hover{color:var(--tx);border-color:#4a4e58}.ch .on,.ch .on:hover{border-color:var(--ac);color:var(--ac)}
+/* 31 */.cap{font-size:12px;color:var(--dim);padding:0 9px 5px;display:flex;justify-content:space-between}.p .gr{height:15px;flex:none;cursor:row-resize;justify-content:center;border-radius:0;width:100%;position:relative}.gr:before{content:"";position:absolute;left:0;right:0;top:7px;border-top:1px solid var(--ln)}.gr i{width:30px;height:4px;border-radius:2px;background:#3a3e47;z-index:1;transition:background .12s}.gr:hover i,.gr:focus-visible i{background:var(--ac)}
+/* 32 */.ne{display:flex;align-items:center}.ne .ex{width:22px;height:29px;justify-content:center;color:var(--dim);flex:none}.ne .ex:hover{color:var(--tx)}.ne .ex:disabled{visibility:hidden}.ne .r{padding-left:5px}.kd{margin-left:11px;border-left:1px solid #2b2e35;padding-left:8px}.kd .r{min-height:27px;font-size:12.5px}
+/* 33 */.mx .r small{font-size:11px}
+/* 34 */.wd{height:34px;position:relative;overflow:hidden;margin:0 0 5px;mask-image:linear-gradient(90deg,#000 78%,transparent)}.wd div{display:flex;gap:15px;align-items:baseline;padding-left:9px;position:absolute}.wd button{font-size:23px;font-weight:600;letter-spacing:-.02em;color:#4b4e57;line-height:32px;border-radius:3px}.wd button:hover{color:var(--dim)}.wd .on,.wd .on:hover{color:var(--tx)}.wd .b{left:-46px}.wd:has(.b){mask-image:linear-gradient(90deg,transparent,#000 46px)}
+/* 35 */.lb2{position:relative;border-left:2px solid var(--ln);margin:2px 9px 12px}.lb2 button{height:27px;padding:0 12px;width:100%;color:var(--dim)}.lb2 button:hover{color:var(--tx)}.lb2 .on,.lb2 .on:hover{color:var(--ac)}.lb2 i{position:absolute;left:-2px;width:2px;height:27px;background:var(--ac)}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style></head><body><main id="list"></main><script>
+const P={both:'M7.600 5a2.300 2.300 0 1 1-4.600 0 2.300 2.300 0 0 1 4.600 0M1.400 13.400a3.900 3.900 0 0 1 7.800 0M10 3a2.300 2.300 0 0 1 0 4.200M11.400 9.800a3.900 3.900 0 0 1 3.200 3.600',tune:'M2 4.800h6.200M12 4.800h2M12 4.800a1.900 1.900 0 1 1-3.800 0 1.900 1.900 0 0 1 3.800 0M2 11.200h2M7.800 11.200H14M7.800 11.200a1.900 1.900 0 1 1-3.800 0 1.900 1.900 0 0 1 3.800 0',left:'M9.800 4.200L6 8l3.800 3.800',games:'M2 2h5v5H2zM9 2h5v5H9zM2 9h5v5H2zM9 9h5v5H9z',clock:'M14 8A6 6 0 1 1 2 8a6 6 0 0 1 12 0M8 4.8v3.4l2.4 1.4',disk:'M2 5h12v8H2zM2 9h12M11 11h.1',folder:'M2 12.8V3.4h4.2l1.6 1.8H14v7.6z',film:'M2 3h12v10H2zM6.7 5.7v4.6L10.5 8z',person:'M10.7 5a2.7 2.7 0 1 1-5.4 0 2.7 2.7 0 0 1 5.4 0M3.2 14a4.8 4.8 0 0 1 9.6 0',beast:'M8 8.4a3 3 0 0 0-3 4c1 1.400 5 1.400 6 0a3 3 0 0 0-3-4M3.400 7.400h.1M6.100 4.300h.1M9.900 4.300h.1M12.600 7.400h.1',model:'M8 1.800l5.400 3v6.400L8 14.200l-5.400-3V4.800zM2.600 4.800L8 7.900l5.400-3.100M8 7.900V14',fx:'M8 1.600v3M8 11.400v3M1.600 8h3M11.400 8h3M4 4l1.600 1.600M10.400 10.400L12 12M12 4l-1.600 1.600M5.600 10.400L4 12',sound:'M2.600 6v4M5.300 3.600v8.800M8 2v12M10.700 4.400v7.200M13.400 6.400v3.200',place:'M1.800 12.600L6 5.400l2.600 4.200 1.800-2.400 3.800 5.400z',mat:'M14 8A6 6 0 1 1 2 8a6 6 0 0 1 12 0M4.600 8A3.400 3.400 0 0 1 8 4.600',code:'M5.400 4.200L1.800 8l3.600 3.800M10.600 4.200L14.200 8l-3.600 3.800',play:'M5 3l8 5-8 5z',pause:'M5.200 3.600v8.800M10.800 3.600v8.800',check:'M3 8.400L6.600 12l6.600-7.600',warn:'M8 2.200l6.400 11.200H1.600zM8 6.600v2.800M8 11.400h.1',down:'M4.200 6.200L8 10l3.800-3.800',right:'M6.200 4.200L10 8l-3.800 3.800',panel:'M2 3h12v10H2zM10 3v10',help:'M14 8A6 6 0 1 1 2 8a6 6 0 0 1 12 0M6.200 6.400a1.800 1.800 0 1 1 2.600 1.700L8 9.200M8 11.300h.1',again:'M13 5.500A5.500 5.500 0 1 0 13.500 8M13.400 2.600v3.200h-3.200',camera:'M1.800 5h3.100l1.300-2h3.600l1.300 2h3.100v8H1.800zM10.500 8.800a2.500 2.500 0 1 1-5 0 2.500 2.500 0 0 1 5 0',note:'M2 3h12v8.400H7.400L4.600 14v-2.600H2zM5 6h6M5 8.600h4',trash:'M2.800 4.400h10.400M4.200 4.600l.7 9h6.200l.7-9M6.200 4.200l.2-1.800h3.200l.2 1.800',swap:'M3 5.5h9.500M10 3l2.500 2.500L10 8M13 10.500H3.500M6 8L3.500 10.500 6 13'};
+const ic=(n,c='')=>`<svg class="${c}" viewBox="0 0 16 16" aria-hidden="true"><path d="${P[n]}"/></svg>`;
+const T=[['Hero','person'],['Enemy','person'],['Dog','beast'],['Gun','model'],['Chair','model'],['Table','model'],['Car','model'],['Muzzle flash','fx'],['Smoke','fx'],['Gunshot','sound'],['Footstep','sound'],['Room','place'],['Street','place'],['Wood','mat']];
+const X=[['Holding a gun','both',['Hero','Enemy','Gun']],['Shooting','both',['Hero','Enemy','Gun','Muzzle flash','Gunshot']],['Sitting on a chair','both',['Hero','Chair']],['Walking the dog','both',['Hero','Dog']],['Gun on the table','both',['Gun','Table']],['Driving','both',['Hero','Car','Street']],['Fighting','both',['Hero','Enemy']]];
+const LI={things:T,inter:X},NM={things:'Things',inter:'Interactions'},IC={things:'model',inter:'both'},S={};
+const B=(a,c,x,e='')=>`<button class="${c}" data-a="${a}" ${e}>${x}</button>`,ot=s=>s.tab==='things'?'inter':'things';
+const rw=(q,s,x='')=>B('pick:'+q[0],'r'+(s.at===q[0]?' on':''),ic(q[1])+`<span class="n">${q[0]}</span>`+x);
+const hit=(l,s)=>l.filter(q=>q[0].toLowerCase().includes(s.find.toLowerCase())),none='<p style="padding:5px 9px"><small>Nothing here.</small></p>';
+const items=(s,t=s.tab)=>hit(LI[t],s).map(q=>rw(q,s)).join('')||none,sc=(s,x=items(s))=>`<div class="sc" data-k="sc">${x}</div>`;
+const se='<div class="se"><input placeholder="Search" aria-label="Search"></div>',two=(s,f,c)=>`<div class="${c}" role="tablist">${['things','inter'].map(t=>B('tab:'+t,s.tab===t?'on':'',f(t),`role="tab" aria-selected="${s.tab===t}"`)).join('')}</div>`;
+const pop=s=>s.menu?`<div class="pop">${['things','inter'].map(t=>B('tab:'+t,'r'+(s.tab===t?' tk':''),ic(IC[t])+`<span class="n">${NM[t]}</span><small>${LI[t].length}</small>`)).join('')}</div>`:'';
+const V={
+16:['Title menu',s=>`<div class="hd">${B('menu:','tt',NM[s.tab]+ic('down','car'),`aria-expanded="${!!s.menu}"`)}${pop(s)}</div>`+se+sc(s)],
+17:['Swap link',s=>se+`<div class="hd"><b>${NM[s.tab]}</b>${B('tab:'+ot(s),'ln',ic('swap')+NM[ot(s)])}</div>`+sc(s)],
+18:['Inside the search',s=>`<div class="tok">${B('menu:','',NM[s.tab]+ic('down','car'),`aria-expanded="${!!s.menu}"`)}<input placeholder="Search" aria-label="Search">${pop(s)}</div>`+sc(s)],
+19:['Two cards',s=>se+two(s,t=>ic(IC[t])+`<strong>${LI[t].length}</strong><span>${NM[t]}</span>`,'cards')+sc(s)],
+20:['Bottom bar',s=>se+sc(s)+two(s,t=>ic(IC[t])+NM[t],'bb')],
+21:['Arrows',s=>se+`<div class="st">${B('tab:'+ot(s)+':l','',ic('left'),`aria-label="${NM[ot(s)]}"`)}<b data-k="w">${NM[s.tab]}</b>${B('tab:'+ot(s)+':r','',ic('right'),`aria-label="${NM[ot(s)]}"`)}</div>`+sc(s)],
+22:['Slash',s=>se+`<div class="sl">${B('tab:things',s.tab==='things'?'on':'','Things')}<span>/</span>${B('tab:inter',s.tab==='inter'?'on':'','Interactions')}</div>`+sc(s)],
+23:['Drawer',s=>se+`<div class="sc">${items(s,'things')}</div><div class="dr ${s.op?'op':''}" data-f="dr">${B('op:','',ic('both')+'Interactions<small>'+X.length+'</small>'+`<span style="display:flex;rotate:${s.op?0:180}deg">${ic('down','car')}</span>`,`aria-expanded="${!!s.op}"`)}${s.op?`<div class="sc">${items(s,'inter')}</div>`:''}</div>`],
+24:['Step inside',s=>s.deep?`<div class="hd">${B('deep:','tt',ic('left')+NM[s.tab])}</div>`+se+sc(s):se+(s.find?`<div class="sc">${hit([...T,...X],s).map(q=>rw(q,s)).join('')||none}</div>`:`<div data-k="sc">${['things','inter'].map(t=>B('go:'+t,'bg',ic(IC[t])+`<span class="n">${NM[t]}</span><small>${LI[t].length}</small>`+ic('right','car'))).join('')}</div>`)],
+25:['On the edge',s=>`<div class="vt" role="tablist">${['things','inter'].map(t=>B('tab:'+t,s.tab===t?'on':'',NM[t],`role="tab" aria-selected="${s.tab===t}"`)).join('')}<i data-f="m" style="top:${s.tab==='things'?0:112}px"></i></div><div class="col">${se}${sc(s)}</div>`],
+26:['Brackets',s=>se+two(s,t=>NM[t],'br')+sc(s)],
+27:['Dots',s=>se+two(s,t=>'<i></i>'+NM[t],'ra')+sc(s)],
+28:['Switch',s=>se+`<div class="sw">${B('tab:things',s.tab==='things'?'on':'','Things')}${B('tab:'+ot(s)+':k','k'+(s.tab==='inter'?' b':''),'<i data-f="m"></i>',`role="switch" aria-checked="${s.tab==='inter'}" aria-label="Show interactions"`)}${B('tab:inter',s.tab==='inter'?'on':'','Interactions')}</div>`+sc(s)],
+29:['Two icons',s=>`<div class="hd"><b>${NM[s.tab]}</b>${two(s,t=>ic(IC[t]),'vw').replace(/role="tab" aria-selected="(\w+)">/g,(m)=>m)}</div>`+se+sc(s)],
+30:['All first',s=>se+`<div class="ch">${[['all','All'],['things','Things'],['inter','Interactions']].map(q=>B('chip:'+q[0],s.chip===q[0]?'on':'',q[1],`aria-pressed="${s.chip===q[0]}"`)).join('')}</div>`+sc(s,hit(s.chip==='all'?[...T,...X]:LI[s.chip],s).map(q=>rw(q,s)).join('')||none)],
+31:['Both at once',s=>se+`<div class="cap"><span>Things</span><span>${T.length}</span></div><div class="sc" style="flex:0 0 ${s.h}px">${items(s,'things')}</div>${B('gr:','gr','<i></i>','role="separator" aria-orientation="horizontal" aria-label="Drag to resize"')}<div class="cap"><span>Interactions</span><span>${X.length}</span></div><div class="sc">${items(s,'inter')}</div>`],
+32:['Under each thing',s=>se+`<div class="sc">${hit(T,s).map(q=>{const k=X.filter(x=>x[2].includes(q[0])),o=s.ex[q[0]];return`<div class="ne">${B('ex:'+q[0],'ex',ic(o?'down':'right','car'),`aria-label="Interactions of ${q[0]}" aria-expanded="${!!o}" ${k.length?'':'disabled'}`)}${rw(q,s,k.length?`<small>${k.length}</small>`:'')}</div>`+(o?`<div class="kd">${k.map(x=>rw(x,s)).join('')}</div>`:'')}).join('')||none}</div>`],
+33:['No split',s=>se+`<div class="sc mx">${hit([...T,...X],s).sort((a,b)=>a[0]<b[0]?-1:1).map(q=>rw(q,s,q[1]==='both'?`<small>${q[2].length} together</small>`:'')).join('')||none}</div>`],
+34:['Sliding words',s=>se+`<div class="wd"><div class="${s.tab==='inter'?'b':''}" data-f="m" role="tablist">${['things','inter'].map(t=>B('tab:'+t,s.tab===t?'on':'',NM[t],`role="tab" aria-selected="${s.tab===t}"`)).join('')}</div></div>`+sc(s)],
+35:['Side line',s=>se+`<div class="lb2" role="tablist">${['things','inter'].map(t=>B('tab:'+t,s.tab===t?'on':'',NM[t],`role="tab" aria-selected="${s.tab===t}"`)).join('')}<i data-f="m" style="top:${s.tab==='things'?0:27}px"></i></div>`+sc(s)]};
+const calm=matchMedia('(prefers-reduced-motion: reduce)');
+function draw(n,k,dir){const s=S[n],p=document.querySelector(`[data-n="${n}"] .p`),f=p.querySelector('[data-f]'),was=f?.getBoundingClientRect(),ts=[...p.querySelectorAll('.sc')].map(x=>x.scrollTop);p.innerHTML=V[n][1](s);const i=p.querySelector('input');if(i){i.value=s.find;if(k===1){i.focus();i.setSelectionRange(99,99)}}if(k&&k!==1)[...p.querySelectorAll('[data-a]')].find(b=>b.dataset.a===k||b.dataset.a.split(':')[2]===k.split(':')[2]&&k.split(':')[2])?.focus({preventScroll:true});
+if(!dir)[...p.querySelectorAll('.sc')].forEach((x,j)=>x.scrollTop=ts[j]||0);if(calm.matches)return;
+const g=p.querySelector('[data-f]');if(g&&was){const b=g.getBoundingClientRect(),o={duration:220,easing:'cubic-bezier(.2,.8,.2,1)'};if(g.dataset.f==='dr'){if(b.height!==was.height)g.animate([{height:was.height+'px'},{height:b.height+'px'}],o)}else if(b.x!==was.x||b.y!==was.y)g.animate([{transform:`translate(${was.x-b.x}px,${was.y-b.y}px)`},{transform:'none'}],o)}
+if(dir)p.querySelectorAll('[data-k]').forEach(x=>x.animate([{opacity:0,transform:`translateX(${dir*14}px)`},{opacity:1,transform:'none'}],{duration:170,easing:'ease-out'}))}
+for(const n in V){S[n]={tab:'things',at:'Hero',find:'',menu:0,op:0,deep:0,chip:'all',h:150,ex:{Hero:1}};document.querySelector('#list').insertAdjacentHTML('beforeend',`<article data-n="${n}" data-name="${V[n][0]}"><div class="p v${n}"></div></article>`);draw(n)}
+document.addEventListener('click',e=>{const b=e.target.closest('.p [data-a]'),c=e.target.closest('[data-n]')?.dataset.n;for(const n in S)if(S[n].menu&&!(n===c&&b)){S[n].menu=0;draw(n)}if(!b)return;const[a,v,w]=b.dataset.a.split(':'),s=S[c];let d=0;
+if(a==='tab'||a==='go'){if(a==='go'){s.deep=1;d=1}else if(v!==s.tab)d=w==='l'?-1:w==='r'?1:v==='inter'?1:-1;if(v!==s.tab||a==='go'){s.tab=v;if(!LI[v].some(q=>q[0]===s.at))s.at=LI[v][0][0]}s.menu=0}
+if(a==='pick'){s.at=v;s.menu=0}if(a==='menu')s.menu=!s.menu;if(a==='op')s.op=!s.op;if(a==='deep'){s.deep=0;s.find='';d=-1}if(a==='chip'){s.chip=v;d=1}if(a==='ex')s.ex[v]=!s.ex[v];draw(c,b.dataset.a,d)});
+document.addEventListener('input',e=>{const n=e.target.closest('[data-n]')?.dataset.n;if(!n)return;S[n].find=e.target.value;draw(n,1)});
+addEventListener('pointerdown',e=>{const g=e.target.closest('.gr');if(!g)return;e.preventDefault();const s=S[31],y=e.clientY,h=s.h,mv=m=>{s.h=Math.max(60,Math.min(255,h+m.clientY-y));g.previousElementSibling.style.flexBasis=s.h+'px'},up=()=>{removeEventListener('pointermove',mv);removeEventListener('pointerup',up)};addEventListener('pointermove',mv);addEventListener('pointerup',up)});
+addEventListener('keydown',e=>{if(e.key==='Escape')for(const n in S)if(S[n].menu){S[n].menu=0;draw(n,'menu:')}if(e.target.closest?.('.gr')&&/Arrow(Up|Down)/.test(e.key)){e.preventDefault();S[31].h=Math.max(60,Math.min(255,S[31].h+(e.key==='ArrowUp'?-20:20)));draw('31','gr:')}});
+</script><script>
+/*
+Rating toolbar, filter dock and tier list for a page of variations.
+
+  <main id="list">
+    <article data-n="1" data-name="Quiet Line" data-thumb="data:image/webp;base64,...">
+      <div data-controls><button>Replay</button></div>   optional, moves beside the title
+      ...live preview...
+    </article>
+  </main>
+
+Paste this file in a script at the end of body, then call:
+  rateVariations({ list: document.querySelector("#list"), key: "my-app-buttons" });
+
+Writes the "1 Quiet Line" heading itself. data-thumb is optional.
+Keep key, data-n and tier names the same across rounds: ratings are saved under them.
+Tiers are S, A, B, C, D. For others, pass up to 9 names, best first: tiers: ["Ship it", "Close", "Drop"].
+Colors run from green to red. To set one, light enough for dark text: ["Drop", "#ff6b6b"]. Not rated is always added.
+Theme with --vr-bg, --vr-panel, --vr-line, --vr-text, --vr-muted on :root. The font is inherited.
+*/
+function rateVariations({ list, key, tiers: names }) {
+  const LETTERS = [["S", "#ff6b6b"], ["A", "#ffa94d"], ["B", "#ffd84d"], ["C", "#7ddc6f"], ["D", "#5cb8ff"]];
+  // Named tiers run from green for the best to red for the worst.
+  const SCALE = ["#7ddc6f", "#6fd8d0", "#5cb8ff", "#b79cff", "#f08fd0", "#ffd84d", "#ffa94d", "#ff8a5c", "#ff6b6b"];
+  // [id, label, color]. A tier's name is its id.
+  const TIERS = (names ?? LETTERS).map((t, i, all) => { const [name, color = SCALE[Math.round(i * (SCALE.length - 1) / Math.max(1, all.length - 1))]] = [t].flat(); return [name, name, color]; });
+  const ALL = [...TIERS, ["pool", "Not rated", "#9aa1ac"]], IDS = ALL.map(t => t[0]), COLOR = Object.fromEntries(ALL.map(([id, , c]) => [id, c]));
+  const KEY = `variations:${key}`, SORT_KEY = `${KEY}:sort`;
+
+  const rows = new Map([...list.querySelectorAll(":scope > [data-n]")].map(r => [Number(r.dataset.n), r]).sort((a, b) => a[0] - b[0]));
+  const store = {
+    get(k) { try { return localStorage.getItem(k); } catch { return null; } },
+    set(k, v) { try { localStorage.setItem(k, v); } catch {} },
+  };
+  const make = (tag, props = {}, ...children) => {
+    const node = Object.assign(document.createElement(tag), props);
+    node.append(...children);
+    return node;
+  };
+  const icon = paths => `<svg viewBox="0 0 24 24" aria-hidden="true">${paths}</svg>`;
+
+  // Variations new to this page start as not rated. Ratings for ones no longer on it are kept aside and saved back.
+  const unrated = new Set(rows.keys()), tiers = {}, absent = {};
+  let saved = {};
+  try { saved = JSON.parse(store.get(KEY)) ?? {}; } catch {}
+  for (const [id] of TIERS) {
+    tiers[id] = []; absent[id] = [];
+    for (const n of saved[id] ?? []) {
+      if (!rows.has(n)) absent[id].push(n);
+      else if (unrated.delete(n)) tiers[id].push(n);
+    }
+  }
+  tiers.pool = [...unrated];
+  const save = () => store.set(KEY, JSON.stringify(Object.fromEntries(TIERS.map(([id]) => [id, [...tiers[id], ...absent[id]]]))));
+
+  document.head.append(make("style", { textContent: `
+:root { --vr-bg: #0d0f13; --vr-panel: #15181d; --vr-line: #3a414b; --vr-text: #e6e9ee; --vr-muted: #9aa1ac; }
+html { overflow-anchor: none; }
+html:has(.vr-modal[open]) { overflow: hidden; }
+body:has(> .vr-dock) { padding-bottom: 96px !important; }
+[data-n][hidden] { display: none !important; }
+.vr-head { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; margin-bottom: 10px; }
+.vr-head h3 { margin: 0; font: inherit; font-size: 18px; font-weight: 700; line-height: 1.3; }
+.vr-head h3 b { margin-inline-end: 10px; color: var(--vr-muted); }
+.vr-rate { display: flex; flex: 1; flex-wrap: wrap; gap: 2px; }
+.vr-rate button, .vr-dock button, .vr-act { font: inherit; font-weight: 600; line-height: 1; border: 0; white-space: nowrap; cursor: pointer; }
+.vr-rate button { min-height: 24px; min-width: 28px; padding: 0 8px; font-size: 12px; color: var(--vr-muted); background: var(--vr-panel); }
+.vr-rate button:hover { color: var(--c); }
+.vr-rate button[aria-pressed=true] { background: var(--c); color: #05070b; }
+.vr-dock { position: fixed; left: 50%; bottom: 16px; translate: -50% 0; z-index: 50; display: flex; max-width: calc(100vw - 24px); background: var(--vr-panel); border: 1px solid var(--vr-line); box-shadow: 0 8px 28px rgb(0 0 0 / .4); }
+.vr-inline { position: static; translate: none; width: fit-content; max-width: 100%; margin-bottom: 24px; box-shadow: none; }
+.vr-inline ~ .vr-modal { position: absolute; inset: 8px 0 auto; margin: 0 auto; max-height: none; }
+.vr-filters { display: flex; gap: 2px; padding: 5px; overflow-x: auto; scrollbar-width: none; }
+.vr-inline .vr-filters { flex-wrap: wrap; }
+.vr-dock button { flex: none; display: flex; align-items: center; gap: 7px; min-height: 34px; padding: 0 11px; font-size: 14px; color: var(--vr-text); background: transparent; }
+.vr-dock button:hover { background: var(--vr-line); }
+.vr-dock button[aria-pressed=true] { background: var(--c, var(--vr-text)); color: var(--on, #05070b); }
+.vr-dock button:not([data-f]) { border-inline-start: 1px solid var(--vr-line); }
+.vr-dock i { width: 9px; height: 9px; background: var(--c); }
+.vr-dock [aria-pressed=true] i { background: currentColor; }
+.vr-dock small { font: inherit; opacity: .7; font-variant-numeric: tabular-nums; }
+.vr-dock [data-f=all], .vr-sort { --on: var(--vr-bg); }
+.vr-dock svg, .vr-act svg { display: block; width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.vr-group { justify-self: start; width: fit-content; margin: 0; padding: 8px 14px; font: inherit; font-size: 18px; font-weight: 700; line-height: 1.2; color: #05070b; background: var(--c); }
+.vr-empty { margin: 0; padding-block: 48px; font-size: 18px; color: var(--vr-muted); }
+.vr-modal { width: min(1160px, 100vw - 32px); max-width: none; max-height: calc(100dvh - 32px); margin: auto; padding: 0; overflow: hidden auto; overscroll-behavior: contain; font: inherit; color: var(--vr-text); background: var(--vr-bg); border: 1px solid var(--vr-line); }
+.vr-modal::backdrop { background: rgb(3 4 6 / .78); }
+.vr-bar { position: sticky; top: 0; z-index: 30; display: flex; align-items: center; gap: 8px; padding: 14px 16px; background: var(--vr-bg); }
+.vr-bar h2 { flex: 1; margin: 0; font: inherit; font-size: 24px; font-weight: 700; }
+.vr-act[hidden] { display: none; }
+.vr-act { min-height: 38px; padding: 0 16px; font-size: 14px; color: var(--vr-bg); background: var(--vr-text); }
+.vr-act.ghost { color: var(--vr-text); background: var(--vr-panel); }
+.vr-act.x { padding: 0 9px; color: var(--vr-text); background: transparent; }
+.vr-manual { display: block; box-sizing: border-box; width: calc(100% - 32px); margin: 0 16px 16px; padding: 10px; font: inherit; color: inherit; background: var(--vr-panel); border: 1px solid var(--vr-line); }
+.vr-sr { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.vr-tiers { position: relative; display: grid; gap: 6px; margin: 0 16px 16px; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+.vr-tier { position: relative; display: grid; grid-template-columns: 128px minmax(0, 1fr); min-height: 84px; background: var(--vr-panel); transition: background-color .16s, opacity .16s; }
+.vr-tier > b { display: grid; place-content: center; padding: 8px; text-align: center; font-size: 20px; line-height: 1.15; overflow-wrap: anywhere; color: #05070b; background: var(--c); }
+.vr-tier > b.long { font-size: 16px; }
+.vr-items { display: grid; grid-template-columns: repeat(auto-fill, minmax(112px, 1fr)); align-content: start; gap: 6px; padding: 8px; }
+.vr-chip, .vr-target { position: relative; display: block; width: 100%; min-width: 0; aspect-ratio: 16 / 9; margin: 0; font: inherit; border-radius: 0; touch-action: manipulation; }
+.vr-chip { padding: 6px; overflow: hidden; text-align: start; font-size: 12px; line-height: 1.2; color: var(--vr-text); background: color-mix(in srgb, var(--vr-text) 11%, var(--vr-bg)) center / cover no-repeat; border: 1px solid color-mix(in srgb, var(--vr-text) 48%, var(--vr-bg)); cursor: grab; transition: scale .16s, opacity .16s, border-color .12s, box-shadow .16s; }
+.vr-chip:hover { border-color: var(--vr-text); }
+.vr-chip b { position: absolute; left: 0; bottom: 0; padding: 4px 7px; font-size: 14px; line-height: 1; color: #fff; background: #05070b; }
+.vr-chip.air { z-index: 6; }
+.vr-tier:has(.air) { z-index: 5; }
+.vr-chip.slot { color: var(--c); background: color-mix(in srgb, var(--c) 18%, var(--vr-panel)) !important; border: 2px dashed var(--c); }
+.vr-chip.slot b, .vr-copy b { color: #05070b; background: var(--c); }
+.vr-copy { position: absolute; left: 0; top: 0; z-index: 20; pointer-events: none; border: 2px solid var(--c) !important; scale: 1.08; box-shadow: 0 14px 26px rgb(0 0 0 / .55); will-change: transform; }
+.vr-tiers.dragging, .vr-tiers.dragging .vr-chip { cursor: grabbing; }
+.vr-tier.over { z-index: 1; background: color-mix(in srgb, var(--c) 14%, var(--vr-panel)); outline: 2px solid var(--c); outline-offset: -2px; }
+.vr-tiers.dragging .vr-tier:not(.over) { opacity: .38; }
+.vr-tiers.picking:has(.over) .vr-tier:not(.over) { opacity: .6; }
+.vr-tier.land { outline-offset: -2px; animation: vr-land .55s ease-out; }
+@keyframes vr-land { from { outline: 2px solid var(--c); background: color-mix(in srgb, var(--c) 22%, var(--vr-panel)); } to { outline: 2px solid transparent; } }
+.vr-tiers.picking .vr-tier { cursor: pointer; }
+.vr-tiers.picking .vr-chip:not(.held) { opacity: .55; }
+.vr-chip.held { z-index: 5; border: 2px solid var(--vr-text); scale: 1.08; box-shadow: 0 10px 20px rgb(0 0 0 / .55); }
+.vr-chip.held b { color: var(--vr-bg); background: var(--vr-text); }
+.vr-target { display: grid; place-items: center; padding: 0; font-size: 16px; font-weight: 700; color: color-mix(in srgb, var(--c) 70%, var(--vr-text)); background: none; border: 2px dashed var(--c); cursor: pointer; animation: vr-in .18s ease-out; }
+.vr-tier.over .vr-target { color: #05070b; background: var(--c); border-style: solid; }
+@keyframes vr-in { from { opacity: 0; scale: .8; } }
+@media (prefers-reduced-motion: reduce) { .vr-modal * { transition: none !important; animation: none !important; } }
+:is(.vr-rate, .vr-dock, .vr-modal) :focus-visible { outline: 2px solid #35e0ff; outline-offset: 2px; }
+@media (max-width: 620px) { .vr-rate { order: 3; flex-basis: 100%; flex-wrap: wrap; } .vr-rate button { flex: 1 1 auto; } .vr-sort span { display: none; } .vr-tier { grid-template-columns: 84px minmax(0, 1fr); } .vr-tier > b { font-size: 16px; } .vr-tier > b.long { font-size: 13px; } .vr-items { grid-template-columns: repeat(auto-fill, minmax(68px, 1fr)); } .vr-chip { font-size: 0; } }
+@media (pointer: coarse) { .vr-rate button { min-height: 36px; } .vr-dock button, .vr-act { min-height: 44px; } }
+` }));
+  // First in <head>, so the page's own :root theme wins.
+  document.head.prepend(document.head.lastElementChild);
+
+  const tinted = (node, c) => { node.style.setProperty("--c", c); return node; };
+  const chips = new Map();
+  for (const [n, row] of rows) {
+    const name = row.dataset.name ?? "";
+    const rate = make("div", { className: "vr-rate" }, ...TIERS.map(([id, label, c]) => {
+      const b = tinted(make("button", { type: "button", textContent: label, onclick: () => setRating(n, id) }), c);
+      b.dataset.t = id;
+      return b;
+    }));
+    rate.setAttribute("role", "group");
+    rate.setAttribute("aria-label", `Rate ${n} ${name}`);
+    const controls = row.querySelector(":scope > [data-controls]");
+    row.prepend(make("header", { className: "vr-head" }, make("h3", {}, make("b", { textContent: n }), name), rate, ...(controls ? [controls] : [])));
+
+    const chip = make("button", { type: "button", className: "vr-chip" }, ...(row.dataset.thumb ? [] : [name]), make("b", { textContent: n }));
+    chip.dataset.chip = n;
+    chip.setAttribute("aria-describedby", "vr-help");
+    if (row.dataset.thumb) chip.style.backgroundImage = `url("${row.dataset.thumb}")`;
+    chips.set(n, chip);
+  }
+
+  let filter = "all", byTier = store.get(SORT_KEY) === "tier";
+  const headings = new Map(ALL.map(([id, label, c]) => [id, tinted(make("h2", { className: "vr-group", textContent: label }), c)]));
+  const filters = make("div", { className: "vr-filters" }, ...[["all", "All"], ...ALL].map(([id, label, c]) => {
+    const b = make("button", { type: "button", onclick: () => { setFilter(id); scrollTo({ top: 0 }); } }, ...(c ? [make("i")] : []), label, make("small"));
+    b.dataset.f = id;
+    return c ? tinted(b, c) : b;
+  }));
+  const sort = make("button", { type: "button", className: "vr-sort", title: "Show in tier list order", innerHTML: icon('<path d="m3 16 4 4 4-4M7 20V4M11 4h10M11 8h7M11 12h4"/>') + "<span>Tier order</span>" });
+  sort.setAttribute("aria-label", sort.title);
+  const open = make("button", { type: "button", title: "Tier list", innerHTML: icon('<path d="M3 3h7v7H3zM3 14h7v7H3zM14 4h7M14 9h7M14 15h7M14 20h7"/>') });
+  open.setAttribute("aria-label", "Open the full tier list");
+  const dock = make("nav", { className: "vr-dock" }, filters, sort, open);
+  dock.setAttribute("aria-label", "Filter variations");
+
+  const copy = make("button", { type: "button", className: "vr-act", textContent: "Copy" });
+  const close = make("button", { type: "button", className: "vr-act x", innerHTML: icon('<path d="M18 6 6 18M6 6l12 12"/>') });
+  close.setAttribute("aria-label", "Close");
+  const zones = {};
+  const board = make("div", { className: "vr-tiers" }, ...ALL.map(([id, label, c]) => {
+    zones[id] = make("div", { className: "vr-items" });
+    zones[id].dataset.tier = id;
+    zones[id].setAttribute("role", "group");
+    return tinted(make("div", { className: "vr-tier" }, make("b", { textContent: label, className: label.length > 3 ? "long" : "" }), zones[id]), c);
+  }));
+  const view = make("button", { type: "button", className: "vr-act ghost", hidden: true });
+  const help = make("p", { className: "vr-sr", id: "vr-help", textContent: `Press Space to pick up, arrow keys to move, Space to drop, Escape to cancel. Or press 1 to ${TIERS.length} for a tier, 0 for not rated.` });
+  const live = make("div", { className: "vr-sr" });
+  live.setAttribute("aria-live", "assertive");
+  const bar = make("div", { className: "vr-bar" }, make("h2", { textContent: "Tier list" }), view, copy, close);
+  const modal = make("dialog", { className: "vr-modal" }, bar, board, help, live);
+  modal.setAttribute("aria-label", "Tier list");
+  const empty = make("p", { className: "vr-empty", hidden: true });
+  list.after(empty);
+  // An inline preview frame is as tall as its content, so "fixed to the window" would land far off screen.
+  if (self !== top) {
+    dock.classList.add("vr-inline");
+    list.before(dock);
+    list.after(modal);
+  } else document.body.append(dock, modal);
+
+  function paint() {
+    for (const [n, row] of rows) {
+      for (const b of row.querySelectorAll(".vr-rate button")) b.setAttribute("aria-pressed", tiers[b.dataset.t].includes(n));
+      row.hidden = filter !== "all" && !tiers[filter].includes(n);
+    }
+    for (const b of filters.children) {
+      const f = b.dataset.f;
+      b.setAttribute("aria-pressed", f === filter);
+      b.querySelector("small").textContent = f === "all" ? rows.size : tiers[f].length;
+    }
+    sort.setAttribute("aria-pressed", byTier);
+    // Headings only when several tiers are on screen together.
+    const headed = byTier && filter === "all" && tiers.pool.length < rows.size;
+    const order = byTier
+      ? ALL.flatMap(([id]) => [...(headed && tiers[id].length ? [headings.get(id)] : []), ...tiers[id].map(n => rows.get(n))])
+      : [...rows.values()];
+    // Moving a node restarts its animations, so only touch the list when the order changed.
+    if (order.length !== list.children.length || order.some((x, i) => x !== list.children[i])) list.replaceChildren(...order);
+    empty.hidden = filter === "all" || tiers[filter].length > 0;
+    empty.textContent = filter === "pool" ? "Everything is rated." : "Nothing here yet.";
+  }
+  function place(n, to) {
+    for (const id in tiers) tiers[id] = tiers[id].filter(x => x !== n);
+    tiers[to].push(n);
+    tiers.pool.sort((a, b) => a - b);
+    save();
+    paint();
+  }
+  function setRating(n, id) {
+    const row = rows.get(n), top = row.getBoundingClientRect().top;
+    let next = row.nextElementSibling;
+    while (next && (next.hidden || !next.dataset.n)) next = next.nextElementSibling;
+    place(n, tiers[id].includes(n) ? "pool" : id);
+    // In tier order the rated variation moves away, so bring the next one to the same spot.
+    if (byTier && next) scrollBy(0, next.getBoundingClientRect().top - top);
+  }
+  function setFilter(id) { filter = id; paint(); }
+
+  sort.onclick = () => { byTier = !byTier; store.set(SORT_KEY, byTier ? "tier" : "number"); paint(); scrollTo({ top: 0 }); };
+  copy.onclick = async () => {
+    const text = ALL.map(([id, label]) => `${label}: ${tiers[id].join(", ") || "none"}`).join("\n");
+    modal.querySelector(".vr-manual")?.remove();
+    try {
+      await navigator.clipboard.writeText(text);
+      copy.textContent = "Copied";
+      setTimeout(() => { copy.textContent = "Copy"; }, 1600);
+    } catch {
+      // Sandboxed previews can block the clipboard: leave the text selected to copy by hand.
+      const box = make("textarea", { className: "vr-manual", rows: ALL.length, readOnly: true, value: text });
+      bar.after(box);
+      box.select();
+    }
+  };
+
+  /* ---------- tier list: drag, tap or keyboard ---------- */
+  const STIFF = 420, DAMP = 27, RIPPLE_S = .014, AWAY = 48, DRAG_PX = 5, HOLD_MS = 200, GLIDE_MS = 120, EDGE_PX = 60, EDGE_SPEED = 12;
+  const calm = matchMedia("(prefers-reduced-motion: reduce)");
+  const body = el => ({ el, x: 0, y: 0, vx: 0, vy: 0 });
+  const items = new Map([...chips].map(([n, el]) => [n, { ...body(el), px: 0, py: 0, wait: 0, t: null }]));
+  const lanes = Object.fromEntries(IDS.map(t => [t, { ...body(zones[t].parentElement), box: null }]));
+  const spoken = t => t === "pool" ? "Not rated" : `tier ${t}`;
+  const where = (t, i, size) => `${spoken(t)}, position ${i + 1} of ${size}`;
+  const say = text => { live.textContent = text; };
+  const without = n => Object.fromEntries(IDS.map(t => [t, tiers[t].filter(x => x !== n)]));
+  const homeOf = n => { const t = IDS.find(t => tiers[t].includes(n)); return { t, i: tiers[t].indexOf(n) }; };
+  let held = null, cell = null, loop = 0, last = 0;
+
+  // What to show: the saved order, with a dragged item already in its landing spot.
+  function order() {
+    if (!held?.to || held.tapping) return tiers;
+    const o = without(held.n);
+    o[held.to.t].splice(held.to.i, 0, held.n);
+    return o;
+  }
+  function measure() {
+    const style = getComputedStyle(zones.pool), cols = style.gridTemplateColumns.split(" ").map(parseFloat), pad = parseFloat(style.paddingLeft), gap = parseFloat(style.columnGap);
+    cell = { cols: cols.length, w: cols[0], h: cols[0] * 9 / 16, gap };
+    for (const t of IDS) {
+      const r = lanes[t].el, z = zones[t];
+      lanes[t].box = { top: r.offsetTop, bottom: r.offsetTop + r.offsetHeight, x: r.offsetLeft + z.offsetLeft + pad, y: r.offsetTop + z.offsetTop + pad };
+    }
+  }
+  const draw = b => { b.el.style.transform = b.x || b.y ? `translate3d(${b.x}px,${b.y}px,0)` : ""; };
+  // Put every item where it belongs. Each keeps its on-screen spot and speed, then springs to the new place.
+  function arrange(snap) {
+    if (!modal.open) return;
+    const o = order(), focus = document.activeElement, from = held?.to ? held.to.i : 0, still = snap || calm.matches;
+    const tops = IDS.map(t => lanes[t].box?.top ?? 0), carried = new Map([...items.values()].map(b => [b, b.t ? lanes[b.t].y : 0]));
+    for (const t of IDS) {
+      o[t].forEach((n, i) => {
+        const { el } = items.get(n);
+        if (zones[t].children[i] !== el) zones[t].insertBefore(el, zones[t].children[i] ?? null);
+        tinted(el, COLOR[t]);
+        el.setAttribute("aria-label", `${n} ${rows.get(n).dataset.name ?? ""}, ${where(t, i, o[t].length)}`);
+      });
+      zones[t].setAttribute("aria-label", `${spoken(t)}, ${o[t].length} items`);
+    }
+    if (board.contains(focus) && document.activeElement !== focus) focus.focus({ preventScroll: true });
+    measure();
+    // Tiers glide when one above grows or shrinks, and carry their items along.
+    IDS.forEach((t, i) => { const r = lanes[t]; if (still) r.y = r.vy = 0; else r.y += tops[i] - r.box.top; draw(r); });
+    for (const t of IDS) o[t].forEach((n, i) => {
+      const b = items.get(n), x = lanes[t].el.offsetLeft + b.el.offsetLeft, y = lanes[t].el.offsetTop + b.el.offsetTop;
+      const dx = b.px - x, dy = b.py + carried.get(b) - y - lanes[t].y;
+      if (still) b.x = b.y = b.vx = b.vy = 0;
+      else if (Math.abs(dx) + Math.abs(dy) > .01) {
+        if (!b.x && !b.y) b.wait = Math.min(6, Math.abs(i - from)) * RIPPLE_S;
+        b.x += dx; b.y += dy;
+      }
+      b.px = x; b.py = y; b.t = t;
+      draw(b);
+    });
+    wake();
+  }
+  function spotlight() {
+    for (const t of IDS) lanes[t].el.classList.toggle("over", t === held?.to?.t);
+    if (held?.copy) tinted(held.copy, COLOR[held.to?.t ?? held.home.t]);
+  }
+
+  // One loop, running only while something moves.
+  const wake = () => { if (!loop) { last = performance.now(); loop = requestAnimationFrame(frame); } };
+  function spring(b, gx, gy, k, c, dt) {
+    for (let t = dt; t > 0; t -= 1 / 240) {
+      const h = Math.min(t, 1 / 240);
+      b.vx += (k * (gx - b.x) - c * b.vx) * h; b.vy += (k * (gy - b.y) - c * b.vy) * h;
+      b.x += b.vx * h; b.y += b.vy * h;
+    }
+  }
+  function settle(b, damp, dt) {
+    if (!b.x && !b.y && !b.vx && !b.vy) return false;
+    if (b.wait > 0) { b.wait -= dt; return true; }
+    spring(b, 0, 0, STIFF, damp, dt);
+    if (Math.abs(b.x) + Math.abs(b.y) < .3 && Math.abs(b.vx) + Math.abs(b.vy) < 6) { b.x = b.y = b.vx = b.vy = 0; b.el.classList.remove("air"); }
+    draw(b);
+    return true;
+  }
+  function frame(now) {
+    const dt = Math.min(.05, (now - last) / 1000);
+    last = now; loop = 0;
+    if (!modal.open) return;
+    let busy = false;
+    if (held?.pointer) { follow(); busy = true; }
+    for (const b of items.values()) busy = settle(b, DAMP, dt) || busy;
+    for (const r of Object.values(lanes)) busy = settle(r, 2 * Math.sqrt(STIFF), dt) || busy;
+    if (held?.copy) {
+      const f = held.f, [gx, gy] = held.pointer ? [held.cx, held.cy] : landing();
+      if (calm.matches) { f.x = gx; f.y = gy; f.vx = f.vy = 0; } else spring(f, gx, gy, held.pointer ? 2600 : 520, held.pointer ? 102 : 42, dt);
+      held.copy.style.transform = `translate3d(${f.x - cell.w / 2}px,${f.y - cell.h / 2}px,0)`;
+      if (!calm.matches) held.copy.style.rotate = `${Math.max(-9, Math.min(9, f.vx * .008))}deg`;
+      busy ||= Math.hypot(f.x - gx, f.y - gy) > .3 || Math.hypot(f.vx, f.vy) > 4;
+    }
+    if (busy) wake();
+  }
+
+  // Not rated stays in number order, so its landing spot is fixed.
+  const lastIn = t => ({ t, i: tiers[t].filter(x => t === "pool" ? x < held.n : x !== held.n).length });
+  function landing() {
+    const { t, i } = held.to ?? held.home, r = lanes[t].box;
+    return [r.x + (i % cell.cols) * (cell.w + cell.gap) + cell.w / 2, r.y + Math.floor(i / cell.cols) * (cell.h + cell.gap) + cell.h / 2];
+  }
+  function find(x, y) {
+    if (x < -AWAY || x > board.clientWidth + AWAY || y < -AWAY || y > board.clientHeight + AWAY) return null;
+    const off = t => Math.max(lanes[t].box.top - y, 0, y - lanes[t].box.bottom);
+    let t = IDS.reduce((a, b) => off(b) < off(a) ? b : a);
+    // Stay in the current tier until clearly out of it, so it never flickers on an edge.
+    if (held.to && off(held.to.t) < 8) t = held.to.t;
+    const end = lastIn(t);
+    if (t === "pool") return end;
+    const r = lanes[t].box, line = Math.max(0, Math.floor((y - r.y) / (cell.h + cell.gap)));
+    const col = Math.max(0, Math.min(cell.cols - 1, Math.floor((x - r.x + cell.gap / 2) / (cell.w + cell.gap))));
+    return { t, i: Math.min(end.i, line * cell.cols + col) };
+  }
+  function aim(to) {
+    if (held.to?.t === to?.t && held.to?.i === to?.i) return false;
+    held.to = to; arrange(); spotlight();
+    return true;
+  }
+  function follow() {
+    const m = modal.getBoundingClientRect(), by = held.my < m.top + EDGE_PX ? -EDGE_SPEED : held.my > m.bottom - EDGE_PX ? EDGE_SPEED : 0;
+    // Stop at the end of the board: the dragged copy itself would otherwise keep stretching the scroll area.
+    if (by) modal.scrollTop = Math.max(0, Math.min(modal.scrollTop + by, Math.max(0, board.offsetTop + board.offsetHeight + 16 - modal.clientHeight)));
+    const r = board.getBoundingClientRect();
+    held.cx = held.mx - r.left - held.gx; held.cy = held.my - r.top - held.gy;
+    aim(find(held.cx, held.cy));
+  }
+
+  function lift(n, pointer) {
+    const b = items.get(n), home = homeOf(n);
+    measure();
+    const cx = b.px + b.x + cell.w / 2, cy = b.py + b.y + lanes[home.t].y + cell.h / 2, copy = b.el.cloneNode(true);
+    for (const a of ["data-chip", "aria-describedby", "aria-label", "title"]) copy.removeAttribute(a);
+    copy.setAttribute("aria-hidden", "true"); copy.tabIndex = -1; copy.className = "vr-chip vr-copy"; copy.style.width = `${cell.w}px`;
+    copy.style.transform = `translate3d(${cx - cell.w / 2}px,${cy - cell.h / 2}px,0)`;
+    b.x = b.y = b.vx = b.vy = 0; draw(b);
+    held = { n, home, to: home, pointer, copy, f: { x: cx, y: cy, vx: 0, vy: 0 }, cx, cy, gx: 0, gy: 0 };
+    b.el.classList.add("slot"); b.el.setAttribute("aria-pressed", "true");
+    board.classList.add("dragging"); board.append(copy);
+    spotlight(); wake();
+  }
+  // Tap: every other tier shows a button where the item would land.
+  function pick(n) {
+    const b = items.get(n), home = homeOf(n);
+    held = { n, home, to: null, tapping: true };
+    b.el.classList.add("held"); b.el.setAttribute("aria-pressed", "true"); board.classList.add("picking");
+    for (const t of IDS) if (t !== home.t) {
+      const target = tinted(make("button", { type: "button", className: "vr-target", textContent: n }), COLOR[t]);
+      target.setAttribute("aria-label", `Place ${n} in ${spoken(t)}`);
+      zones[t].append(target);
+    }
+    view.textContent = `View ${n}`; view.hidden = false;
+    arrange(); say(`${n} selected. Choose a tier`);
+  }
+  function point(t) { if (held.to?.t !== t) { held.to = t ? lastIn(t) : null; spotlight(); } }
+  function drop(commit) {
+    const { n, to, home, copy, f } = held, b = items.get(n), done = Boolean(commit && to), goal = done ? to : home;
+    const onTarget = document.activeElement?.classList.contains("vr-target");
+    if (done) { Object.assign(tiers, without(n)); tiers[goal.t].splice(goal.i, 0, n); save(); }
+    held = null;
+    copy?.remove(); b.el.classList.remove("slot", "held"); b.el.removeAttribute("aria-pressed");
+    board.classList.remove("dragging", "picking"); view.hidden = true;
+    for (const target of board.querySelectorAll(".vr-target")) target.remove();
+    arrange();
+    if (onTarget) b.el.focus({ preventScroll: true });
+    if (f && !calm.matches) {
+      // The item takes over from the dragged copy: same place, same speed. Its neighbours get a nudge.
+      b.x = f.x - cell.w / 2 - b.px; b.y = f.y - cell.h / 2 - b.py - lanes[goal.t].y; b.vx = f.vx * .5; b.vy = f.vy * .5;
+      for (const side of [-1, 1]) { const m = items.get(tiers[goal.t][goal.i + side]); if (m) m.vx += side * 170; }
+    }
+    b.wait = 0;
+    if (b.x || b.y) b.el.classList.add("air");
+    draw(b); spotlight(); wake();
+    if (done) {
+      const lane = lanes[goal.t].el;
+      lane.classList.remove("land"); void lane.offsetWidth; lane.classList.add("land");
+      paint();
+    }
+    say(done ? `${n} placed in ${where(goal.t, goal.i, tiers[goal.t].length)}` : `Cancelled. ${n} is back in ${where(home.t, home.i, tiers[home.t].length)}`);
+  }
+
+  let press = null, skipClick = false, scrolledAt = -Infinity;
+  modal.addEventListener("scroll", () => { scrolledAt = performance.now(); }, { passive: true });
+  const release = () => { clearTimeout(press?.timer); press = null; };
+  const cancel = () => { release(); if (held) drop(false); };
+  function begin(x, y) {
+    if (held) drop(false);
+    lift(press.n, true);
+    const r = board.getBoundingClientRect();
+    held.gx = press.x - r.left - held.cx; held.gy = press.y - r.top - held.cy; held.mx = x; held.my = y;
+    press.moved = true;
+  }
+  modal.addEventListener("pointerdown", e => {
+    if (e.button || !e.isPrimary) return;
+    if (held && (!held.tapping || (!board.contains(e.target) && e.target !== view))) drop(false);
+    const chip = e.target.closest(".vr-chip");
+    // A touch that lands on a list still gliding only stops it. The browser would cancel a drag started there.
+    if (!chip || (e.pointerType === "touch" && performance.now() - scrolledAt < GLIDE_MS)) return;
+    const p = press = { n: Number(chip.dataset.chip), id: e.pointerId, x: e.clientX, y: e.clientY, touch: e.pointerType === "touch" };
+    // Touch: press and hold to lift, so a quick swipe still scrolls.
+    if (p.touch) p.timer = setTimeout(() => { if (press === p) begin(p.x, p.y); }, HOLD_MS);
+  });
+  addEventListener("pointermove", e => {
+    if (held?.tapping && !press && e.pointerType !== "touch") point(board.contains(e.target) ? e.target.closest(".vr-tier")?.querySelector(".vr-items").dataset.tier : undefined);
+    if (!press || e.pointerId !== press.id) return;
+    if (!press.moved) {
+      if (Math.hypot(e.clientX - press.x, e.clientY - press.y) < DRAG_PX) return;
+      if (press.touch) return release();
+      begin(e.clientX, e.clientY);
+    }
+    if (held) { held.mx = e.clientX; held.my = e.clientY; }
+  });
+  const finish = commit => e => {
+    if (!press || e.pointerId !== press.id) return;
+    const { moved } = press;
+    release();
+    if (!moved || !held?.pointer) return;
+    follow(); drop(commit);
+    skipClick = true; setTimeout(() => { skipClick = false; });
+  };
+  addEventListener("pointerup", finish(true));
+  addEventListener("pointercancel", finish(false));
+  board.addEventListener("touchmove", e => { if (held?.pointer) e.preventDefault(); }, { passive: false });
+  board.addEventListener("contextmenu", e => { if (press?.touch) e.preventDefault(); });
+  board.addEventListener("focusin", e => { if (held?.tapping && e.target.matches(".vr-target")) point(e.target.parentElement.dataset.tier); });
+  modal.addEventListener("click", e => {
+    if (skipClick) return;
+    if (e.target === modal) return modal.close();
+    const chip = e.target.closest(".vr-chip"), lane = e.target.closest(".vr-tier");
+    if (!held) { if (chip) pick(Number(chip.dataset.chip)); return; }
+    if (!held.tapping || !lane) return;
+    if (chip && Number(chip.dataset.chip) === held.n) return drop(false);
+    held.to = lastIn(lane.querySelector(".vr-items").dataset.tier); drop(true);
+  });
+  view.onclick = () => {
+    const row = rows.get(held.n);
+    modal.close();
+    if (row.hidden) setFilter("all");
+    row.scrollIntoView({ block: "center" });
+  };
+
+  // Some browsers still click on Space key-up; picking up is already handled on key-down.
+  board.addEventListener("keyup", e => { if (e.key === " " && e.target.closest(".vr-chip")) e.preventDefault(); });
+  board.addEventListener("keydown", e => {
+    const chip = e.target.closest(".vr-chip");
+    if (!chip || e.metaKey || e.ctrlKey || e.altKey || held?.pointer) return;
+    const n = Number(chip.dataset.chip), size = t => tiers[t].filter(x => x !== n).length;
+    if (e.key === " " || e.key === "Enter") {
+      e.preventDefault();
+      if (e.repeat) return;
+      if (held) return drop(Boolean(held.to));
+      lift(n, false);
+      return say(`${n} picked up from ${where(held.home.t, held.home.i, size(held.home.t) + 1)}`);
+    }
+    const jump = e.key === "0" ? "pool" : TIERS[Number(e.key) - 1]?.[0] ?? TIERS.find(([t]) => t.length === 1 && t.toLowerCase() === e.key.toLowerCase())?.[0];
+    if (jump) {
+      e.preventDefault();
+      if (held) drop(false);
+      lift(n, false); held.to = lastIn(jump);
+      return drop(true);
+    }
+    const dx = { ArrowRight: 1, ArrowLeft: -1 }[e.key] ?? 0, dy = { ArrowDown: 1, ArrowUp: -1 }[e.key] ?? 0;
+    if (!dx && !dy) return;
+    e.preventDefault();
+    const from = held?.to ?? homeOf(n);
+    if (!held) {
+      // Not holding anything: arrows walk between items.
+      let next = tiers[from.t][from.i + dx];
+      if (dy) for (let k = IDS.indexOf(from.t) + dy; IDS[k]; k += dy) if (size(IDS[k])) { next = tiers[IDS[k]][Math.min(from.i, tiers[IDS[k]].length - 1)]; break; }
+      if (next !== undefined) chips.get(next).focus();
+      return;
+    }
+    const t = IDS[Math.max(0, Math.min(IDS.length - 1, IDS.indexOf(from.t) + dy))];
+    const to = t === "pool" || held.tapping ? lastIn(t) : { t, i: Math.max(0, Math.min(size(t), from.i + dx)) };
+    if (held.tapping) point(t); else aim(to);
+    say(where(t, to.i, size(t) + 1));
+  });
+  // Escape puts the item back first, and only closes the tier list when nothing is held.
+  modal.addEventListener("cancel", e => { if (held) { e.preventDefault(); cancel(); } });
+  modal.addEventListener("keydown", e => { if (e.key === "Escape" && held) { e.preventDefault(); cancel(); } });
+  modal.addEventListener("close", cancel);
+
+  open.onclick = () => {
+    modal.style.marginTop = "";
+    modal.showModal();
+    arrange(true);
+    // Hold the top edge still while tiers grow, instead of recentring.
+    if (!dock.classList.contains("vr-inline")) modal.style.marginTop = `${modal.getBoundingClientRect().top}px`;
+  };
+  close.onclick = () => modal.close();
+  let width = 0;
+  new ResizeObserver(() => { if (board.clientWidth !== width) { width = board.clientWidth; if (held?.pointer) cancel(); arrange(true); } }).observe(board);
+
+  paint();
+}
+
+rateVariations({list:document.querySelector('#list'),key:'left-list-switch',tiers:['Love','Maybe','No']});
+</script></body></html>
